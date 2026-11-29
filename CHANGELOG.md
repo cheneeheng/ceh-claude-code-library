@@ -15,14 +15,25 @@ After a worker landed its branch, origin's default branch moved but the checkout
 stayed behind, because the orchestrator only told the user to pull. The orchestrator now
 fast-forwards the default branch there itself, and asks for a pull only when it cannot.
 
+A worker with model `inherit` got no `--model` flag, so it started on the user's own default setup
+and not, as the skill said, on the orchestrator's model, and no effort was passed or recorded.
+Every worker now starts with an explicit model and effort, Opus at medium unless changed, and the
+orchestration file records both.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-session-orchestration` | 1.0.13  |
+| `ceh-session-orchestration` | 1.0.14  |
 
 ### Changed
 
+- `ceh-session-orchestration` 1.0.14: the worker model value `inherit` is gone. A worker with no
+  named model and no smaller-model rule runs on the default model, `opus`, and every worker is
+  started with `--model` and `--effort`, at effort `medium` unless the user names one.
+  `CEH_ORCHESTRATION_DEFAULT_MODEL` and `CEH_ORCHESTRATION_DEFAULT_EFFORT` change the defaults.
+  Worker and held entries take an `effort` key, shown in the rendered Model cell. A file written
+  before stays valid.
 - `ceh-session-orchestration` 1.0.13: after a landing passes its merge check,
   `orchestrate-worker-sessions` step 7 runs `git pull --ff-only` on the default branch when the
   repository's checkout is on it. A checkout on another branch, or a failed fast-forward, is left

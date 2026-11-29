@@ -119,7 +119,7 @@ counts: walk past it, so a task on a plan or the backlog in `<repo>/.agents_work
 question to the user, which repository, with `.` among the options. A repository under any other
 dot-folder is not supported: tell the user and start no worker. Before the model rule below, read
 `<repo>/CLAUDE.md` and `<repo>/.claude/rules/` when they exist, since this session has not loaded
-them, and take `inherit` when they do not settle it.
+them, and take the default model when they do not settle whether the task needs a plan first.
 
 A task never spans two repositories: split it into one task per repository, each with its own
 worker, since a worker stays in one repository. When the second needs the first's result, start
@@ -135,7 +135,7 @@ is `starting`, `busy` or `idle`, wherever it runs. A worker whose `worktree` is 
 hub folder, so at most one such worker runs at a time, within the limit, because workers sharing
 one folder edit the same files. Workers in nested repositories each have their own worktree. At
 the limit, start no more: append each held task to `held`, with the time it was held, its
-`repo`, and the `model` the user named for it, and tell the user a slot frees when a worker
+`repo`, and the `model` and `effort` the user named for it, and tell the user a slot frees when a worker
 closes or is removed. A chain held this way gets one entry per task, the first with neither
 `worker` nor `follows`, the rest with `follows: true`.
 
@@ -158,10 +158,26 @@ Entries in `held`:
 
 The model rule: a worker's `model` is the model the user named for the task. Otherwise a task
 that needs no plan first runs on a smaller model: `haiku` when it only moves or renames files or
-makes a one-line edit, `sonnet` for any other. Every other task is `inherit`, which runs on this
-session's model. A task needs a plan first when its repository's rules say so for that change,
-or when it builds, writes or reviews a plan. A chain takes the model of its largest task, because
-the model is fixed when the worker starts.
+makes a one-line edit, `sonnet` for any other. Every other task runs on the default model. A task
+needs a plan first when its repository's rules say so for that change, or when it builds, writes
+or reviews a plan. A worker's `effort` is the effort the user named for the task, else the
+default effort, whatever its model. An effort is `low`, `medium`, `high`, `xhigh` or `max`: ask
+the user when they named another. The default model and effort are the ones the session-start
+context names, or `opus` and `medium` when it names none. Write the values themselves in the
+file, never the word default. A chain takes the model of its largest task and the highest effort
+the user named for any of its tasks, else the default, because both are fixed when the worker
+starts.
+
+**A later model or effort.** When the user names one for a follow-up to a live worker, tell them
+it keeps what it started with until a new session. When a new session starts for the follow-up,
+step 5's **A late follow-up**, write the named value into the entry first.
+
+**An older entry.** A worker with no `effort` was started before effort was recorded: it got no
+`--effort` flag, and `model: inherit` means it got no `--model` flag either. Leave the entry as
+written while its session lives, a resume included. Before starting a new session for it (a late
+follow-up or a re-brief), take the default model in place of `inherit`, keep any other model, and
+take the default effort. A held entry with no `effort` takes the default effort, or the highest
+one its chain's entries name, when its worker starts.
 
 1. Take `<hub>` from the basename of `git rev-parse --show-toplevel` in this session's folder,
    or of the current folder outside git: lowercased, each run of characters other than a-z and
@@ -170,7 +186,7 @@ the model is fixed when the worker starts.
 2. Write the worker and its first task to the file first, and set `workers_started` to n: the
    worker with `status: starting`, no `session_id`, `reports_to` set to this session's name as
    the Rules say to read it,
-   `model` set by the model rule above, `repo:` set to the task's repository, `started` and
+   `model` and `effort` set by the model rule above, `repo:` set to the task's repository, `started` and
    `last_active` set to now, its `worktree` as `.claude/worktrees/<worker name>`, relative to its
    repository, and its `branch` as `worktree-<worker name>` when that repository is a git
    repository (both `none` only when `repo` is `.` and the hub is not one), and the task `t1`
@@ -183,7 +199,7 @@ the model is fixed when the worker starts.
    its absolute path:
 
    ```bash
-   (cd "<repo>" && claude --bg --worktree <worker name> -n <worker name> --settings '{"env":{"CEH_ORCHESTRATION_WORKER":"<hub>"}}' "$(cat "<absolute prompt file>")")
+   (cd "<repo>" && claude --bg --worktree <worker name> -n <worker name> --model "<model>" --effort <effort> --settings '{"env":{"CEH_ORCHESTRATION_WORKER":"<hub>"}}' "$(cat "<absolute prompt file>")")
    ```
 
    - The subshell keeps this session in the hub: a `cd` the Bash tool keeps would move it into the
@@ -194,7 +210,8 @@ the model is fixed when the worker starts.
    - Pass `--worktree` only when the worker's repository is a git repository. Elsewhere the worker
      runs in the hub folder. Uncommitted work in the checkout of `<hub>/<repo>` is not in the
      worktree, so say so to the user when `git -C "<repo>" status --short` shows any.
-   - Add `--model <model>` only when the worker's `model` is not `inherit`.
+   - Always pass `--model` and `--effort`, with the worker's `model` and `effort`, the model
+     quoted because a `[1m]` suffix is a shell pattern.
    - Pass no `--permission-mode` flag, so the worker takes the user's own default mode.
 
 5. When the command answers "Workspace not trusted", tell the user to run `claude` in
@@ -297,10 +314,11 @@ Start a new session in the worker's own folder instead:
    task block the line `You continue the work of an earlier session of this worker, in the same worktree and branch. Its last report:`
    followed by the newest report in the worker's `tasks` as a YAML block.
 4. Run it from the worker's folder, `<repo>` itself for a worker with `worktree: none`, with no
-   `--worktree`, adding `--model` as step 4.4 says:
+   `--worktree`, with `--model` and `--effort` from its entry, read as step 4's **A later model or
+   effort** and **An older entry** say:
 
    ```bash
-   (cd "<worker folder>" && claude --bg -n <worker name> --settings '{"env":{"CEH_ORCHESTRATION_WORKER":"<hub>"}}' "$(cat "<absolute prompt file>")")
+   (cd "<worker folder>" && claude --bg -n <worker name> --model "<model>" --effort <effort> --settings '{"env":{"CEH_ORCHESTRATION_WORKER":"<hub>"}}' "$(cat "<absolute prompt file>")")
    ```
 
 5. Keep the worker's entry, with its name, worktree, branch and tasks, and go on with steps 4.5,
@@ -488,8 +506,9 @@ worker, status and summary. A task of the request counts as open until its repor
   keep it `closed`, with `session_id` set to a session still listed.
 - A worker set `lost`, at load or mid-session: tell the user its repository, worktree and
   branch. When its newest task is `sent`, offer a re-brief and wait for the answer, and on yes
-  start a fresh worker as step 4 says with the same task block as its `t1` and the same `repo`,
-  its `inputs` naming the old branch when it exists. When its newest task is `reported`, its
+  start a fresh worker as step 4 says with the same task block as its `t1`, the same `repo`, and
+  the lost worker's `model` and `effort`, read as step 4's **An older entry** says, its `inputs`
+  naming the old branch when it exists. When its newest task is `reported`, its
   report was relayed already: say its branch holds the work. With any other newest task, or none,
   say only that the worker is gone. Then delete the lost worker from the file, with every `held`
   entry naming it, telling the user which ones were dropped.

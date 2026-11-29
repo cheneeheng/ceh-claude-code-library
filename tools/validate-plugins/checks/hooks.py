@@ -1250,6 +1250,15 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     def oi_one(entry: str) -> str:
         return f'  - {{goal: A, scope: x, inputs: [], done_when: x, commit: true, held: "2026-11-25 12:21"{entry}}}\n'
 
+    # A worker and held entries that carry an effort. good_oi, with `model: inherit` and no
+    # effort, stays the older file that must still pass.
+    oi_effort = (
+        good_oi.replace("model: inherit\n", "model: opus\n    effort: high\n")
+        + "held:\n"
+        + oi_one(", model: sonnet, effort: low")
+        + oi_one(", effort: max")
+    )
+
     oi_bad = {
         **{
             f"repo-{n}": oi_repo.replace("repo: apps/billing", f"repo: {v}")
@@ -1307,6 +1316,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         *report_fixtures(oi, oi_stem, good_oi, good_oi.replace("status: reported", "status: sent"), "t1 has a report while sent", "| docs-sweep-w1 | . | idle | main-1 | inherit | worktree-docs-sweep-w1 | t1: Fix the typo in docs/a.md | reported |", "orchestration"),
         *report_fixtures(oi, oi_stem, good_held, good_held.replace("worker: docs-sweep-w1}", "worker: docs-sweep-w9}"), "held.0 names worker docs-sweep-w9, which is not in the file", "| 2026-11-25 12:22 | Land it | sonnet | docs-sweep-w1 | - |", "orchestration-held"),
         *report_fixtures(oi, oi_stem, oi_repo, oi_repo.replace("repo: apps/billing", "repo: ../x"), "workers.0.repo: String should match pattern", "| docs-sweep-w1 | apps/billing | idle |", "orchestration-repo"),
+        *report_fixtures(oi, oi_stem, oi_effort, oi_effort.replace("effort: high", "effort: huge"), "workers.0.effort: Input should be", "| docs-sweep-w1 | . | idle | main-1 | opus (high) |", "orchestration-effort"),
+        *report_fixtures(oi, oi_stem, oi_effort, oi_effort.replace("effort: max", "effort: huge"), "held.1.effort: Input should be", "| A | sonnet (low) | fresh | . |\n| 2026-11-25 12:21 | A | by task (max) |", "orchestration-held-effort"),
         *report_fixtures(oi, oi_stem, good_oi + oi_wait, good_oi + oi_wait.replace("after: docs-sweep-w1}", "after: docs-sweep-w9}"), "held.3 waits for worker docs-sweep-w9, which is not in the file", "| 2026-11-25 12:21 | First | by task | fresh | apps/billing |\n| 2026-11-25 12:22 | Chain | by task | follows | - |\n| 2026-11-25 12:23 | Second | by task | after previous | apps/web |\n| 2026-11-25 12:24 | Third | by task | after docs-sweep-w1 | apps/billing |", "orchestration-wait"),
         *(
             {"script": f"{oi}/artifact-render-hook.py", "stdin": write_at(tmp / f"oi-{name}" / f"{oi_stem}.yaml"), "out": out}
@@ -1896,6 +1907,9 @@ def hook_fixtures(tmp: Path) -> list[dict]:
                 # The runner passes the developer's environment through, and a headless run's
                 # CLAUDE_CODE_SESSION_ATTENDED=0 would make every case exit silently.
                 "CLAUDE_CODE_SESSION_ATTENDED": "",
+                # Blank, so a developer who sets them does not change the default cases.
+                "CEH_ORCHESTRATION_DEFAULT_MODEL": "",
+                "CEH_ORCHESTRATION_DEFAULT_EFFORT": "",
                 "CLAUDE_STUB_OUT": str(out_file),
                 **(env or {}),
             },
@@ -1957,6 +1971,16 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         *(
             orc_case(f"limit-bad-{n}", env={"CEH_ORCHESTRATION_MAX_WORKERS": v}, out=f"{v} is not a whole number of at least 1, so the limit is 5")
             for n, v in enumerate(("zero", "0", "-1"))
+        ),
+        # A worker's default model and effort: opus and medium, set by the two variables, and
+        # the built-in value with a note on a bad one. The model goes into a shell command.
+        orc_case("default-model", out="A worker runs on model opus and at effort medium", absent="is not a model name"),
+        orc_case("default-set", env={"CEH_ORCHESTRATION_DEFAULT_MODEL": " us.anthropic.claude-opus-5-5[1m] ", "CEH_ORCHESTRATION_DEFAULT_EFFORT": "xhigh"}, out="A worker runs on model us.anthropic.claude-opus-5-5[1m] and at effort xhigh", absent="is not"),
+        orc_case("default-blank", env={"CEH_ORCHESTRATION_DEFAULT_MODEL": " ", "CEH_ORCHESTRATION_DEFAULT_EFFORT": " "}, out="A worker runs on model opus and at effort medium", absent="is not"),
+        orc_case("default-bad-effort", env={"CEH_ORCHESTRATION_DEFAULT_EFFORT": "huge"}, out="CEH_ORCHESTRATION_DEFAULT_EFFORT=huge is not one of low, medium, high, xhigh, max, so the effort is medium.", absent="at effort huge"),
+        *(
+            orc_case(f"default-bad-model-{n}", env={"CEH_ORCHESTRATION_DEFAULT_MODEL": v}, out=f"CEH_ORCHESTRATION_DEFAULT_MODEL={v} is not a model name, so the model is opus.", absent=f"on model {v}")
+            for n, v in enumerate(("opus;x", "-p", "opus x"))
         ),
     ]  # fmt: skip
 

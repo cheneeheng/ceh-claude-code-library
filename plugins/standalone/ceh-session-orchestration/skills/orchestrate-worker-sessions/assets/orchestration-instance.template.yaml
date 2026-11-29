@@ -4,7 +4,8 @@ workers:
   - name: <hub>-w<n>
     session_id: "<worker id>"
     reports_to: <orchestrator session name>
-    model: <model | inherit>
+    model: <model>
+    effort: <low | medium | high | xhigh | max>
     repo: <path | .>
     worktree: <worktree path | none>
     branch: <branch | none>
@@ -40,6 +41,7 @@ held:
     commit: <true | false>
     held: "<YYYY-MM-DD HH:MM>"
     model: <model>
+    effort: <low | medium | high | xhigh | max>
     worker: <worker name>
     follows: true
     repo: <path | .>
