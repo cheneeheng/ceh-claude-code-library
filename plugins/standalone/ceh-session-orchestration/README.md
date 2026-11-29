@@ -52,12 +52,14 @@ Set a variable under `env` in a Claude Code settings file. The
 [environment variables page](../../../docs/ENVIRONMENT_VARIABLES.md) shows which file and how to
 undo it.
 
-| Variable                        | Default              | Effect                                                                                                                                                                                                                                                |
-| ------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CEH_ARTIFACT_CHECK`            | unset (check on)     | `off` turns the file check and the generated-file guard off                                                                                                                                                                                           |
-| `CEH_DISABLED_HOOKS`            | unset (all hooks on) | Comma-separated hook names to skip: `load-orchestrator`, `orchestrator-scope-guard`, `artifact-render-hook`, `generated-md-guard`. `load-orchestrator` keeps the session from becoming an orchestrator. A headless `claude -p` run skips it by itself |
-| `CEH_ORCHESTRATION_MAX_WORKERS` | `5`                  | The most workers one orchestrator runs at once. A value that is not a whole number of at least 1 gives 5, and the startup line says so                                                                                                                |
-| `CEH_ORCHESTRATION_WORKER`      | unset                | Set by the orchestrator on each worker it starts, to the name of its own folder. Any value makes the session a worker, which does not load the orchestrator standard. Not for you to set                                                              |
+| Variable                           | Default              | Effect                                                                                                                                                                                                                                                |
+| ---------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CEH_ORCHESTRATION_DEFAULT_MODEL`  | `opus`               | The model a worker runs on when neither you nor the [model rules](#which-model-and-effort-a-worker-runs-on) pick one: an alias or a full model name. Any other value gives `opus`, and the startup line says so                                       |
+| `CEH_ORCHESTRATION_DEFAULT_EFFORT` | `medium`             | The effort every worker runs at unless you name one: `low`, `medium`, `high`, `xhigh` or `max`. Any other value gives `medium`, and the startup line says so                                                                                          |
+| `CEH_ARTIFACT_CHECK`               | unset (check on)     | `off` turns the file check and the generated-file guard off                                                                                                                                                                                           |
+| `CEH_DISABLED_HOOKS`               | unset (all hooks on) | Comma-separated hook names to skip: `load-orchestrator`, `orchestrator-scope-guard`, `artifact-render-hook`, `generated-md-guard`. `load-orchestrator` keeps the session from becoming an orchestrator. A headless `claude -p` run skips it by itself |
+| `CEH_ORCHESTRATION_MAX_WORKERS`    | `5`                  | The most workers one orchestrator runs at once. A value that is not a whole number of at least 1 gives 5, and the startup line says so                                                                                                                |
+| `CEH_ORCHESTRATION_WORKER`         | unset                | Set by the orchestrator on each worker it starts, to the name of its own folder. Any value makes the session a worker, which does not load the orchestrator standard. Not for you to set                                                              |
 
 ## How it works
 
@@ -87,9 +89,24 @@ undo it.
    - **reject**: you say whether a follow-up goes to the worker or it closes.
    - **reply**, for a blocked report: your answer goes to the same worker as its next task.
 
-A worker runs on the orchestrator's own model unless you name one for the task. A task that needs
-no plan first runs on a smaller model: `haiku` for moves, renames and one-line edits, `sonnet` for
-the rest.
+### Which model and effort a worker runs on
+
+By default a worker runs on **Opus at effort medium**, whatever the orchestrator itself runs on.
+The orchestrator passes both as `--model` and `--effort` and writes both into the orchestration
+file.
+
+- **Model:** the one you name for the task. Otherwise a task that needs no plan first runs on a
+  smaller model, `haiku` for moves, renames and one-line edits and `sonnet` for the rest, and
+  every other task runs on the default model.
+- **Effort:** the one you name for the task, else the default effort, on every model.
+- **Changing the default:** set `CEH_ORCHESTRATION_DEFAULT_MODEL` or
+  `CEH_ORCHESTRATION_DEFAULT_EFFORT`, per [Settings](#settings).
+
+A worker keeps its model and effort for its whole session. The file shows the flags passed, which
+is not always the level run: a `CLAUDE_CODE_EFFORT_LEVEL` you set overrides `--effort`, and a
+level a model does not support falls back to a lower one. A resumed worker is expected to keep its
+effort, which has not been checked live. A worker started before 1.0.14 shows no effort, and
+gets the default when a new session is started for it.
 
 ### Several tasks at once
 

@@ -46,9 +46,18 @@ Each required unless marked optional, and no other key allowed:
     worker, double-quoted. Absent while `starting`.
   - `reports_to`: the orchestrator session name the worker sends its reports to, from its start
     prompt or its last handover message.
-  - `model`: the model the user named for this worker's task, else `haiku` for a task that only
-    moves or renames files or makes a one-line edit, else `sonnet` for any other task that needs
-    no plan first, else `inherit` for no `--model` flag.
+  - `model`: the `--model` the worker was started with: the model the user named for its task,
+    else `haiku` for a task that only moves or renames files or makes a one-line edit, else
+    `sonnet` for any other task that needs no plan first, else the default model, `opus` unless
+    `CEH_ORCHESTRATION_DEFAULT_MODEL` names another.
+  - `effort` (optional): the `--effort` the worker was started with, `low`, `medium`, `high`,
+    `xhigh` or `max`: the effort the user named, else the default effort, `medium` unless
+    `CEH_ORCHESTRATION_DEFAULT_EFFORT` names another. The orchestrator writes it on every new
+    worker. It is the flag passed, not always the level run: `CLAUDE_CODE_EFFORT_LEVEL`
+    overrides the flag, and a level the model does not support falls back to a lower one.
+    A worker with no `effort` was started before effort was recorded, with no `--effort`, and
+    its `model` may be `inherit`, which meant no `--model` either. The skill says what a new
+    session for it gets.
   - `worktree`: the worker's worktree as a path relative to the worker's repository, or `none`
     when that repository is the hub and the hub is not a git repository.
   - `branch`: the worktree's branch, or `none`.
@@ -76,6 +85,7 @@ Each required unless marked optional, and no other key allowed:
   - `held`: the time the task was held. It shares the list's name on purpose, as a task's time
     is named `sent`.
   - `model` (optional): the model the user named for the task.
+  - `effort` (optional): the effort the user named for the task.
   - `worker` (optional): the worker it is queued for, a land or the next task of its chain.
   - `follows` (optional): `true` only, for a task that goes to the same worker as the entry
     before it, in a chain held before its worker started.

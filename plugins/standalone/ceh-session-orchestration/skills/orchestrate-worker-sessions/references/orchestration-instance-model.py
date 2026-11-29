@@ -36,6 +36,9 @@ RepoPath = Annotated[
 ]
 
 
+Effort = Literal["low", "medium", "high", "xhigh", "max"]
+
+
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -72,6 +75,8 @@ class Worker(_Strict):
     session_id: Optional[Line] = None
     reports_to: Line
     model: Line
+    # The --effort passed. Absent on a worker started before effort was recorded.
+    effort: Optional[Effort] = None
     # The worker's repository, relative to the hub. Absent reads as ".".
     repo: Optional[RepoPath] = None
     worktree: Line
@@ -90,6 +95,7 @@ class Held(_Strict):
     commit: bool
     held: Time
     model: Optional[Line] = None
+    effort: Optional[Effort] = None
     # Queued for this worker: a land, or the next task of its chain.
     worker: Optional[WorkerName] = None
     # Goes to the same worker as the entry before it.
@@ -177,6 +183,11 @@ def _cell(text: str) -> str:
     return text.replace("|", "\\|")
 
 
+def _model(model: str, effort: Optional[str]) -> str:
+    """The Model cell. With no effort it is the model alone, so an older file's .md stays fresh."""
+    return f"{_cell(model)} ({effort})" if effort else _cell(model)
+
+
 def _waits(h: Held) -> str:
     """The held table's Worker cell: whom the entry goes to, or waits for."""
     if h.after is not None:
@@ -191,7 +202,7 @@ def render(doc: Instance, source: str) -> str:
     for w in doc.workers:
         task = w.tasks[-1] if w.tasks else None
         rows.append(
-            f"| {w.name} | {_cell(w.repo or '.')} | {w.status} | {_cell(w.reports_to)} | {_cell(w.model)} | {_cell(w.branch)} | "
+            f"| {w.name} | {_cell(w.repo or '.')} | {w.status} | {_cell(w.reports_to)} | {_model(w.model, w.effort)} | {_cell(w.branch)} | "
             + (
                 f"{task.id}: {_cell(task.goal)} | {task.status} |"
                 if task
@@ -230,7 +241,7 @@ def render(doc: Instance, source: str) -> str:
             "| Held | Goal | Model | Worker | Repo |",
             "| --- | --- | --- | --- | --- |",
             *(
-                f"| {h.held} | {_cell(h.goal)} | {_cell(h.model or 'by task')} | {_waits(h)} | "
+                f"| {h.held} | {_cell(h.goal)} | {_model(h.model or 'by task', h.effort)} | {_waits(h)} | "
                 f"{'-' if h.worker or h.follows else _cell(h.repo or '.')} |"
                 for h in doc.held
             ),

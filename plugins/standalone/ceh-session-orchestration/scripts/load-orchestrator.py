@@ -14,6 +14,7 @@ says so. Reads `cwd` and `session_id` from stdin, and the running sessions from
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,12 @@ if os.environ.get("CLAUDE_CODE_SESSION_ATTENDED") == "0":
 
 SKILL = "ceh-session-orchestration:orchestrate-worker-sessions"
 DEFAULT_MAX_WORKERS = 5
+DEFAULT_MODEL = "opus"
+DEFAULT_EFFORT = "medium"
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+# The model goes into a shell command, and a project's settings file can set the variable: an
+# alias or a full name only, never a space, a quote, a metacharacter or a leading dash.
+MODEL_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@\[\]-]*")
 
 
 def emit(message: str, context: str) -> None:
@@ -185,6 +192,23 @@ if max_workers < 1:
     )
     max_workers = DEFAULT_MAX_WORKERS
 
+model = os.environ.get("CEH_ORCHESTRATION_DEFAULT_MODEL", "").strip() or DEFAULT_MODEL
+if not MODEL_NAME.fullmatch(model):
+    notes.append(
+        f"CEH_ORCHESTRATION_DEFAULT_MODEL={model} is not a model name, so the model is "
+        f"{DEFAULT_MODEL}."
+    )
+    model = DEFAULT_MODEL
+effort = (
+    os.environ.get("CEH_ORCHESTRATION_DEFAULT_EFFORT", "").strip() or DEFAULT_EFFORT
+)
+if effort not in EFFORTS:
+    notes.append(
+        f"CEH_ORCHESTRATION_DEFAULT_EFFORT={effort} is not one of {', '.join(EFFORTS)}, so "
+        f"the effort is {DEFAULT_EFFORT}."
+    )
+    effort = DEFAULT_EFFORT
+
 emit(
     " ".join(
         [
@@ -196,5 +220,7 @@ emit(
     f'Before answering the user, invoke the Skill tool with skill="{SKILL}": this session is '
     "an orchestrator of worker sessions. If your start prompt says you are a worker session, "
     "ignore this and follow your start prompt. This orchestrator runs at most "
-    f"{max_workers} workers at once (CEH_ORCHESTRATION_MAX_WORKERS).",
+    f"{max_workers} workers at once (CEH_ORCHESTRATION_MAX_WORKERS). A worker runs on model "
+    f"{model} and at effort {effort} unless the model rule or the user says otherwise "
+    "(CEH_ORCHESTRATION_DEFAULT_MODEL, CEH_ORCHESTRATION_DEFAULT_EFFORT).",
 )
