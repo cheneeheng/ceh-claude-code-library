@@ -9,6 +9,25 @@ before this repo live in
 
 ---
 
+## 2026-11-29
+
+After a worker landed its branch, origin's default branch moved but the checkout the user works in
+stayed behind, because the orchestrator only told the user to pull. The orchestrator now
+fast-forwards the default branch there itself, and asks for a pull only when it cannot.
+
+### Plugin versions
+
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-session-orchestration` | 1.0.13  |
+
+### Changed
+
+- `ceh-session-orchestration` 1.0.13: after a landing passes its merge check,
+  `orchestrate-worker-sessions` step 7 runs `git pull --ff-only` on the default branch when the
+  repository's checkout is on it. A checkout on another branch, or a failed fast-forward, is left
+  as it is, and the user is told why and to pull.
+
 ## 2026-11-28
 
 Plan reviews in worker sessions ran two to four full rounds per loop, and one session ran six. Ten
