@@ -413,13 +413,19 @@ worker, status and summary. A task of the request counts as open until its repor
     `git -C "<worker folder>" rev-parse HEAD` and `<default>` is
     `git -C "<repo>" symbolic-ref --short refs/remotes/origin/HEAD` without its `origin/`.
 
-  On a pass, set the task `accepted`, run `claude stop <id>`, then **The worker's workspace
-  branch** below, then `claude rm` on each of its sessions as the `claude rm` item below says, delete the
-  worker and its `held` entries from the file once every `claude rm` succeeds, and tell the user the
-  branch landed, the worker is removed, and to pull the default branch in `<hub>/<repo>`. In the
-  same write, each waiting entry whose `after` names the worker loses its `after` and gains the
-  report's PR or merge commit in its `scope`, since its worker cannot read this repository: it is
-  fresh now and starts as slots allow. On
+  On a pass, first bring the checkout of `<repo>` up to date, before any waiting entry starts:
+  when `git -C "<repo>" branch --show-current` prints `<default>`, run
+  `git -C "<repo>" pull --ff-only origin <default>`. The user's standing word allows this
+  fast-forward with no question each time. On another branch, or when the pull fails, leave the
+  checkout as it is: never switch, stash, merge or rebase there. Then set the task `accepted`, run
+  `claude stop <id>`, then **The worker's workspace branch** below, then `claude rm` on each of its
+  sessions as the `claude rm` item below says, delete the worker and its `held` entries from the
+  file once every `claude rm` succeeds, and tell the user the branch landed and the worker is
+  removed. Only when the checkout was not fast-forwarded, also tell them why, with the branch it
+  is on or the pull's error, and to pull the default branch in `<hub>/<repo>`. In the same write
+  as that delete, each waiting entry whose `after` names the worker loses its `after` and gains
+  the report's PR or merge commit in its `scope`, since its worker cannot read this repository:
+  it is fresh now and starts as slots allow. On
   a fail, such as a PR opened but not yet merged, relay the report with the check's output and the
   answers, plus **remove it**, the user's word for `claude stop`, the workspace branch item and
   `claude rm` as on a pass. A `failed` or `blocked` landing report is relayed with the usual
@@ -503,7 +509,8 @@ worker, status and summary. A task of the request counts as open until its repor
   answers questions and reads the files a brief needs. Work that edits files, or reads across
   many files, goes to a worker. The exceptions are the `.gitignore` line of step 3, a session
   handoff under `.agents_workspace/handoff/`, entries in `.agents_workspace/DECISION_LOG.md`,
-  rows in `.agents_workspace/BACKLOG.md`, and the merge of a worker's workspace branch, step 7.
+  rows in `.agents_workspace/BACKLOG.md`, the merge of a worker's workspace branch, step 7, and the
+  fast-forward of the default branch after a landing, step 7.
   A user's request for subagents, such as reviews on another model, goes into the worker's
   brief, since a worker may start them. The plugin's scope guard denies the orchestrator's own
   edits in the repository and its subagent calls. It also counts the orchestrator's Read, Grep,
