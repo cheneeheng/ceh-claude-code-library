@@ -41,11 +41,11 @@ to install has several lines, the preferred method first. `kind` is what the ent
 
 Recommended scope, added to the install command as a flag:
 
-| Method       | Scope                                                                                                                                                                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugin`     | `--scope local`, on the last command of a chain, unless the user names another scope                                                                                                                                                                                                  |
-| `mcp-add`    | `--scope user` or `local` when the command carries a token, never `project`, because the token would land in the committed `.mcp.json`                                                                                                                                                |
-| `skill-copy` | no flag for the project, which writes `.agents/skills/<name>` linked from `.claude/skills/<name>`, or `-g` for the user, the same under `~/`. Tell the user to commit `skills-lock.json` but not the project's two folders, because `npx skills install` restores them from that lock |
+| Method       | Scope                                                                                                                                                                                                                                                                                                                      |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugin`     | `--scope local`, on the last command of a chain, unless the user names another scope                                                                                                                                                                                                                                       |
+| `mcp-add`    | `--scope user` or `local` when the command carries a token, never `project`, because the token would land in the committed `.mcp.json`                                                                                                                                                                                     |
+| `skill-copy` | no flag for the project, which writes `.agents/skills/<name>` linked from `.claude/skills/<name>`, or `-g` for the user, the same under `~/`. Tell the user to commit neither the project's two folders nor `skills-lock.json`, because a skill installed from this note is for the session that asked, not kept long term |
 
 ## Output
 
