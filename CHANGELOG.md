@@ -34,11 +34,15 @@ writes, even though the CLI means it for version control, because, in the user's
 the agent installs from the find guide should only be used for that session and shouldnt be kept
 long term."
 
+Plugin and `mcp-add` installs from the guide are session-only too, so their scope rows now tell
+the user to remove them after the session, which the user asked for after the `skill-copy` row
+landed.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-every-session`         | 2.11.5  |
+| `ceh-every-session`         | 2.11.6  |
 | `ceh-session-learning`      | 2.0.12  |
 | `ceh-session-orchestration` | 1.0.15  |
 
@@ -55,6 +59,10 @@ long term."
   `.claude/skills/<name>`, `-g` for the user), read from the vercel-labs/skills `src/agents.ts` and
   `src/installer.ts`, and tells the user to commit neither them nor `skills-lock.json`, since the
   install is for one session.
+- `ceh-every-session` 2.11.6: `find-available-guide`'s `plugin` and `mcp-add` scope rows treat the
+  install as session-only too and give the command to remove it afterwards,
+  `claude plugin uninstall <name> --scope <scope>` and `claude mcp remove <name>`, read from both
+  commands' `--help`.
 - Archive `ceh-workflow-builder` (last version 1.4.16) and `ceh-workflow-runner` (last version
   1.1.15): both move to `archive/` whole and leave the marketplace, the catalog, the README,
   getting-started, vision and strategy tables, `tools/setup/setup.py`, and every index under
