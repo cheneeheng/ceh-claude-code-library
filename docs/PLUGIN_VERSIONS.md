@@ -28,11 +28,9 @@ a removed plugin loses its row.
 | `ceh-python-library`           | 1.0.6   | `2026-11-24` |
 | `ceh-python-service`           | 1.1.15  | `2026-11-24` |
 | `ceh-security-audit`           | 1.1.20  | `2026-11-24` |
-| `ceh-session-learning`         | 2.0.11  | `2026-11-24` |
-| `ceh-session-orchestration`    | 1.0.14  | `2026-11-29` |
+| `ceh-session-learning`         | 2.0.12  | `2026-11-30` |
+| `ceh-session-orchestration`    | 1.0.15  | `2026-11-30` |
 | `ceh-testing`                  | 1.6.33  | `2026-11-24` |
 | `ceh-ui-design`                | 1.0.14  | `2026-11-24` |
 | `ceh-usability-audit`          | 1.2.21  | `2026-11-24` |
 | `ceh-web-frontend`             | 1.3.8   | `2026-11-24` |
-| `ceh-workflow-builder`         | 1.4.16  | `2026-11-24` |
-| `ceh-workflow-runner`          | 1.1.15  | `2026-11-24` |

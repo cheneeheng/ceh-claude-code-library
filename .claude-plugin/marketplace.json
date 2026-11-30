@@ -105,21 +105,15 @@
       "description": "CEH product direction: decide what to build and whether it is worth it. Write a repo's VISION.yaml and STRATEGY.yaml, so agents and people can settle later decisions from them, drafted from what the repo shows and confirmed with its owner. Break the product into features in PRD.yaml, each with its requirements and acceptance criteria. And turn a product idea or an existing app plan into a validated business plan via a rigorous product-market-fit interview loop: draft, interrogate the weakest assumption, revise, repeat until a PMF readiness gate passes. Then harden it: a report-only board review, and specialist passes on strategy, unit economics, go-to-market, premortem, the 90-day operating plan, and investor materials."
     },
     {
-      "name": "ceh-workflow-builder",
-      "source": "./plugins/standalone/ceh-workflow-builder",
-      "version": "1.4.16",
-      "description": "CEH workflow builder: turn product work that repeats in the same shape (a weekly SEO pass, a pre-release check) into a runnable artifact — one skill when it is simple, or a flow.yaml config with gates and approvals plus a thin trigger skill — emitted into the target repo's .claude/skills/. Running a flow needs ceh-workflow-runner."
-    },
-    {
       "name": "ceh-session-learning",
       "source": "./plugins/standalone/ceh-session-learning",
-      "version": "2.0.11",
+      "version": "2.0.12",
       "description": "CEH session learning: turn one Claude Code session's transcript into something durable. When the session went wrong, parallel analysts find why, every finding citing a transcript line and each root cause routed to a fix, with a scrubbed copy for sharing. When it went right, the steps that worked become a reusable SKILL.md, with the user's corrections as rules and per-run values as arguments."
     },
     {
       "name": "ceh-session-orchestration",
       "source": "./plugins/standalone/ceh-session-orchestration",
-      "version": "1.0.14",
+      "version": "1.0.15",
       "description": "CEH session orchestration: talk to one long-running main session per repository that starts a full worker session per task, briefs it by cross-session message, takes its report back, and keeps a checked file of its workers per machine, so the state survives compaction and a new session."
     },
     {
@@ -127,12 +121,6 @@
       "source": "./plugins/standalone/ceh-security-audit",
       "version": "1.1.20",
       "description": "CEH security audit: audit a whole codebase, not one diff, by mapping the attack surface and tracing each entry point to its sinks, and report every exploitable finding with the attack it enables, its severity, and a fix."
-    },
-    {
-      "name": "ceh-workflow-runner",
-      "source": "./plugins/standalone/ceh-workflow-runner",
-      "version": "1.1.15",
-      "description": "CEH workflow runner: run a built flow.yaml for repeated product work, interactively or headless — stages on Claude Code's native tools, plus only what native lacks: approvals between stages, re-run checks, resume state and a FLOW STATUS line. Install it wherever a flow runs; building one needs ceh-workflow-builder instead."
     },
     {
       "name": "ceh-competitor-analysis",

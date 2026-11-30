@@ -29,6 +29,8 @@ ALLOWED: dict[str, set[str]] = {
     "ceh-ops": {"docs/CROSS_REFERENCES.md"},
     "ceh-scaffolding": {"docs/CROSS_REFERENCES.md"},
     "ceh-plan-build-review": {"docs/IDEAS.md"},
+    "ceh-workflow-builder": {"docs/IDEAS.md"},
+    "ceh-workflow-runner": {"docs/IDEAS.md"},
 }
 # archive/ and CHANGELOG.md are records of what was true when written.
 ROOTS = ("plugins", "docs", "tools", ".claude", ".github")

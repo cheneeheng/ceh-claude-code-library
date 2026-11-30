@@ -9,8 +9,7 @@ source: ".agents_workspace/product/plan/consolidate-product-artifacts.yaml"
 Every product artifact a skill saves or reads lives in `.agents_workspace/product/`: plans, vision,
 strategy, architecture, evidence, fix records, retros, reviews, audits, and the business material
 in `business/`. Reviews, audits and evals go one folder per kind, in `product/review/<kind>/`,
-`product/audit/<kind>/` and `product/eval/<kind>/`. Workflow specs and runs go under
-`.agents_workspace/workflow/`, experiments such as orchestration-lab runs under
+`product/audit/<kind>/` and `product/eval/<kind>/`. Experiments such as orchestration-lab runs under
 `.agents_workspace/experiment/`, orchestration instances under
 `.agents_workspace/orchestration/` (agreed by the user on 2026-11-25), and the session tools' files (decision log, handoffs, research
 notes, questionnaires, `CODEBASE_EXPLAINED.md`, competitor analyses) at the top of

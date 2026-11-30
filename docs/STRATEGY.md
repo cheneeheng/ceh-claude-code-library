@@ -38,11 +38,9 @@ at once. This repo keeps its granularity and adds the second kind of idea withou
 
 The vision's Core plugins (`ceh-every-session`, `ceh-coding-conduct`, `ceh-git-workflow`,
 `ceh-testing`) apply at every stage, and `ceh-testing` also sits on the route in Prove. The
-On demand plugins (`ceh-workflow-builder`, `ceh-workflow-runner`, `ceh-session-learning`,
-`ceh-session-orchestration`) sit
-outside the route, installed for an activity that can come at any stage: turning repeated work
-into a workflow and running it, splitting a session's work across worker sessions, or learning
-from a session. How a stage, a plugin
+On demand plugins (`ceh-session-learning`, `ceh-session-orchestration`) sit
+outside the route, installed for an activity that can come at any stage: splitting a session's
+work across worker sessions, or learning from a session. How a stage, a plugin
 and a skill nest is in the vision's How the library is cut.
 
 **Build planning belongs to Build, not Shape.** Shape decides what and whether, once per product.
@@ -110,9 +108,6 @@ repo whose `CLAUDE.md` names another location keeps it.
   reports, blog
   drafts outside a blog repo, scratch work such as design variants and learning notes, and the
   business material in `business/`.
-- **`.agents_workspace/workflow/`** holds `ceh-workflow-builder` specs and drafts and the run state
-  of the workflows it generates, the default of `$CEH_WORKFLOW_BUILD_DIR` and
-  `$CEH_WORKFLOW_RUN_DIR`.
 - **`.agents_workspace/experiment/`** holds experiments, such as the orchestration-lab runs.
 - **`.agents_workspace/` itself** holds the session tools: the decision log, session handoffs,
   research notes, questionnaires, the codebase explanation, and competitor analyses.

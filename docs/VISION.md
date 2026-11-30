@@ -77,14 +77,14 @@ plugins hold the disciplines that apply at every stage and load in most sessions
 `ceh-testing` also sits in Prove. The On demand plugins are installed for an activity that can come
 at any stage.
 
-| Stage     | What happens                                                                                                          | Plugins today                                                                                                                                                   |
-| --------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shape     | Decide what to build and whether it is worth it                                                                       | `ceh-product-direction`, `ceh-competitor-analysis`                                                                                                              |
-| Build     | Decide how to build it, then write the code, the UI, and the docs                                                     | `ceh-build-plan`, `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`, `ceh-ui-design`, `ceh-ag-ui`, `ceh-documentation`, `ceh-codebase-explanation` |
-| Prove     | Show it works and that a person can use it                                                                            | `ceh-testing`, `ceh-usability-audit`, `ceh-check-build-against-plan`, `ceh-security-audit`                                                                      |
-| Tell      | Get it in front of the people who should find it                                                                      | `ceh-blog-and-seo`                                                                                                                                              |
-| Core      | How the agent behaves, commits, tests, and spends context                                                             | `ceh-every-session`, `ceh-coding-conduct`, `ceh-git-workflow`, `ceh-testing`                                                                                    |
-| On demand | Turn repeated work into a workflow and run it, split a session's work across worker sessions, or learn from a session | `ceh-workflow-builder`, `ceh-workflow-runner`, `ceh-session-learning`, `ceh-session-orchestration`                                                              |
+| Stage     | What happens                                                           | Plugins today                                                                                                                                                   |
+| --------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shape     | Decide what to build and whether it is worth it                        | `ceh-product-direction`, `ceh-competitor-analysis`                                                                                                              |
+| Build     | Decide how to build it, then write the code, the UI, and the docs      | `ceh-build-plan`, `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`, `ceh-ui-design`, `ceh-ag-ui`, `ceh-documentation`, `ceh-codebase-explanation` |
+| Prove     | Show it works and that a person can use it                             | `ceh-testing`, `ceh-usability-audit`, `ceh-check-build-against-plan`, `ceh-security-audit`                                                                      |
+| Tell      | Get it in front of the people who should find it                       | `ceh-blog-and-seo`                                                                                                                                              |
+| Core      | How the agent behaves, commits, tests, and spends context              | `ceh-every-session`, `ceh-coding-conduct`, `ceh-git-workflow`, `ceh-testing`                                                                                    |
+| On demand | Split a session's work across worker sessions, or learn from a session | `ceh-session-learning`, `ceh-session-orchestration`                                                                                                             |
 
 The stages are a route, not only a filing system: each one writes handoff files the next
 one reads, so installed plugins chain without a router. How they chain, and how the next piece of
@@ -288,8 +288,6 @@ As of 2026-11-18:
 - **Goal 2 and principle 4, Moments, not topics.** A full install overflows the default skill
   listing budget. `tools/setup/setup.py` raises it to 2%, but the user's other plugins share the
   budget, so some skills can still lose the description they trigger on. `/doctor` shows it.
-- **Scope.** `ceh-workflow-builder` and `ceh-workflow-runner` are decided to move out of this repo
-  and still sit in the On demand row.
 
 ## Changing this file
 

@@ -17,7 +17,7 @@ section. The template is a bare skeleton: short placeholders (`<title>`) and cho
 with comments, explanation, and examples in the schema. The skill body cites both instead of
 spelling the format inline. A reference file cites a sibling folder's file relative to itself
 (`../assets/<file>`). Bump `v<N>` when a required field or heading is renamed or removed. Out of
-scope: what the user ships, `flow.yaml`, and a file a script generates from a templated one.
+scope: what the user ships, and a file a script generates from a templated one.
 
 A format may instead be YAML validated end to end: `<schema>.template.yaml`, whose first key is
 `schema: <schema>/v<N>`, with `<schema>-model.py` beside the schema file holding its pydantic model

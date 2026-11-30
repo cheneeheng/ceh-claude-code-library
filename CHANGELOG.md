@@ -9,6 +9,42 @@ before this repo live in
 
 ---
 
+## 2026-11-30
+
+`ceh-workflow-builder` and `ceh-workflow-runner` move to `archive/`, which carries out the
+decision of 2026-11-11 to take both out of the published library. Both are gone from the
+marketplace, so **uninstall them**: `claude plugin uninstall ceh-workflow-builder` and
+`claude plugin uninstall ceh-workflow-runner`. An installed copy keeps working but gets no more
+updates. Every table and index that lists the live plugins drops them, along with the workflow
+formats, `CEH_WORKFLOW_BUILD_DIR` and `CEH_WORKFLOW_RUN_DIR`, and their validator fixtures. The
+On demand row of `docs/VISION.md` loses them, and its "Where the repo does not match yet" entry
+for them is removed, since the mismatch it recorded is resolved: no principle, goal or scope test
+changes. The user retired them because they were "not being used at all, will revisit if the need
+is there in the future."
+
+### Plugin versions
+
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-session-learning`      | 2.0.12  |
+| `ceh-session-orchestration` | 1.0.15  |
+
+### Changed
+
+- Archive `ceh-workflow-builder` (last version 1.4.16) and `ceh-workflow-runner` (last version
+  1.1.15): both move to `archive/` whole and leave the marketplace, the catalog, the README,
+  getting-started, vision and strategy tables, `tools/setup/setup.py`, and every index under
+  `docs/`. Uninstall them.
+- `ceh-session-learning` 2.0.12: `turn-session-into-skill` step 5 stops without writing the file
+  when the steps need approvals, resumption or fan-out, with no handover to the builder, and its
+  Stop condition and the README drop the pointer.
+- `ceh-session-orchestration` 1.0.15: the README's "Not this plugin" drops the runner.
+- `decision-artifact-locations.md` drops the `.agents_workspace/workflow/` folder, and
+  `decision-output-templates.md` drops `flow.yaml` from its out-of-scope list.
+- `retired_names.py` allows both names in `docs/IDEAS.md`, whose rows record where each idea was
+  aimed.
+- Lower `MAX_TOTAL_DESCRIPTION_LEN` in `checks/budget.py` from 28208 to 27348, the new total.
+
 ## 2026-11-29
 
 After a worker landed its branch, origin's default branch moved but the checkout the user works in
