@@ -22,12 +22,23 @@ for them is removed, since the mismatch it recorded is resolved: no principle, g
 changes. The user retired them because they were "not being used at all, will revisit if the need
 is there in the future."
 
+The guide registry lists the UI SDK skill, so a session that first names UI SDK learns it can
+install it. Its install command carries `--agent claude-code`, which the user asked for because
+they use Claude Code. The UI SDK page's own command has no agent flag.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
+| `ceh-every-session`         | 2.11.4  |
 | `ceh-session-learning`      | 2.0.12  |
 | `ceh-session-orchestration` | 1.0.15  |
+
+### Added
+
+- `ceh-every-session` 2.11.4: a `ui-sdk` row in `find-available-guide`'s `registry.txt`, installed
+  with `npx skills@latest add vercel-labs/ui --skill ui-sdk --agent claude-code`, read from
+  https://ui-sdk.dev/docs/agents/skills and the skills CLI's `--agent` option.
 
 ### Changed
 
