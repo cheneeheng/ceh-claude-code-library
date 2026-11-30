@@ -26,11 +26,19 @@ The guide registry lists the UI SDK skill, so a session that first names UI SDK 
 install it. Its install command carries `--agent claude-code`, which the user asked for because
 they use Claude Code. The UI SDK page's own command has no agent flag.
 
+The registry's `skill-copy` scope pointed at `.claude/skills/`, a folder most projects commit, and
+said nothing about committing. The skills CLI really writes `.agents/skills/<name>` and links it
+from `.claude/skills/<name>`, so the scope row now names both and says not to commit them, which
+the user asked for after the UI SDK row landed. The same goes for the `skills-lock.json` the CLI
+writes, even though the CLI means it for version control, because, in the user's words, "whatever
+the agent installs from the find guide should only be used for that session and shouldnt be kept
+long term."
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-every-session`         | 2.11.4  |
+| `ceh-every-session`         | 2.11.5  |
 | `ceh-session-learning`      | 2.0.12  |
 | `ceh-session-orchestration` | 1.0.15  |
 
@@ -42,6 +50,11 @@ they use Claude Code. The UI SDK page's own command has no agent flag.
 
 ### Changed
 
+- `ceh-every-session` 2.11.5: `find-available-guide`'s `skill-copy` scope row names the folders
+  `npx skills --agent claude-code` writes (`.agents/skills/<name>` linked from
+  `.claude/skills/<name>`, `-g` for the user), read from the vercel-labs/skills `src/agents.ts` and
+  `src/installer.ts`, and tells the user to commit neither them nor `skills-lock.json`, since the
+  install is for one session.
 - Archive `ceh-workflow-builder` (last version 1.4.16) and `ceh-workflow-runner` (last version
   1.1.15): both move to `archive/` whole and leave the marketplace, the catalog, the README,
   getting-started, vision and strategy tables, `tools/setup/setup.py`, and every index under
