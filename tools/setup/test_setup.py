@@ -85,15 +85,15 @@ class ResolveTests(unittest.TestCase):
         )
 
     def test_min_claude_above_the_installed_version(self):
-        _, lines = setup.resolve(["ceh-workflow-runner"], set(), (2, 1, 200))
+        _, lines = setup.resolve(["ceh-session-orchestration"], set(), (2, 1, 200))
         self.assertTrue(
             any(
-                "run-agentic-workflow need Claude Code 2.1.269 or later, you have 2.1.200"
+                "orchestrate-worker-sessions need Claude Code 2.1.236 or later, you have 2.1.200"
                 in line
                 for line in lines
             )
         )
-        _, lines = setup.resolve(["ceh-workflow-runner"], set(), (2, 1, 300))
+        _, lines = setup.resolve(["ceh-session-orchestration"], set(), (2, 1, 300))
         self.assertFalse(any("Claude Code" in line for line in lines))
 
     def test_chrome_note_whatever_is_installed(self):

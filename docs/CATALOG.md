@@ -177,19 +177,6 @@ its prerequisites, hooks, and environment variables.
 | [Write Product Requirements](../plugins/standalone/ceh-product-direction/skills/write-product-requirements/SKILL.md) | `/ceh-product-direction:write-product-requirements` | A product must be broken into features before any is planned: drafts `PRD.yaml` from the vision, the strategy and the repo, each feature with its requirements, acceptance criteria and status, then confirms it with its owner |
 | [Write Vision and Strategy](../plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/SKILL.md)   | `/ceh-product-direction:write-vision-and-strategy`  | A repo's direction must be written down so later decisions can be settled: drafts `VISION.yaml` and `STRATEGY.yaml` from the repo, confirms them with its owner, tests them on real decisions                                   |
 
-### [Workflow Builder (`ceh-workflow-builder`)](../plugins/standalone/ceh-workflow-builder/)
-
-| Skill                                                                                                         | Invoke                                          | When                                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Build Agentic Workflow](../plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/SKILL.md)   | `/ceh-workflow-builder:build-agentic-workflow`  | Product work that repeats in the same shape becomes a skill or gated workflow: the one-skill-vs-workflow gate, native-first stages, handoff schemas, a headless draft |
-| [Interview Workflow Task](../plugins/standalone/ceh-workflow-builder/skills/interview-workflow-task/SKILL.md) | `/ceh-workflow-builder:interview-workflow-task` | The repeated task is not yet described: the repetition test, then nine questions answered into a workflow spec file, nothing built                                    |
-
-### [Workflow Runner (`ceh-workflow-runner`)](../plugins/standalone/ceh-workflow-runner/)
-
-| Skill                                                                                                  | Invoke                                      | When                                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Run Agentic Workflow](../plugins/standalone/ceh-workflow-runner/skills/run-agentic-workflow/SKILL.md) | `/ceh-workflow-runner:run-agentic-workflow` | Running a built workflow from its `flow.yaml`, interactive or headless: native stages, approvals, gates, run state, resume, a final status line |
-
 ### [Session Learning (`ceh-session-learning`)](../plugins/standalone/ceh-session-learning/)
 
 | Skill                                                                                                         | Invoke                                          | When                                                                                                                                                                      |

@@ -42,9 +42,8 @@ less accurately and asks questions the transcript already answers.
    session's skill list for one that already covers the task. Extend that one instead of adding a
    twin.
 5. **Check it is one skill.** If the steps need a pause for approval mid-run, must resume after an
-   interruption, or fan out over many items, a single skill is the wrong shape. Say so, and if
-   `ceh-workflow-builder` is installed, hand the recovered steps to
-   `ceh-workflow-builder:build-agentic-workflow` as its intake instead of writing the file.
+   interruption, or fan out over many items, a single skill is the wrong shape. Say so, and stop
+   without writing the file.
 6. **Write the file** to `.claude/skills/<name>/SKILL.md` in the target repo, or to
    `~/.claude/skills/<name>/` when the user says the skill is personal. Use the shape under Output.
 7. **Prove it traces.** Walk the written steps against step 1's list: each command appears in the
@@ -100,7 +99,6 @@ skill" unless the user asked for one.
 
 ## Stop conditions
 
-- Nothing in this session completed a task → say there is no run to capture, and point to
-  `ceh-workflow-builder:build-agentic-workflow` for building from a description.
+- Nothing in this session completed a task → say there is no run to capture.
 - The session's steps failed and the task never reached done → stop: a skill built from a failed
   run repeats the failure.

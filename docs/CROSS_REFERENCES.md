@@ -361,15 +361,6 @@ the initial backend directory tree. Add it here as a copy if `ceh-scaffolding` i
 | `plugins/standalone/ceh-every-session/scripts/artifact.py`                                                                        | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-every-session/scripts/artifact-render-hook.py`                                                            | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-every-session/scripts/generated-md-guard.py`                                                              | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-workflow-builder/skills/interview-workflow-task/scripts/artifact.py`                                      | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/scripts/artifact.py`                                       | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-workflow-builder/scripts/artifact.py`                                                                     | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-workflow-builder/scripts/artifact-render-hook.py`                                                         | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-workflow-builder/scripts/generated-md-guard.py`                                                           | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-workflow-runner/skills/run-agentic-workflow/scripts/artifact.py`                                          | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-workflow-runner/scripts/artifact.py`                                                                      | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-workflow-runner/scripts/artifact-render-hook.py`                                                          | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-workflow-runner/scripts/generated-md-guard.py`                                                            | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/scripts/artifact.py`                                        | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/scripts/artifact.py`                                       | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-competitor-analysis/scripts/artifact.py`                                                                  | whole file                                                  | none                                                                             |
@@ -704,22 +695,6 @@ differs from the canonical file.
 saves and loads the handoff, and `whats-next` reads the newest one, checking a `v2` file with its
 own copy of the model first. `validate.py` fails when a copy differs from the canonical file.
 
-## Workflow spec format
-
-**Canonical:** whole files, `plugins/standalone/ceh-workflow-builder/skills/interview-workflow-task/references/workflow-spec-schema.md`, `plugins/standalone/ceh-workflow-builder/skills/interview-workflow-task/references/workflow-spec-model.py`, `plugins/standalone/ceh-workflow-builder/skills/interview-workflow-task/assets/workflow-spec.template.md`, `plugins/standalone/ceh-workflow-builder/skills/interview-workflow-task/assets/workflow-spec.template.yaml`
-
-| Copy                                                                                                       | Section    | Diverges |
-| ---------------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/references/workflow-spec-schema.md` | whole file | none     |
-| `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/references/workflow-spec-model.py`  | whole file | none     |
-| `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/assets/workflow-spec.template.md`   | whole file | none     |
-| `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/assets/workflow-spec.template.yaml` | whole file | none     |
-
-**Shared:** the `workflow-spec/v1` layout and the `workflow-spec/v2` YAML with its model.
-`interview-workflow-task` writes the spec, and `build-agentic-workflow` checks it with its own copy
-of the model, reads it by key, and writes conversation answers and the row 8 or 9 assumption into
-it. `validate.py` fails when a copy differs from the canonical file.
-
 ## Competitor report format
 
 **Canonical:** whole files, `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/references/competitor-report-schema.md`, `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/references/competitor-report-model.py`, `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/assets/competitor-report.template.md`, `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/assets/competitor-report.template.yaml`
@@ -830,60 +805,6 @@ visual choice is a semantic enum mapped to a theme class, agent output is render
 `safeParse`, and components use theme tokens and classes only. `add-live-state-panel` and
 `add-human-approval` also inline code that edits the template's `useAgent.ts` and the mock's
 `respond`, so a change to the shape of the template's hook or mock goes to both skills' snippets.
-
-## flow.yaml schema
-
-**Canonical:** whole files, `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/references/flow-config-schema.md`, `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/references/run-state-schema.md`, `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/references/approval-schema.md`, `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/assets/run-state.template.md`, `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/assets/approval.template.md`, `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/references/run-state-model.py`, `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/assets/run-state.template.yaml`
-
-| Copy                                                                                                  | Section    | Diverges |
-| ----------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| `plugins/standalone/ceh-workflow-runner/skills/run-agentic-workflow/references/flow-config-schema.md` | whole file | none     |
-| `plugins/standalone/ceh-workflow-runner/skills/run-agentic-workflow/references/run-state-schema.md`   | whole file | none     |
-| `plugins/standalone/ceh-workflow-runner/skills/run-agentic-workflow/references/approval-schema.md`    | whole file | none     |
-| `plugins/standalone/ceh-workflow-runner/skills/run-agentic-workflow/assets/run-state.template.md`     | whole file | none     |
-| `plugins/standalone/ceh-workflow-runner/skills/run-agentic-workflow/assets/approval.template.md`      | whole file | none     |
-| `plugins/standalone/ceh-workflow-runner/skills/run-agentic-workflow/references/run-state-model.py`    | whole file | none     |
-| `plugins/standalone/ceh-workflow-runner/skills/run-agentic-workflow/assets/run-state.template.yaml`   | whole file | none     |
-
-**Shared:** the entire `flow.yaml` contract: keys, stage kinds, validation rules, the run state
-(`run-state-schema.md`): its `v1` layout and template, and `run-state/v2` with its model and YAML
-template, the approval file (`approval-schema.md`) and its
-template, and the `FLOW STATUS:` line. The canonical schemas sit beside `flow-config-schema.md` in
-`build-agentic-workflow/references/`, and the canonical templates in its `assets/`.
-The `copies` check fails when a template or schema differs from its copy. The builder writes and checks a config against it, the runner
-checks it again before running, so a rule present in only one copy lets the builder emit a config
-the runner rejects, or the reverse. Keep the two files byte-identical.
-
-## Workflow spec: the nine questions
-
-**Canonical:** `plugins/standalone/ceh-workflow-builder/skills/interview-workflow-task/SKILL.md` — § The nine questions, § How to ask, § The spec file
-
-| Copy                                                                                                        | Section                                 | Diverges                                                                                                                                                           |
-| ----------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `plugins/standalone/ceh-workflow-builder/skills/build-agentic-workflow/SKILL.md`                            | § Phase 1 — Intake                      | compact gate: one label per question plus what does not satisfy it, because it checks answers rather than eliciting them                                           |
-| `plugins/standalone/ceh-workflow-builder/skills/interview-workflow-task/references/workflow-spec-schema.md` | § Sections, § Rules, § workflow-spec/v2 | what each of the nine headings holds, one line each, the step-numbering and `Declined` rules, and the nine `v2` keys with their states: the format, not how to ask |
-
-**Shared:** the nine questions, their numbering, and that numbering carrying through to the nine
-`v2` keys and the rendered `## 1.` to `## 9.` headings. Later sections of `build-agentic-workflow` cite them as "spec question
-6/7/8/9", so renumbering means editing both files plus those citations. Five more things must change
-in both files together:
-
-- **Never answer for the user.** The interview must not record an obvious answer as the user's, and
-  the builder must not turn an unanswered row into an assumption. Both wordings cover all nine rows
-  and name the quiet row-4 case next to the loud 8/9 one.
-- **The human go/no-go gate** is the one proof question 3 accepts that no command can settle. The
-  interview records it and the builder's intake row 3 exempts it. Tightening one alone deadlocks a
-  task with a real judgement step, because question 3 has no `Declined` escape.
-- **The `Declined` marker.** The interview writes `state: declined` on a row the user refuses to
-  answer and stops asking. The builder reads it as "take the conservative reading and stop delegating". The
-  pair loops forever if only one of them knows the convention.
-- **The closed heading set and `$CEH_WORKFLOW_BUILD_DIR`.** Neither skill may add a heading to the
-  spec, and both name the variable and its `.agents_workspace/workflow/` default, because the interview has
-  to work without the builder loaded.
-- **The no-human path.** The interview leaves an unanswerable row recorded as unanswered with its
-  question, and the builder's Headless build carries that row into the draft as `OPEN: spec row
-<n>` and its closing questions. Neither fills it, and the builder never gives it the declined-row
-  reading. If one skill starts filling open rows headless, the other's gate stops catching them.
 
 ## Quote or suppress (review findings)
 

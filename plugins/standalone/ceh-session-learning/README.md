@@ -67,10 +67,9 @@ Nothing beyond the skills above.
 
 - A mistake you already understand and want never to happen again:
   `ceh-every-session:prevent-repeat-mistake`, which `diagnose-session` routes an agent mistake to.
-- A task you have not done yet, or one that needs approvals, resumption, or fan-out: use
-  `ceh-workflow-builder`, which interviews the task and can emit a gated workflow. When the
-  recovered steps need that shape and the builder is installed, `turn-session-into-skill` hands
-  them over.
+- A task you have not done yet, or one that needs approvals, resumption, or fan-out:
+  `turn-session-into-skill` writes one skill from steps that ran, and stops when the steps need
+  that shape.
 - Adding a skill to the ceh plugin repo itself.
 
 ## Where its files live

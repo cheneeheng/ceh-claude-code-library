@@ -194,7 +194,6 @@ takes the worktree and branch with it.
 ## Not this plugin
 
 - Delegating to subagents inside one session: Claude Code's own `Agent` tool.
-- Running a repeatable multi-stage flow: `ceh-workflow-runner`.
 - The landing procedure itself: the worker follows its repository's own, such as
   `ceh-git-workflow:pull-request`.
 

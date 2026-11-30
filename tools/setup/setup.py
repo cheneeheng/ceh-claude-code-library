@@ -519,28 +519,6 @@ PLUGINS = {
             ],
         },
     },
-    "ceh-workflow-builder": {
-        "group": "later",
-        "dependencies": [],
-        "skills": ["build-agentic-workflow", "interview-workflow-task"],
-        "requires": [],
-        "degrades": {
-            "python3": ["hooks"],
-            "uv": ["hooks", "build-agentic-workflow", "interview-workflow-task"],
-        },
-        "min_claude": {"2.1.248": ["build-agentic-workflow"]},
-    },
-    "ceh-workflow-runner": {
-        "group": "later",
-        "dependencies": [],
-        "skills": ["run-agentic-workflow"],
-        "requires": [],
-        "degrades": {
-            "python3": ["hooks", "run-agentic-workflow"],
-            "uv": ["hooks", "run-agentic-workflow"],
-        },
-        "min_claude": {"2.1.269": ["run-agentic-workflow"]},
-    },
     "ceh-session-learning": {
         "group": "later",
         "dependencies": [],

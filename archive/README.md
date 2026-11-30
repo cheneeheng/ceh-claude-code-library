@@ -36,6 +36,16 @@ Archived unused on 2026-11-11, by the plugin audit of that day, not rejected: no
 found wrong. The folder is whole, so moving it back under `plugins/standalone/` and re-registering
 it per `CLAUDE.md` re-enables it.
 
+## `ceh-workflow-builder` and `ceh-workflow-runner` (archived 2026-11-30)
+
+The builder turned repeated product work into a skill or a gated `flow.yaml` workflow, and the
+runner ran one. Both were decided on 2026-11-11 to leave this repo, not merged with each other, in
+the plugin audit of that day (its `ceh-workflow-builder.md`, "Decisions (2026-11-11)"), and were
+archived on 2026-11-30 at the user's request, because they were "not being used at all, will
+revisit if the need is there in the future." Both
+folders are whole, so moving one back under `plugins/standalone/` and re-registering it per
+`CLAUDE.md` re-enables it, with its hook fixtures restored from git history.
+
 ## Plugin eval cases (archived 2026-11-23)
 
 `ceh-build-plan/evals/` and `ceh-product-direction/evals/` held the `claude plugin eval` cases
