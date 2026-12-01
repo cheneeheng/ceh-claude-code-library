@@ -34,11 +34,14 @@ spare handoff file costs nothing and a missing one loses the state.
    directory, filling `assets/handoff.template.yaml` in the `handoff/v2` format in
    `references/handoff-schema.md`, quoting values as its Quoting rule says. Create the directory if
    needed. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`. The `session` field keeps the first 8
-   characters of the session id. A caller that passes its own header lines (a usage window,
-   a reason) gets them in `header`. With `--file <path>`, the YAML is that path with its suffix
-   replaced by `.yaml`, overwritten, so a calling program keeps its state under a fixed name and
-   still reads the rendered Markdown at the path it named. Before writing it, delete the old
-   Markdown at that path, so a save that cannot render leaves no stale file to resume from.
+   characters of the session id. In `repo`, write the working directory with `~` for the home
+   folder (`'~/work/proj'`), never the full home path: it names the user, and a handoff can sync
+   to a remote. A directory outside the home folder keeps its full path. A caller that passes its
+   own header lines (a usage window, a reason) gets them in `header`. With `--file <path>`, the
+   YAML is that path with its suffix replaced by `.yaml`, overwritten, so a calling program keeps
+   its state under a fixed name and still reads the rendered Markdown at the path it named. Before
+   writing it, delete the old Markdown at that path, so a save that cannot render leaves no stale
+   file to resume from.
    - **Caller fields:** a caller may name extra fields and their values in its request, for example
      "save --file jobs/J/state.md with fields Plan: .agents_workspace/product/plan/x.yaml, PR: none yet". Write each
      as a `fields` item, in the order named. They render as `**<Field>:** <value>` lines after

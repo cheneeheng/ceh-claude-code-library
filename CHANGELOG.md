@@ -21,11 +21,16 @@ format stays `orchestration-instance/v2` and every existing file still validates
 The guide registry lists the shadcn skill, so a session that first names shadcn/ui learns it can
 install it.
 
+A new session handoff records its `repo` path with `~` for the home folder. Sessions wrote the
+full home path, which names the user, into handoffs that can sync to a remote. The path still
+works with `cd`. Only the written guidance changes: existing handoffs keep their content and still
+pass the check.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-every-session`         | 2.11.7  |
+| `ceh-every-session`         | 2.11.8  |
 | `ceh-session-orchestration` | 1.0.16  |
 
 ### Added
@@ -37,6 +42,11 @@ install it.
 - `ceh-session-orchestration` 1.0.16: tasks in the orchestration file take an optional
   `session_id`, set by `orchestrate-worker-sessions` when a task goes to a session, and step 4.6
   sets it for a task in a start prompt, a late follow-up's included.
+
+### Fixed
+
+- `ceh-every-session` 2.11.8: `hand-off-session`, its handoff schema and its template say to write
+  `repo` with `~` for the home folder, never the full home path.
 
 ## 2026-11-30
 

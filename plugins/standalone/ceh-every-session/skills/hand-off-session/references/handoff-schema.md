@@ -17,7 +17,8 @@ new handoff is a copy of `../assets/handoff.template.md`, relative to this file.
 
 - **Title:** `Handoff — ` and the save time. A caller's own header lines (a usage window, a reason)
   go directly under it.
-- **Repo / branch:** the working directory, and the branch or `no git`.
+- **Repo / branch:** the working directory, with `~` for the home folder, and the branch or
+  `no git`.
 - **Session:** the same session id prefix as the frontmatter.
 - **Caller fields:** optional, one `**<Field>:** <value>` line each, directly after Session, in
   the order the caller named them. Load reports them. A reader that ignores them loses nothing, so
@@ -57,8 +58,10 @@ next step.
 
 - `schema`: `handoff/v2`. `saved`: `YYYY-MM-DD HH:MM`, quoted. `session`: the 8-character session
   id prefix.
-- `header`: a caller's header lines, rendered under the title. `repo`: the working directory.
-  `branch`: the branch, or `no git`.
+- `header`: a caller's header lines, rendered under the title. `repo`: the working directory,
+  with `~` for the home folder (`'~/work/proj'`), so it works with `cd` and names no user, never
+  the full home path. A directory outside the home folder keeps its full path. `branch`: the
+  branch, or `no git`.
 - `fields`: the caller fields, each `name` and `value`, in the order the caller named them.
 - `goal`: at least one line. `done`: each `item`, `files` (`none` when no file was touched) and
   `validated` (`true` or `false`). `in_flight`: the state of anything closed or reverted.
@@ -74,5 +77,5 @@ renders as `- none`, and an empty `decisions_pending` as `none`.
 **Quoting:** single-quote any value that starts with `*`, contains `: ` or ` #`, or holds a
 backslash, such as `'**Window:** 5h at 92%, resets at 14:00'`, `'Which DB: postgres or sqlite'`,
 `'Opened PR #12'` or `'D:\work\proj'`. YAML reads a leading `*` as an alias, `: ` as a key,
-` #` as a comment, and a backslash in double quotes as an escape. Every value is strict, so quote
-a value such as `1.10` that must stay text.
+` #` as a comment, a lone `~` as no value, and a backslash in double quotes as an escape. Every
+value is strict, so quote a value such as `1.10` or a `repo` of `'~'` that must stay text.
