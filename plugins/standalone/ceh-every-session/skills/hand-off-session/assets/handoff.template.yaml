@@ -3,7 +3,7 @@ saved: "YYYY-MM-DD HH:MM"
 session: <session-id-prefix>
 header:
   - '<caller header line>'
-repo: '<path>'
+repo: '<path, ~ for the home folder>'
 branch: <branch or "no git">
 fields:
   - name: <field>
