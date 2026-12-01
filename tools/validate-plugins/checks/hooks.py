@@ -1207,6 +1207,11 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         + oi_one(", model: sonnet, effort: low")
         + oi_one(", effort: max")
     )
+    # A task that carries the session that received it. The renderer does not show it.
+    oi_task_session = good_oi.replace(
+        '        sent: "2026-11-25 12:02"\n',
+        '        sent: "2026-11-25 12:02"\n        session_id: "3b1c0d2e"\n',
+    )
 
     oi_bad = {
         **{
@@ -1266,6 +1271,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         *report_fixtures(oi, oi_stem, good_held, good_held.replace("worker: docs-sweep-w1}", "worker: docs-sweep-w9}"), "held.0 names worker docs-sweep-w9, which is not in the file", "| 2026-11-25 12:22 | Land it | sonnet | docs-sweep-w1 | - |", "orchestration-held"),
         *report_fixtures(oi, oi_stem, oi_repo, oi_repo.replace("repo: apps/billing", "repo: ../x"), "workers.0.repo: String should match pattern", "| docs-sweep-w1 | apps/billing | idle |", "orchestration-repo"),
         *report_fixtures(oi, oi_stem, oi_effort, oi_effort.replace("effort: high", "effort: huge"), "workers.0.effort: Input should be", "| docs-sweep-w1 | . | idle | main-1 | opus (high) |", "orchestration-effort"),
+        *report_fixtures(oi, oi_stem, oi_task_session, oi_task_session.replace('session_id: "3b1c0d2e"', "session_id: 31002"), "workers.0.tasks.0.session_id: Input should be a valid string", "| docs-sweep-w1 | . | idle | main-1 | inherit | worktree-docs-sweep-w1 | t1: Fix the typo in docs/a.md | reported |", "orchestration-task-session"),
         *report_fixtures(oi, oi_stem, oi_effort, oi_effort.replace("effort: max", "effort: huge"), "held.1.effort: Input should be", "| A | sonnet (low) | fresh | . |\n| 2026-11-25 12:21 | A | by task (max) |", "orchestration-held-effort"),
         *report_fixtures(oi, oi_stem, good_oi + oi_wait, good_oi + oi_wait.replace("after: docs-sweep-w1}", "after: docs-sweep-w9}"), "held.3 waits for worker docs-sweep-w9, which is not in the file", "| 2026-11-25 12:21 | First | by task | fresh | apps/billing |\n| 2026-11-25 12:22 | Chain | by task | follows | - |\n| 2026-11-25 12:23 | Second | by task | after previous | apps/web |\n| 2026-11-25 12:24 | Third | by task | after docs-sweep-w1 | apps/billing |", "orchestration-wait"),
         *(

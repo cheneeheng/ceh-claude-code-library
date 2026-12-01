@@ -65,13 +65,15 @@ class Task(_Strict):
     done_when: Line
     commit: bool
     sent: Time
+    # The session that received the task. Absent on older tasks and until step 4.6 learns the id.
+    session_id: Optional[Line] = None
     status: Literal["sent", "reported", "accepted", "rejected", "answered"]
     report: Optional[Report] = None
 
 
 class Worker(_Strict):
     name: WorkerName
-    # Absent until the start command has printed the worker's id.
+    # The worker's newest session. Absent until the start command has printed the worker's id.
     session_id: Optional[Line] = None
     reports_to: Line
     model: Line

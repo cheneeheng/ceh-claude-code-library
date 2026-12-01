@@ -21,6 +21,7 @@ workers:
         done_when: <check>
         commit: <true | false>
         sent: "<YYYY-MM-DD HH:MM>"
+        session_id: "<session id>"
         status: <sent | reported | accepted | rejected | answered>
         report:
           received: "<YYYY-MM-DD HH:MM>"

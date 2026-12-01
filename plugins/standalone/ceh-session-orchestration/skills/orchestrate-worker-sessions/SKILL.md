@@ -51,7 +51,8 @@ lowercased. With no such file, skip this step.
    entry's `sessionId`. One that a waiting entry's `after` names is set `lost` instead, and
    step 7 handles it.
 4. For each `starting`, `busy` or `idle` worker whose `reports_to` is not this session's name,
-   match it by `session_id`, or by `name` when it has none and fill the full `sessionId` in.
+   match it by `session_id`, or by `name` when it has none and fill the full `sessionId` in, also
+   into its newest task when that task has no `session_id`.
    - Listed with a `pid`: running, keep it as it is.
    - Listed without a `pid`: stopped, keep it as it is, and resume it only as item 5 says.
    - Not listed: set it `lost`.
@@ -220,7 +221,8 @@ one its chain's entries name, when its worker starts.
    somewhere else to get around it.
 6. The command prints `backgrounded · <id> · <name>`. Confirm the worker in `ListAgents`, then set
    its `session_id` to the full `sessionId` that `claude agents --json` lists for its `name`,
-   because resuming it needs the full id, and its `status` to `busy`. When the command fails for
+   because resuming it needs the full id, and the same value on its newest task when that task
+   has no `session_id`, and its `status` to `busy`. When the command fails for
    any other reason, or the worker never appears in `ListAgents`, set it `lost`, tell the user
    what the command printed, and handle it as step 7 says.
 7. Compare `git -C "<worker folder>" rev-parse HEAD` with `git -C "<repo>" rev-parse HEAD`.
@@ -294,7 +296,8 @@ First, before any task goes to an existing worker, a landing task included, comp
 instead of the rest of this paragraph, handover message included. Otherwise read this session's
 name as the Rules say, and when the worker's `reports_to` differs, send it the handover message
 of step 2 and set `reports_to` first. Record the task in the worker's `tasks` with `sent` and
-`status: sent`, and set the worker `busy`, before sending it. After sending it, subscribe again
+`status: sent` and `session_id` set to the worker's `session_id`, and set the worker `busy`,
+before sending it. After sending it, subscribe again
 with `SendMessage` `notify_when_idle: true` and no message text, because each subscription brings
 one idle notice, and tell the user again that an approval request may arrive from the worker.
 
@@ -308,8 +311,9 @@ Start a new session in the worker's own folder instead:
 1. When `claude agents --json --all` lists the worker with a `pid`, stop it with
    `claude stop <id>`. Skip **The worker's workspace branch** here: the new session keeps
    working in the same `.agents_workspace`. A stopped worker is not resumed.
-2. Record the task and set the worker `busy` as above, and set `reports_to` to this session's
-   name: the start prompt names it, so no handover message is sent.
+2. Record the task and set the worker `busy` as above, but with no `session_id`, since step 4.6
+   sets it once the new session is listed, and set `reports_to` to this session's name: the
+   start prompt names it, so no handover message is sent.
 3. Write a prompt file as step 4.3 says: the start prompt with the task block, and before the
    task block the line `You continue the work of an earlier session of this worker, in the same worktree and branch. Its last report:`
    followed by the newest report in the worker's `tasks` as a YAML block.
@@ -330,7 +334,8 @@ report. The stopped session stays listed under the same name with no `pid`, and 
 `SendMessage` reach only the running one. So wherever this standard reads a worker in
 `claude agents --json --all`, take the entry whose `sessionId` is the worker's `session_id`,
 except that when that entry has no `pid` and another entry under the name has one, the other is
-the worker: set `session_id` to it. Step 7's `claude rm` removes every session under the name.
+the worker: set `session_id` to it, and the same value on its newest task when that task has no
+`session_id`. Step 7's `claude rm` removes every session under the name.
 
 ### 6. Read a report
 

@@ -9,6 +9,27 @@ before this repo live in
 
 ---
 
+## 2026-12-01
+
+Each task in the orchestration file can now carry the `session_id` of the worker session that
+received it. A late follow-up starts a new session in the same worktree and replaces the worker's
+`session_id`, so before this the file no longer said which session ran which task. The worker's
+`session_id` stays, as its newest session. The user chose this so each task can be traced to its
+transcript, for example for `ceh-session-learning:diagnose-session`. The key is optional, so the
+format stays `orchestration-instance/v2` and every existing file still validates.
+
+### Plugin versions
+
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-session-orchestration` | 1.0.16  |
+
+### Changed
+
+- `ceh-session-orchestration` 1.0.16: tasks in the orchestration file take an optional
+  `session_id`, set by `orchestrate-worker-sessions` when a task goes to a session, and step 4.6
+  sets it for a task in a start prompt, a late follow-up's included.
+
 ## 2026-11-30
 
 `ceh-workflow-builder` and `ceh-workflow-runner` move to `archive/`, which carries out the
