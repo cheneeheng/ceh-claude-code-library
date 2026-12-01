@@ -26,11 +26,15 @@ full home path, which names the user, into handoffs that can sync to a remote. T
 works with `cd`. Only the written guidance changes: existing handoffs keep their content and still
 pass the check.
 
+The same now holds for every field of a new handoff, not only `repo`: a path in a next step, a
+command or a file list could still carry the full home path. The user chose this follow-up. It is
+again written guidance only, with no new check.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-every-session`         | 2.11.8  |
+| `ceh-every-session`         | 2.11.9  |
 | `ceh-session-orchestration` | 1.0.16  |
 
 ### Added
@@ -47,6 +51,8 @@ pass the check.
 
 - `ceh-every-session` 2.11.8: `hand-off-session`, its handoff schema and its template say to write
   `repo` with `~` for the home folder, never the full home path.
+- `ceh-every-session` 2.11.9: `hand-off-session` and its handoff schema say to write a path under
+  the home folder with `~` in every field of a handoff, `whats-next`'s schema copy included.
 
 ## 2026-11-30
 
