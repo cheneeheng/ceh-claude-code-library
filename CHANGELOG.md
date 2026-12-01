@@ -18,11 +18,19 @@ received it. A late follow-up starts a new session in the same worktree and repl
 transcript, for example for `ceh-session-learning:diagnose-session`. The key is optional, so the
 format stays `orchestration-instance/v2` and every existing file still validates.
 
+The guide registry lists the shadcn skill, so a session that first names shadcn/ui learns it can
+install it.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
+| `ceh-every-session`         | 2.11.7  |
 | `ceh-session-orchestration` | 1.0.16  |
+
+### Added
+
+- `ceh-every-session` 2.11.7: the guide registry lists the shadcn skill.
 
 ### Changed
 
