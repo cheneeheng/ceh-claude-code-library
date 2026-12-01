@@ -58,10 +58,8 @@ next step.
 
 - `schema`: `handoff/v2`. `saved`: `YYYY-MM-DD HH:MM`, quoted. `session`: the 8-character session
   id prefix.
-- `header`: a caller's header lines, rendered under the title. `repo`: the working directory,
-  with `~` for the home folder (`'~/work/proj'`), so it works with `cd` and names no user, never
-  the full home path. A directory outside the home folder keeps its full path. `branch`: the
-  branch, or `no git`.
+- `header`: a caller's header lines, rendered under the title. `repo`: the working directory.
+  `branch`: the branch, or `no git`.
 - `fields`: the caller fields, each `name` and `value`, in the order the caller named them.
 - `goal`: at least one line. `done`: each `item`, `files` (`none` when no file was touched) and
   `validated` (`true` or `false`). `in_flight`: the state of anything closed or reverted.
@@ -73,6 +71,11 @@ next step.
 
 Every value and list item is one line. An empty list is `[]`: an empty `done` or `in_flight`
 renders as `- none`, and an empty `decisions_pending` as `none`.
+
+**Home paths:** every value writes a path under the home folder with `~` (`'~/work/proj'`), never
+the full home path, which names the user. This covers a path inside a sentence or a command
+(`cd ~/work/proj`), where `~` stays outside quotes so the shell expands it. A path outside the
+home folder keeps its full form. The model does not check this.
 
 **Quoting:** single-quote any value that starts with `*`, contains `: ` or ` #`, or holds a
 backslash, such as `'**Window:** 5h at 92%, resets at 14:00'`, `'Which DB: postgres or sqlite'`,
