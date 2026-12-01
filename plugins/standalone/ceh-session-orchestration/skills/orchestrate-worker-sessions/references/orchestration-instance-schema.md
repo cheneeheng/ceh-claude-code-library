@@ -43,7 +43,9 @@ Each required unless marked optional, and no other key allowed:
     `.`. The orchestrator writes it on every new worker. It never starts with `/`, holds no
     drive letter or backslash, and no segment starts with `.`, so it cannot leave the hub.
   - `session_id` (optional): the full `sessionId` that `claude agents --json` lists for the
-    worker, double-quoted. Absent while `starting`.
+    worker, double-quoted. Absent while `starting`. It is the worker's newest session, the one a
+    resume or `claude rm` targets: a late follow-up's new session replaces it, and each task keeps
+    the session that received it in its own `session_id`.
   - `reports_to`: the orchestrator session name the worker sends its reports to, from its start
     prompt or its last handover message.
   - `model`: the `--model` the worker was started with: the model the user named for its task,
@@ -72,6 +74,11 @@ Each required unless marked optional, and no other key allowed:
   and `commit` (`true` or
   `false`), plus:
   - `sent`: the time the task message went out.
+  - `session_id` (optional): the full `sessionId` that `claude agents --json` lists for the
+    worker session that received the task, double-quoted. Written once and never changed, so a
+    task stays traceable to its transcript after a late follow-up replaces the worker's
+    `session_id`. Absent on a task recorded before this key, and on a task in a start prompt
+    until the skill's step 4.6 learns its session's id.
   - `status`: `sent`, `reported` (a report came back), `accepted` or `rejected` (the user's
     verdict on the report), or `answered` (the user replied to a `blocked` report, and the reply
     went to the worker as its next task).
