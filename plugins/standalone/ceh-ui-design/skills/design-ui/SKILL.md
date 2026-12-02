@@ -6,6 +6,10 @@ description: >-
   "lay out this page", "make it look professional", "polish this UI".
 disable-model-invocation: false
 user-invocable: true
+compatibility: >-
+  The theme layer needs Node.js or Bun with a package manager (bun by default), React 19 and Vite,
+  and network access to install Tailwind CSS 4 and UI SDK. Without them, or on any other framework,
+  the design rules still apply and no theme is installed.
 license: Apache-2.0
 ---
 

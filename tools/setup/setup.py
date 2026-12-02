@@ -490,7 +490,7 @@ PLUGINS = {
         "dependencies": [],
         "skills": ["design-ui"],
         "requires": [],
-        "degrades": {},
+        "degrades": {"bun": ["design-ui"]},
     },
     "ceh-ag-ui": {
         "group": "later",

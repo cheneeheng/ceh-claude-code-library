@@ -24,13 +24,21 @@ competitor report page reads `theme.css`'s variables in its own style block, tak
 an inline script that follows the OS setting, and shows Covered, Partial and Gap as badges whose
 word carries the meaning. The old theme classes are gone from both plugins.
 
+`design-ui` itself now builds React on Vite UIs from UI SDK components, styled with Tailwind on
+shadcn's tokens to the nova style's shapes, and installs its theme with bun. A component UI SDK
+does not have yet comes from shadcn's base-nova source file, fetched without shadcn's installer,
+and the skill tells the user which components came from there. The old `brand.css` and
+`brand-guide.html` of both themes, and every rule that cited their tokens and classes, are gone:
+a project themed with an old `brand.css` keeps working, but the skill no longer installs or reads
+it.
+
 ### Plugin versions
 
 | Plugin                    | Version |
 | ------------------------- | ------- |
 | `ceh-ag-ui`               | 1.1.9   |
 | `ceh-competitor-analysis` | 1.2.20  |
-| `ceh-ui-design`           | 1.0.15  |
+| `ceh-ui-design`           | 1.0.16  |
 
 ### Added
 
@@ -45,6 +53,9 @@ word carries the meaning. The old theme classes are gone from both plugins.
   `Progress`.
 - `ceh-competitor-analysis` 1.2.20: `report-page.html` and `render-page.py` read the new
   `theme.css`, and an older theme copy in `themes/` is replaced on the next run.
+- `ceh-ui-design` 1.0.16: `design-ui` rewritten for UI SDK, Tailwind on shadcn's tokens and the
+  nova shapes, with a "Not in UI SDK" notice for components taken from shadcn's source. The four
+  old theme files (`meridian/` and `tidewater/` `brand.css` and `brand-guide.html`) are removed.
 
 ---
 
