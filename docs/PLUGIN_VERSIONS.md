@@ -31,6 +31,6 @@ a removed plugin loses its row.
 | `ceh-session-learning`         | 2.0.12  | `2026-11-30` |
 | `ceh-session-orchestration`    | 1.0.16  | `2026-12-01` |
 | `ceh-testing`                  | 1.6.33  | `2026-11-24` |
-| `ceh-ui-design`                | 1.0.16  | `2026-12-02` |
+| `ceh-ui-design`                | 1.0.17  | `2026-12-02` |
 | `ceh-usability-audit`          | 1.2.21  | `2026-11-24` |
 | `ceh-web-frontend`             | 1.3.8   | `2026-11-24` |
