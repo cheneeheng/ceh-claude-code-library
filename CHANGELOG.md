@@ -9,6 +9,27 @@ before this repo live in
 
 ---
 
+## 2026-12-02
+
+`ceh-ui-design` gains the Meridian and Tidewater themes as shadcn theme files, the first step of
+moving the skill onto UI SDK components with shadcn's nova styling. Each `theme.css` holds only
+shadcn's 31 colour tokens, light and dark, its 4 font tokens and its web-font import. One shared
+`global.css` wires either theme into Tailwind v4. The old `brand.css` files stay for now, so the
+skill and the plugins that copy its themes work as before.
+
+### Plugin versions
+
+| Plugin          | Version |
+| --------------- | ------- |
+| `ceh-ui-design` | 1.0.15  |
+
+### Added
+
+- `ceh-ui-design` 1.0.15: `design-ui/references/meridian/theme.css`,
+  `tidewater/theme.css` and `global.css`.
+
+---
+
 ## 2026-12-01
 
 Each task in the orchestration file can now carry the `session_id` of the worker session that
