@@ -1080,13 +1080,14 @@ audit skills carry neither, because an audit no longer edits its target.
 
 **Canonical:** `plugins/standalone/ceh-build-plan/skills/review-build-plan/references/plan-review-schema.md` — § Review lifecycle
 
-| Copy                                                                                                             | Section            | Diverges                                                                  |
-| ---------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-git-workflow/skills/write-code-review/references/code-review-schema.md`                  | § Review lifecycle | Targets line: the branch, with every `/` replaced by `-`                  |
-| `plugins/standalone/ceh-product-direction/skills/review-business-plan/references/business-plan-review-schema.md` | § Review lifecycle | Targets line: the fixed target `business-plan-review`                     |
-| `plugins/standalone/ceh-every-session/skills/stress-test-plan/references/stress-test-schema.md`                  | § Review lifecycle | Targets line: the topic, and its open list is the findings                |
-| `plugins/standalone/ceh-every-session/skills/review-anything/references/general-review-schema.md`                | § Review lifecycle | Targets line: the subject's path, and a differing `subject` is a new file |
-| `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-schema.md`                       | § Review lifecycle | Targets line: the suite's folder, named as a path                         |
+| Copy                                                                                                                | Section            | Diverges                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-git-workflow/skills/write-code-review/references/code-review-schema.md`                     | § Review lifecycle | Targets line: the branch, with every `/` replaced by `-`                                          |
+| `plugins/standalone/ceh-product-direction/skills/review-business-plan/references/business-plan-review-schema.md`    | § Review lifecycle | Targets line: the fixed target `business-plan-review`                                             |
+| `plugins/standalone/ceh-every-session/skills/stress-test-plan/references/stress-test-schema.md`                     | § Review lifecycle | Targets line: the topic, and its open list is the findings                                        |
+| `plugins/standalone/ceh-every-session/skills/review-anything/references/general-review-schema.md`                   | § Review lifecycle | Targets line: the subject's path, and a differing `subject` is a new file                         |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-schema.md`                          | § Review lifecycle | Targets line: the suite's folder, named as a path                                                 |
+| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/references/build-review-schema.md` | § Review lifecycle | Targets line: the plan's slug, and each round re-checks every item, so its items are its findings |
 
 **Shared:** every rule but the Targets line, word for word: the time-only name, the lookup that
 also accepts an older name with a session id, converting an older YAML version in place, the cold
@@ -1123,12 +1124,14 @@ no-loop rule, and only then the owner table of that kind. Security of a codebase
 
 **Canonical:** `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` — § Fixing findings, first paragraph
 
-| Copy                                                                           | Section           | Diverges                                                                                            |
-| ------------------------------------------------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § Fixing findings | adds a paragraph: one Blocker per yes, then re-runs the personas that stalled on it, as step 7 says |
-| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § Fixing findings | same as `review-interface`                                                                          |
-| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`       | § Fixing findings | adds a paragraph: every Blocker before any Polish, as step 3 says                                   |
-| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`             | § Fixing findings | adds a paragraph: blocking findings first, each fix recorded in `fixed` and the finding's `status`  |
+| Copy                                                                                       | Section           | Diverges                                                                                               |
+| ------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`                        | § Fixing findings | adds a paragraph: one Blocker per yes, then re-runs the personas that stalled on it, as step 7 says    |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md`             | § Fixing findings | same as `review-interface`                                                                             |
+| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`                   | § Fixing findings | adds a paragraph: every Blocker before any Polish, as step 3 says                                      |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`                         | § Fixing findings | adds a paragraph: blocking findings first, each fix recorded in `fixed` and the finding's `status`     |
+| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Fixing findings | adds a paragraph: only Gaps and Deviations whose form the plan states, recorded in the round's `fixed` |
+| `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md`                    | § Fixing findings | adds a paragraph: commits on the PR's own branch, and Gate mode keeps its own loop                     |
 
 **Shared:** the closing question once after the report, fixing only the chosen findings directly
 with no fix record or plan, a request that itself asks for the change counting as the yes, a

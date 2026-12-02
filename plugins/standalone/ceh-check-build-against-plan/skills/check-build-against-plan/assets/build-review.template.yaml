@@ -1,0 +1,16 @@
+schema: build-review/v1
+target: <plan-slug>
+plan: <plan path>
+rounds:
+  - date: YYYY-MM-DD
+    commit: <commit>
+    verdict: <Done | Not yet | Cannot judge>
+    verdict_detail: <what flips or settles it>
+    items:
+      - item: <plan item>
+        status: <Built | Gap | Deviation | Extra | Failing | Cannot verify>
+        evidence: <evidence>
+    unverified:
+      - <unverified finding>
+    fixed:
+      - <fixed or left>

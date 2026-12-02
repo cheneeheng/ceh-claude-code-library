@@ -16,6 +16,8 @@ state of the work decides, not the word the user typed. For an agent, an indepen
 that has not seen the session that built the work. A review saves to `product/review/<kind>/` and
 is edited in place as its findings are fixed. An audit saves to `product/audit/<kind>/` and a
 retro to `product/retro/`, each written once, so a rerun is a new file. A new skill, schema or
-folder takes the word that matches.
+folder takes the word that matches. A QA report (`explore-app-for-bugs`) finds bugs in running
+software and is neither a review nor an audit. `docs/REVIEW_AND_AUDIT_SKILLS.md` lists every skill
+of each style.
 
 Why: the folders and the file-name forms already treat the three as different kinds, and without a test a new skill has nothing to choose its verb or its save folder by.

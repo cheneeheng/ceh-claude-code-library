@@ -33,7 +33,7 @@ splitting are in `decision-plugin-boundaries.md`, `decision-no-bundles.md`,
 .claude-plugin/               # Marketplace manifest (marketplace.json)
 archive/                      # Retired plugins or plugin contents — unpublished, not validated
 .github/workflows/            # validate.yml — runs validate.py on push and PR; model-audit.yml — weekly audit draft PR
-docs/                         # GETTING_STARTED.md (user-facing install guide), CATALOG.md (every skill and agent), and maintainer docs — VISION.md, STRATEGY.md, CROSS_REFERENCES.md, PLUGIN_DEPENDENCIES.md, ENVIRONMENT_VARIABLES.md, TESTING_WORKFLOW.md, RETRO_WORKFLOW.md, PLUGIN_VERSIONS.md, IDEAS.md
+docs/                         # GETTING_STARTED.md (user-facing install guide), CATALOG.md (every skill and agent), and maintainer docs — VISION.md, STRATEGY.md, CROSS_REFERENCES.md, PLUGIN_DEPENDENCIES.md, ENVIRONMENT_VARIABLES.md, TESTING_WORKFLOW.md, RETRO_WORKFLOW.md, REVIEW_AND_AUDIT_SKILLS.md, PLUGIN_VERSIONS.md, IDEAS.md
 plugins/                      # All plugins — one directory per plugin, no stage subfolders
 └── standalone/
     └── ceh-<plugin-name>/
@@ -172,6 +172,7 @@ Where they conflict, this section wins:
 | `docs/PLUGIN_DEPENDENCIES.md`                                | Current dependency graph: every edge with its evidence                         |
 | `docs/ENVIRONMENT_VARIABLES.md`                              | Every environment variable any plugin reads: plugin, reader, default, effect   |
 | `docs/TESTING_WORKFLOW.md`                                   | How `ceh-testing`, the stack testing skills, and the tester agents route       |
+| `docs/REVIEW_AND_AUDIT_SKILLS.md`                            | Every review-style and audit-style skill and agent, with its folder and scale  |
 | `docs/RETRO_WORKFLOW.md`                                     | How the three retro skills route issues and where their reports are saved      |
 | `docs/PLUGIN_VERSIONS.md`                                    | Every plugin's current version, and the changelog date that set it             |
 | `CHANGELOG.md`                                               | One section per PR-open date, each with a `### Plugin versions` table          |

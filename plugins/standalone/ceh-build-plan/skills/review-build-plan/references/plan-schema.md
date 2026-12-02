@@ -143,7 +143,7 @@ are appended in any status, including after `built`.
 | Reviewed       | `review-build-plan`        | `- YYYY-MM-DD Reviewed: <verdict>, <n> blocking (<the blocking findings, short>)`       |
 | Built Phase    | `implement-from-plan`      | `- YYYY-MM-DD Built Phase <n>: <commit or check command>, <one line of passing output>` |
 | Design changed | `implement-from-plan`      | `- YYYY-MM-DD Design changed: was "<old line>", now "<new line>", because <reason>`     |
-| Checked        | `check-build-against-plan` | `- YYYY-MM-DD Checked: <count per status>, <each item not Built>`                       |
+| Checked        | `check-build-against-plan` | `- YYYY-MM-DD Checked: <count per status>, <each item not Built>, report <path>`        |
 | Evidence       | `write-evidence-report`    | `- YYYY-MM-DD Evidence: EVIDENCE.yaml run <date> at <sha>, <areas not passed>`          |
 | PR             | `pull-request`             | `- YYYY-MM-DD PR: #<n> <url>`                                                           |
 

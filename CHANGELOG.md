@@ -100,22 +100,30 @@ first and fixes only the findings the user chooses, so the request "findings wit
 longer needs its own mode, and its report-only subagent's findings are re-read before they are
 saved.
 
+`check-build-against-plan` and `write-code-review` follow the same review rules.
+`check-build-against-plan` now saves every check of a plan as a round of one report in
+`.agents_workspace/product/review/build/`, in the new `build-review/v1` format, ends in a verdict,
+and names the report in the plan's Checked line. Both skills fix only the findings the user
+chooses. `docs/REVIEW_AND_AUDIT_SKILLS.md` lists every review-style and audit-style skill and agent,
+and the review, audit and retro rule now says a QA report is neither.
+
 ### Plugin versions
 
-| Plugin                      | Version |
-| --------------------------- | ------- |
-| `ceh-ag-ui`                 | 1.1.9   |
-| `ceh-build-plan`            | 2.1.10  |
-| `ceh-competitor-analysis`   | 1.2.20  |
-| `ceh-every-session`         | 2.11.13 |
-| `ceh-git-workflow`          | 3.0.10  |
-| `ceh-python-service`        | 1.1.16  |
-| `ceh-security-audit`        | 1.1.22  |
-| `ceh-session-orchestration` | 1.0.17  |
-| `ceh-testing`               | 2.0.2   |
-| `ceh-ui-design`             | 1.0.18  |
-| `ceh-usability`             | 2.0.1   |
-| `ceh-web-frontend`          | 1.3.9   |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-ag-ui`                    | 1.1.9   |
+| `ceh-build-plan`               | 2.1.11  |
+| `ceh-check-build-against-plan` | 1.1.26  |
+| `ceh-competitor-analysis`      | 1.2.20  |
+| `ceh-every-session`            | 2.11.14 |
+| `ceh-git-workflow`             | 3.0.11  |
+| `ceh-python-service`           | 1.1.16  |
+| `ceh-security-audit`           | 1.1.22  |
+| `ceh-session-orchestration`    | 1.0.17  |
+| `ceh-testing`                  | 2.0.2   |
+| `ceh-ui-design`                | 1.0.18  |
+| `ceh-usability`                | 2.0.1   |
+| `ceh-web-frontend`             | 1.3.9   |
 
 ### Added
 
@@ -124,6 +132,10 @@ saved.
   `tidewater/theme.css` and `global.css`.
 - `.claude/skills/find-unstructured-outputs`: the skill, its `structured-output-audit/v1` YAML
   format with a model, schema and templates, and a registered copy of `artifact.py`.
+- `ceh-check-build-against-plan` 1.1.26: the `build-review/v1` format, with a model, schema and
+  templates in `check-build-against-plan`.
+- `docs/REVIEW_AND_AUDIT_SKILLS.md`: the review-style and audit-style skills and agents, each with
+  its plugin, save folder and scale.
 
 ### Changed
 
@@ -149,6 +161,14 @@ saved.
   per round and a status per finding; `review-test-suite` saves to `review/test/`, ends with
   "Fixing findings" in place of "Acting on findings", loses the no-commit paragraph, and re-reads a
   report-only subagent's findings before saving them.
+- `ceh-check-build-against-plan` 1.1.26: `check-build-against-plan` saves a report to
+  `review/build/` on every check of a plan, ends in a verdict, fixes only on a yes, and ends with
+  "Fixing findings".
+- `ceh-git-workflow` 3.0.11: `write-code-review` edits no file during the review and ends with
+  "Fixing findings", committing a chosen fix on the PR's own branch.
+- `ceh-build-plan` 2.1.11, `ceh-check-build-against-plan` 1.1.26 and `ceh-every-session` 2.11.14:
+  the plan format's Checked Record line ends with `report <path>`.
+- `.claude/rules/decision-review-audit-retro.md`: a QA report is neither a review nor an audit.
 - `ceh-build-plan` 2.1.10: `review-build-plan` names the subagent's Output keys, re-reads cited
   plan lines before merging a round, and fixes advisory findings only on the owner's yes.
 - `ceh-web-frontend` 1.3.9: `web-frontend-reviewer`'s brief rule also covers whether a finding is
