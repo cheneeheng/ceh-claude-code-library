@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { card, cardTitle } from "../ui";
 import { defineComponent } from "./define";
 
-// A semantic tone, not a colour: the theme decides what each one looks like.
-const TONE_DOT = { info: "dot", success: "dot dot-success", warning: "dot dot-warning", danger: "dot dot-danger" };
+// A semantic tone, not a colour: the theme decides what each looks like, and the title's words
+// carry the meaning, so a dot is never the only signal.
+const TONE_DOT = { info: "bg-chart-1", success: "bg-chart-2", warning: "bg-chart-3", danger: "bg-destructive" };
 
 export const callout = defineComponent({
   name: "show_callout",
@@ -14,9 +16,9 @@ export const callout = defineComponent({
   }),
   example: { tone: "warning", title: "Budget at 90%", body: "Two campaigns will pause when it is reached." },
   Component: ({ tone, title, body }) => (
-    <aside className="card has-edge" role={tone === "danger" ? "alert" : "note"}>
-      <h2>
-        <span className={TONE_DOT[tone]} aria-hidden="true" /> {title}
+    <aside className={`${card} border-l-2 border-primary`} role={tone === "danger" ? "alert" : "note"}>
+      <h2 className={`${cardTitle} flex items-center gap-2`}>
+        <span className={`size-2 rounded-full ${TONE_DOT[tone]}`} aria-hidden="true" /> {title}
       </h2>
       {body && <p>{body}</p>}
     </aside>

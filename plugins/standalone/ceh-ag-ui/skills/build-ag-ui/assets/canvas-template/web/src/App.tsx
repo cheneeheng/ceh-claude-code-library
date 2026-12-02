@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from "react";
+import { Button } from "@ui-sdk/react/button";
+import { Input } from "@ui-sdk/react/input";
 import { catalogue } from "./catalogue";
 import { useAgent } from "./useAgent";
+import { buttonOutline, buttonOutlineSm, buttonPrimary, eyebrow, input } from "./ui";
 
 // "show_bar_chart" -> "bar chart": the phrase the mock agent listens for.
 const phrase = (name: string) => name.replace(/^show_/, "").replaceAll("_", " ");
@@ -21,18 +24,18 @@ export function App() {
   }
 
   return (
-    <div className="shell">
-      <main className="canvas" aria-label="Canvas">
+    <div className="grid h-screen grid-cols-[1fr_24rem] bg-background">
+      <main className="flex flex-col gap-4 overflow-auto p-8" aria-label="Canvas">
         {blocks.length === 0 ? (
-          <section className="canvas-empty">
-            <p className="eyebrow">Canvas</p>
-            <h1>Ask for something to see it here</h1>
-            <p className="muted">The agent answers with components from this app's catalogue.</p>
-            <div className="starters">
+          <section className="m-auto max-w-lg text-center">
+            <p className={eyebrow}>Canvas</p>
+            <h1 className="mt-2 text-2xl font-semibold">Ask for something to see it here</h1>
+            <p className="mt-2 text-muted-foreground">The agent answers with components from this app's catalogue.</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
               {catalogue.slice(0, 4).map((c) => (
-                <button key={c.name} type="button" className="btn btn-outline btn-sm" onClick={() => submit(`Show a ${phrase(c.name)}`)}>
+                <Button key={c.name} className={buttonOutlineSm} onClick={() => submit(`Show a ${phrase(c.name)}`)}>
                   Show a {phrase(c.name)}
-                </button>
+                </Button>
               ))}
             </div>
           </section>
@@ -44,24 +47,27 @@ export function App() {
         )}
       </main>
 
-      <aside className="chat" aria-label="Conversation">
-        <ol className="messages" aria-live="polite">
+      <aside className="flex flex-col border-l bg-sidebar text-sidebar-foreground" aria-label="Conversation">
+        <ol className="flex flex-1 flex-col gap-2 overflow-auto p-4" aria-live="polite">
           {messages
             .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content)
             .map((m) => (
-              <li key={m.id} className={m.role}>
+              <li
+                key={m.id}
+                className={m.role === "user" ? "self-end rounded-lg bg-muted px-3 py-2" : "self-start whitespace-pre-wrap"}
+              >
                 {m.content as string}
               </li>
             ))}
         </ol>
-        {error && <p role="alert" className="text-danger chat-error">{error}</p>}
-        <form onSubmit={onSubmit}>
-          <label htmlFor="prompt" className="visually-hidden">Message the agent</label>
-          <input id="prompt" className="input" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" placeholder="Message the agent" />
+        {error && <p role="alert" className="px-4 text-destructive">{error}</p>}
+        <form onSubmit={onSubmit} className="flex gap-2 border-t p-4">
+          <label htmlFor="prompt" className="sr-only">Message the agent</label>
+          <Input id="prompt" className={input} value={draft} onValueChange={setDraft} autoComplete="off" placeholder="Message the agent" />
           {running ? (
-            <button type="button" className="btn btn-outline" onClick={abort}>Stop</button>
+            <Button className={buttonOutline} onClick={abort}>Stop</Button>
           ) : (
-            <button type="submit" className="btn btn-primary">Send</button>
+            <Button type="submit" className={buttonPrimary}>Send</Button>
           )}
         </form>
       </aside>

@@ -14,19 +14,47 @@ before this repo live in
 `ceh-ui-design` gains the Meridian and Tidewater themes as shadcn theme files, the first step of
 moving the skill onto UI SDK components with shadcn's nova styling. Each `theme.css` holds only
 shadcn's 31 colour tokens, light and dark, its 4 font tokens and its web-font import. One shared
-`global.css` wires either theme into Tailwind v4. The old `brand.css` files stay for now, so the
-skill and the plugins that copy its themes work as before.
+`global.css` wires either theme into Tailwind v4.
+
+`ceh-ag-ui` and `ceh-competitor-analysis` move onto those theme files. The canvas template is now
+built with Tailwind v4 and UI SDK components (`@ui-sdk/react`, in beta), every catalogue component
+styled with utilities on shadcn's tokens, and the theme swaps by replacing `theme.css`. The
+competitor report page reads `theme.css`'s variables in its own style block, takes dark mode from
+an inline script that follows the OS setting, and shows Covered, Partial and Gap as badges whose
+word carries the meaning. The old theme classes are gone from both plugins.
+
+`design-ui` itself now builds React on Vite UIs from UI SDK components, styled with Tailwind on
+shadcn's tokens to the nova style's shapes, and installs its theme with bun. A component UI SDK
+does not have yet comes from shadcn's base-nova source file, fetched without shadcn's installer,
+and the skill tells the user which components came from there. The old `brand.css` and
+`brand-guide.html` of both themes, and every rule that cited their tokens and classes, are gone:
+a project themed with an old `brand.css` keeps working, but the skill no longer installs or reads
+it.
 
 ### Plugin versions
 
-| Plugin          | Version |
-| --------------- | ------- |
-| `ceh-ui-design` | 1.0.15  |
+| Plugin                    | Version |
+| ------------------------- | ------- |
+| `ceh-ag-ui`               | 1.1.9   |
+| `ceh-competitor-analysis` | 1.2.20  |
+| `ceh-ui-design`           | 1.0.16  |
 
 ### Added
 
 - `ceh-ui-design` 1.0.15: `design-ui/references/meridian/theme.css`,
   `tidewater/theme.css` and `global.css`.
+
+### Changed
+
+- `ceh-ag-ui` 1.1.9: the canvas template, `build-ag-ui`, `add-canvas-component`,
+  `add-live-state-panel`, `add-human-approval` and the examples use `global.css` and `theme.css`
+  from `design-ui`, Tailwind utilities on shadcn's tokens and UI SDK's `Button`, `Input` and
+  `Progress`.
+- `ceh-competitor-analysis` 1.2.20: `report-page.html` and `render-page.py` read the new
+  `theme.css`, and an older theme copy in `themes/` is replaced on the next run.
+- `ceh-ui-design` 1.0.16: `design-ui` rewritten for UI SDK, Tailwind on shadcn's tokens and the
+  nova shapes, with a "Not in UI SDK" notice for components taken from shadcn's source. The four
+  old theme files (`meridian/` and `tidewater/` `brand.css` and `brand-guide.html`) are removed.
 
 ---
 

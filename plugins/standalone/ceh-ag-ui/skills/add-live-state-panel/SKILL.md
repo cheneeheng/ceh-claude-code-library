@@ -79,6 +79,14 @@ output, so the styling lock applies in the same way:
 
 ```tsx
 // src/state/progress.tsx
+import {
+  Progress,
+  ProgressTrack,
+  ProgressIndicator,
+} from "@ui-sdk/react/progress";
+import { z } from "zod";
+import { card, cardTitle, eyebrow } from "../ui";
+
 const progressSchema = z.object({
   title: z.string(),
   steps: z.array(z.string()).min(1),
@@ -90,29 +98,27 @@ export function ProgressPanel({ value }: { value: unknown }) {
   if (!parsed.success) return null;
   const { title, steps, done } = parsed.data;
   return (
-    <section className="card" aria-label={title}>
-      <p className="eyebrow">In progress</p>
-      <h2>{title}</h2>
-      <div
-        className="bar-track"
-        role="progressbar"
+    <section className={card} aria-label={title}>
+      <p className={eyebrow}>In progress</p>
+      <h2 className={cardTitle}>{title}</h2>
+      {/* UI SDK's Progress is the progressbar and sets aria-valuenow and the indicator's width. */}
+      <Progress
+        value={Math.min(done, steps.length)}
+        max={steps.length}
         aria-label={title}
-        aria-valuemin={0}
-        aria-valuemax={steps.length}
-        aria-valuenow={done}
       >
-        <div
-          className="bar-fill is-1"
-          style={{
-            width: `${(Math.min(done, steps.length) / steps.length) * 100}%`,
-          }}
-        />
-      </div>
-      <ol>
+        <ProgressTrack className="h-1 w-full overflow-hidden rounded-full bg-muted">
+          <ProgressIndicator className="h-full bg-primary transition-all motion-reduce:transition-none" />
+        </ProgressTrack>
+      </Progress>
+      <ol className="flex flex-col gap-1">
         {steps.map((step, i) => (
-          <li key={step} className={i < done ? "muted" : undefined}>
+          <li
+            key={step}
+            className={i < done ? "text-muted-foreground" : undefined}
+          >
             {step}
-            {i < done && <span className="visually-hidden"> (done)</span>}
+            {i < done && <span className="sr-only"> (done)</span>}
           </li>
         ))}
       </ol>
@@ -141,7 +147,7 @@ prompt: rewriting the prompt on every run breaks the prompt cache and the append
 1. "show progress" draws the panel. `aria-valuenow` ends at the step count, and the chat says
    "Report ready."
 2. A malformed snapshot, such as `done` as a string, renders no panel and does not crash.
-3. The panel still looks right with the other theme's `brand.css`.
+3. The panel still looks right with the other theme's `theme.css`.
 
 ## Rules
 

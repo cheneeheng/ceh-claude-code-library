@@ -2,17 +2,18 @@
 
 Generative-UI canvases for agents that speak the [AG-UI](https://docs.ag-ui.com) protocol. The
 user types, and the agent answers by placing components from a **catalogue fixed at build time**,
-styled only by the theme (Meridian by default, from `ceh-ui-design:design-ui`). The agent picks
+built from UI SDK components and styled only by the theme (Meridian by default, from
+`ceh-ui-design:design-ui`) through Tailwind utilities on its tokens. The agent picks
 the component and fills in the content. It can never change how anything looks.
 
 ## Install
 
 See [Getting started](../../../docs/GETTING_STARTED.md). `ceh-ui-design` arrives with this plugin
 as a dependency: `build-ag-ui` and `add-canvas-component` call its `design-ui` skill on every run
-for the theme and its token and class contract. The app the skills build also needs:
+for the theme files and their shadcn token names. The app the skills build also needs:
 
-- **Bun (or Node.js 20+) and network access**: the canvas. `react`, `vite`, `zod` 4 and
-  `@ag-ui/client` 1.x arrive as project dependencies.
+- **Bun (or Node.js 20+) and network access**: the canvas. `react` 19, `vite`, `tailwindcss` 4,
+  `@ui-sdk/react` (beta), `zod` 4 and `@ag-ui/client` 1.x arrive as project dependencies.
 - **uv and Python 3.11+**: the mock agent and the agent server (`fastapi`, `uvicorn`,
   `ag-ui-protocol` 1.x, `anthropic`).
 - **Claude API credentials** (`ANTHROPIC_API_KEY` or an `ant auth login` profile): only for the

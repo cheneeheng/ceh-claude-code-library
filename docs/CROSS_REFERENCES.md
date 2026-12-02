@@ -932,17 +932,6 @@ the body, failing at all three in a visible tool call is a hook candidate.
 
 ---
 
-## Meridian theme (`brand.css`)
-
-**Canonical:** `plugins/standalone/ceh-ui-design/skills/design-ui/references/meridian/brand.css` — the whole file
-
-| Copy                                                                                     | Section    | Diverges |
-| ---------------------------------------------------------------------------------------- | ---------- | -------- |
-| `plugins/standalone/ceh-product-direction/skills/develop-business-plan/assets/brand.css` | whole file | none     |
-
-**Shared:** the file byte for byte. `ceh-product-direction`'s HTML generator inlines its copy, because
-a user may install the business plan without `ceh-ui-design`. The `copies` check keeps the two identical.
-
 ## Mermaid source rules
 
 **Canonical:** `plugins/standalone/ceh-ui-design/skills/design-ui/SKILL.md` — § Finishing recipes, Diagrams (the four bullets from "Chain subgraphs" to "pass the CLI")

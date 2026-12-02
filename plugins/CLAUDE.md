@@ -19,7 +19,8 @@ differs from its canonical file, an identical copy left unregistered, a plugin r
 `assets/` or `references/`, and a citation of either through `${CLAUDE_PLUGIN_ROOT}`.
 
 The two migrated catalog skills keep their bundled files for this reason.
-`ceh-ui-design:design-ui` carries two themes and `examples.md` under `references/`, and
+`ceh-ui-design:design-ui` carries two theme files, `global.css` and `examples.md` under
+`references/`, and
 `ceh-web-frontend:visualize-graph-cytoscape` carries six reference files, an
 `assets/template.html`, and a `scripts/to-elements.js` converter. The Cytoscape API and stylesheet
 references were cut on 2026-10-08 as material the model already knows. On the same day

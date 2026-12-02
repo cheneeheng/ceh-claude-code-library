@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { card, cardTitle } from "../ui";
 import { defineComponent } from "./define";
 
 export const note = defineComponent({
@@ -7,8 +8,8 @@ export const note = defineComponent({
   schema: z.object({ title: z.string(), body: z.string() }),
   example: { title: "Summary", body: "Revenue grew in every region this quarter." },
   Component: ({ title, body }) => (
-    <article className="card">
-      <h2>{title}</h2>
+    <article className={card}>
+      <h2 className={cardTitle}>{title}</h2>
       <p>{body}</p>
     </article>
   ),

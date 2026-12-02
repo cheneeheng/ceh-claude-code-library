@@ -7,8 +7,8 @@ description: >-
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  The canvas needs Bun (or Node.js 20+) and network access for the first install; react, vite, zod
-  and @ag-ui/client arrive as project dependencies. The mock agent needs uv and Python 3.11+, with
+  The canvas needs Bun (or Node.js 20+) and network access for the first install; react 19, vite,
+  tailwindcss, @ui-sdk/react, zod and @ag-ui/client arrive as project dependencies. The mock agent needs uv and Python 3.11+, with
   fastapi, uvicorn and ag-ui-protocol installed by uv. Without uv, point the canvas at an existing
   AG-UI endpoint instead. Written against @ag-ui/client and ag-ui-protocol 1.0, zod 4.
 license: Apache-2.0
@@ -34,12 +34,12 @@ the component, and returns a tool result. It then runs the agent again so it can
 - **No template**: copy `${CLAUDE_SKILL_DIR}/assets/canvas-template/` into the project (default:
   `web/` and `agent/` at the repo root). Copy it, and edit only the copy.
 
-| Seam             | Default file          | Owns                                                                                                    |
-| ---------------- | --------------------- | ------------------------------------------------------------------------------------------------------- |
-| Catalogue        | `web/src/catalogue/`  | One file per component: `defineComponent({ name, description, schema, example, Component })`            |
-| Agent connection | `web/src/useAgent.ts` | One `HttpAgent`, sends the catalogue as tools, validates the arguments, returns tool results, loops     |
-| Canvas           | `web/src/App.tsx`     | Renders the placed blocks, an empty state with starter prompts, and the chat input that is always there |
-| Theme            | `web/src/brand.css`   | Every colour, font, spacing value and component class. Nothing else sets a style                        |
+| Seam             | Default file                                 | Owns                                                                                                    |
+| ---------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Catalogue        | `web/src/catalogue/`                         | One file per component: `defineComponent({ name, description, schema, example, Component })`            |
+| Agent connection | `web/src/useAgent.ts`                        | One `HttpAgent`, sends the catalogue as tools, validates the arguments, returns tool results, loops     |
+| Canvas           | `web/src/App.tsx`                            | Renders the placed blocks, an empty state with starter prompts, and the chat input that is always there |
+| Theme            | `web/src/theme.css` and `web/src/global.css` | Every colour and font token, and their wiring into Tailwind. Nothing else sets a colour or a font       |
 
 The canvas starts with no components placed. It is never blank: the chat input is always there, and
 the empty state offers starter prompts built from the catalogue.
@@ -48,25 +48,28 @@ the empty state offers starter prompts built from the catalogue.
 
 Invoke the Skill tool with skill="ceh-ui-design:design-ui" and follow its _Theme layer_, with
 one override: the theme is already chosen. Use **Meridian** without asking, unless the user named
-Tidewater or brought their own token file with the same token and class contract. Copy the
-`meridian/brand.css` file from that skill's references directory to `web/src/brand.css`, which
-`app.css` imports first. Switching later means replacing that one file, and no markup changes, so a
-canvas build never stalls on a look-and-feel question.
+Tidewater or brought their own token file with shadcn's token names. Copy `global.css` and
+`meridian/theme.css` from that skill's references directory to `web/src/global.css` and
+`web/src/theme.css`. `app.css` imports `global.css`, which imports `theme.css` first. The template
+already has Tailwind, its Vite plugin and UI SDK in `package.json`. Every colour, font and component
+style comes from the tokens, through Tailwind utilities and UI SDK components. Switching later
+means replacing `theme.css`, and no markup changes, so a canvas build never stalls on a
+look-and-feel question.
 
 ### 3. Shape the catalogue
 
 The seven default components cover most answers. Keep the ones the app needs and delete the rest,
 removing each from `catalogue/index.ts` as well.
 
-| Tool              | Shows                                                                   |
-| ----------------- | ----------------------------------------------------------------------- |
-| `show_note`       | A titled block of prose                                                 |
-| `show_stat`       | One KPI, with an optional change whose colour comes from its sign       |
-| `show_table`      | Records with named columns                                              |
-| `show_list`       | Short items, ordered or not                                             |
-| `show_key_values` | The labelled facts about one item                                       |
-| `show_callout`    | A message with a semantic `tone`: info, success, warning or danger      |
-| `show_bar_chart`  | Up to 12 values compared by length, coloured from the theme's data ramp |
+| Tool              | Shows                                                                    |
+| ----------------- | ------------------------------------------------------------------------ |
+| `show_note`       | A titled block of prose                                                  |
+| `show_stat`       | One KPI, with an optional change whose colour comes from its sign        |
+| `show_table`      | Records with named columns                                               |
+| `show_list`       | Short items, ordered or not                                              |
+| `show_key_values` | The labelled facts about one item                                        |
+| `show_callout`    | A message with a semantic `tone`: info, success, warning or danger       |
+| `show_bar_chart`  | Up to 12 values compared by length, coloured from the theme's chart ramp |
 
 For any component the app needs beyond these, invoke the Skill tool with
 skill="ceh-ag-ui:add-canvas-component". It holds the rules each entry must pass.
@@ -107,13 +110,13 @@ of them may be removed:
 1. **The schema is content only.** `defineComponent` throws at startup if a schema exposes a
    style-like key (`style`, `className`, `color`, `size`, `variant`, …). When a visual choice is
    genuinely needed, it becomes a semantic enum, such as `tone` in `show_callout`, and the
-   component maps it to a theme class.
+   component maps it to token utilities.
 2. **Arguments are parsed, not spread.** `useAgent` renders only `schema.safeParse(args).data`.
    Unknown keys are stripped, so an agent that sends `style` or `className` gets a normal render
    without them. Invalid arguments render nothing, and the agent receives an `error:` tool result
    it can correct from.
-3. **Components use only theme tokens and classes.** They never use a hex value, a pixel size, or
-   an inline style built from agent text. The one inline style in the template is the bar width in
+3. **Components use only UI SDK parts and Tailwind utilities on the theme's tokens.** They never
+   use a hex value, a pixel size, or an inline style built from agent text. The one inline style in the template is the bar width in
    `show_bar_chart`, and that comes from a number the schema already validated.
 
 ### The loop, and how it breaks

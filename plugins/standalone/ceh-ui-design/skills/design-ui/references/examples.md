@@ -3,8 +3,8 @@
 Worked markup for the `design-ui` finishing recipes, in the skill's order, plus the full rules of
 each recipe that applies only when its component is present. `SKILL.md` names the section to read
 and when, so read only that section. The core rules (Layout → Density) are fully stated in
-`SKILL.md` and need no markup here. All snippets use the bundled theme contract (tokens + component
-classes) and plain HTML — they translate 1:1 to Svelte or JSX.
+`SKILL.md` and need no markup here. All snippets are JSX on the theme layer: UI SDK parts, shadcn's
+nova files for what UI SDK lacks, and Tailwind utilities on shadcn's tokens.
 
 ## Variants board
 
@@ -13,7 +13,10 @@ pass leaves question 2 or 4 with two answers that both fit, build a board before
 
 1. Write two to four throwaway static HTML files to `.agents_workspace/product/design-variants/<surface>/`,
    one per variant, plus an `index.html` that shows them side by side in labelled `<iframe>`s at
-   the same width. Use the bundled theme tokens and real-looking content, never lorem ipsum.
+   the same width. Each links the chosen theme's `theme.css`, copied into the board's folder, and
+   styles itself in plain CSS on its variables (`var(--background)`, `var(--primary)`,
+   `var(--font-sans)`), with `.dark` on `<html>` for the dark set. Use real-looking content, never
+   lorem ipsum.
 2. Make each variant differ from the others on **one** design-pass answer (the archetype, the
    theme, or the density) and label it with that answer. Variants that differ on everything at once
    get feedback like "the second one", which maps to no decision.
@@ -30,203 +33,184 @@ and write the reason beside the chosen answer.
 ## Command dock
 
 When app-wide state exists (a current run, round, or selection) with one primary action on it, do
-not cram it into the topbar and do not repeat it per page. The topbar stays brand + nav on `--bg`
-so the chrome recedes; the state gets a **dock**: a bordered, rounded card floating below the
-chrome, width-aligned with the content column so its edges share the cards' gutter.
+not cram it into the topbar and do not repeat it per page. The topbar stays brand + nav on
+`bg-sidebar` so the chrome recedes; the state gets a **dock**: a bordered, rounded card floating
+below the chrome, width-aligned with the content column so its edges share the cards' gutter.
 
 - **Three panels split by hairline vertical rules, each panel's content centered.** Centered
   blocks floating in open space read as accidental; centered inside delineated panels read as
   deliberate — the rules are what license the centering.
-- **Left — identity:** eyebrow (`CURRENT ROUND`) → the state's name at display size (the dock's
+- **Left — identity:** eyebrow (`CURRENT ROUND`) → the state's name at heading size (the dock's
   focal point), with metadata as quiet mono chips on the title line, not raw hyperlinks.
-- **Center — the action:** the one primary action as an accent-filled pill with a one-line muted
+- **Center — the action:** the one primary action as a primary-filled pill with a one-line muted
   micro-caption beneath saying what it does ("runs the 2 queued orders"). The center always
   carries the state's _current_ call-to-action — a live progress line while running, the review
   action when finished — and collapses (rules included) when there is no action.
 - **Right — outcome:** mirror the left's anatomy with an eyebrow + stat block for the last result;
   the whole panel is a quiet link to the detail/history view.
-- Optionally crown the dock with a 2–3px accent rule across its top, echoing the primary button.
+- Optionally crown the dock with a 2–3px primary rule across its top, echoing the primary button.
 - Hide the dock entirely when there is no state and no history — a fresh install gets no empty band.
 - **State lives once:** anything the dock shows disappears from individual views — no second
   primary button, no repeated status heading, no duplicate cost readout anywhere in the app.
 
-```html
-<section
-  style="max-width: 1200px; margin: var(--space-4) auto; background: var(--surface);
-                border: 1px solid var(--border); border-radius: var(--radius-lg);
-                border-top: 3px solid var(--accent); box-shadow: var(--shadow-sm);
-                display: flex; align-items: stretch;"
->
-  <!-- left: identity -->
-  <div
-    style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4);"
-  >
-    <p class="eyebrow">Current round</p>
-    <p
-      style="font-family: var(--font-display); font-size: var(--fs-400); display: flex; align-items: center; gap: var(--space-3);"
-    >
+```tsx
+<section className="mx-auto my-4 flex max-w-[1200px] items-stretch rounded-xl border-t-3 border-t-primary bg-card ring-1 ring-foreground/10">
+  {/* left: identity */}
+  <div className="flex flex-1 flex-col items-center gap-2 p-4">
+    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      Current round
+    </p>
+    <p className="flex items-center gap-3 font-heading text-xl">
       Round 2
       <a
-        class="mono"
-        style="font-size: var(--fs-50); border: 1px solid var(--border); border-radius: var(--radius-full); padding: var(--space-1) var(--space-2); text-decoration: none;"
+        className="rounded-full border px-2 py-1 font-mono text-xs no-underline"
         href="#/round"
-        >2 orders</a
       >
+        2 orders
+      </a>
     </p>
-    <!-- node-and-rail stepper goes here (see lifecycle stepper) -->
+    {/* node-and-rail stepper goes here (see lifecycle stepper) */}
   </div>
-  <!-- center: the action, with a micro-caption -->
-  <div
-    style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); border-inline: 1px solid var(--border); padding: var(--space-4);"
-  >
-    <button class="btn btn-primary" style="border-radius: var(--radius-full);">
+  {/* center: the action, with a micro-caption */}
+  <div className="flex flex-1 flex-col items-center justify-center gap-2 border-x p-4">
+    <Button className="h-8 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50">
       End turn
-    </button>
-    <p class="subtle" style="font-size: var(--fs-50);">
-      runs the 2 queued orders
-    </p>
+    </Button>
+    <p className="text-xs text-muted-foreground">runs the 2 queued orders</p>
   </div>
-  <!-- right: outcome stat block, whole panel a quiet link -->
+  {/* right: outcome stat block, whole panel a quiet link */}
   <a
     href="#/history"
-    style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4); text-decoration: none;"
+    className="flex flex-1 flex-col items-center gap-2 p-4 no-underline"
   >
-    <p class="eyebrow">Last round</p>
-    <div style="display: flex; gap: var(--space-6);">
-      <div style="text-align: center;">
-        <p class="numeric text-success" style="font-size: var(--fs-500);">1</p>
-        <p class="subtle mono" style="font-size: var(--fs-50);">succeeded</p>
+    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      Last round
+    </p>
+    <div className="flex gap-6">
+      <div className="text-center">
+        <p className="text-3xl tabular-nums">1</p>
+        <p className="font-mono text-xs text-muted-foreground">succeeded</p>
       </div>
-      <div style="text-align: center;">
-        <p class="numeric" style="font-size: var(--fs-500);">$0.12</p>
-        <p class="subtle mono" style="font-size: var(--fs-50);">est. cost</p>
+      <div className="text-center">
+        <p className="text-3xl tabular-nums">$0.12</p>
+        <p className="font-mono text-xs text-muted-foreground">est. cost</p>
       </div>
-      <!-- a "failed" column appears only when nonzero — a red zero is noise -->
+      {/* a "failed" column appears only when nonzero — a red zero is noise */}
     </div>
   </a>
 </section>
 ```
 
+`Button` is UI SDK's (`@ui-sdk/react/button`).
+
 ## Humanized table
 
 **Bad** — the primitive draft: symbol headers, bare integers, plain-text status, red zero:
 
-```html
-<table class="table">
-  <tr>
-    <th>#</th>
-    <th>Status</th>
-    <th>OK</th>
-    <th>Fail</th>
-  </tr>
-  <tr>
-    <td>2</td>
-    <td>done</td>
-    <td>1</td>
-    <td class="text-danger">0</td>
-  </tr>
-</table>
+```tsx
+<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead>#</TableHead>
+      <TableHead>Status</TableHead>
+      <TableHead>OK</TableHead>
+      <TableHead>Fail</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell>2</TableCell>
+      <TableCell>done</TableCell>
+      <TableCell>1</TableCell>
+      <TableCell className="text-destructive">0</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
 ```
 
-**Good** — eyebrow header above the panel, words, lifecycle pill, only what happened, semantic
+**Good** — eyebrow header above the panel, words, status badge, only what happened, semantic
 current-row highlight:
 
-```html
-<p class="eyebrow">Round history · 2</p>
-<p
-  class="muted"
-  style="font-size: var(--fs-75); margin-bottom: var(--space-3);"
->
-  each round runs the orders queued when its turn ended
-</p>
-<section class="card" style="padding: 0;">
-  <table class="table">
-    <tr>
-      <th>Round</th>
-      <th>Status</th>
-      <th>Outcome</th>
-      <th class="numeric">Cost</th>
-    </tr>
-    <!-- current (non-done) row: leading edge + wash via inset shadow, keyed to state not position -->
-    <tr
-      tabindex="0"
-      style="background: var(--secondary-wash); box-shadow: inset 3px 0 0 var(--secondary); cursor: pointer;"
-    >
-      <td>Round 3</td>
-      <td><span class="badge badge-secondary">executing</span></td>
-      <td class="muted">—</td>
-      <td class="numeric">0.04</td>
-    </tr>
-    <tr tabindex="0" style="cursor: pointer;">
-      <td>Round 2</td>
-      <td>
-        <span class="badge"><span class="dot dot-success"></span> done</span>
-      </td>
-      <td>
-        <span class="text-success">1 succeeded</span> ·
-        <span class="text-danger">2 failed</span>
-      </td>
-      <td class="numeric">0.12</td>
-    </tr>
-  </table>
-</section>
+```tsx
+<p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Round history · 2</p>
+<p className="mb-3 text-xs text-muted-foreground">each round runs the orders queued when its turn ended</p>
+<Card className="py-0">
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Round</TableHead>
+        <TableHead>Status</TableHead>
+        <TableHead>Outcome</TableHead>
+        <TableHead className="text-right">Cost</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {/* current (non-done) row: keyed to state, not position */}
+      <TableRow tabIndex={0} className="cursor-pointer bg-muted">
+        <TableCell className="border-l-2 border-primary">Round 3</TableCell>
+        <TableCell><Badge>executing</Badge></TableCell>
+        <TableCell className="text-muted-foreground">—</TableCell>
+        <TableCell className="text-right tabular-nums">0.04</TableCell>
+      </TableRow>
+      <TableRow tabIndex={0} className="cursor-pointer">
+        <TableCell>Round 2</TableCell>
+        <TableCell><Badge variant="outline"><CheckIcon aria-hidden="true" /> done</Badge></TableCell>
+        <TableCell className="whitespace-normal">
+          1 succeeded · <span className="text-destructive">2 failed</span>
+        </TableCell>
+        <TableCell className="text-right tabular-nums">0.12</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+</Card>
 ```
+
+`Card`, `Table` and `Badge` are shadcn's nova files (UI SDK has none of them), `CheckIcon` is from
+`lucide-react`.
 
 ## Lifecycle stepper
 
 For any domain state machine (draft → running → review → done):
 
-- Assign each stage one color **once** and use it in every representation — status badge, stepper
-  node, history pill — so color alone identifies the stage anywhere in the app.
+- Assign each stage one colour from `--chart-1` to `--chart-5` **once** and use it in every
+  representation — status badge, stepper node, history pill — so color alone identifies the stage
+  anywhere in the app. A failed stage takes `destructive`.
 - Show progression as a **node-and-rail stepper**, not text: small nodes joined by a continuous
   rail, stage labels beneath.
 - Past stages muted; the current node lit in its stage color with a soft halo, pulsing only while
-  actively running; future stages ghosted. The rail fills through the current node so a transition
-  visibly flows forward.
+  actively running (`animate-pulse motion-reduce:animate-none`); future stages ghosted. The rail
+  fills through the current node so a transition visibly flows forward.
 
-```html
-<div
-  role="img"
-  aria-label="Status: executing"
-  style="display: flex; align-items: center;"
->
-  <!-- past -->
-  <span
-    style="width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--fg-subtle);"
-  ></span>
-  <span
-    style="width: var(--space-8); height: 2px; background: var(--secondary);"
-  ></span>
-  <!-- current: stage color + halo (add a pulse animation only while actively running) -->
-  <span
-    style="width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--warning); box-shadow: 0 0 0 4px var(--warning-wash);"
-  ></span>
-  <span
-    style="width: var(--space-8); height: 2px; background: var(--border);"
-  ></span>
-  <!-- future -->
-  <span
-    style="width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--border);"
-  ></span>
+```tsx
+<div role="img" aria-label="Status: executing" className="flex items-center">
+  {/* past */}
+  <span className="size-2.5 rounded-full bg-muted-foreground" />
+  <span className="h-0.5 w-8 bg-primary" />
+  {/* current: stage color + halo (add the pulse only while actively running) */}
+  <span className="size-2.5 rounded-full bg-chart-3 ring-4 ring-chart-3/20" />
+  <span className="h-0.5 w-8 bg-border" />
+  {/* future */}
+  <span className="size-2.5 rounded-full bg-border" />
 </div>
 ```
 
 ## Identity monogram
 
-- Entity cards and rows lead with a small rounded monogram tile: the entity's initial on a wash
-  tint picked from the `--data-*` ramp by a stable name hash, with a matching hairline border —
+- Entity cards and rows lead with a small rounded monogram tile: the entity's initial on a faint
+  tint of one `--chart-*` colour picked by a stable name hash, with a matching hairline border —
   every entity keeps its color everywhere it appears.
 - On hover or keyboard focus, slide in a `→` at the card's corner so "this opens" is unmistakable.
 
-```html
+```tsx
+{
+  /* write the five classes out in full in a lookup, so Tailwind finds them */
+}
 <span
   aria-hidden="true"
-  style="display: inline-grid; place-items: center; width: 28px; height: 28px;
-      border-radius: var(--radius-md); background: color-mix(in srgb, var(--data-3) 14%, transparent);
-      border: 1px solid var(--data-3); color: var(--data-3); font-weight: var(--weight-bold);
-      font-size: var(--fs-75);"
-  >A</span
+  className="inline-grid size-7 place-items-center rounded-md border border-chart-3 bg-chart-3/15 text-xs font-bold text-chart-3"
 >
+  A
+</span>;
 ```
 
 ## Mermaid diagrams in a column
@@ -236,7 +220,7 @@ that the panel scrolls, and in print the diagram scales to one page. `.diagram` 
 are the page's own classes, not the theme's.
 
 ```html
-<div class="diagram card">
+<div class="diagram rounded-xl bg-card ring-1 ring-foreground/10">
   <pre class="mermaid">
 flowchart LR
   a["Written"]:::ok --> b["Reviewed"]
@@ -252,7 +236,7 @@ Colour nodes from page CSS, not `classDef`. Mermaid's parser rejects `var()` the
   min-width: 0; /* the grid or flex column beside the contents rail */
 }
 .diagram {
-  padding: var(--space-4);
+  padding: 1rem;
   overflow-x: auto;
 }
 html:not(.no-diagrams) pre.mermaid:not([data-processed]) {
@@ -266,8 +250,8 @@ pre.mermaid svg {
   min-width: calc(var(--natural) * 11 / 16);
 }
 .node.ok :is(rect, path, polygon) {
-  fill: var(--success-wash) !important;
-  stroke: var(--success) !important;
+  fill: color-mix(in oklab, var(--chart-2) 15%, transparent) !important;
+  stroke: var(--chart-2) !important;
 }
 @media print {
   .diagram {
@@ -302,14 +286,14 @@ pre.mermaid svg {
       theme: "base",
       flowchart: { useMaxWidth: false, wrappingWidth: 200 },
       themeVariables: {
-        background: token("--surface"),
-        primaryTextColor: token("--fg"),
-        lineColor: token("--fg-muted"),
-        clusterBkg: token("--surface-2"),
-        clusterBorder: token("--border-strong"),
-        titleColor: token("--fg"),
-        edgeLabelBackground: token("--surface"),
-        fontFamily: token("--font-ui"),
+        background: token("--card"),
+        primaryTextColor: token("--foreground"),
+        lineColor: token("--muted-foreground"),
+        clusterBkg: token("--muted"),
+        clusterBorder: token("--border"),
+        titleColor: token("--foreground"),
+        edgeLabelBackground: token("--card"),
+        fontFamily: token("--font-sans"),
       },
     });
     await document.fonts.ready;
@@ -325,24 +309,24 @@ pre.mermaid svg {
 
 ## Input as recessed well, auto-growing
 
-- A field inside a card is a **recessed well**: `--bg` fill one rung below its card, hairline
-  border, brightening on hover, brand border on focus — visible at rest, never a ghost that only
-  appears on hover.
-- Free text of unpredictable length is an auto-growing textarea: `field-sizing: content` with a
-  one-line min-height and a viewport-relative max, plus `overflow-wrap: anywhere` so an unbroken
-  string wraps instead of widening the layout.
+- A field inside a card is a **recessed well**: `bg-muted` fill one rung below its card, hairline
+  `border-input`, brightening on hover, `focus-visible:border-ring` on focus — visible at rest,
+  never a ghost that only appears on hover.
+- Free text of unpredictable length is an auto-growing textarea: `field-sizing-content` with a
+  one-line min-height and a viewport-relative max, plus `wrap-anywhere` so an unbroken string wraps
+  instead of widening the layout.
 - Placeholders are ≤3 words ("add instruction…"); the full explanation goes in the tooltip. A long
   placeholder wraps and forces scrollbars in an empty field.
 
-```html
-<td>
-  <!-- parent table uses table-layout: fixed -->
-  <textarea
-    class="input mono"
+```tsx
+<TableCell>
+  {/* parent table uses table-fixed */}
+  <Textarea
     placeholder="add instruction…"
     title="optional — blank uses the project's instruction template"
-    style="background: var(--bg); font-size: var(--fs-75); field-sizing: content;
-                   min-height: 38px; max-height: 40vh; resize: vertical; overflow-wrap: anywhere;"
-  ></textarea>
-</td>
+    className="max-h-[40vh] min-h-9 w-full resize-y rounded-lg border border-input bg-muted px-2.5 py-1 font-mono text-xs field-sizing-content wrap-anywhere hover:bg-muted/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+  />
+</TableCell>
 ```
+
+`Textarea` is UI SDK's (`@ui-sdk/react/textarea`).

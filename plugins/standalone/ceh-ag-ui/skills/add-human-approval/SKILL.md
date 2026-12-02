@@ -131,6 +131,15 @@ question, and the card renders it as text:
 
 ```tsx
 // src/ApprovalCard.tsx
+import type { Interrupt } from "@ag-ui/client";
+import { Button } from "@ui-sdk/react/button";
+import { buttonOutlineSm, buttonPrimary, card, eyebrow } from "./ui";
+
+const buttonPrimarySm = buttonPrimary.replace(
+  "h-8 px-2.5",
+  "h-7 px-2.5 text-[0.8rem]",
+);
+
 export function ApprovalCard({
   interrupt,
   decided,
@@ -143,31 +152,24 @@ export function ApprovalCard({
   const labelId = `approval-${interrupt.id}`;
   return (
     <section
-      className="card has-edge is-active"
+      className={`${card} mx-4 mb-2 border-l-2 border-primary`}
       role="group"
       aria-labelledby={labelId}
+      aria-current={decided === undefined ? "true" : undefined}
     >
-      <p className="eyebrow">Approval needed</p>
+      <p className={eyebrow}>Approval needed</p>
       <p id={labelId}>{interrupt.message ?? interrupt.reason}</p>
       {decided === undefined ? (
-        <div className="approval-actions">
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={() => onDecide(true)}
-          >
+        <div className="flex gap-2">
+          <Button className={buttonPrimarySm} onClick={() => onDecide(true)}>
             Approve
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            onClick={() => onDecide(false)}
-          >
+          </Button>
+          <Button className={buttonOutlineSm} onClick={() => onDecide(false)}>
             Reject
-          </button>
+          </Button>
         </div>
       ) : (
-        <p className="muted">
+        <p className="text-muted-foreground">
           {decided ? "Approved" : "Rejected"}, waiting for the others.
         </p>
       )}
@@ -179,8 +181,7 @@ export function ApprovalCard({
 Render the cards in the chat panel between the messages and the input, where the user is already
 looking:
 `{interrupts.map((i) => <ApprovalCard key={i.id} interrupt={i} decided={decisions[i.id]} onDecide={(ok) => void decide(i.id, ok)} />)}`.
-In `app.css`, add `.approval-actions { display: flex; gap: var(--space-2); }` and
-`.chat .card { margin: 0 var(--space-4) var(--space-2); }`.
+The card's spacing in the chat panel is in its own utilities, so `app.css` needs no new rule.
 
 ### 3. Verify against the mock
 
@@ -212,9 +213,10 @@ run 2  ←  RunAgentInput.resume = [ { interruptId, status: "resolved", payload:
 
 ### The approval card
 
-- **Keep the look fixed.** `.has-edge.is-active` is the theme's "this needs you" signal. Its colour
-  comes from the theme, never from the interrupt. If the agent needs a severity, make it a semantic
-  field that the card maps to a class, as `tone` does in the catalogue.
+- **Keep the look fixed.** `border-l-2 border-primary` with `aria-current` is the "this needs you"
+  signal. Its colour comes from the theme's `--primary`, never from the interrupt. If the agent
+  needs a severity, make it a semantic field that the card maps to token utilities, as `tone` does
+  in the catalogue.
 - **The buttons say what they do.** Approve is the single primary button. Put the consequence in
   `message` ("delete 3 archived records"), because a vague "Proceed?" gets approved without being
   read.
