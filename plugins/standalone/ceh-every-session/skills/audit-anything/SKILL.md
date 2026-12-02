@@ -74,21 +74,20 @@ path.
 
 ## Acting on findings
 
-The saved report stays as it is: it records what the audit found, never what came of it. Act only
-on the findings the user chooses in this session, and only on those this run did not already fix.
-Choosing a finding is the request to fix it, and a fix made directly follows this skill's own rule
-on commits. With no user to choose, as in a headless run or a report-only subagent, route nothing:
-the report stands, and a calling agent does any routing.
+The saved report stays as it is: it records what the audit found, never what came of it. End by
+asking the user which findings to act on. Act only on the findings the user chooses in this
+session, and fix none directly: each goes to a fix record, a plan or a rule before any edit,
+because the audited work has already landed. With no user to choose, as in a headless run or a
+report-only subagent, route nothing: the report stands, and a calling agent does any routing.
 
-| Finding is                               | Route                                                     |
-| ---------------------------------------- | --------------------------------------------------------- |
-| A bug in this repo's code or config      | `ceh-coding-conduct:find-root-cause`, writes a fix record |
-| A feature or design change in this repo  | `ceh-build-plan:write-build-plan`                         |
-| A rule for how work is done in this repo | `ceh-every-session:record-project-decisions`              |
-| Anything else in this repo               | Fixed directly, with the check that proves it             |
-| Outside this repo                        | Left for the user                                         |
+| Finding is                                         | Route                                                     |
+| -------------------------------------------------- | --------------------------------------------------------- |
+| A bug in this repo's code or config                | `ceh-coding-conduct:find-root-cause`, writes a fix record |
+| A feature, design or any other change in this repo | `ceh-build-plan:write-build-plan`                         |
+| A rule for how work is done in this repo           | `ceh-every-session:record-project-decisions`              |
+| Outside this repo                                  | Left for the user                                         |
 
-Each chosen finding ends handed off, fixed, or dropped with a reason, and stays open only while it
+Each chosen finding ends handed off or dropped with a reason, and stays open only while it
 waits on a user decision: one outside the repo, or a route whose plugin is not installed. A row in
 a backlog file the repo names (in its README, `CLAUDE.md` or `AGENTS.md`) counts as handed off, and
 an open finding gets one there too. Every plan, fix record, rule or backlog row names the audit
@@ -101,11 +100,7 @@ file and the finding as its source, the finding by its `id` where the format has
   an earlier audit, so its findings are its own.
 - Every saved finding cites a place: `path:line`, or for something missing, the file or folder
   it belongs in.
-- With no human present the skill still runs whole, since it asks nothing.
-
-**Leave your edits in the working tree.** Make no commit, push, or pull request unless the request
-asks for one, because the user reviews the diff before anything lands. If the environment requires
-a branch before editing, create one; still do not commit.
+- With no human present the skill still runs whole, and routes nothing.
 
 ## Output
 

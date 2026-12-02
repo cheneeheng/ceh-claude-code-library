@@ -895,28 +895,29 @@ rendered beside it. Each skill keeps its own report template (`period-retro/v3`,
 Code), so an answer from `explain-action` uses the words `diagnose-session` and
 `prevent-repeat-mistake` read later.
 
-The audit skills carry the same route table minus the agent-mistake row, in
-"Audit finding routing" below. An edit to a row both tables share is mirrored there in the same
+The audit skills carry the same route table minus the agent-mistake row and the fixed-directly
+row, in "Audit finding routing" below. An edit to a row both tables share is mirrored there in the same
 session.
 
 ## Audit finding routing
 
 **Canonical:** `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md` — § Acting on findings
 
-| Copy                                                                           | Section              | Diverges                            |
-| ------------------------------------------------------------------------------ | -------------------- | ----------------------------------- |
-| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`             | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`       | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`          | § Acting on findings | drops the committed-secret sentence |
+| Copy                                                                           | Section              | Diverges                                                                                                                                |
+| ------------------------------------------------------------------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`          | § Acting on findings | drops the committed-secret sentence                                                                                                     |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`             | § Acting on findings | the section before audits stopped fixing directly, kept until the skill fixes on a yes as a review; drops the committed-secret sentence |
+| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § Acting on findings | same as `review-test-suite`                                                                                                             |
+| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`       | § Acting on findings | same as `review-test-suite`                                                                                                             |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § Acting on findings | same as `review-test-suite`                                                                                                             |
 
-**Shared:** the whole section word for word: the report stays as saved; only the findings the user
-chooses in the session, and not already fixed in the run, are acted on; choosing one is the request
-to fix it, under the skill's own commit rule; nothing is routed with no user to choose; the route
-table (the "Retro routing and report location" table above minus its agent-mistake row); each
-chosen finding ending handed off, fixed, or dropped with a reason, open only while it waits on a
-user decision, with a backlog row where the repo names a backlog file; each destination naming the
+**Shared:** the whole section word for word: the report stays as saved; the closing question which
+findings to act on; only the findings the user chooses in the session are acted on, and none is
+fixed directly, each going to a fix record, a plan or a rule before any edit; nothing is routed
+with no user to choose; the route table (the "Retro routing and report location" table above minus
+its agent-mistake row and its fixed-directly row, with "any other change" joining the feature row);
+each chosen finding ending handed off or dropped with a reason, open only while it waits on a user
+decision, with a backlog row where the repo names a backlog file; each destination naming the
 audit file and the finding by `id`, else `location`; and the reply listing where each went. An edit
 to a row both tables share is mirrored in the retro entry in the same session.
 
@@ -1065,20 +1066,19 @@ check `BUSINESS_PLAN.yaml` before reading it.
 
 **Canonical:** `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md` — § 5. Apply the rewrites, last two paragraphs
 
-| Copy                                                                            | Section                                   | Diverges             |
-| ------------------------------------------------------------------------------- | ----------------------------------------- | -------------------- |
-| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`             | § 7. Report and loop, last two paragraphs | none                 |
-| `plugins/standalone/ceh-usability/skills/write-plain-language/SKILL.md`         | § Output, last two paragraphs             | none                 |
-| `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md` | § Rules, last paragraph                   | first paragraph only |
-| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`           | § Rules, last paragraph                   | first paragraph only |
-| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`              | § Rules, last paragraph                   | first paragraph only |
-| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md`  | § Rules, first paragraph                  | first paragraph only |
+| Copy                                                                           | Section                                   | Diverges             |
+| ------------------------------------------------------------------------------ | ----------------------------------------- | -------------------- |
+| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § 7. Report and loop, last two paragraphs | none                 |
+| `plugins/standalone/ceh-usability/skills/write-plain-language/SKILL.md`        | § Output, last two paragraphs             | none                 |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`             | § Rules, last paragraph                   | first paragraph only |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § Rules, first paragraph                  | first paragraph only |
 
 **Shared:** the two paragraphs "Leave your edits in the working tree" (no commit, push, or pull
 request unless asked, and a branch only when the environment requires one before editing) and
 "Report other defects, do not fix them", word for word, in each skill that edits the target. The
-four other audit skills carry the first paragraph only, which is the commit rule their "Acting on
-findings" section names.
+two other skills carry the first paragraph only, which is the commit rule their "Acting on
+findings" section names. The audit skills carry neither, because an audit no longer edits its
+target.
 
 ## Review lifecycle
 

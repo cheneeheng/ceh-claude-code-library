@@ -192,9 +192,9 @@ its prerequisites, hooks, and environment variables.
 
 ### [Security Audit (`ceh-security-audit`)](../plugins/standalone/ceh-security-audit/)
 
-| Skill                                                                                                       | Invoke                                        | When                                                                                                                          |
-| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [Audit Codebase Security](../plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md) | `/ceh-security-audit:audit-codebase-security` | The whole codebase needs a security audit: attack surface first, each entry point traced to its sinks, report-only by default |
+| Skill                                                                                                       | Invoke                                        | When                                                                                                                                                                 |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Audit Codebase Security](../plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md) | `/ceh-security-audit:audit-codebase-security` | The whole codebase needs a security audit: attack surface first, each entry point traced to its sinks by subagents, chosen findings handed to a fix record or a plan |
 
 ### [Competitor Analysis (`ceh-competitor-analysis`)](../plugins/standalone/ceh-competitor-analysis/)
 

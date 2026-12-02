@@ -74,6 +74,13 @@ round. The labels `blocking`, `advisory` and `question` and the severities `HIGH
 `LOW` now say when each applies. A general audit records the commit it read, and a stress test ends
 in a verdict, `Done` when no question is left.
 
+The two audit skills, `audit-codebase-security` and `audit-anything`, fix nothing themselves any
+more: they ask which findings to act on and hand each chosen one to a fix record, a plan or a
+rule, because the audited work has already landed. Their saved reports stay as written, and their
+no-commit paragraph is gone, since they no longer edit the target. `audit-codebase-security` hands
+the reading to subagents on every run, never showing them an earlier audit, so the reader stays
+independent.
+
 ### Plugin versions
 
 | Plugin                      | Version |
@@ -81,10 +88,10 @@ in a verdict, `Done` when no question is left.
 | `ceh-ag-ui`                 | 1.1.9   |
 | `ceh-build-plan`            | 2.1.10  |
 | `ceh-competitor-analysis`   | 1.2.20  |
-| `ceh-every-session`         | 2.11.12 |
+| `ceh-every-session`         | 2.11.13 |
 | `ceh-git-workflow`          | 3.0.10  |
 | `ceh-python-service`        | 1.1.16  |
-| `ceh-security-audit`        | 1.1.21  |
+| `ceh-security-audit`        | 1.1.22  |
 | `ceh-session-orchestration` | 1.0.17  |
 | `ceh-testing`               | 2.0.0   |
 | `ceh-ui-design`             | 1.0.18  |
@@ -110,6 +117,10 @@ in a verdict, `Done` when no question is left.
   shared block; `review-anything` gains "Fixing findings"; `independent-reader` and both general
   schemas define the labels and severities; `general-audit/v1` takes an optional `commit` key;
   `stress-test` moves to v3 with a required `verdict`, and a found v2 file is converted in place.
+- `ceh-security-audit` 1.1.22 and `ceh-every-session` 2.11.13: "Acting on findings" routes every
+  chosen finding to a fix record, a plan or a rule, with no fixed-directly row; the no-commit
+  paragraph is removed; `audit-codebase-security` always hands the reading to subagents and allows
+  no edit to a rendered report.
 - `ceh-build-plan` 2.1.10: `review-build-plan` names the subagent's Output keys, re-reads cited
   plan lines before merging a round, and fixes advisory findings only on the owner's yes.
 - `ceh-web-frontend` 1.3.9: `web-frontend-reviewer`'s brief rule also covers whether a finding is

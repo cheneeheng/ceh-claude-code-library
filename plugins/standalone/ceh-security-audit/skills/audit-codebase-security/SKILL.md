@@ -31,7 +31,7 @@ saved.
    admin actions), and the attackers who can reach each entry point (anonymous, signed-in user,
    another tenant, an operator). Severity only means something against an asset and an attacker
    who can reach it.
-2. **Trace each entry point to its sinks**: queries, shell commands, file paths, HTML and
+2. **Trace each entry point to its sinks**, done by the subagents of step 4: queries, shell commands, file paths, HTML and
    templates, outbound requests, deserializers, `eval`. Request every search and file read that does not depend on another's result in the same turn. Check each category, and name the ones that
    do not apply:
 
@@ -51,17 +51,20 @@ saved.
    list to an advisory database, which is sending content to an external service. Run them when
    the user asked for the dependency check or network use is already authorized. Otherwise put the
    exact command under Not checked.
-4. **Fan out on a large surface.** With more than one service, or more than about fifty entry
-   points, write the surface map to the report's `attack_surface` first, then dispatch background subagents in
-   parallel, one per group of categories, each with the report path and its categories. Merge by
-   `path:line`, and re-read every quoted line before it becomes a finding.
+4. **Hand the reading to subagents, on every run.** Write the surface map to the report's
+   `attack_surface` first, then dispatch background subagents to run step 2 and the tracing of
+   step 5: one per group of categories, in parallel, with more than one service or more than about
+   fifty entry points, otherwise one for the whole surface. Each brief holds the report path and
+   its categories, and never an earlier security audit, so the reader is independent of earlier
+   runs. Each subagent returns its findings as rows of the report's `findings`, plus its Possible
+   list as `possible` rows. Merge by `path:line`, and re-read every quoted line before it becomes
+   a finding.
 5. **Confirm each finding** by quoting both ends: where the attacker's input enters and the sink
    it reaches, with every step between that could stop it. Rate **severity** (critical, high,
    medium, low) from impact and reachability, and **confidence**: confirmed (traced end to end, or
    proven by a local test) or likely. A finding you cannot trace goes under Possible, not in the
    table.
-6. **Fix only on request.** When asked, fix confirmed critical and high findings first. Each fix
-   lands with a test that fails before it and passes after. Leave the rest reported.
+6. **Act on findings** only as the section below says.
 
 ## Rules
 
@@ -75,10 +78,6 @@ saved.
 - Save the report under `.agents_workspace/`, never in a committed path: a committed audit of an
   unfixed hole publishes it.
 
-**Leave your edits in the working tree.** Make no commit, push, or pull request unless the request
-asks for one, because the user reviews the diff before anything lands. If the environment requires
-a branch before editing, create one; still do not commit.
-
 ## Output
 
 Save to `.agents_workspace/product/audit/security/<YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml`, so a
@@ -88,27 +87,26 @@ with the counts by severity and the critical and high rows. The report fills
 `references/security-audit-schema.md`. After the last edit, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
 `.md` beside it in the layout of `assets/security-audit.template.md`, and fix the YAML for each
-error it lists. Before editing a saved report, run it with `check` and stop on exit 1 with its
-errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the
+error it lists. That is the only edit a saved report takes: the report is fixed once rendered,
+and a later audit is a new file. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the
 report went unchecked and unrendered.
 
 ## Acting on findings
 
-The saved report stays as it is: it records what the audit found, never what came of it. Act only
-on the findings the user chooses in this session, and only on those this run did not already fix.
-Choosing a finding is the request to fix it, and a fix made directly follows this skill's own rule
-on commits. With no user to choose, as in a headless run or a
+The saved report stays as it is: it records what the audit found, never what came of it. End by
+asking the user which findings to act on. Act only on the findings the user chooses in this
+session, and fix none directly: each goes to a fix record, a plan or a rule before any edit,
+because the audited work has already landed. With no user to choose, as in a headless run or a
 report-only subagent, route nothing: the report stands, and a calling agent does any routing.
 
-| Finding is                               | Route                                                     |
-| ---------------------------------------- | --------------------------------------------------------- |
-| A bug in this repo's code or config      | `ceh-coding-conduct:find-root-cause`, writes a fix record |
-| A feature or design change in this repo  | `ceh-build-plan:write-build-plan`                         |
-| A rule for how work is done in this repo | `ceh-every-session:record-project-decisions`              |
-| Anything else in this repo               | Fixed directly, with the check that proves it             |
-| Outside this repo                        | Left for the user                                         |
+| Finding is                                         | Route                                                     |
+| -------------------------------------------------- | --------------------------------------------------------- |
+| A bug in this repo's code or config                | `ceh-coding-conduct:find-root-cause`, writes a fix record |
+| A feature, design or any other change in this repo | `ceh-build-plan:write-build-plan`                         |
+| A rule for how work is done in this repo           | `ceh-every-session:record-project-decisions`              |
+| Outside this repo                                  | Left for the user                                         |
 
-Each chosen finding ends handed off, fixed, or dropped with a reason, and stays open only while it
+Each chosen finding ends handed off or dropped with a reason, and stays open only while it
 waits on a user decision: one outside the repo, or a route whose plugin is not installed. A row in
 a backlog file the repo names (in its README, `CLAUDE.md` or `AGENTS.md`) counts as handed off, and
 an open finding gets one there too. Every plan, fix record, rule or backlog row names the audit
