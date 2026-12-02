@@ -75,16 +75,14 @@ thirty individual ones.
 A whole-codebase harvest does not survive in a chat log, and a reviewer reading the diff sees
 thirty string changes with no rationale. Write the table to the file described under Output.
 
-### 5. Apply the rewrites
+### 5. Apply the rewrites on a yes
 
-Apply the rewrites following Writing the replacement and Placement below, and record in the file
-which rows you changed and which you left. A row left alone with a stated reason ("the vague
-wording is deliberate — auth") is a result; a row that silently vanished between the table and the
-diff is not.
-
-**Leave your edits in the working tree.** Make no commit, push, or pull request unless the request
-asks for one, because the user reviews the diff before anything lands. If the environment requires
-a branch before editing, create one; still do not commit.
+Ask which rows to rewrite, as Fixing findings says. A request such as "improve the error messages"
+is already that yes. On a yes, apply the chosen rewrites following Writing the replacement and
+Placement below, commit them, add a round to the report, and record in the file which rows you
+changed and which you left. A row left alone with a stated reason ("the vague wording is
+deliberate — auth") is a result; a row that silently vanished between the table and the diff is
+not.
 
 **Report other defects, do not fix them.** A security hole or a logic bug found on the way is
 reported as a finding, even on a line you are already rewriting, because the user expects the
@@ -173,15 +171,18 @@ The message being right is half of it; the other half is whether the reader sees
 
 ## Output
 
-`.agents_workspace/product/audit/ux/<target>/run-<NNN>/ERROR_MESSAGES.yaml` — the same run-folder convention
-the walkthrough skills use, zero-padded index so a re-run never overwrites the previous evidence.
-Count the runs in both that folder and the older `.agents_workspace/product/ux-audits/<target>/`.
-Create missing parents. It fills `assets/error-messages-audit.template.yaml`, per the
-`error-messages-audit/v2` section of `references/error-messages-audit-schema.md`: the triage rows
-and, per row, whether the rewrite was applied or left with a reason, with `commit` from
-`git rev-parse --short HEAD` in the target as audited. After the last edit, run
+`.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-error-messages/ERROR_MESSAGES.yaml`,
+the time from one `date +%Y%m%d-%H%M%S` call when the folder is first made. A later run on the
+same target first looks for the newest folder in `.agents_workspace/product/review/ux/` matching
+`^\d{8}-\d{6}-<target>-error-messages$` and adds a round to its report. An older report in
+`.agents_workspace/product/audit/ux/<target>/run-<NNN>/` is read, never edited. Create missing
+parents. It fills `assets/error-messages-review.template.yaml`, per the `error-messages-review/v1`
+section of `references/error-messages-review-schema.md`: the triage rows and, per row, whether the
+rewrite was applied or left with a reason, with each round's `commit` from
+`git rev-parse --short HEAD` in the target as read, and the `verdict` the schema defines. After the
+last edit, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/ERROR_MESSAGES.yaml`, which
-writes `ERROR_MESSAGES.md` beside it in the layout of `assets/error-messages-audit.template.md`,
+writes `ERROR_MESSAGES.md` beside it in the layout of `assets/error-messages-review.template.md`,
 and fix the YAML for each error it lists. Before editing a saved report, run it with `check` and
 stop on exit 1 with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
 in the reply that the report went unchecked and unrendered.
@@ -190,28 +191,18 @@ Two counts belong at the top, because they are what tells you whether the next p
 running: **messages harvested** and **how many satisfied all three parts before you touched
 anything**. The second number is the one that moves when a codebase gets better.
 
-## Acting on findings
+## Fixing findings
 
-The saved report stays as it is: it records what the audit found, never what came of it. Act only
-on the findings the user chooses in this session, and only on those this run did not already fix.
-Choosing a finding is the request to fix it, and a fix made directly follows this skill's own rule
-on commits. With no user to choose, as in a headless run or a report-only subagent, route nothing:
-the report stands, and a calling agent does any routing.
+End by asking the user which findings to fix, once, after the report. Fix only the chosen ones,
+directly, with no fix record or plan, because the work has not landed. A request that itself asks
+for the change, such as "improve the error messages", counts as the yes for the findings it names.
+Commit each fix on the current branch when it is a feature branch that fits the fix, otherwise on a
+new fix branch, never on the default branch. Push nothing and open no pull request unless the user
+asks, because landing is the user's call. Outside a git repository, make the edits and commit
+nothing. For a subject inside `.agents_workspace/`, make no branch and leave the commit to the
+workspace's own sync. With no user present, fix nothing and report the findings.
 
-| Finding is                               | Route                                                     |
-| ---------------------------------------- | --------------------------------------------------------- |
-| A bug in this repo's code or config      | `ceh-coding-conduct:find-root-cause`, writes a fix record |
-| A feature or design change in this repo  | `ceh-build-plan:write-build-plan`                         |
-| A rule for how work is done in this repo | `ceh-every-session:record-project-decisions`              |
-| Anything else in this repo               | Fixed directly, with the check that proves it             |
-| Outside this repo                        | Left for the user                                         |
-
-Each chosen finding ends handed off, fixed, or dropped with a reason, and stays open only while it
-waits on a user decision: one outside the repo, or a route whose plugin is not installed. A row in
-a backlog file the repo names (in its README, `CLAUDE.md` or `AGENTS.md`) counts as handed off, and
-an open finding gets one there too. Every plan, fix record, rule or backlog row names the audit
-file and the finding as its source, the finding by its `id` where the format has one, else by its
-`location`. The reply lists each chosen finding with where it went.
+This skill fixes every Blocker before any Polish, as step 3 says.
 
 ## Stop conditions
 

@@ -1032,36 +1032,50 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {"script": f"{sec}/artifact-render-hook.py", "stdin": write("broken.yaml"), "env": no_uv, "out": ""},
         {"script": f"{sec}/generated-md-guard.py", "stdin": edit(generated.as_posix()), "out": "gen.yaml"},
     ]  # fmt: skip
-    # The three usability audits. Two share the name UX_AUDIT.yaml, and a missing commit is
-    # blocked under each schema.
+    # The three usability reviews. Two share the name UX_REVIEW.yaml, and a missing top-level
+    # commit is blocked under each schema.
+    rounds_4_5 = "rounds:\n  - {date: 2026-11-10, commit: abc1234, gate: {score: 4, out_of: 5, na: 0}}\n"
     good_fr = (
-        "schema: first-run-audit/v2\ntarget: wordy\nrun: 7\ndate: 2026-11-10\ncommit: abc1234\n"
-        "goal: Count words\nmilestones:\n  - {name: M1, budget: 5}\naudience: A terminal user.\n"
+        "schema: first-run-review/v1\ntarget: wordy\ndate: 2026-11-10\ncommit: abc1234\n"
+        "verdict: Not yet\nverdict_detail: One criterion fails.\n"
+        + rounds_4_5
+        + "goal: Count words\nmilestones:\n  - {name: M1, budget: 5}\naudience: A terminal user.\n"
         "frozen_set: The README.\nwalkers: {run: [Novice], skipped: [], mode: serially}\n"
         "gate: {score: 4, out_of: 5, na: 0}\nresults: []\nminutes: 5\nfindings: []\n"
         "hypotheses: []\nnot_covered: []\n"
     )
     good_ia = (
-        "schema: interface-audit/v2\ntarget: wordy\nsurface: CLI\nrun: 7\ndate: 2026-11-10\n"
-        "commit: abc1234\ngoals:\n  - {goal: Count words, budget: 5}\naudience: A terminal user.\n"
+        "schema: interface-review/v1\ntarget: wordy\nsurface: CLI\ndate: 2026-11-10\n"
+        "commit: abc1234\nverdict: Done\nverdict_detail: The gate passes.\nrounds:\n"
+        "  - {date: 2026-11-10, commit: abc1234, gate: {score: 4, out_of: 4, na: 1}}\n"
+        "goals:\n  - {goal: Count words, budget: 5}\naudience: A terminal user.\n"
         "allowlist: The help text.\nwalkers: {run: [Novice], skipped: []}\n"
         "gate: {score: 4, out_of: 4, na: 1}\nfive_questions: []\nfindings: []\nhypotheses: []\n"
         "delegated: []\nnot_covered: []\n"
     )
     good_em = (
-        "schema: error-messages-audit/v2\ntarget: wordy\nrun: 7\ndate: 2026-11-10\n"
-        "commit: abc1234\nharvested: 2\nalready_complete: 1\nrows: []\nsystemic: []\n"
+        "schema: error-messages-review/v1\ntarget: wordy\ndate: 2026-11-10\n"
+        "commit: abc1234\nverdict: Done\nverdict_detail: No Blocker row is open.\n"
+        "rounds:\n  - {date: 2026-11-10, commit: abc1234}\n"
+        "harvested: 2\nalready_complete: 1\nrows: []\nsystemic: []\n"
+    )
+    # An old interface-audit/v2 report: no model reads it any more, so the hook stays silent.
+    old_ia = tmp / "report-old-interface" / "UX_AUDIT.yaml"
+    old_ia.parent.mkdir(parents=True, exist_ok=True)
+    old_ia.write_text(
+        "schema: interface-audit/v2\ntarget: wordy\nrun: 7\n", encoding="utf-8"
     )
     ux = "ceh-usability"
 
     def no_commit(text: str) -> str:
-        return text.replace("commit: abc1234\n", "")
+        return text.replace("\ncommit: abc1234\n", "\n", 1)
 
     usability_fixtures = [
-        *report_fixtures(ux, "UX_AUDIT", good_fr, no_commit(good_fr), "commit", "**Gate:** 4/5", "first-run"),
-        *report_fixtures(ux, "UX_AUDIT", good_ia, no_commit(good_ia), "commit", "**Gate:** 4/4, 1 N/A", "interface"),
-        *report_fixtures(ux, "ERROR_MESSAGES", good_em, good_em.replace("already_complete: 1", "already_complete: 3"), "already_complete", "run 007"),
-        {"script": f"{ux}/artifact-render-hook.py", "stdin": write_at(tmp / "report-first-run" / "bad" / "UX_AUDIT.yaml"), "env": no_uv, "out": "uv is not installed"},
+        *report_fixtures(ux, "UX_REVIEW", good_fr, no_commit(good_fr), "commit", "**Gate:** 4/5", "first-run"),
+        *report_fixtures(ux, "UX_REVIEW", good_ia, no_commit(good_ia), "commit", "**Gate:** 4/4, 1 N/A", "interface"),
+        *report_fixtures(ux, "ERROR_MESSAGES", good_em, good_em.replace("already_complete: 1", "already_complete: 3"), "already_complete", "# Error messages review — wordy"),
+        {"script": f"{ux}/artifact-render-hook.py", "stdin": write_at(old_ia), "out": ""},
+        {"script": f"{ux}/artifact-render-hook.py", "stdin": write_at(tmp / "report-first-run" / "bad" / "UX_REVIEW.yaml"), "env": no_uv, "out": "uv is not installed"},
         {"script": f"{ux}/artifact-render-hook.py", "stdin": write("broken.yaml"), "env": no_uv, "out": ""},
         {"script": f"{ux}/generated-md-guard.py", "stdin": edit(generated.as_posix()), "out": "gen.yaml"},
     ]  # fmt: skip

@@ -1,14 +1,16 @@
 ---
-schema: interface-audit/v1
+schema: interface-review/v1
 target: <target>
 surface: <surface>
-run: <NNN>
 date: YYYY-MM-DD
+commit: <short-sha>
 gate: <N>/5
+verdict: <Done | Not yet | Cannot judge>
 ---
 
-# Interface Audit — <target> (<surface>)
+# Interface Review — <target> (<surface>)
 
+**Verdict:** <Done | Not yet | Cannot judge> — <what flips or settles it>
 **Goal(s) walked:** <goal> (<budget> actions)
 **Audience baseline:** <baseline>
 **Allowlist:** <allowlist>
@@ -42,3 +44,7 @@ gate: <N>/5
 ## Not covered
 
 - <what>
+
+## Rounds
+
+1. YYYY-MM-DD at `<short-sha>`, gate <N>/5

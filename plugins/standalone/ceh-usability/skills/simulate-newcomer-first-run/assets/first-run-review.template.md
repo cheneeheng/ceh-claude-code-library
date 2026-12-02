@@ -1,13 +1,15 @@
 ---
-schema: first-run-audit/v1
+schema: first-run-review/v1
 target: <target>
-run: <NNN>
 date: YYYY-MM-DD
+commit: <short-sha>
 gate: <N>/5
+verdict: <Done | Not yet | Cannot judge>
 ---
 
-# First-Run Walkthrough — <target>
+# First-Run Review — <target>
 
+**Verdict:** <Done | Not yet | Cannot judge> — <what flips or settles it>
 **Goal:** <goal>
 **Milestones & budget:** M1 ≤ <n> actions; M2 ≤ <n>; M3 ≤ <n>
 **Audience baseline:** <baseline>
@@ -41,3 +43,7 @@ gate: <N>/5
 ## Not covered
 
 - <what>
+
+## Rounds
+
+1. YYYY-MM-DD at `<short-sha>`, gate <N>/5

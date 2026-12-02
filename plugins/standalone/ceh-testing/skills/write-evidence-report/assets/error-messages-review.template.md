@@ -1,14 +1,16 @@
 ---
-schema: error-messages-audit/v1
+schema: error-messages-review/v1
 target: <target>
-run: <NNN>
 date: YYYY-MM-DD
+commit: <short-sha>
+verdict: <Done | Not yet | Cannot judge>
 harvested: <n>
 already_complete: <n>
 ---
 
-# Error messages — <target>, run <NNN>
+# Error messages review — <target>
 
+**Verdict:** <Done | Not yet | Cannot judge> — <what flips or settles it>
 **Messages harvested:** <n>
 **Complete before rewriting:** <n> of <n>
 
@@ -21,3 +23,7 @@ already_complete: <n>
 ## Systemic causes
 
 - <handler or wrapper>: <rows>, <fixed once \| not fixed>
+
+## Rounds
+
+1. YYYY-MM-DD at `<short-sha>`

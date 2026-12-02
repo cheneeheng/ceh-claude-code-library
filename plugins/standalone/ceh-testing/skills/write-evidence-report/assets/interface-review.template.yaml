@@ -1,9 +1,14 @@
-schema: interface-audit/v2
+schema: interface-review/v1
 target: <target>
 surface: <surface>
-run: <n>
 date: YYYY-MM-DD
 commit: <short-sha>
+verdict: <Done | Not yet | Cannot judge>
+verdict_detail: <what flips or settles it>
+rounds:
+  - date: YYYY-MM-DD
+    commit: <short-sha>
+    gate: { score: <n>, out_of: <n>, na: <n> }
 goals:
   - goal: <goal>
     budget: <n>

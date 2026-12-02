@@ -17,9 +17,10 @@ conditional, so neither `ceh-web-frontend` nor `ceh-ui-design` is a dependency.
 | Report render            | `PostToolUse` (`Edit`, `Write`, `MultiEdit`) | `artifact-render-hook.py` | on      |
 | Generated Markdown guard | `PreToolUse` (`Edit`, `Write`, `MultiEdit`)  | `generated-md-guard.py`   | on      |
 
-`simulate-newcomer-first-run` and `review-interface` save `UX_AUDIT.yaml` (`first-run-audit/v2` and
-`interface-audit/v2`), and `review-error-messages` saves `ERROR_MESSAGES.yaml`
-(`error-messages-audit/v2`). After every write to one, the render hook picks the model by the
+`simulate-newcomer-first-run` and `review-interface` save `UX_REVIEW.yaml` (`first-run-review/v1`
+and `interface-review/v1`), and `review-error-messages` saves `ERROR_MESSAGES.yaml`
+(`error-messages-review/v1`). An older `*-audit/v2` file has no model left, so the hook stays
+silent on it. After every write to one, the render hook picks the model by the
 file's `schema:` key, checks the YAML through `uv` and renders the Markdown beside it, or reports
 each error back to the agent and leaves the Markdown as it was. The guard denies a direct edit to a
 generated Markdown file and names its YAML. Both need `uv`: without it the agent is told once per

@@ -42,7 +42,7 @@ the product as a whole. This file is the one answer.
    | QA          | `.agents_workspace/product/qa/<YYYYMMDD-HHMMSS>-<session-id>/QA_REPORT.yaml`, else its `.md`                                                                                                                                                                                                                       |
    | Performance | `.agents_workspace/product/perf/<metric>.yaml`, else its `.md`                                                                                                                                                                                                                                                     |
    | Security    | `.agents_workspace/product/audit/security/<YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml`, else its `.md`, also in the older `.agents_workspace/product/security-audit/`. A `*-security-audit` name is newer than every older `SECURITY_AUDIT-*` name, and within one form the last by file name is the newest |
-   | Usability   | `.agents_workspace/product/audit/ux/<target>/run-<NNN>/UX_AUDIT.yaml` and `ERROR_MESSAGES.yaml`, else their `.md`, also in the older `.agents_workspace/product/ux-audits/`                                                                                                                                        |
+   | Usability   | `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-<kind>/UX_REVIEW.yaml` and `ERROR_MESSAGES.yaml`, else their `.md`, then the older `.agents_workspace/product/audit/ux/<target>/run-<NNN>/UX_AUDIT.yaml` and `ERROR_MESSAGES.yaml` and `.agents_workspace/product/ux-audits/`                      |
    | Plan        | each plan in `.agents_workspace/product/plan/` with status `building`, plus each `built` plan whose `## Record` has no Evidence line yet: phases `done` with evidence, and any check-against-plan findings                                                                                                         |
 
    With no such plan, the Plan area reads `none in flight`, not `not run`: nothing was skipped.
@@ -55,8 +55,8 @@ the product as a whole. This file is the one answer.
    When a report's `.yaml` sits beside its `.md`, read the YAML by key, never the Markdown: first
    run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` (formats in
    `${CLAUDE_SKILL_DIR}/references/qa-report-schema.md`, `perf-report-schema.md`,
-   `security-audit-schema.md`, `first-run-audit-schema.md`, `interface-audit-schema.md` and
-   `error-messages-audit-schema.md`). On exit 1,
+   `security-audit-schema.md`, `first-run-review-schema.md`, `interface-review-schema.md` and
+   `error-messages-review-schema.md`). On exit 1,
    the area is `not run`, naming the errors, because a broken report proves nothing. On exit 3,
    read that report's `.md` instead and say so, because its key paths may not hold. On exit 2, or
    without uv, say in the reply that the report went unchecked, and read the YAML anyway. The
@@ -64,11 +64,12 @@ the product as a whole. This file is the one answer.
    `fix`. Performance takes the last attempt in `attempts` whose `kept` is true, else the baseline
    `attempts.0`, with its `median`, `low`, `high`, the file's `unit` and `machine`. Security
    counts `findings` by `severity`, and its open issues are the `critical` and `high` ones, each
-   with its `location`. A `UX_AUDIT.yaml` is a first-run or an interface audit, told apart by its
+   with its `location`. A `UX_REVIEW.yaml` is a first-run or an interface review, told apart by its
    `schema:` key, and `artifact.py` picks the model by it: keep the newest of each format per
-   target. Both give `findings`, each with `severity`, and `gate` (`score`, `out_of`, `na`). The
-   error-messages audit gives `rows`, each with `severity` and `applied`, and `harvested` and
-   `already_complete`.
+   target. Both give `verdict`, `findings`, each with `severity`, and `gate` (`score`, `out_of`,
+   `na`). The error-messages review gives `verdict`, `rows`, each with `severity` and `applied`,
+   and `harvested` and `already_complete`. An older `UX_AUDIT.yaml` or `ERROR_MESSAGES.yaml` in
+   `audit/ux/` has no model left, so its check exits 3 and its `.md` is read.
 
 4. **Mark staleness.** For each result, find the commit it ran against (the report's `commit`, or
    take the last commit before its date). When `git log --oneline <that>..HEAD` is not empty, the

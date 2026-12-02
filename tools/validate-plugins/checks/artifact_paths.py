@@ -31,7 +31,7 @@ YAML_FORMAT_MD = re.compile(
             rf"product/qa/{P}QA_REPORT\.md\b",
             rf"product/perf/{P}\.md\b",
             rf"product/audit/security/{P}security-audit\.md\b",
-            rf"product/audit/ux/{P}(?:UX_AUDIT|ERROR_MESSAGES)\.md\b",
+            rf"product/(?:audit|review)/ux/{P}(?:UX_AUDIT|UX_REVIEW|ERROR_MESSAGES)\.md\b",
             rf"handoff/{P}handoff\.md\b",
             # The Markdown-only formats, per .agents_workspace/product/plan/markdown-formats-yaml.yaml.
             rf"product/review/plan/{P}\.md\b",

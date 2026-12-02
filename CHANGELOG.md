@@ -81,6 +81,17 @@ no-commit paragraph is gone, since they no longer edit the target. `audit-codeba
 the reading to subagents on every run, never showing them an earlier audit, so the reader stays
 independent.
 
+The three usability skills, `review-interface`, `review-error-messages` and
+`simulate-newcomer-first-run`, are now reviews in every respect. Each report ends in a verdict,
+`Done`, `Not yet` or `Cannot judge`, and lives in `.agents_workspace/product/review/ux/`, one
+folder per target and kind, where a later run adds a round instead of a new `run-<NNN>` folder.
+The formats are new: `interface-review/v1`, `first-run-review/v1` and `error-messages-review/v1`,
+saved as `UX_REVIEW.yaml` and `ERROR_MESSAGES.yaml`. Old `audit/ux/` reports stay as written and
+are still read, by their Markdown. A review no longer fixes unasked: it asks which findings to fix,
+commits each fix on a feature or fix branch, and with no user present fixes nothing. A walkthrough
+review fixes one Blocker per yes and re-runs the stalled personas from the fix commit, so a
+walker's copy of the target holds the fix.
+
 ### Plugin versions
 
 | Plugin                      | Version |
@@ -93,9 +104,9 @@ independent.
 | `ceh-python-service`        | 1.1.16  |
 | `ceh-security-audit`        | 1.1.22  |
 | `ceh-session-orchestration` | 1.0.17  |
-| `ceh-testing`               | 2.0.0   |
+| `ceh-testing`               | 2.0.1   |
 | `ceh-ui-design`             | 1.0.18  |
-| `ceh-usability`             | 2.0.0   |
+| `ceh-usability`             | 2.0.1   |
 | `ceh-web-frontend`          | 1.3.9   |
 
 ### Added
@@ -121,6 +132,11 @@ independent.
   chosen finding to a fix record, a plan or a rule, with no fixed-directly row; the no-commit
   paragraph is removed; `audit-codebase-security` always hands the reading to subagents and allows
   no edit to a rendered report.
+- `ceh-usability` 2.0.1 and `ceh-testing` 2.0.1: `interface-review/v1`, `first-run-review/v1` and
+  `error-messages-review/v1` replace the three `*-audit/v2` formats, with a `verdict` and `rounds`
+  and no `run`; the three usability skills save to `review/ux/`, end with "Fixing findings" in
+  place of "Acting on findings", and lose the no-commit paragraph; `write-evidence-report` reads
+  the new reports first and the old ones by their Markdown.
 - `ceh-build-plan` 2.1.10: `review-build-plan` names the subagent's Output keys, re-reads cited
   plan lines before merging a round, and fixes advisory findings only on the owner's yes.
 - `ceh-web-frontend` 1.3.9: `web-frontend-reviewer`'s brief rule also covers whether a finding is

@@ -3,7 +3,7 @@
 Measure whether a non-expert can actually use what you built: an app, a web UI, a CLI, or a
 library. Cold subagents walk it as newcomers, each holding one persona, and stop at the first thing
 they cannot get past. Findings are ranked by what actually happened to a walker, never by how bad
-something looks to the auditor.
+something looks to the reviewer.
 
 ## Install
 
@@ -11,24 +11,24 @@ See [Getting started](../../../docs/GETTING_STARTED.md). No other plugin depends
 else it needs:
 
 - **Whatever the target's own first-run steps need** (`uv`, `npm`, `docker`, a database):
-  `simulate-newcomer-first-run` assumes none of them. A missing prerequisite is itself an audit
+  `simulate-newcomer-first-run` assumes none of them. A missing prerequisite is itself a review
   finding.
 - **git CLI or a container runtime**: only to give each walker its own copy of the target when a
   walk writes to the working tree and the personas run in parallel.
-- **Claude in Chrome browser tools, or the CLI under audit installed**: only for `review-interface`
-  on a live web UI or a CLI. Without them it audits screenshots, page text and static artifacts.
+- **Claude in Chrome browser tools, or the CLI under review installed**: only for `review-interface`
+  on a live web UI or a CLI. Without them it reviews screenshots, page text and static artifacts.
 - **uv**: to check and render each report's YAML. Without it the report is saved unchecked and its
   Markdown is not rendered.
 - **python3** on `PATH`, for the hooks.
 
 ## Skills
 
-| Skill                         | Say or type                                                                                            | What it does                                                                                               |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `simulate-newcomer-first-run` | "can a new user figure this out", "test the onboarding", `/ceh-usability:simulate-newcomer-first-run`  | Checks whether a stranger gets from "just arrived" to a first success: install, sign-up, setup, first task |
-| `review-interface`            | "this feels confusing", "users keep getting stuck", `/ceh-usability:review-interface`                  | Checks whether a web UI, CLI, API, or screen makes sense to someone already inside it                      |
-| `review-error-messages`       | Loads by itself when writing or reviewing text a user reads when something goes wrong                  | Rewrites every user-reachable error message: what happened, what was wrong, and what to do next            |
-| `write-plain-language`        | Loads by itself when writing labels, help text, empty states, confirmation dialogs, or onboarding copy | Rewrites product copy in plain language                                                                    |
+| Skill                         | Say or type                                                                                            | What it does                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `simulate-newcomer-first-run` | "can a new user figure this out", "test the onboarding", `/ceh-usability:simulate-newcomer-first-run`  | Checks whether a stranger gets from "just arrived" to a first success: install, sign-up, setup, first task                       |
+| `review-interface`            | "this feels confusing", "users keep getting stuck", `/ceh-usability:review-interface`                  | Checks whether a web UI, CLI, API, or screen makes sense to someone already inside it                                            |
+| `review-error-messages`       | Loads by itself when writing or reviewing text a user reads when something goes wrong                  | Triages every user-reachable error message: what happened, what was wrong, and what to do next, and rewrites the ones you choose |
+| `write-plain-language`        | Loads by itself when writing labels, help text, empty states, confirmation dialogs, or onboarding copy | Rewrites product copy in plain language                                                                                          |
 
 ## Agents
 
@@ -40,10 +40,10 @@ else it needs:
 
 Two hooks run by themselves while the plugin is enabled. [Settings](#settings) turns them off.
 
-| Hook                 | What it does for you                                                                                                                                 |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Report check         | Checks each saved audit report when it is written and renders its Markdown beside it. Errors go back to the agent, and the Markdown stays as it was. |
-| Generated-file guard | Stops a hand edit to a generated Markdown report and names its YAML to edit instead, so the edit is not lost at the next render.                     |
+| Hook                 | What it does for you                                                                                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Report check         | Checks each saved review report when it is written and renders its Markdown beside it. Errors go back to the agent, and the Markdown stays as it was. |
+| Generated-file guard | Stops a hand edit to a generated Markdown report and names its YAML to edit instead, so the edit is not lost at the next render.                      |
 
 Without uv the agent is told once per session that the file went unchecked.
 
@@ -84,7 +84,7 @@ past**.
 
 ### Severity
 
-Severity comes from what actually happened to a walker. Anything the auditor only noticed goes to
+Severity comes from what actually happened to a walker. Anything the reviewer only noticed goes to
 an unranked `Hypotheses` list.
 
 | Severity | Assigned when                                                                         |
@@ -101,19 +101,28 @@ undefined jargon, missing prerequisites, invisible affordances, dead ends, silen
 unlabeled destructive actions. It cannot measure motor precision, reading fluency, patience, or
 frustration. Every report this plugin writes says so, and none of them say "validated with users".
 
+### Fixing findings
+
+Each review ends with a verdict (Done, Not yet or Cannot judge) and asks which findings to fix. It
+fixes only the chosen ones, commits each on a feature or fix branch, never the default branch, and
+pushes nothing. A walkthrough review fixes one Blocker per yes, then re-runs the personas that
+stalled on it from the fix commit. With no user present it fixes nothing.
+
 ## Not this plugin
 
 - The accessibility floor (keyboard reachability, contrast, ARIA, focus):
   `ceh-web-frontend:make-ui-accessible`. A perfectly WCAG-conformant product can still be
   incomprehensible. This plugin owns the comprehension layer and hands the floor over when that
   plugin is installed.
-- Visual design decisions while building: `ceh-ui-design:design-ui`. This plugin audits after the
+- Visual design decisions while building: `ceh-ui-design:design-ui`. This plugin reviews after the
   fact, and is not web-only.
 
 ## Where its files live
 
-Each audit saves to `.agents_workspace/product/audit/ux/<target>/run-<NNN>/`: `UX_AUDIT.yaml` from
-the two walkthrough skills, `ERROR_MESSAGES.yaml` from the error triage, each with its Markdown
-rendered beside it and the commit the audit ran against, and walker transcripts and any
-screenshots beside them. A zero-padded sequential run index means a re-run never overwrites prior
-evidence. A finding without its transcript is an opinion.
+Each review saves to `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-<kind>/`,
+where `<kind>` is `interface`, `first-run` or `error-messages`: `UX_REVIEW.yaml` from the two
+walkthrough skills, `ERROR_MESSAGES.yaml` from the error triage, each with its Markdown rendered
+beside it, a verdict, and one round per walk with the commit it ran against, and walker transcripts
+and any screenshots beside them. A later run on the same target and kind adds a round to the same
+report. A finding without its transcript is an opinion. Reports from before the rename, in
+`.agents_workspace/product/audit/ux/<target>/run-<NNN>/`, are read and never edited.

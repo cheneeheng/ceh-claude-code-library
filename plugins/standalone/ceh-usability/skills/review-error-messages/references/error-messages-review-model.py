@@ -1,9 +1,8 @@
-"""error-messages-audit/v2: the error-messages audit's model and its Markdown renderer.
+"""error-messages-review/v1: the error-messages review's model and its Markdown renderer.
 
-The format in code, per error-messages-audit-schema.md beside this file: `artifact.py` validates an
-`ERROR_MESSAGES.yaml` with `MODEL` and writes `render(doc, source)` beside it, in the
-`error-messages-audit/v1` layout. Copied word for word into every skill that holds
-error-messages-audit-schema.md.
+The format in code, per error-messages-review-schema.md beside this file: `artifact.py` validates
+an `ERROR_MESSAGES.yaml` with `MODEL` and writes `render(doc, source)` beside it. Copied word for
+word into every skill that holds error-messages-review-schema.md.
 """
 
 from __future__ import annotations
@@ -15,8 +14,8 @@ from typing import Annotated, Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-NAME = "error-messages-audit"
-VERSION = 2
+NAME = "error-messages-review"
+VERSION = 1
 
 Line = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, pattern=r"^[^\n]*$")
@@ -52,19 +51,27 @@ class Systemic(_Strict):
     fixed: bool
 
 
-class ErrorMessagesAudit(_Strict):
-    schema_: Literal["error-messages-audit/v2"] = Field(alias="schema")
-    target: Line
-    run: Annotated[int, Field(ge=1)]
+class Round(_Strict):
     date: dt.date
     commit: Commit
+
+
+class ErrorMessagesReview(_Strict):
+    schema_: Literal["error-messages-review/v1"] = Field(alias="schema")
+    target: Line
+    date: dt.date
+    # The latest round's commit, so a reader finds it by key.
+    commit: Commit
+    verdict: Literal["Done", "Not yet", "Cannot judge"]
+    verdict_detail: Line
+    rounds: list[Round] = Field(min_length=1)
     harvested: Count
     already_complete: Count
     rows: list[Row]
     systemic: list[Systemic]
 
     @model_validator(mode="after")
-    def _counts(self) -> ErrorMessagesAudit:
+    def _counts(self) -> ErrorMessagesReview:
         if self.already_complete > self.harvested:
             raise ValueError("already_complete must not exceed harvested")
         for n, s in enumerate(self.systemic):
@@ -73,10 +80,17 @@ class ErrorMessagesAudit(_Strict):
                 raise ValueError(
                     f"systemic.{n}.rows names row {missing[0]}, past the {len(self.rows)} rows"
                 )
+        if self.commit != self.rounds[-1].commit:
+            raise ValueError("commit must be the latest round's")
+        open_blocker = any(r.severity == "Blocker" and not r.applied for r in self.rows)
+        if self.verdict == "Done" and open_blocker:
+            raise ValueError("verdict: Done allows no Blocker row left unapplied")
+        if self.verdict == "Not yet" and not open_blocker:
+            raise ValueError("verdict: no Blocker row is open, so set Done")
         return self
 
 
-MODEL = ErrorMessagesAudit
+MODEL = ErrorMessagesReview
 
 
 def _key(key: str, value: object) -> str:
@@ -92,8 +106,8 @@ def _cell(text: str) -> str:
     return text.replace("\\|", "&#92;|").replace("|", "\\|")
 
 
-def render(doc: ErrorMessagesAudit, source: str) -> str:
-    """The report in the error-messages-audit/v1 layout. The same YAML always renders to the same text."""
+def render(doc: ErrorMessagesReview, source: str) -> str:
+    """The review. The same YAML always renders to the same text."""
     note = f"Do not edit. artifact.py renders this file from {source}: edit the YAML, then run artifact.py render."
     out = [
         "---",
@@ -101,17 +115,18 @@ def render(doc: ErrorMessagesAudit, source: str) -> str:
         _key("generated_from", source),
         _key("generated_note", note),
         _key("target", doc.target),
-        f"run: {doc.run:03d}",
         f"date: {doc.date.isoformat()}",
         _key("commit", doc.commit),
+        _key("verdict", doc.verdict),
         f"harvested: {doc.harvested}",
         f"already_complete: {doc.already_complete}",
         "---",
         "",
         "<!-- prettier-ignore-start -->",
         "",
-        f"# Error messages — {doc.target}, run {doc.run:03d}",
+        f"# Error messages review — {doc.target}",
         "",
+        f"**Verdict:** {doc.verdict} — {doc.verdict_detail}",
         f"**Messages harvested:** {doc.harvested}",
         f"**Complete before rewriting:** {doc.already_complete} of {doc.harvested}",
         "",
@@ -138,5 +153,10 @@ def render(doc: ErrorMessagesAudit, source: str) -> str:
         + ("fixed once" if s.fixed else "not fixed")
         for s in doc.systemic
     ] or ["None"]
+    out += ["", "## Rounds", ""]
+    out += [
+        f"{i}. {r.date.isoformat()} at `{r.commit}`"
+        for i, r in enumerate(doc.rounds, 1)
+    ]
     out += ["", "<!-- prettier-ignore-end -->"]
     return "\n".join(out) + "\n"

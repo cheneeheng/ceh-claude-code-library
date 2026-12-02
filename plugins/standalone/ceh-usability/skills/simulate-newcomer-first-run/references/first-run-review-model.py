@@ -1,22 +1,22 @@
-"""interface-audit/v2: the interface audit's model and its Markdown renderer.
+"""first-run-review/v1: the first-run review's model and its Markdown renderer.
 
-The format in code, per interface-audit-schema.md beside this file: `artifact.py` validates a
-`UX_AUDIT.yaml` whose `schema:` is `interface-audit/v2` with `MODEL` and writes
-`render(doc, source)` beside it, in the `interface-audit/v1` layout. Copied word for word into
-every skill that holds interface-audit-schema.md.
+The format in code, per first-run-review-schema.md beside this file: `artifact.py` validates a
+`UX_REVIEW.yaml` whose `schema:` is `first-run-review/v1` with `MODEL` and writes
+`render(doc, source)` beside it. Copied word for word into every skill that holds
+first-run-review-schema.md.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import json
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-NAME = "interface-audit"
-VERSION = 2
+NAME = "first-run-review"
+VERSION = 1
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Line = Annotated[
@@ -25,7 +25,7 @@ Line = Annotated[
 # write-evidence-report runs `git log <commit>..HEAD` on it, so a name such as HEAD is refused.
 Commit = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{7,40}$")]
 Count = Annotated[int, Field(ge=0)]
-METHOD = "cold persona-constrained agents — proxy for a user test, not a user test"
+METHOD = "cold persona-constrained subagents — proxy for a user test, not a user test"
 
 
 class _Strict(BaseModel):
@@ -51,8 +51,14 @@ class Gate(_Strict):
         return f"{self.score}/{self.out_of}, {self.na} N/A"
 
 
-class Goal(_Strict):
-    goal: Line
+class Round(_Strict):
+    date: dt.date
+    commit: Commit
+    gate: Gate
+
+
+class Milestone(_Strict):
+    name: Line
     budget: Count
 
 
@@ -64,15 +70,18 @@ class Skipped(_Strict):
 class Walkers(_Strict):
     run: list[Line] = Field(min_length=1)
     skipped: list[Skipped]
+    mode: Literal["in parallel", "serially", "in isolated copies"]
 
 
-class Screen(_Strict):
-    screen: Line
-    where_am_i: Line
-    what_for: Line
-    primary_action: Line
-    what_happened: Line
-    way_out: Line
+class Result(_Strict):
+    persona: Line
+    furthest: Line
+    stop_reason: Line
+    actions: Count
+    budget: Count
+    lookups: Count
+    wait_s: Count
+    first_stall: Optional[Line] = None
 
 
 class Finding(_Strict):
@@ -83,42 +92,56 @@ class Finding(_Strict):
     persona: Line
     expected: Text
     got: Text
+    missing_knowledge: Text
     fix: Text
 
 
-class Delegated(_Strict):
-    skill: Line
-    what: Text
-
-
-class InterfaceAudit(_Strict):
-    schema_: Literal["interface-audit/v2"] = Field(alias="schema")
+class FirstRunReview(_Strict):
+    schema_: Literal["first-run-review/v1"] = Field(alias="schema")
     target: Line
-    surface: Line
-    run: Annotated[int, Field(ge=1)]
     date: dt.date
+    # The latest round's commit and gate, so a reader finds them by key.
     commit: Commit
-    goals: list[Goal] = Field(min_length=1)
+    verdict: Literal["Done", "Not yet", "Cannot judge"]
+    verdict_detail: Line
+    rounds: list[Round] = Field(min_length=1)
+    goal: Line
+    milestones: list[Milestone] = Field(min_length=1)
     audience: Text
-    allowlist: Text
+    frozen_set: Text
     walkers: Walkers
     gate: Gate
-    five_questions: list[Screen]
+    results: list[Result]
+    minutes: Count
     findings: list[Finding]
     hypotheses: list[Text]
-    delegated: list[Delegated]
     not_covered: list[Text]
 
     @model_validator(mode="after")
-    def _ids(self) -> InterfaceAudit:
+    def _ids(self) -> FirstRunReview:
         ids = [f.id for f in self.findings]
         dupes = sorted({i for i in ids if ids.count(i) > 1})
         if dupes:
             raise ValueError(f"finding ids must be unique: {', '.join(dupes)}")
+        for n, r in enumerate(self.results):
+            if r.first_stall is not None and r.first_stall not in ids:
+                raise ValueError(
+                    f"results.{n}.first_stall names {r.first_stall}, not a finding in this file"
+                )
+        last = self.rounds[-1]
+        if (self.commit, self.gate) != (last.commit, last.gate):
+            raise ValueError("commit and gate must be the latest round's")
+        passed = self.gate.score == self.gate.out_of
+        if self.verdict == "Done" and not passed:
+            raise ValueError(
+                "verdict: Done needs the gate passed on every measured criterion"
+            )
+        if self.verdict == "Not yet" and passed:
+            raise ValueError("verdict: the gate passed, so set Done")
         return self
 
 
-MODEL = InterfaceAudit
+MODEL = FirstRunReview
 
 
 def _key(key: str, value: object) -> str:
@@ -144,61 +167,67 @@ def _walkers(w: Walkers) -> str:
     return ", ".join(w.run) + (f" ({skipped})" if skipped else "")
 
 
-def render(doc: InterfaceAudit, source: str) -> str:
-    """The report in the interface-audit/v1 layout. The same YAML always renders to the same text."""
+def _rounds(rounds: list[Round]) -> list[str]:
+    return [
+        f"{i}. {r.date.isoformat()} at `{r.commit}`, gate {r.gate.text()}"
+        for i, r in enumerate(rounds, 1)
+    ]
+
+
+def render(doc: FirstRunReview, source: str) -> str:
+    """The review. The same YAML always renders to the same text."""
     note = f"Do not edit. artifact.py renders this file from {source}: edit the YAML, then run artifact.py render."
-    goals = "; ".join(f"{g.goal} ({g.budget} actions)" for g in doc.goals)
+    budgets = "; ".join(
+        f"{m.name} ≤ {m.budget}" + (" actions" if n == 0 else "")
+        for n, m in enumerate(doc.milestones)
+    )
     out = [
         "---",
         _key("schema", doc.schema_),
         _key("generated_from", source),
         _key("generated_note", note),
         _key("target", doc.target),
-        _key("surface", doc.surface),
-        f"run: {doc.run:03d}",
         f"date: {doc.date.isoformat()}",
         _key("commit", doc.commit),
         _key("gate", doc.gate.text()),
+        _key("verdict", doc.verdict),
         "---",
         "",
         "<!-- prettier-ignore-start -->",
         "",
-        f"# Interface Audit — {doc.target} ({doc.surface})",
+        f"# First-Run Review — {doc.target}",
         "",
-        f"**Goal(s) walked:** {goals}",
+        f"**Verdict:** {doc.verdict} — {doc.verdict_detail}",
+        f"**Goal:** {doc.goal}",
+        f"**Milestones & budget:** {budgets}",
         f"**Audience baseline:** {doc.audience}",
-        f"**Allowlist:** {doc.allowlist}",
-        f"**Walkers:** {_walkers(doc.walkers)}",
+        f"**Frozen set:** {doc.frozen_set}",
+        f"**Walkers:** {_walkers(doc.walkers)} — run {doc.walkers.mode}",
         f"**Method:** {METHOD}",
         f"**Gate:** {doc.gate.text()}",
         "",
-        "## Five questions",
+        "## Results",
         "",
     ]
-    if doc.five_questions:
+    if doc.results:
         out += [
-            "| Screen / command | Where am I | What for | Primary action | What happened | Way out |",
-            "| --- | --- | --- | --- | --- | --- |",
+            "| Persona | Furthest milestone | Stop reason | Actions vs budget | External lookups | Machine wait | First stall |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
         ]
         out += [
-            "| "
-            + " | ".join(
-                _cell(c)
-                for c in (
-                    s.screen,
-                    s.where_am_i,
-                    s.what_for,
-                    s.primary_action,
-                    s.what_happened,
-                    s.way_out,
-                )
-            )
-            + " |"
-            for s in doc.five_questions
+            f"| {_cell(r.persona)} | {_cell(r.furthest)} | {_cell(r.stop_reason)} | {r.actions}/{r.budget}"
+            f" | {r.lookups} | {r.wait_s}s | {_cell(r.first_stall or '—')} |"
+            for r in doc.results
         ]
     else:
         out.append("None")
-    out += ["", "## Findings"]
+    wait = sum(r.wait_s for r in doc.results)
+    out += [
+        "",
+        f"**Estimated newcomer time to goal:** ~{doc.minutes} min (cost model, not measured) + {wait}s machine wait",
+        "",
+        "## Findings",
+    ]
     for f in doc.findings:
         out += [
             "",
@@ -207,15 +236,15 @@ def render(doc: InterfaceAudit, source: str) -> str:
             _bullet(f"**Where:** {f.where}"),
             _bullet(f"**Persona:** {f.persona}"),
             _bullet(f"**Expected / got:** {f.expected} / {f.got}"),
+            _bullet(f"**Missing knowledge:** {f.missing_knowledge}"),
             _bullet(f"**Fix:** {f.fix}"),
         ]
     if not doc.findings:
         out += ["", "None"]
     out += ["", "## Hypotheses (no walker stalled — unranked)", ""]
     out += [_bullet(h) for h in doc.hypotheses] or ["None"]
-    out += ["", "## Delegated", ""]
-    out += [_bullet(f"{d.skill}: {d.what}") for d in doc.delegated] or ["None"]
     out += ["", "## Not covered", ""]
     out += [_bullet(n) for n in doc.not_covered] or ["None"]
+    out += ["", "## Rounds", "", *_rounds(doc.rounds)]
     out += ["", "<!-- prettier-ignore-end -->"]
     return "\n".join(out) + "\n"

@@ -9,8 +9,8 @@ user-invocable: true
 effort: high
 compatibility: >-
   Requires whatever the target project's own first-run steps need - `uv`, `npm`, `docker`, a
-  database - none of which this skill assumes is installed; a missing prerequisite is itself an
-  audit finding. Running personas in parallel additionally needs the git CLI for `git worktree
+  database - none of which this skill assumes is installed; a missing prerequisite is itself a
+  review finding. Running personas in parallel additionally needs the git CLI for `git worktree
   add`, or a container runtime, to isolate each walker. Checking and rendering the report's YAML
   needs uv; without it the report is saved unchecked and unrendered.
 license: Apache-2.0
@@ -22,7 +22,7 @@ The question is not "is this documented". It is **"can someone who knows nothing
 success using only what we actually gave them"** — and the only honest way to answer it is to hand
 the artifacts to a reader with no context and watch where they stop.
 
-You cannot run this audit on yourself. You already know the answers, and every gap you would hit
+You cannot run this review on yourself. You already know the answers, and every gap you would hit
 gets silently bridged by what you know. The whole procedure below exists to buy back that ignorance
 by putting the walk in cold subagents and constraining what they are allowed to know.
 
@@ -33,7 +33,7 @@ by putting the walk in cold subagents and constraining what they are allowed to 
 **The goal.** One sentence, observable, in the user's words. Not "the app is installed" — **"they
 can see their own data on a page they navigated to themselves"**.
 
-If you cannot state the goal, stop: the audit has no pass condition and every finding will be
+If you cannot state the goal, stop: the review has no pass condition and every finding will be
 arguable.
 
 **The milestones.** Break the goal into two to four ordered, observable checkpoints — the first is
@@ -70,7 +70,7 @@ audience _the product claims_, not the audience it wishes it had: if the README 
 scientists", you may not quietly widen it to "anyone" to manufacture findings, and you may not
 quietly narrow it to "our team" to excuse them.
 
-Record the baseline verbatim in the report. Two audits of the same target under different baselines
+Record the baseline verbatim in the report. Two reviews of the same target under different baselines
 are not comparable, and a reader cannot judge a finding without it.
 
 ### 3. Freeze the artifact set
@@ -137,7 +137,7 @@ skipping one is recorded as a skip, not omitted.
 ### 5. Score by observed outcome, not by appearance
 
 Severity comes from what actually happened to a walker, never from how bad something looks to
-you, so the report records observed outcomes instead of the auditor's preferences. Assign each stall one of the four
+you, so the report records observed outcomes instead of the reviewer's preferences. Assign each stall one of the four
 severities (Blocker, Detour, Friction, Polish) by the conditions in
 `${CLAUDE_SKILL_DIR}/references/personas-and-severity.md`.
 
@@ -206,19 +206,21 @@ Write the report described under Output, with the raw walker transcripts beside 
 
 ### 7. Loop
 
-Fix the **top Blocker only**, then re-run **only the personas that stalled on it**. A full re-run
-after every edit is waste, and re-running a persona that already passed tells you nothing.
+Ask which finding to fix, as Fixing findings says. On a yes, fix the **top Blocker only**, commit
+it, then re-run **only the personas that stalled on it**, once, from the commit that holds the fix,
+so a walker's copy made with `git worktree add` or a clone holds the fix. A full re-run after every
+edit is waste, and re-running a persona that already passed tells you nothing. Add the round to the
+report and ask again.
 
-Repeat until the gate reads 5/5: the gate is the done condition. A user who is present may still
-stop the loop early or accept a lower score; record that in the report. Report the gate honestly at
-every iteration
-— a 3/5 that is stated is worth more than a 5/5 that was argued into place.
+The gate is the review's done condition, not a reason to loop unasked: a user may stop at any round
+or accept a lower score, and the verdict records it. Report the gate honestly at every round — a
+3/5 that is stated is worth more than a 5/5 that was argued into place.
+
+**Report other defects, do not fix them.** A security hole or a logic bug found on the way is
+reported as a finding, even on a line you are already rewriting, because the user expects the
+diff to hold only this skill's edits.
 
 ## Rules
-
-**Leave your edits in the working tree.** Make no commit, push, or pull request unless the request
-asks for one, because the user reviews the diff before anything lands. If the environment requires
-a branch before editing, create one; still do not commit.
 
 ### Honest limits — state these in the report
 
@@ -244,47 +246,40 @@ passing.
 
 ## Output
 
-Write `.agents_workspace/product/audit/ux/<target>/run-<NNN>/UX_AUDIT.yaml`, where `<NNN>` is a zero-padded
-sequential run index so a re-run never overwrites a prior run's evidence. Count the runs in both
-that folder and the older `.agents_workspace/product/ux-audits/<target>/`, so the index keeps
-rising in a workspace not yet migrated. Create missing parents.
-Keep raw walker transcripts in that run folder — a finding without its transcript is an opinion.
-The report fills `assets/first-run-audit.template.yaml`, per the `first-run-audit/v2` section of
-`references/first-run-audit-schema.md`, with `commit` from `git rev-parse --short HEAD` in the
-target as walked. After the last edit, run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/UX_AUDIT.yaml`, which writes
-`UX_AUDIT.md` beside it in the layout of `assets/first-run-audit.template.md`, and fix the YAML for
-each error it lists. Before editing a saved report, run it with `check` and stop on exit 1 with its
-errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the
-report went unchecked and unrendered.
+Write `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-first-run/UX_REVIEW.yaml`,
+the time from one `date +%Y%m%d-%H%M%S` call when the folder is first made. A later run on the
+same target first looks for the newest folder in `.agents_workspace/product/review/ux/` matching
+`^\d{8}-\d{6}-<target>-first-run$` and adds a round to its report. Create missing parents. Keep raw
+walker transcripts in that folder — a finding without its transcript is an opinion. An older
+report in `.agents_workspace/product/audit/ux/<target>/run-<NNN>/` or `ux-audits/` is read, never
+edited. The report fills `assets/first-run-review.template.yaml`, per the `first-run-review/v1`
+section of `references/first-run-review-schema.md`, with each round's `commit` from
+`git rev-parse --short HEAD` in the target as walked, and the `verdict` the schema defines. After
+the last edit, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/UX_REVIEW.yaml`, which
+writes `UX_REVIEW.md` beside it in the layout of `assets/first-run-review.template.md`, and fix the
+YAML for each error it lists. Before editing a saved report, run it with `check` and stop on exit 1
+with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply
+that the report went unchecked and unrendered.
 
-## Acting on findings
+## Fixing findings
 
-The saved report stays as it is: it records what the audit found, never what came of it. Act only
-on the findings the user chooses in this session, and only on those this run did not already fix.
-Choosing a finding is the request to fix it, and a fix made directly follows this skill's own rule
-on commits. With no user to choose, as in a headless run or a report-only subagent, route nothing:
-the report stands, and a calling agent does any routing.
+End by asking the user which findings to fix, once, after the report. Fix only the chosen ones,
+directly, with no fix record or plan, because the work has not landed. A request that itself asks
+for the change, such as "improve the error messages", counts as the yes for the findings it names.
+Commit each fix on the current branch when it is a feature branch that fits the fix, otherwise on a
+new fix branch, never on the default branch. Push nothing and open no pull request unless the user
+asks, because landing is the user's call. Outside a git repository, make the edits and commit
+nothing. For a subject inside `.agents_workspace/`, make no branch and leave the commit to the
+workspace's own sync. With no user present, fix nothing and report the findings.
 
-| Finding is                               | Route                                                     |
-| ---------------------------------------- | --------------------------------------------------------- |
-| A bug in this repo's code or config      | `ceh-coding-conduct:find-root-cause`, writes a fix record |
-| A feature or design change in this repo  | `ceh-build-plan:write-build-plan`                         |
-| A rule for how work is done in this repo | `ceh-every-session:record-project-decisions`              |
-| Anything else in this repo               | Fixed directly, with the check that proves it             |
-| Outside this repo                        | Left for the user                                         |
-
-Each chosen finding ends handed off, fixed, or dropped with a reason, and stays open only while it
-waits on a user decision: one outside the repo, or a route whose plugin is not installed. A row in
-a backlog file the repo names (in its README, `CLAUDE.md` or `AGENTS.md`) counts as handed off, and
-an open finding gets one there too. Every plan, fix record, rule or backlog row names the audit
-file and the finding as its source, the finding by its `id` where the format has one, else by its
-`location`. The reply lists each chosen finding with where it went.
+This skill fixes one Blocker per yes, then re-runs the personas that stalled on it, as step 7 says.
 
 ## Stop conditions
 
 - **The frozen set cannot be established** — nobody can say what a newcomer actually receives → ask;
-  guessing invalidates every finding downstream.
+  guessing invalidates every finding downstream. With no user present, stop, report why, and fix
+  nothing.
 - **The target needs credentials, payment, or a live account** to reach the goal → report the walk
   up to that boundary and say plainly that the rest is unwalked. Never invent test credentials.
 - **A walker's fix requires a product decision** (removing a feature, changing what the thing is

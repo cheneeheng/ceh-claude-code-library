@@ -1,8 +1,12 @@
-schema: error-messages-audit/v2
+schema: error-messages-review/v1
 target: <target>
-run: <n>
 date: YYYY-MM-DD
 commit: <short-sha>
+verdict: <Done | Not yet | Cannot judge>
+verdict_detail: <what flips or settles it>
+rounds:
+  - date: YYYY-MM-DD
+    commit: <short-sha>
 harvested: <n>
 already_complete: <n>
 rows:

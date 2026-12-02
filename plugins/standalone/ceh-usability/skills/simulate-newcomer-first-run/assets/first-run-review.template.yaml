@@ -1,8 +1,13 @@
-schema: first-run-audit/v2
+schema: first-run-review/v1
 target: <target>
-run: <n>
 date: YYYY-MM-DD
 commit: <short-sha>
+verdict: <Done | Not yet | Cannot judge>
+verdict_detail: <what flips or settles it>
+rounds:
+  - date: YYYY-MM-DD
+    commit: <short-sha>
+    gate: { score: <n>, out_of: <n>, na: <n> }
 goal: <goal>
 milestones:
   - name: M1

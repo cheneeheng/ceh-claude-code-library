@@ -19,7 +19,7 @@ The skill-started guard needs `python3` on PATH (stdlib only) and fails open wit
 saves `QA_REPORT.yaml` (`qa-report/v2`), and `measure-performance` saves `<metric>.yaml`
 (`perf-report/v2`). After every write to one, the render hook checks the YAML against its model
 through `uv` and renders the Markdown beside it, or reports each error back to the agent and leaves
-the Markdown as it was. It checks a `<YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml`, `UX_AUDIT.yaml` and
+the Markdown as it was. It checks a `<YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml`, `UX_REVIEW.yaml` and
 `ERROR_MESSAGES.yaml` too, through `write-evidence-report`'s copies of their models, so with
 `ceh-security-audit` or `ceh-usability` installed an error in one is reported by both
 plugins. `test-a-bug-fix` completes or creates a fix record, `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<slug>.yaml`

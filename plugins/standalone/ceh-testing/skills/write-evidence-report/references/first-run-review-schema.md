@@ -1,22 +1,33 @@
-# First-run audit schema
+# First-run review schema
 
-The report `simulate-newcomer-first-run` writes to
-`.agents_workspace/product/audit/ux/<target>/run-<NNN>/UX_AUDIT.yaml`, with its `.md` rendered
-beside it, a zero-padded run index so a re-run never overwrites a prior run's evidence, and the raw
-walker transcripts beside it. A reference to it names the `.yaml`. Its
-layout is `../assets/first-run-audit.template.md`, relative to this file. A new report is written
-as `first-run-audit/v2` YAML, per the section at the end, and an older `first-run-audit/v1` report
-stays as written, its `schema:` line included.
+The review `simulate-newcomer-first-run` writes to
+`.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-first-run/UX_REVIEW.yaml`, with
+its `.md` rendered beside it and the raw walker transcripts beside the report. The time comes from
+one `date +%Y%m%d-%H%M%S` call when the folder is first made and never changes. A reference to it
+names the `.yaml`. Its layout is `../assets/first-run-review.template.md`, relative to this file.
+
+**Lookup:** a later run of the skill on the same target finds the newest folder in
+`.agents_workspace/product/review/ux/` whose name matches `^\d{8}-\d{6}-<target>-first-run$`, and
+adds a round to its report, so a first-run review never adds a round to an interface review of the
+same target. With none, it makes a new folder.
+
+**Older reports** are read, never edited: a `first-run-audit/v1` or `/v2` report in
+`.agents_workspace/product/audit/ux/<target>/run-<NNN>/UX_AUDIT.yaml` or `ux-audits/` stays as
+written. No skill carries a model for them any more, so `artifact.py check` exits 3 on one and a
+reader takes its `.md`.
 
 ## Frontmatter
 
 - `target`: the product walked.
-- `run`: the zero-padded run index, matching the folder.
-- `date`: the run date.
-- `gate`: the gate score out of 5, or out of the remainder with N/A criteria (`4/4, 1 N/A`).
+- `date`: the date of the latest round.
+- `commit`: the commit the latest round walked.
+- `gate`: the latest round's gate score out of 5, or out of the remainder with N/A criteria
+  (`4/4, 1 N/A`).
+- `verdict`: `Done`, `Not yet` or `Cannot judge`.
 
 ## Header
 
+- **Verdict:** the verdict and what flips or settles it.
 - **Goal:** the one sentence from step 1.
 - **Milestones & budget:** each milestone with its action budget.
 - **Audience baseline:** verbatim from step 2.
@@ -38,20 +49,21 @@ stays as written, its `schema:` line included.
   **Missing knowledge** is the fact they needed and did not have. **Fix** is the concrete change.
 - **Hypotheses:** suspected problems no walker stalled on, unranked.
 - **Not covered:** what this method cannot measure, and what was delegated to accessibility.
+- **Rounds:** one line per round, oldest first: its date, the commit walked and its gate.
 
-## first-run-audit/v2: YAML with generated Markdown
+## first-run-review/v1: YAML with generated Markdown
 
-A `first-run-audit/v2` report is `UX_AUDIT.yaml`, a copy of `../assets/first-run-audit.template.yaml`,
-and `UX_AUDIT.md` is generated from it in the `v1` layout above, beside it. The YAML is the source:
-agents read and edit it, and nobody edits the Markdown, which opens with
-`generated_from: UX_AUDIT.yaml` and a do-not-edit `generated_note`. The format in code is
-`first-run-audit-model.py` beside this file, and `scripts/artifact.py` in the skill checks and
-renders it through uv, picking the model by the file's `schema:` key, since the interface audit
-saves a `UX_AUDIT.yaml` too:
+A `first-run-review/v1` report is `UX_REVIEW.yaml`, a copy of
+`../assets/first-run-review.template.yaml`, and `UX_REVIEW.md` is generated from it in the layout
+above, beside it. The YAML is the source: agents read and edit it, and nobody edits the Markdown,
+which opens with `generated_from: UX_REVIEW.yaml` and a do-not-edit `generated_note`. The format
+in code is `first-run-review-model.py` beside this file, and `scripts/artifact.py` in the skill
+checks and renders it through uv, picking the model by the file's `schema:` key, since the
+interface review saves a `UX_REVIEW.yaml` too:
 
 ```bash
-uv run --script scripts/artifact.py check <dir>/UX_AUDIT.yaml   # errors, or a stale .md
-uv run --script scripts/artifact.py render <dir>/UX_AUDIT.yaml  # check, then write the .md
+uv run --script scripts/artifact.py check <dir>/UX_REVIEW.yaml   # errors, or a stale .md
+uv run --script scripts/artifact.py render <dir>/UX_REVIEW.yaml  # check, then write the .md
 ```
 
 Exit `0` is valid, `1` lists each error as `<path>: <field path>: <error>`, `2` is any other
@@ -60,10 +72,15 @@ first persona's row.
 
 **Keys**, each required unless marked optional, and no other key allowed:
 
-- `schema`: `first-run-audit/v2`. `target`: as in `v1`. `run`: an int, rendered zero-padded to
-  three digits (`007`) to match the `run-<NNN>` folder. `date`: an unquoted date.
-- `commit`: the target's commit as walked, 7 to 40 lowercase hex characters, never a name such as
+- `schema`: `first-run-review/v1`. `target`: one line. `date`: an unquoted date.
+- `commit`: the latest round's commit, 7 to 40 lowercase hex characters, never a name such as
   `HEAD`, because `write-evidence-report` runs `git log <commit>..HEAD` on it.
+- `verdict`: `Done` when the gate passes on every measured criterion (`score` equals `out_of`),
+  `Not yet` otherwise, `Cannot judge` when no walk could run. The model checks the first two.
+  `verdict_detail`: one line on what flips or settles it.
+- `rounds`: at least one, oldest first, each with `date`, `commit` and `gate`. A re-run after a
+  fix adds a round. The top-level `commit` and `gate` equal the last round's, which the model
+  checks.
 - `goal`: one line. `milestones`: `name` and `budget` (actions), at least one. `audience` and
   `frozen_set`: verbatim, in `|` blocks.
 - `walkers`: `run` (the personas run, at least one), `skipped` (`persona` and `why`) and `mode`

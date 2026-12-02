@@ -9,7 +9,7 @@ user-invocable: true
 effort: high
 compatibility: >-
   Probing a live web UI needs the Claude in Chrome browser tools in the main session, and probing a
-  CLI needs it installed and runnable. Without them the audit falls back to screenshots, page text
+  CLI needs it installed and runnable. Without them the review falls back to screenshots, page text
   and static artifacts, and reports those findings as unwalked. Checking and rendering the report's
   YAML needs uv; without it the report is saved unchecked and unrendered.
 license: Apache-2.0
@@ -43,9 +43,9 @@ Neither is fixed by looking harder. Both are found by constraining who does the 
 | **Web UI**               | Screens, flows, states (empty, loading, error, success)                                | Driving it in the **main session** with the Chrome tools — subagents lose them. One state per screenshot; capture the unhappy paths, not just the happy one |
 | **CLI**                  | Flags, `--help`, prompts, stdout/stderr, exit codes                                    | Running it. `--help` is the entire manual — if the answer is not there, it does not exist                                                                   |
 | **Library / public API** | Signatures, names, defaults, required arguments, errors, the README's first code block | Writing the smallest real caller **from the docs alone**, without reading the source. Where you have to open the source, that is a finding                  |
-| **Desktop / mobile app** | Screens                                                                                | Screenshots the user supplies. Do **not** infer what a screen looks like from its source — you will audit the code's intent, not the product                |
+| **Desktop / mobile app** | Screens                                                                                | Screenshots the user supplies. Do **not** infer what a screen looks like from its source — you will review the code's intent, not the product               |
 
-If the target spans several surfaces, audit them separately and keep the findings separate. A
+If the target spans several surfaces, review them separately and keep the findings separate. A
 usable web UI in front of a hostile CLI is two verdicts, not an average.
 
 ### 2. Ask the five questions
@@ -148,7 +148,7 @@ never read turn exhaustion as a failure to complete. Overrunning the action budg
 An anti-pattern you spotted that no walker stalled on is a **Hypothesis**, not a finding. It is
 listed separately, unranked, and does not count against the gate. This will feel too strict on a
 real violation — keep it anyway; the alternative is a report where the loud items are the ones the
-auditor happened to care about.
+reviewer happened to care about.
 
 A control you used in the step 3 trace that visibly changed nothing is observed, not a Hypothesis.
 Rank it **Blocker** when a walked goal needs that control, otherwise **Friction**. A traced row you
@@ -156,14 +156,11 @@ only read in code stays a Hypothesis.
 
 ### 7. Report and loop
 
-Write the report described under Output. Then fix the **top Blocker only** and re-run **only the
-personas that stalled on it**. Repeat until the gate reads 5/5: the gate is the done condition. A
-user who is present may still stop the loop early or accept a lower score; record that in the
-report.
-
-**Leave your edits in the working tree.** Make no commit, push, or pull request unless the request
-asks for one, because the user reviews the diff before anything lands. If the environment requires
-a branch before editing, create one; still do not commit.
+Write the report described under Output, then ask which finding to fix, as Fixing findings says.
+On a yes, fix the **top Blocker only**, commit it, and re-run **only the personas that stalled on
+it**, once, from the commit that holds the fix, so a walker's copy holds the fix. Add the round to
+the report and ask again. The gate is the review's done condition, not a reason to loop unasked:
+a user may stop at any round or accept a lower score, and the verdict records it.
 
 **Report other defects, do not fix them.** A security hole or a logic bug found on the way is
 reported as a finding, even on a line you are already rewriting, because the user expects the
@@ -175,7 +172,7 @@ diff to hold only this skill's edits.
 
 | #   | Criterion                                                                           |
 | --- | ----------------------------------------------------------------------------------- |
-| 1   | Every surface audited answers all five questions                                    |
+| 1   | Every surface reviewed answers all five questions                                   |
 | 2   | Zero open Blockers                                                                  |
 | 3   | Zero unfixed anti-patterns that a walker actually stalled on                        |
 | 4   | Every concept has exactly one name across UI, CLI, API, docs, and errors            |
@@ -186,47 +183,40 @@ Mark an unmeasurable criterion **N/A with a reason** and report the gate out of 
 
 ## Output
 
-Write `.agents_workspace/product/audit/ux/<target>/run-<NNN>/UX_AUDIT.yaml` (zero-padded sequential run
-index, so a re-run never overwrites prior evidence). Count the runs in both that folder and the
-older `.agents_workspace/product/ux-audits/<target>/`, so the index keeps rising in a workspace
-not yet migrated. Keep the walker transcripts and any screenshots
-in that folder. The report fills `assets/interface-audit.template.yaml`, per the
-`interface-audit/v2` section of `references/interface-audit-schema.md`, with `commit` from
-`git rev-parse --short HEAD` in the target as walked. After the last edit, run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/UX_AUDIT.yaml`, which writes
-`UX_AUDIT.md` beside it in the layout of `assets/interface-audit.template.md`, and fix the YAML for
-each error it lists. Before editing a saved report, run it with `check` and stop on exit 1 with its
-errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the
-report went unchecked and unrendered.
+Write `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-interface/UX_REVIEW.yaml`,
+the time from one `date +%Y%m%d-%H%M%S` call when the folder is first made. A later run on the
+same target first looks for the newest folder in `.agents_workspace/product/review/ux/` matching
+`^\d{8}-\d{6}-<target>-interface$` and adds a round to its report. Keep the walker transcripts and
+any screenshots in that folder. An older report in `.agents_workspace/product/audit/ux/<target>/run-<NNN>/`
+or `ux-audits/` is read, never edited. The report fills `assets/interface-review.template.yaml`,
+per the `interface-review/v1` section of `references/interface-review-schema.md`, with each
+round's `commit` from `git rev-parse --short HEAD` in the target as walked, and the `verdict` the
+schema defines. After the last edit, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/UX_REVIEW.yaml`, which
+writes `UX_REVIEW.md` beside it in the layout of `assets/interface-review.template.md`, and fix the
+YAML for each error it lists. Before editing a saved report, run it with `check` and stop on exit 1
+with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply
+that the report went unchecked and unrendered.
 
-## Acting on findings
+## Fixing findings
 
-The saved report stays as it is: it records what the audit found, never what came of it. Act only
-on the findings the user chooses in this session, and only on those this run did not already fix.
-Choosing a finding is the request to fix it, and a fix made directly follows this skill's own rule
-on commits. With no user to choose, as in a headless run or a report-only subagent, route nothing:
-the report stands, and a calling agent does any routing.
+End by asking the user which findings to fix, once, after the report. Fix only the chosen ones,
+directly, with no fix record or plan, because the work has not landed. A request that itself asks
+for the change, such as "improve the error messages", counts as the yes for the findings it names.
+Commit each fix on the current branch when it is a feature branch that fits the fix, otherwise on a
+new fix branch, never on the default branch. Push nothing and open no pull request unless the user
+asks, because landing is the user's call. Outside a git repository, make the edits and commit
+nothing. For a subject inside `.agents_workspace/`, make no branch and leave the commit to the
+workspace's own sync. With no user present, fix nothing and report the findings.
 
-| Finding is                               | Route                                                     |
-| ---------------------------------------- | --------------------------------------------------------- |
-| A bug in this repo's code or config      | `ceh-coding-conduct:find-root-cause`, writes a fix record |
-| A feature or design change in this repo  | `ceh-build-plan:write-build-plan`                         |
-| A rule for how work is done in this repo | `ceh-every-session:record-project-decisions`              |
-| Anything else in this repo               | Fixed directly, with the check that proves it             |
-| Outside this repo                        | Left for the user                                         |
-
-Each chosen finding ends handed off, fixed, or dropped with a reason, and stays open only while it
-waits on a user decision: one outside the repo, or a route whose plugin is not installed. A row in
-a backlog file the repo names (in its README, `CLAUDE.md` or `AGENTS.md`) counts as handed off, and
-an open finding gets one there too. Every plan, fix record, rule or backlog row names the audit
-file and the finding as its source, the finding by its `id` where the format has one, else by its
-`location`. The reply lists each chosen finding with where it went.
+This skill fixes one Blocker per yes, then re-runs the personas that stalled on it, as step 7 says.
 
 ## Stop conditions
 
-- **No concrete goal can be named.** "Audit the UI" with no task to complete produces preferences,
-  not findings → ask for one real task per surface.
-- **The surface cannot be run** — no screenshots, no running instance, no installable CLI → audit
+- **No concrete goal can be named.** "Review the UI" with no task to complete produces preferences,
+  not findings → ask for one real task per surface. With no user present, stop, report why, and
+  fix nothing.
+- **The surface cannot be run** — no screenshots, no running instance, no installable CLI → review
   the static artifacts, and say plainly which findings are unwalked.
 - **A fix requires a product decision** (removing a feature, changing what the thing is for) →
   report it; do not decide it.

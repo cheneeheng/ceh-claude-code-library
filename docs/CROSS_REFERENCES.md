@@ -565,31 +565,32 @@ so it carries a copy to check the file first, and `ceh-testing`'s hook checks th
 both plugins installed an error is reported twice, from the same model. `validate.py` fails when a
 copy differs from the canonical file.
 
-## Usability audit formats
+## Usability review formats
 
-**Canonical:** whole files, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/references/first-run-audit-schema.md`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/references/first-run-audit-model.py`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/assets/first-run-audit.template.md`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/assets/first-run-audit.template.yaml`, `plugins/standalone/ceh-usability/skills/review-interface/references/interface-audit-schema.md`, `plugins/standalone/ceh-usability/skills/review-interface/references/interface-audit-model.py`, `plugins/standalone/ceh-usability/skills/review-interface/assets/interface-audit.template.md`, `plugins/standalone/ceh-usability/skills/review-interface/assets/interface-audit.template.yaml`, `plugins/standalone/ceh-usability/skills/review-error-messages/references/error-messages-audit-schema.md`, `plugins/standalone/ceh-usability/skills/review-error-messages/references/error-messages-audit-model.py`, `plugins/standalone/ceh-usability/skills/review-error-messages/assets/error-messages-audit.template.md`, `plugins/standalone/ceh-usability/skills/review-error-messages/assets/error-messages-audit.template.yaml`
+**Canonical:** whole files, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/references/first-run-review-schema.md`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/references/first-run-review-model.py`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/assets/first-run-review.template.md`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/assets/first-run-review.template.yaml`, `plugins/standalone/ceh-usability/skills/review-interface/references/interface-review-schema.md`, `plugins/standalone/ceh-usability/skills/review-interface/references/interface-review-model.py`, `plugins/standalone/ceh-usability/skills/review-interface/assets/interface-review.template.md`, `plugins/standalone/ceh-usability/skills/review-interface/assets/interface-review.template.yaml`, `plugins/standalone/ceh-usability/skills/review-error-messages/references/error-messages-review-schema.md`, `plugins/standalone/ceh-usability/skills/review-error-messages/references/error-messages-review-model.py`, `plugins/standalone/ceh-usability/skills/review-error-messages/assets/error-messages-review.template.md`, `plugins/standalone/ceh-usability/skills/review-error-messages/assets/error-messages-review.template.yaml`
 
-| Copy                                                                                                    | Section    | Diverges |
-| ------------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/first-run-audit-schema.md`      | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/first-run-audit-model.py`       | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/first-run-audit.template.md`        | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/first-run-audit.template.yaml`      | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/interface-audit-schema.md`      | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/interface-audit-model.py`       | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/interface-audit.template.md`        | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/interface-audit.template.yaml`      | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/error-messages-audit-schema.md` | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/error-messages-audit-model.py`  | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/error-messages-audit.template.md`   | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/error-messages-audit.template.yaml` | whole file | none     |
+| Copy                                                                                                     | Section    | Diverges |
+| -------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/first-run-review-schema.md`      | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/first-run-review-model.py`       | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/first-run-review.template.md`        | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/first-run-review.template.yaml`      | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/interface-review-schema.md`      | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/interface-review-model.py`       | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/interface-review.template.md`        | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/interface-review.template.yaml`      | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/error-messages-review-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/error-messages-review-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/error-messages-review.template.md`   | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/error-messages-review.template.yaml` | whole file | none     |
 
-**Shared:** the `first-run-audit/v2`, `interface-audit/v2` and `error-messages-audit/v2` formats
-with their templates. Each audit skill writes its own report with a required `commit`, and
-`write-evidence-report` reads their `commit`, `findings`, `gate` and `rows` by key, so it carries a
-copy of each to check the file first, and `ceh-testing`'s hook checks the files too. The first-run
-and interface audits share a finding and gate shape, written into each model rather than shared,
-so each model file stands alone. `validate.py` fails when a copy differs from the canonical file.
+**Shared:** the `first-run-review/v1`, `interface-review/v1` and `error-messages-review/v1` formats
+with their templates. Each review skill writes its own report with a required `commit`, `verdict`
+and `rounds`, and `write-evidence-report` reads their `commit`, `verdict`, `findings`, `gate` and
+`rows` by key, so it carries a copy of each to check the file first, and `ceh-testing`'s hook
+checks the files too. The first-run and interface reviews share a finding, gate and round shape,
+written into each model rather than shared, so each model file stands alone. `validate.py` fails
+when a copy differs from the canonical file.
 
 ## Vision and strategy format
 
@@ -903,13 +904,10 @@ session.
 
 **Canonical:** `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md` — § Acting on findings
 
-| Copy                                                                           | Section              | Diverges                                                                                                                                |
-| ------------------------------------------------------------------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`          | § Acting on findings | drops the committed-secret sentence                                                                                                     |
-| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`             | § Acting on findings | the section before audits stopped fixing directly, kept until the skill fixes on a yes as a review; drops the committed-secret sentence |
-| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § Acting on findings | same as `review-test-suite`                                                                                                             |
-| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`       | § Acting on findings | same as `review-test-suite`                                                                                                             |
-| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § Acting on findings | same as `review-test-suite`                                                                                                             |
+| Copy                                                                  | Section              | Diverges                                                                                                                                |
+| --------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md` | § Acting on findings | drops the committed-secret sentence                                                                                                     |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`    | § Acting on findings | the section before audits stopped fixing directly, kept until the skill fixes on a yes as a review; drops the committed-secret sentence |
 
 **Shared:** the whole section word for word: the report stays as saved; the closing question which
 findings to act on; only the findings the user chooses in the session are acted on, and none is
@@ -1064,21 +1062,21 @@ check `BUSINESS_PLAN.yaml` before reading it.
 
 ## Usability edit boundary
 
-**Canonical:** `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md` — § 5. Apply the rewrites, last two paragraphs
+**Canonical:** `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md` — § 5. Apply the rewrites on a yes, last paragraph
 
-| Copy                                                                           | Section                                   | Diverges             |
-| ------------------------------------------------------------------------------ | ----------------------------------------- | -------------------- |
-| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § 7. Report and loop, last two paragraphs | none                 |
-| `plugins/standalone/ceh-usability/skills/write-plain-language/SKILL.md`        | § Output, last two paragraphs             | none                 |
-| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`             | § Rules, last paragraph                   | first paragraph only |
-| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § Rules, first paragraph                  | first paragraph only |
+| Copy                                                                           | Section                              | Diverges                                                                                                     |
+| ------------------------------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § 7. Report and loop, last paragraph | none                                                                                                         |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § 7. Loop, last paragraph            | none                                                                                                         |
+| `plugins/standalone/ceh-usability/skills/write-plain-language/SKILL.md`        | § Output, last two paragraphs        | also carries "Leave your edits in the working tree" before it                                                |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`             | § Rules, last paragraph              | carries "Leave your edits in the working tree" in its place, kept until the skill fixes on a yes as a review |
 
-**Shared:** the two paragraphs "Leave your edits in the working tree" (no commit, push, or pull
-request unless asked, and a branch only when the environment requires one before editing) and
-"Report other defects, do not fix them", word for word, in each skill that edits the target. The
-two other skills carry the first paragraph only, which is the commit rule their "Acting on
-findings" section names. The audit skills carry neither, because an audit no longer edits its
-target.
+**Shared:** the paragraph "Report other defects, do not fix them", word for word, in each skill
+that edits the target on a yes. `write-plain-language`, a writing skill whose diff the user still
+reviews before it lands, also keeps the paragraph "Leave your edits in the working tree" (no
+commit, push, or pull request unless asked, and a branch only when the environment requires one
+before editing). The review skills commit their fixes as "Review fixes on a yes" says, and the
+audit skills carry neither, because an audit no longer edits its target.
 
 ## Review lifecycle
 
@@ -1126,8 +1124,11 @@ no-loop rule, and only then the owner table of that kind. Security of a codebase
 
 **Canonical:** `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` — § Fixing findings, first paragraph
 
-| Copy | Section | Diverges |
-| ---- | ------- | -------- |
+| Copy                                                                           | Section           | Diverges                                                                                            |
+| ------------------------------------------------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § Fixing findings | adds a paragraph: one Blocker per yes, then re-runs the personas that stalled on it, as step 7 says |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § Fixing findings | same as `review-interface`                                                                          |
+| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`       | § Fixing findings | adds a paragraph: every Blocker before any Polish, as step 3 says                                   |
 
 **Shared:** the closing question once after the report, fixing only the chosen findings directly
 with no fix record or plan, a request that itself asks for the change counting as the yes, a
