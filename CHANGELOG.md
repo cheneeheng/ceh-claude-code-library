@@ -64,13 +64,24 @@ user made these skills reviews, because they check work before it is marked done
 mentions change in this step. A prompt, `CLAUDE.md` or workflow that names an old skill or the old
 plugin must be updated, and the plugin must be reinstalled under its new name.
 
+`review-anything` and `audit-anything` now decide the kind from the state of the work before
+looking for an owner, so a merged diff gets a general audit instead of a code review, and a plan
+checked against its build takes the state of the build's branch. `review-anything` fixes only the
+findings the user chooses, commits each on a feature or fix branch, and never fixes with no user
+present. A review's advisory findings are no longer fixed unasked after a passing verdict, here
+and in `review-build-plan`, which also re-reads each blocking finding's plan line before merging a
+round. The labels `blocking`, `advisory` and `question` and the severities `HIGH`, `MEDIUM` and
+`LOW` now say when each applies. A general audit records the commit it read, and a stress test ends
+in a verdict, `Done` when no question is left.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
 | `ceh-ag-ui`                 | 1.1.9   |
+| `ceh-build-plan`            | 2.1.10  |
 | `ceh-competitor-analysis`   | 1.2.20  |
-| `ceh-every-session`         | 2.11.11 |
+| `ceh-every-session`         | 2.11.12 |
 | `ceh-git-workflow`          | 3.0.10  |
 | `ceh-python-service`        | 1.1.16  |
 | `ceh-security-audit`        | 1.1.21  |
@@ -78,6 +89,7 @@ plugin must be updated, and the plugin must be reinstalled under its new name.
 | `ceh-testing`               | 2.0.0   |
 | `ceh-ui-design`             | 1.0.18  |
 | `ceh-usability`             | 2.0.0   |
+| `ceh-web-frontend`          | 1.3.9   |
 
 ### Added
 
@@ -94,6 +106,14 @@ plugin must be updated, and the plugin must be reinstalled under its new name.
 - `ceh-testing` 2.0.0: `review-test-suite` renamed from `audit-test-suite`.
 - `ceh-every-session` 2.11.11 and `ceh-ui-design` 1.0.18: mentions of the renamed plugin and
   skills updated.
+- `ceh-every-session` 2.11.12: `review-anything` and `audit-anything` route by state first, in a
+  shared block; `review-anything` gains "Fixing findings"; `independent-reader` and both general
+  schemas define the labels and severities; `general-audit/v1` takes an optional `commit` key;
+  `stress-test` moves to v3 with a required `verdict`, and a found v2 file is converted in place.
+- `ceh-build-plan` 2.1.10: `review-build-plan` names the subagent's Output keys, re-reads cited
+  plan lines before merging a round, and fixes advisory findings only on the owner's yes.
+- `ceh-web-frontend` 1.3.9: `web-frontend-reviewer`'s brief rule also covers whether a finding is
+  reported.
 - `ceh-ag-ui` 1.1.9: the canvas template, `build-ag-ui`, `add-canvas-component`,
   `add-live-state-panel`, `add-human-approval` and the examples use `global.css` and `theme.css`
   from `design-ui`, Tailwind utilities on shadcn's tokens and UI SDK's `Button`, `Input` and

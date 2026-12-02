@@ -35,11 +35,15 @@ the user ends the session, and the plan records the outcome.
    in the round.
 5. **Update and repeat.** Record each answer, cross off what it settles, add the questions it
    unlocks, and ask the next round. Stop when no question is ready, or when the user says enough.
-6. **Write the outcome back.** Add or update a `## Decisions` section in the plan file: each
-   settled question with its answer and one-line reason, then `## Open` for what is left. With no
+6. **Write the outcome back, with a verdict.** The verdict is `Done` when no open question is
+   left, `Not yet` when one is, and `Cannot judge` when there was no plan to test. Add or update a
+   `## Decisions` section in a Markdown plan file, the verdict as its first line, then each
+   settled question with its answer and one-line reason, then `## Open` for what is left. A
+   `plan/v2` YAML plan takes the decisions and open questions in its own keys and never the
+   verdict, because its model allows no other key, so the verdict goes in the reply. With no
    plan file, save the same two sections to the topic's one file in
    `.agents_workspace/product/review/stress-test/`, filling `assets/stress-test.template.yaml` per
-   the `stress-test/v2` section of `references/stress-test-schema.md`, and put them in your reply
+   the `stress-test/v3` section of `references/stress-test-schema.md`, and put them in your reply
    too, so the settled answers outlive the session. Find the topic's file as the schema's Review
    lifecycle says, and update it as its "Updating a topic's file" says. With none, the file is
    `<YYYYMMDD-HHMMSS>-<topic>.yaml`, the time from one `date +%Y%m%d-%H%M%S` call. Then run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which
@@ -62,6 +66,8 @@ the user ends the session, and the plan records the outcome.
 
 ```markdown
 ## Decisions
+
+Verdict: <Done | Not yet | Cannot judge>
 
 - <Question> — <answer>. <One-line reason.>
 

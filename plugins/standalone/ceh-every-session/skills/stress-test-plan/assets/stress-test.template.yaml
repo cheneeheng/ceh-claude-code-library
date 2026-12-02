@@ -1,6 +1,7 @@
-schema: stress-test/v2
+schema: stress-test/v3
 date: YYYY-MM-DD
 topic: <topic>
+verdict: <Done | Not yet | Cannot judge>
 plan: |
   <plan>
 decisions:

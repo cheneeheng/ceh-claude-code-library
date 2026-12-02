@@ -43,7 +43,9 @@ quotes the plan, and the verdict is delivered.
 2. **Review from a fresh context when this session wrote the plans, or a plan already has a
    review file.** Dispatch one background subagent on the session's own model with every plan path
    and `${CLAUDE_SKILL_DIR}/SKILL.md`, told to run steps 3 to 6 on each and return one Output per
-   plan, and never give it a review file, so earlier rounds cannot anchor it. One subagent reads
+   plan: the round's `verdict`, `lenses`, `skipped`, `questions` and `unverified`, and its
+   `findings`, as the plan-review/v3 keys of one round, returned as text and never saved. Never
+   give it a review file, so earlier rounds cannot anchor it. One subagent reads
    the shared repo once, where one per plan would read it again for each. The author reads what
    they meant, a fresh reader reads what is written, and only the second is what the builder gets.
    A later round is a fix check, per Rounds below.
@@ -103,7 +105,7 @@ quotes the plan, and the verdict is delivered.
 A review loop runs at most two rounds without asking: a full cold review, then one fix check.
 
 - Round 1 is the full cold review of step 2. A round 1 with no blocking finding ends the loop: the
-  author fixes the advisory findings and runs no round 2.
+  advisory findings are fixed only on the owner's yes, with no further round.
 - After a round with blocking findings, the author fixes the blocking findings only. Advisory
   fixes wait for a passing verdict, because a fix made before the next round can add the defect
   that round finds.
@@ -116,8 +118,8 @@ A review loop runs at most two rounds without asking: a full cold review, then o
   that each finding is fixed and that the changed lines add no blocking finding, and returns the
   same Output as a full round. The round is recorded with `lenses: [Fix check]` and an empty
   `skipped`.
-- After a passing verdict, Ready to build, the author fixes the advisory findings with no further
-  round, and the reply says they were not re-reviewed.
+- After a passing verdict, Ready to build, the advisory findings are fixed only on the owner's
+  yes, with no further round, and the reply says they were not re-reviewed.
 - When the fix check still has a blocking finding, start no round 3. Report the open blocking
   findings and ask the owner once: run one more full round, fix them and build without a round, or
   rethink. With no owner present, start no round, set the plan to `status: draft`, and report the
@@ -159,7 +161,9 @@ later session needs the findings and which are still open. Follow the schema's R
 3. Append the round, and add its findings with `round: <n>` and `status: open`, skipping one that
    repeats an `open` finding and reopening one that repeats a `fixed` finding.
 
-The main session does this, never the subagent, which returns only its Output. Reply with the
+The main session does this, never the subagent, which returns only its Output. Before merging the
+round, read the cited plan line of every blocking finding, and drop one whose line does not say
+what it claims, recording it in the round's `unverified` with the reason. Reply with the
 verdict, the blocking findings, the findings still open from earlier rounds, and the path.
 
 ## Hands off to

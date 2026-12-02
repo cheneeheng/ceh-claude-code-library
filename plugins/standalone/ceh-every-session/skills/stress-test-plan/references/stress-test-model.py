@@ -1,4 +1,4 @@
-"""stress-test/v2: the stress test outcome's model and its Markdown renderer.
+"""stress-test/v3: the stress test outcome's model and its Markdown renderer.
 
 The format in code, per stress-test-schema.md beside this file: `artifact.py` validates a
 `<YYYYMMDD-HHMMSS>-<topic>.yaml`, one file per topic that later runs update, with `MODEL` and
@@ -12,10 +12,10 @@ import json
 from typing import Annotated, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 NAME = "stress-test"
-VERSION = 2
+VERSION = 3
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Line = Annotated[
@@ -42,12 +42,21 @@ class Open(_Strict):
 
 
 class StressTest(_Strict):
-    schema_: Literal["stress-test/v2"] = Field(alias="schema")
+    schema_: Literal["stress-test/v3"] = Field(alias="schema")
     date: dt.date
     topic: Topic
+    verdict: Literal["Done", "Not yet", "Cannot judge"]
     plan: Text
     decisions: list[Decision]
     open: list[Open]
+
+    @model_validator(mode="after")
+    def _verdict_matches_open(self) -> StressTest:
+        if self.verdict == "Done" and self.open:
+            raise ValueError("verdict: Done allows no open question, set Not yet")
+        if self.verdict == "Not yet" and not self.open:
+            raise ValueError("verdict: Not yet needs an open question, set Done")
+        return self
 
 
 MODEL = StressTest
@@ -82,6 +91,7 @@ def render(doc: StressTest, source: str) -> str:
         _key("generated_note", note),
         f"date: {doc.date.isoformat()}",
         _key("topic", doc.topic),
+        _key("verdict", doc.verdict),
         "---",
         "",
         "<!-- prettier-ignore-start -->",
@@ -89,6 +99,8 @@ def render(doc: StressTest, source: str) -> str:
         doc.plan,
         "",
         "## Decisions",
+        "",
+        f"Verdict: {doc.verdict}",
         "",
         *(
             [

@@ -54,6 +54,10 @@ appears only when the kind is `review`.
   something missing, the file or folder it belongs in. For a review the label is `blocking`,
   `advisory` or `question`. For an audit it is `HIGH`, `MEDIUM` or `LOW`. The comment names the
   criterion broken and quotes the words it is about. With no finding, write `- None.`
+- **Labels and severities:** `blocking`, the work cannot be called done until it is fixed.
+  `advisory`, better if fixed, but done without it. `question`, the reader cannot tell without an
+  answer. `HIGH`, a wrong result, or harm to a user or their data. `MEDIUM`, it works, but breaks
+  a stated rule. `LOW`, wording or polish.
 - **Not covered:** each criterion or part of the subject you could not judge, and why. Write
   `- Nothing outstanding.` when empty, never drop the section.
 - **Coverage:** one row per file read, with its line count.

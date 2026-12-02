@@ -1370,7 +1370,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         "fixed: null\nneeds_decision: []\nunverified: []\ncommands: [{command: pytest, verdict: passed}]\n"
     )
     good_st = (
-        "schema: stress-test/v2\ndate: 2026-11-15\ntopic: cache-layer\nplan: |\n  Add a cache.\n"
+        "schema: stress-test/v3\ndate: 2026-11-15\ntopic: cache-layer\nverdict: Not yet\nplan: |\n  Add a cache.\n"
         "decisions:\n  - {question: Which store, answer: Redis, reason: already deployed}\n"
         "open:\n  - {question: Which TTL, state: blocked, detail: the store answer}\n"
     )

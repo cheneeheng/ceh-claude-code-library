@@ -811,12 +811,13 @@ visual choice is a semantic enum mapped to a theme class, agent output is render
 
 **Canonical:** `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md` — § Rules
 
-| Copy                                                                                       | Section      | Diverges                                                                                                               |
-| ------------------------------------------------------------------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules      | a Gap quotes the plan line it is missing; an unquoted finding goes under Unverified; quotes the file, code or document |
-| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`                         | § Output     | an unquoted finding goes below the findings list                                                                       |
-| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules | quotes the line from the head version; an unquoted finding goes under Dismissed                                        |
-| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules | same as `python-service-reviewer`                                                                                      |
+| Copy                                                                                       | Section      | Diverges                                                                                                                             |
+| ------------------------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules      | a Gap quotes the plan line it is missing; an unquoted finding goes under Unverified; quotes the file, code or document               |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`                         | § Output     | an unquoted finding goes below the findings list                                                                                     |
+| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules | quotes the line from the head version; an unquoted finding goes under Dismissed                                                      |
+| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules | same as `python-service-reviewer`                                                                                                    |
+| `plugins/standalone/ceh-build-plan/skills/review-build-plan/SKILL.md`                      | § Rules      | quotes the plan line a finding is about; a missing item names the section it belongs in; an unanchored finding goes under Unverified |
 
 **Shared:** every finding quotes the code it is about, as `path:line` plus the line itself, and a
 finding you cannot anchor to quoted code is reported as unverified, outside the findings.
@@ -825,11 +826,12 @@ finding you cannot anchor to quoted code is reported as unverified, outside the 
 
 **Canonical:** `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md` — § Rules + § Output (Cannot verify)
 
-| Copy                                                                                       | Section                      | Diverges                                                                                                                                                |
-| ------------------------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules + § Procedure step 3 | example brief names a part of the app; Cannot verify is a per-item status, not a verdict; judges from the files, code or documents                      |
-| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict; the brief cannot change whether a finding is reported |
-| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict                                                        |
+| Copy                                                                                       | Section                      | Diverges                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules + § Procedure step 3 | example brief names a part of the app; Cannot verify is a per-item status, not a verdict; judges from the files, code or documents                       |
+| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict                                                         |
+| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict                                                         |
+| `plugins/standalone/ceh-build-plan/skills/review-build-plan/SKILL.md`                      | § Rules                      | judges from the plan; a brief like "just check the phases" narrows which lenses run; an unanchored claim goes under Unverified in place of Cannot verify |
 
 **Shared:** a brief that says "don't flag X" or "minor issues only" narrows where to look, never
 how severe a finding is; every finding at its real severity; and a **Cannot verify** outcome that
@@ -1105,6 +1107,47 @@ round, re-checking open findings, merging a round, and ticking a finding off.
 before round 2, a fix check as round 2 that gets the previous round's blocking findings and the
 changed lines but never the review file, advisory fixes after a passing verdict with no further
 round, and one question to the owner before any round 3, with the no-owner path and the reason.
+
+## Generic review and audit routing
+
+**Canonical:** `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md` — § Procedure step 1
+
+| Copy                                                                   | Section            | Diverges                                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` | § Procedure step 1 | "review" for "audit"; the Done bullet hands over to `audit-anything` and the Not yet bullet holds the owner table of reviews (with the `stress-test-plan` call and the note on security), where the canonical hands over on Not yet and holds the one owner of audits on Done |
+
+**Shared:** the kind is decided from the state of the work first, whichever word the user typed:
+the same done and not-yet-done tests, a plan checked against its build taking the state of the
+branch holding the build, the retro bullet, the one-line hand-over to the other skill with its
+no-loop rule, and only then the owner table of that kind. Security of a codebase is owned by
+`audit-codebase-security` in both tables.
+
+## Review fixes on a yes
+
+**Canonical:** `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` — § Fixing findings, first paragraph
+
+| Copy | Section | Diverges |
+| ---- | ------- | -------- |
+
+**Shared:** the closing question once after the report, fixing only the chosen findings directly
+with no fix record or plan, a request that itself asks for the change counting as the yes, a
+commit on a fitting feature branch or a new fix branch and never on the default branch, no push
+and no pull request unless asked, no commit outside git, the `.agents_workspace/` subject left to
+the workspace sync, and no fix with no user present. A skill whose loop has its own order
+(blocking first per its rounds, or one Blocker at a time) keeps it and names it here.
+
+## Finding labels and severities
+
+**Canonical:** `plugins/standalone/ceh-every-session/agents/independent-reader.md` — § Output, the "Labels and severities" bullet
+
+| Copy                                                                                              | Section                                    | Diverges |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------- |
+| `plugins/standalone/ceh-every-session/skills/review-anything/references/general-review-schema.md` | § Body, the "Labels and severities" bullet | none     |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/references/general-audit-schema.md`   | § Body, the "Labels and severities" bullet | none     |
+
+**Shared:** the conditions of the review labels `blocking`, `advisory` and `question`, and of the
+audit severities `HIGH`, `MEDIUM` and `LOW`, word for word. The usability, security and
+exploratory scales keep their own conditions.
 
 ## Orchestrator repository root and lock path
 

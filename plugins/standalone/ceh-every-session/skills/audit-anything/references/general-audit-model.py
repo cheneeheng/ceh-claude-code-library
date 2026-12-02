@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
@@ -40,6 +40,10 @@ class GeneralAudit(_Strict):
     schema_: Literal["general-audit/v1"] = Field(alias="schema")
     date: dt.date
     target: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$")]
+    # Optional, so an audit saved before the key existed stays valid at v1.
+    commit: Optional[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{4,40}$")]] = (
+        None
+    )
     subject: list[Line] = Field(min_length=1)
     criteria: list[Line] = Field(min_length=1)
     summary: Text
@@ -78,6 +82,7 @@ def render(doc: GeneralAudit, source: str) -> str:
         _key("generated_from", source),
         _key("generated_note", note),
         _key("target", doc.target),
+        *([_key("commit", doc.commit)] if doc.commit else []),
         f"date: {doc.date.isoformat()}",
         "---",
         "",

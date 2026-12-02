@@ -21,6 +21,10 @@ the audit. `<target>` names the subject, by the first of these that applies:
 - **Summary:** what the audit found, in a few lines.
 - **Findings:** one bullet per finding, worst first: the severity `HIGH`, `MEDIUM` or `LOW`, the
   location, and the finding.
+- **Labels and severities:** `blocking`, the work cannot be called done until it is fixed.
+  `advisory`, better if fixed, but done without it. `question`, the reader cannot tell without an
+  answer. `HIGH`, a wrong result, or harm to a user or their data. `MEDIUM`, it works, but breaks
+  a stated rule. `LOW`, wording or polish.
 - **Not covered:** each part of the subject or criterion the audit did not judge, and why.
 
 ## general-audit/v1: YAML with generated Markdown
@@ -40,9 +44,12 @@ Exit `0` is valid, `1` lists each error as `<path>: <field path>: <error>`, `2` 
 failure, and `3` means no model for that version. Field paths count from 0, so `findings.0` is the
 first finding.
 
-**Keys**, all required, and no other key allowed:
+**Keys**, all required but `commit`, and no other key allowed:
 
 - `schema`: `general-audit/v1`. `date`: an unquoted date. `target`: as in the file name.
+- `commit`: optional, the short hash of the commit the subject was read at, from
+  `git rev-parse --short HEAD`, quoted so a hash of digits stays text. Left out outside a git
+  repository. Optional, so an audit saved before the key existed stays valid at v1.
 - `subject`: a list of the paths audited, at least one. `criteria`: a list of what the subject was
   judged against, at least one: file paths or stated sentences.
 - `summary`: a `|` block, what the audit found in a few lines.
