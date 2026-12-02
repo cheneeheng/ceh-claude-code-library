@@ -418,6 +418,11 @@ worker, status and summary. A task of the request counts as open until its repor
   bump, or a PR record in a plan. The worker lands it with its repository's own landing
   procedure, such as `ceh-git-workflow:pull-request` when installed. A landing task is a task
   whose `goal` equals `Land branch <the worker's own branch> into the default branch` exactly.
+  When the landing pushes any other branch, such as a split into two pull requests, `scope` names
+  each such branch and the commit it starts at in place of `<branch> only. Keep the branch name`,
+  and quotes the user's words that ask for the split. Claude Code's auto-mode check refused a
+  worker's push of a branch its task's scope did not name, while pushes of workers' own branches
+  passed.
 
 - **Land a kept worker**: a worker `closed` by keep the branch can still be landed. When the user
   says to land it and a slot is free: within 55 minutes of its `last_active`, resume it as step
@@ -452,7 +457,11 @@ worker, status and summary. A task of the request counts as open until its repor
   a fail, such as a PR opened but not yet merged, relay the report with the check's output and the
   answers, plus **remove it**, the user's word for `claude stop`, the workspace branch item and
   `claude rm` as on a pass. A `failed` or `blocked` landing report is relayed with the usual
-  answers.
+  answers. When the block is Claude Code's permission check refusing the worker's push or pull
+  request, first check the task against the scope rule of **Land** above and resend it fixed. A
+  refusal moves no later landing to the orchestrator: send each to its worker as usual. When the
+  user has the orchestrator run the refused commands itself, send the worker a follow-up task for
+  the landing's remaining steps, such as recording the PR in its plan.
 
 - **The worker's workspace branch**: run after every `claude stop <id>` in this step, before any
   `claude rm <id>`, because it reads the worker's entry and its folder. It is the orchestrator's
