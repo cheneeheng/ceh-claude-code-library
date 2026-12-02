@@ -1,0 +1,53 @@
+schema: interface-review/v1
+target: <target>
+surface: <surface>
+date: YYYY-MM-DD
+commit: <short-sha>
+verdict: <Done | Not yet | Cannot judge>
+verdict_detail: <what flips or settles it>
+rounds:
+  - date: YYYY-MM-DD
+    commit: <short-sha>
+    gate: { score: <n>, out_of: <n>, na: <n> }
+goals:
+  - goal: <goal>
+    budget: <n>
+audience: |
+  <baseline>
+allowlist: |
+  <allowlist>
+walkers:
+  run: [<persona>]
+  skipped:
+    - persona: <persona>
+      why: <why>
+gate:
+  score: <n>
+  out_of: <n>
+  na: <n>
+five_questions:
+  - screen: <screen>
+    where_am_i: <answer>
+    what_for: <answer>
+    primary_action: <answer>
+    what_happened: <answer>
+    way_out: <answer>
+findings:
+  - id: <id>
+    severity: <Blocker | Detour | Friction | Polish>
+    title: <title>
+    where: <screen, command, or file:line>
+    persona: <persona>
+    expected: |
+      <expected>
+    got: |
+      <got>
+    fix: |
+      <fix>
+hypotheses:
+  - <hypothesis>
+delegated:
+  - skill: <skill>
+    what: <what>
+not_covered:
+  - <what>

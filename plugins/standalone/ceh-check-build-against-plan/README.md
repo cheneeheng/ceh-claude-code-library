@@ -15,9 +15,9 @@ name, so it works installed alone.
 
 ## Skills
 
-| Skill                      | Say or type                                                                                                                          | What it does                                                                                                                                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `check-build-against-plan` | "does the code match the plan", "did we build what we planned", `/ceh-check-build-against-plan:check-build-against-plan [plan-file]` | Lists every plan item, marks each Built, Gap, Deviation, Extra, Failing, or Cannot verify with quoted evidence, and reruns each phase's check. Report-only unless asked to fix. The report opens with a `Build vs plan` table. |
+| Skill                      | Say or type                                                                                                                          | What it does                                                                                                                                                                                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check-build-against-plan` | "does the code match the plan", "did we build what we planned", `/ceh-check-build-against-plan:check-build-against-plan [plan-file]` | Lists every plan item, marks each Built, Gap, Deviation, Extra, Failing, or Cannot verify with quoted evidence, and reruns each phase's check. Report-only unless asked to fix. The report opens with a `Build vs plan` table and ends with a verdict, then asks which findings to fix. |
 
 ## Agents
 
@@ -61,8 +61,10 @@ required to pass, for up to three rounds.
 
 ## Where its files live
 
-The plugin saves and reads product files in `.agents_workspace/product/`. Each check appends a
-Checked line to the plan's append-only `## Record` in `.agents_workspace/product/plan/`. A project
+The plugin saves and reads product files in `.agents_workspace/product/`. Each check of a plan
+adds a round to the plan's report, `review/build/<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`
+(`build-review/v1`, with its Markdown rendered beside it), and appends a Checked line naming that
+report to the plan's append-only `## Record` in `.agents_workspace/product/plan/`. A project
 with a root `product/` folder moves each file to the same sub-path under
 `.agents_workspace/product/`, or names its own location in `CLAUDE.md`. A linked worktree gets a workspace only when `.agents_workspace/` is a git repo, so
 building in a worktree without one needs the plan's path passed by hand.

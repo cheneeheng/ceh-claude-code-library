@@ -31,7 +31,7 @@ YAML_FORMAT_MD = re.compile(
             rf"product/qa/{P}QA_REPORT\.md\b",
             rf"product/perf/{P}\.md\b",
             rf"product/audit/security/{P}security-audit\.md\b",
-            rf"product/audit/ux/{P}(?:UX_AUDIT|ERROR_MESSAGES)\.md\b",
+            rf"product/(?:audit|review)/ux/{P}(?:UX_AUDIT|UX_REVIEW|ERROR_MESSAGES)\.md\b",
             rf"handoff/{P}handoff\.md\b",
             # The Markdown-only formats, per .agents_workspace/product/plan/markdown-formats-yaml.yaml.
             rf"product/review/plan/{P}\.md\b",
@@ -39,6 +39,7 @@ YAML_FORMAT_MD = re.compile(
             r"product/business/INVESTOR_(?:DECK|OUTREACH)\.md\b",
             rf"product/(?:refactor|test-audits|stress-tests|learning|blog|code-reviews)/{P}\.md\b",
             rf"product/(?:review|audit)/general/{P}\.md\b",
+            rf"product/review/(?:test|build)/{P}\.md\b",
             # The session retro's -shareable.md copy is Markdown on purpose, not a format.
             rf"product/retro/{P}-(?:period|session(?:-{P})?)(?<!-shareable)\.md\b",
         )

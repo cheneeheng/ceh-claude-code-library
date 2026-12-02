@@ -7,7 +7,8 @@ description: >-
 argument-hint: "[plan-file]"
 compatibility: >-
   Needs uv, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
-  plan/v2 plan and render its Markdown. Without uv the plan is saved unchecked and unrendered.
+  plan/v2 plan and a build-review/v1 report and render their Markdown. Without uv both are saved
+  unchecked and unrendered.
 disable-model-invocation: false
 user-invocable: true
 license: Apache-2.0
@@ -53,10 +54,11 @@ feature that was never built. Done means every plan item has a status and the re
    no state (a database, a port) in one response, and read the files for independent items the
    same way. A phase marked `done` is evidence of when it passed, not that it passes now.
 
-4. **Fix only on request.** By default the check reports and changes no file and no plan content
-   (step 6 only appends its Record line), because filling a gap is building and belongs to whoever
-   owns the build. When asked to fix, fix Gaps and Deviations whose correct form the plan states,
-   rerun the affected Checks, and leave the rest reported.
+4. **Fix only on a yes.** The check changes no file and no plan content until the user chooses
+   what to fix (step 6 only appends its Record line, and Output saves the report), because filling
+   a gap is building and belongs to whoever owns the build. Fix the chosen Gaps and Deviations
+   whose correct form the plan states, as Fixing findings says, rerun the affected Checks, and
+   leave the rest reported.
 5. **Gate the fix with two reviewers, when asked** ("gate it", "two reviewers", "don't trust one
    pass"). It costs two extra checks per round, so it runs only on request. After the fixes,
    dispatch two background subagents in parallel on the session's own model, each with the same
@@ -67,10 +69,10 @@ feature that was never built. Done means every plan item has a status and the re
    nothing else, then gate again with two fresh reviewers. Stop after three rounds and report what
    is still flagged, by which reviewer, and the fixes each round tried.
 6. **Record the check in the plan.** Append one Checked entry to the plan's Record, as a `record`
-   entry in a `plan/v2` YAML or a line under `## Record` in a `plan/v1` plan: the count per status
-   and each item that is not Built. It is the one write a report-only check makes, so
-   the plan keeps how its build was checked. After a gated fix, record the final round. Checking
-   against a spec that is not a plan writes nothing.
+   entry in a `plan/v2` YAML or a line under `## Record` in a `plan/v1` plan: the count per status,
+   each item that is not Built, and `report <path>` naming the saved report. It is the one write
+   to the plan a check makes, so the plan keeps how its build was checked. After a gated fix,
+   record the final round. Checking against a spec that is not a plan writes nothing.
 
 ## Rules
 
@@ -99,4 +101,30 @@ feature that was never built. Done means every plan item has a status and the re
 
 Below the table: counts per status, Cannot verify items with what would settle them, Unverified
 findings, and, in fix mode, what was fixed and what was left. A gated fix adds one line per round:
-each reviewer's verdict and the items it flagged.
+each reviewer's verdict and the items it flagged. End with a verdict: `Done` when no item is Gap,
+Deviation, Extra or Failing, `Not yet` when one is, `Cannot judge` when no item could be checked.
+
+Save the report, checking against a plan, to
+`.agents_workspace/product/review/build/<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, filling
+`assets/build-review.template.yaml` per the `build-review/v1` section of
+`references/build-review-schema.md`, and name the path in the reply. Follow the schema's Review
+lifecycle: a later check of the same plan finds its file and adds a round. Take
+`<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call when the file is first saved. After the
+last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
+which writes the `.md` beside it in the layout of `assets/build-review.template.md`, and fix the
+YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
+in the reply that the report went unchecked and unrendered.
+
+## Fixing findings
+
+End by asking the user which findings to fix, once, after the report. Fix only the chosen ones,
+directly, with no fix record or plan, because the work has not landed. A request that itself asks
+for the change, such as "improve the error messages", counts as the yes for the findings it names.
+Commit each fix on the current branch when it is a feature branch that fits the fix, otherwise on a
+new fix branch, never on the default branch. Push nothing and open no pull request unless the user
+asks, because landing is the user's call. Outside a git repository, make the edits and commit
+nothing. For a subject inside `.agents_workspace/`, make no branch and leave the commit to the
+workspace's own sync. With no user present, fix nothing and report the findings.
+
+This skill fixes only Gaps and Deviations whose correct form the plan states, as step 4 says, and
+records them in the round's `fixed`.

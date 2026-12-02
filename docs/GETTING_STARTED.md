@@ -252,8 +252,8 @@ file to the same sub-path under `.agents_workspace/product/`, or names its locat
   `/ceh-testing:explore-app-for-bugs`, then `/ceh-testing:write-evidence-report`. Writes
   `.agents_workspace/product/EVIDENCE.yaml` and the `EVIDENCE.md` generated from it. It needs
   `uv` to check and render the report, and saves it unchecked without.
-- Check a stranger can use it: install `ceh-usability-audit`, start with
-  `/ceh-usability-audit:simulate-newcomer-first-run`. Writes a report in
+- Check a stranger can use it: install `ceh-usability`, start with
+  `/ceh-usability:simulate-newcomer-first-run`. Writes a report in
   `.agents_workspace/product/`.
 - Audit the whole codebase for security: install `ceh-security-audit`, start with
   `/ceh-security-audit:audit-codebase-security`. Writes a report.

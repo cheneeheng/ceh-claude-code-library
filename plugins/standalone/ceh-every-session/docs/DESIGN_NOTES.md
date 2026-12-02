@@ -28,7 +28,7 @@ What each skill's run looks like when it works, from the README's old Skills tab
   inferred one names the file it came from.
 
 The formats each skill saves (`general-review/v1`, `general-audit/v1`, `repeat-mistake/v2`,
-`stress-test/v2`, `handoff/v2`), `hand-off-session --file` and its caller fields are described in
+`stress-test/v3`, `handoff/v2`), `hand-off-session --file` and its caller fields are described in
 each skill's `SKILL.md` and `references/`.
 
 ## Checked reads
@@ -149,7 +149,7 @@ models, and `record-project-decisions` the glossary model, the hook also checks 
 files when they are written, as their own plugins already do. `prevent-repeat-mistake` saves its
 report as `repeat-mistake/v2`, which the same hook checks and renders, and a dated report missing
 its schema key in either retro folder is reported, not skipped. `stress-test-plan` saves its
-outcome as `stress-test/v2` when there is no plan file to write back to, which the hook checks and
+outcome as `stress-test/v3` when there is no plan file to write back to, which the hook checks and
 renders too. `review-anything` saves its review as `general-review/v1`, and `audit-anything` its
 audit as `general-audit/v1`, which the hook checks and renders as well. Without `uv` the agent is
 told once per session that the file went unchecked.

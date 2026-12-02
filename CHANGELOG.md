@@ -57,20 +57,73 @@ Four audit skills told the agent to fix a chosen finding under "this skill's own
 and had no such rule. They now carry the rule the usability skills have: the edits stay in the
 working tree unless the request asks for a commit. The user chose it.
 
+`ceh-usability-audit` is renamed `ceh-usability`, and three skills take the verb review:
+`audit-interface` becomes `review-interface`, `audit-error-messages` becomes
+`review-error-messages`, and `ceh-testing`'s `audit-test-suite` becomes `review-test-suite`. The
+user made these skills reviews, because they check work before it is marked done. Only names and
+mentions change in this step. A prompt, `CLAUDE.md` or workflow that names an old skill or the old
+plugin must be updated, and the plugin must be reinstalled under its new name.
+
+`review-anything` and `audit-anything` now decide the kind from the state of the work before
+looking for an owner, so a merged diff gets a general audit instead of a code review, and a plan
+checked against its build takes the state of the build's branch. `review-anything` fixes only the
+findings the user chooses, commits each on a feature or fix branch, and never fixes with no user
+present. A review's advisory findings are no longer fixed unasked after a passing verdict, here
+and in `review-build-plan`, which also re-reads each blocking finding's plan line before merging a
+round. The labels `blocking`, `advisory` and `question` and the severities `HIGH`, `MEDIUM` and
+`LOW` now say when each applies. A general audit records the commit it read, and a stress test ends
+in a verdict, `Done` when no question is left.
+
+The two audit skills, `audit-codebase-security` and `audit-anything`, fix nothing themselves any
+more: they ask which findings to act on and hand each chosen one to a fix record, a plan or a
+rule, because the audited work has already landed. Their saved reports stay as written, and their
+no-commit paragraph is gone, since they no longer edit the target. `audit-codebase-security` hands
+the reading to subagents on every run, never showing them an earlier audit, so the reader stays
+independent.
+
+The three usability skills, `review-interface`, `review-error-messages` and
+`simulate-newcomer-first-run`, are now reviews in every respect. Each report ends in a verdict,
+`Done`, `Not yet` or `Cannot judge`, and lives in `.agents_workspace/product/review/ux/`, one
+folder per target and kind, where a later run adds a round instead of a new `run-<NNN>` folder.
+The formats are new: `interface-review/v1`, `first-run-review/v1` and `error-messages-review/v1`,
+saved as `UX_REVIEW.yaml` and `ERROR_MESSAGES.yaml`. Old `audit/ux/` reports stay as written and
+are still read, by their Markdown. A review no longer fixes unasked: it asks which findings to fix,
+commits each fix on a feature or fix branch, and with no user present fixes nothing. A walkthrough
+review fixes one Blocker per yes and re-runs the stalled personas from the fix commit, so a
+walker's copy of the target holds the fix.
+
+`review-test-suite` is a review in the same way. Its findings take the labels `blocking`,
+`advisory` and `question` in place of `CRITICAL` to `LOW`, and each review ends in a verdict. It
+saves one file per suite in `.agents_workspace/product/review/test/`, where a later run adds a
+round, in the new `test-review/v1` format. Old `audit/test/` reports stay as written. It reports
+first and fixes only the findings the user chooses, so the request "findings without fixes" no
+longer needs its own mode, and its report-only subagent's findings are re-read before they are
+saved.
+
+`check-build-against-plan` and `write-code-review` follow the same review rules.
+`check-build-against-plan` now saves every check of a plan as a round of one report in
+`.agents_workspace/product/review/build/`, in the new `build-review/v1` format, ends in a verdict,
+and names the report in the plan's Checked line. Both skills fix only the findings the user
+chooses. `docs/REVIEW_AND_AUDIT_SKILLS.md` lists every review-style and audit-style skill and agent,
+and the review, audit and retro rule now says a QA report is neither.
+
 ### Plugin versions
 
-| Plugin                      | Version |
-| --------------------------- | ------- |
-| `ceh-ag-ui`                 | 1.1.9   |
-| `ceh-competitor-analysis`   | 1.2.20  |
-| `ceh-every-session`         | 2.11.10 |
-| `ceh-git-workflow`          | 3.0.10  |
-| `ceh-python-service`        | 1.1.16  |
-| `ceh-security-audit`        | 1.1.21  |
-| `ceh-session-orchestration` | 1.0.17  |
-| `ceh-testing`               | 1.6.34  |
-| `ceh-ui-design`             | 1.0.17  |
-| `ceh-usability-audit`       | 1.2.22  |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-ag-ui`                    | 1.1.9   |
+| `ceh-build-plan`               | 2.1.11  |
+| `ceh-check-build-against-plan` | 1.1.26  |
+| `ceh-competitor-analysis`      | 1.2.20  |
+| `ceh-every-session`            | 2.11.14 |
+| `ceh-git-workflow`             | 3.0.11  |
+| `ceh-python-service`           | 1.1.16  |
+| `ceh-security-audit`           | 1.1.22  |
+| `ceh-session-orchestration`    | 1.0.17  |
+| `ceh-testing`                  | 2.0.2   |
+| `ceh-ui-design`                | 1.0.18  |
+| `ceh-usability`                | 2.0.1   |
+| `ceh-web-frontend`             | 1.3.9   |
 
 ### Added
 
@@ -79,9 +132,47 @@ working tree unless the request asks for a commit. The user chose it.
   `tidewater/theme.css` and `global.css`.
 - `.claude/skills/find-unstructured-outputs`: the skill, its `structured-output-audit/v1` YAML
   format with a model, schema and templates, and a registered copy of `artifact.py`.
+- `ceh-check-build-against-plan` 1.1.26: the `build-review/v1` format, with a model, schema and
+  templates in `check-build-against-plan`.
+- `docs/REVIEW_AND_AUDIT_SKILLS.md`: the review-style and audit-style skills and agents, each with
+  its plugin, save folder and scale.
 
 ### Changed
 
+- `ceh-usability` 2.0.0: renamed from `ceh-usability-audit`, with `review-interface` and
+  `review-error-messages` renamed from `audit-interface` and `audit-error-messages`.
+- `ceh-testing` 2.0.0: `review-test-suite` renamed from `audit-test-suite`.
+- `ceh-every-session` 2.11.11 and `ceh-ui-design` 1.0.18: mentions of the renamed plugin and
+  skills updated.
+- `ceh-every-session` 2.11.12: `review-anything` and `audit-anything` route by state first, in a
+  shared block; `review-anything` gains "Fixing findings"; `independent-reader` and both general
+  schemas define the labels and severities; `general-audit/v1` takes an optional `commit` key;
+  `stress-test` moves to v3 with a required `verdict`, and a found v2 file is converted in place.
+- `ceh-security-audit` 1.1.22 and `ceh-every-session` 2.11.13: "Acting on findings" routes every
+  chosen finding to a fix record, a plan or a rule, with no fixed-directly row; the no-commit
+  paragraph is removed; `audit-codebase-security` always hands the reading to subagents and allows
+  no edit to a rendered report.
+- `ceh-usability` 2.0.1 and `ceh-testing` 2.0.1: `interface-review/v1`, `first-run-review/v1` and
+  `error-messages-review/v1` replace the three `*-audit/v2` formats, with a `verdict` and `rounds`
+  and no `run`; the three usability skills save to `review/ux/`, end with "Fixing findings" in
+  place of "Acting on findings", and lose the no-commit paragraph; `write-evidence-report` reads
+  the new reports first and the old ones by their Markdown.
+- `ceh-testing` 2.0.2: `test-review/v1` replaces `test-audit/v2`, with labels, rounds, a verdict
+  per round and a status per finding; `review-test-suite` saves to `review/test/`, ends with
+  "Fixing findings" in place of "Acting on findings", loses the no-commit paragraph, and re-reads a
+  report-only subagent's findings before saving them.
+- `ceh-check-build-against-plan` 1.1.26: `check-build-against-plan` saves a report to
+  `review/build/` on every check of a plan, ends in a verdict, fixes only on a yes, and ends with
+  "Fixing findings".
+- `ceh-git-workflow` 3.0.11: `write-code-review` edits no file during the review and ends with
+  "Fixing findings", committing a chosen fix on the PR's own branch.
+- `ceh-build-plan` 2.1.11, `ceh-check-build-against-plan` 1.1.26 and `ceh-every-session` 2.11.14:
+  the plan format's Checked Record line ends with `report <path>`.
+- `.claude/rules/decision-review-audit-retro.md`: a QA report is neither a review nor an audit.
+- `ceh-build-plan` 2.1.10: `review-build-plan` names the subagent's Output keys, re-reads cited
+  plan lines before merging a round, and fixes advisory findings only on the owner's yes.
+- `ceh-web-frontend` 1.3.9: `web-frontend-reviewer`'s brief rule also covers whether a finding is
+  reported.
 - `ceh-ag-ui` 1.1.9: the canvas template, `build-ag-ui`, `add-canvas-component`,
   `add-live-state-panel`, `add-human-approval` and the examples use `global.css` and `theme.css`
   from `design-ui`, Tailwind utilities on shadcn's tokens and UI SDK's `Button`, `Input` and

@@ -64,6 +64,8 @@ and the verdict, so the author knows exactly what blocks the merge.
    five `[blocking]` comments. With more, leave the five that matter most and say in the summary
    that the PR needs rework before the rest are worth reviewing.
 7. End with an explicit verdict (see Output).
+8. Edit no file during the review. It is report-only until the author or user says yes to a fix,
+   as Fixing findings says.
 
 ### Panel mode
 
@@ -162,3 +164,17 @@ After the last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.p
 which writes the `.md` beside it in the layout of `assets/code-review.template.md`, and fix the
 YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
 in the reply that the review went unchecked and unrendered.
+
+## Fixing findings
+
+End by asking the user which findings to fix, once, after the report. Fix only the chosen ones,
+directly, with no fix record or plan, because the work has not landed. A request that itself asks
+for the change, such as "improve the error messages", counts as the yes for the findings it names.
+Commit each fix on the current branch when it is a feature branch that fits the fix, otherwise on a
+new fix branch, never on the default branch. Push nothing and open no pull request unless the user
+asks, because landing is the user's call. Outside a git repository, make the edits and commit
+nothing. For a subject inside `.agents_workspace/`, make no branch and leave the commit to the
+workspace's own sync. With no user present, fix nothing and report the findings.
+
+This skill commits a fix on the PR's own branch, and ticks off the finding in the review file
+when there is one. Gate mode keeps its own loop.

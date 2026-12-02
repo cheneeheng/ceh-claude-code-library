@@ -64,7 +64,7 @@ Dismissed: src/Cart.css:4 spacing value — style only.
 - Quote or suppress: a finding with no quoted line from the head version goes under Dismissed as
   unverified.
 - Judge from the code, not the brief. A brief that says "minor issues only" narrows where you look,
-  never how severe a finding is.
+  never how severe a finding is or whether you report it.
 - Report anything that could cause incorrect behavior, a security hole, an accessibility failure,
   a type error, or a test failure, including low-severity cases and ones you are unsure of. Omit
   only style a linter would catch.

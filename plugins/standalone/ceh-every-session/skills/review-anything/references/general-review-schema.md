@@ -50,6 +50,10 @@ into each review format's schema, and only the Targets line differs.
 - **Findings:** one bullet per finding across every round: the location, the label `[blocking]`,
   `[advisory]`, or `[question]`, the comment, then the round that raised it and its status,
   `open`, `fixed: <resolution>` or `won't fix: <resolution>`.
+- **Labels and severities:** `blocking`, the work cannot be called done until it is fixed.
+  `advisory`, better if fixed, but done without it. `question`, the reader cannot tell without an
+  answer. `HIGH`, a wrong result, or harm to a user or their data. `MEDIUM`, it works, but breaks
+  a stated rule. `LOW`, wording or polish.
 - **Rounds:** one section per round, oldest first, with its date, verdict and verdict detail, its
   summary, and what that round did not cover.
 

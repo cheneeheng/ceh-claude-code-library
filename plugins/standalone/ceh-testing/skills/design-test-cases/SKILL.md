@@ -223,4 +223,4 @@ Give each new test a value line in the hand-over, not in the test file:
 `<test> — protects: <behavior>; fails_when: <the defect it catches>; why_new: <what no existing
 test covers>`. A test with no nameable `fails_when` or `why_new` is the duplication above: cut it.
 
-To find out whether those tests would actually catch a defect, use `ceh-testing:audit-test-suite`.
+To find out whether those tests would actually catch a defect, use `ceh-testing:review-test-suite`.

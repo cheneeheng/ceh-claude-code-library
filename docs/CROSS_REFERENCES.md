@@ -254,7 +254,7 @@ The service copy adds the `--cov=app` command, the library copy `--cov=your_libr
 | -------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `plugins/standalone/ceh-testing/skills/verify-behavior-preserved/SKILL.md` | § What waits for a request | proves the refactor; lists the region coverage check, the separate commit of the pins, and the differential run; adds coverage beyond the region to the slow list |
 | `plugins/standalone/ceh-testing/skills/close-test-risk-gaps/SKILL.md`      | § What waits for a request | proof is per class that fires; adds a benchmark harness run and a migration against a production-sized copy to the slow list                                      |
-| `plugins/standalone/ceh-testing/skills/audit-test-suite/SKILL.md`          | § What waits for a request | judges existing tests rather than proving a change: checks 1 and 2 run unasked, checks 3 to 6 are the slow list                                                   |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`         | § What waits for a request | judges existing tests rather than proving a change: checks 1 and 2 run unasked, checks 3 to 6 are the slow list                                                   |
 | `plugins/standalone/ceh-testing/skills/write-test-first/SKILL.md`          | § What waits for a request | applies on every task that adds behavior, not only when asked                                                                                                     |
 
 **Shared:** the rule, stated in prose with no reference to `ceh-coding-conduct:agent-coding-contract`
@@ -367,12 +367,12 @@ the initial backend directory tree. Add it here as a copy if `ceh-scaffolding` i
 | `plugins/standalone/ceh-competitor-analysis/scripts/artifact.py`                                                                  | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-competitor-analysis/scripts/artifact-render-hook.py`                                                      | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-competitor-analysis/scripts/generated-md-guard.py`                                                        | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/scripts/artifact.py`                                   | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/skills/audit-interface/scripts/artifact.py`                                               | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/scripts/artifact.py`                                          | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/scripts/artifact.py`                                                                      | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/scripts/artifact-render-hook.py`                                                          | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/scripts/generated-md-guard.py`                                                            | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/scripts/artifact.py`                                         | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/skills/review-interface/scripts/artifact.py`                                                    | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/skills/review-error-messages/scripts/artifact.py`                                               | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/scripts/artifact.py`                                                                            | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/scripts/artifact-render-hook.py`                                                                | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/scripts/generated-md-guard.py`                                                                  | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-testing/scripts/artifact.py`                                                                              | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-testing/scripts/artifact-render-hook.py`                                                                  | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-testing/scripts/generated-md-guard.py`                                                                    | whole file                                                  | none                                                                             |
@@ -419,7 +419,7 @@ the initial backend directory tree. Add it here as a copy if `ceh-scaffolding` i
 | `plugins/standalone/ceh-documentation/skills/write-concept-docs/scripts/artifact.py`                                              | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-python-service/skills/write-fastapi-endpoints/scripts/artifact.py`                                        | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-coding-conduct/skills/refactor-repo/scripts/artifact.py`                                                  | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-testing/skills/audit-test-suite/scripts/artifact.py`                                                      | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/scripts/artifact.py`                                                     | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-every-session/skills/stress-test-plan/scripts/artifact.py`                                                | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-every-session/skills/review-anything/scripts/artifact.py`                                                 | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-every-session/skills/audit-anything/scripts/artifact.py`                                                  | whole file                                                  | none                                                                             |
@@ -565,31 +565,32 @@ so it carries a copy to check the file first, and `ceh-testing`'s hook checks th
 both plugins installed an error is reported twice, from the same model. `validate.py` fails when a
 copy differs from the canonical file.
 
-## Usability audit formats
+## Usability review formats
 
-**Canonical:** whole files, `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/references/first-run-audit-schema.md`, `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/references/first-run-audit-model.py`, `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/assets/first-run-audit.template.md`, `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/assets/first-run-audit.template.yaml`, `plugins/standalone/ceh-usability-audit/skills/audit-interface/references/interface-audit-schema.md`, `plugins/standalone/ceh-usability-audit/skills/audit-interface/references/interface-audit-model.py`, `plugins/standalone/ceh-usability-audit/skills/audit-interface/assets/interface-audit.template.md`, `plugins/standalone/ceh-usability-audit/skills/audit-interface/assets/interface-audit.template.yaml`, `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/references/error-messages-audit-schema.md`, `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/references/error-messages-audit-model.py`, `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/assets/error-messages-audit.template.md`, `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/assets/error-messages-audit.template.yaml`
+**Canonical:** whole files, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/references/first-run-review-schema.md`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/references/first-run-review-model.py`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/assets/first-run-review.template.md`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/assets/first-run-review.template.yaml`, `plugins/standalone/ceh-usability/skills/review-interface/references/interface-review-schema.md`, `plugins/standalone/ceh-usability/skills/review-interface/references/interface-review-model.py`, `plugins/standalone/ceh-usability/skills/review-interface/assets/interface-review.template.md`, `plugins/standalone/ceh-usability/skills/review-interface/assets/interface-review.template.yaml`, `plugins/standalone/ceh-usability/skills/review-error-messages/references/error-messages-review-schema.md`, `plugins/standalone/ceh-usability/skills/review-error-messages/references/error-messages-review-model.py`, `plugins/standalone/ceh-usability/skills/review-error-messages/assets/error-messages-review.template.md`, `plugins/standalone/ceh-usability/skills/review-error-messages/assets/error-messages-review.template.yaml`
 
-| Copy                                                                                                    | Section    | Diverges |
-| ------------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/first-run-audit-schema.md`      | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/first-run-audit-model.py`       | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/first-run-audit.template.md`        | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/first-run-audit.template.yaml`      | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/interface-audit-schema.md`      | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/interface-audit-model.py`       | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/interface-audit.template.md`        | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/interface-audit.template.yaml`      | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/error-messages-audit-schema.md` | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/error-messages-audit-model.py`  | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/error-messages-audit.template.md`   | whole file | none     |
-| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/error-messages-audit.template.yaml` | whole file | none     |
+| Copy                                                                                                     | Section    | Diverges |
+| -------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/first-run-review-schema.md`      | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/first-run-review-model.py`       | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/first-run-review.template.md`        | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/first-run-review.template.yaml`      | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/interface-review-schema.md`      | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/interface-review-model.py`       | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/interface-review.template.md`        | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/interface-review.template.yaml`      | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/error-messages-review-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/error-messages-review-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/error-messages-review.template.md`   | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/assets/error-messages-review.template.yaml` | whole file | none     |
 
-**Shared:** the `first-run-audit/v2`, `interface-audit/v2` and `error-messages-audit/v2` formats
-with their templates. Each audit skill writes its own report with a required `commit`, and
-`write-evidence-report` reads their `commit`, `findings`, `gate` and `rows` by key, so it carries a
-copy of each to check the file first, and `ceh-testing`'s hook checks the files too. The first-run
-and interface audits share a finding and gate shape, written into each model rather than shared,
-so each model file stands alone. `validate.py` fails when a copy differs from the canonical file.
+**Shared:** the `first-run-review/v1`, `interface-review/v1` and `error-messages-review/v1` formats
+with their templates. Each review skill writes its own report with a required `commit`, `verdict`
+and `rounds`, and `write-evidence-report` reads their `commit`, `verdict`, `findings`, `gate` and
+`rows` by key, so it carries a copy of each to check the file first, and `ceh-testing`'s hook
+checks the files too. The first-run and interface reviews share a finding, gate and round shape,
+written into each model rather than shared, so each model file stands alone. `validate.py` fails
+when a copy differs from the canonical file.
 
 ## Vision and strategy format
 
@@ -775,13 +776,13 @@ criteria has them dated first.
 
 ## Usability persona set and severity scale
 
-**Canonical:** `plugins/standalone/ceh-usability-audit/skills/audit-interface/references/personas-and-severity.md` — § The personas, § Severity
+**Canonical:** `plugins/standalone/ceh-usability/skills/review-interface/references/personas-and-severity.md` — § The personas, § Severity
 
-| Copy                                                                                                            | Section                                                  | Diverges                                                                                       |
-| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/references/personas-and-severity.md` | whole file                                               | none                                                                                           |
-| `plugins/standalone/ceh-usability-audit/README.md`                                                              | § How it works › The personas, § How it works › Severity | condensed for the reader: column wording differs, the five personas and four severities do not |
-| `plugins/standalone/ceh-usability-audit/agents/newcomer-simulator.md`                                           | § Holding the persona                                    | the same five personas as second-person instructions to the walker, not a table                |
+| Copy                                                                                                      | Section                                                  | Diverges                                                                                       |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/references/personas-and-severity.md` | whole file                                               | none                                                                                           |
+| `plugins/standalone/ceh-usability/README.md`                                                              | § How it works › The personas, § How it works › Severity | condensed for the reader: column wording differs, the five personas and four severities do not |
+| `plugins/standalone/ceh-usability/agents/newcomer-simulator.md`                                           | § Holding the persona                                    | the same five personas as second-person instructions to the walker, not a table                |
 
 **Shared:** the five personas (Blank Slate, Cautious Returner, Interrupted, Wrong Turn, Small
 Screen) with their constraints and the failure class each catches, the four severities (Blocker,
@@ -811,12 +812,13 @@ visual choice is a semantic enum mapped to a theme class, agent output is render
 
 **Canonical:** `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md` — § Rules
 
-| Copy                                                                                       | Section      | Diverges                                                                                                               |
-| ------------------------------------------------------------------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules      | a Gap quotes the plan line it is missing; an unquoted finding goes under Unverified; quotes the file, code or document |
-| `plugins/standalone/ceh-testing/skills/audit-test-suite/SKILL.md`                          | § Output     | an unquoted finding goes below the findings list                                                                       |
-| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules | quotes the line from the head version; an unquoted finding goes under Dismissed                                        |
-| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules | same as `python-service-reviewer`                                                                                      |
+| Copy                                                                                       | Section      | Diverges                                                                                                                             |
+| ------------------------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules      | a Gap quotes the plan line it is missing; an unquoted finding goes under Unverified; quotes the file, code or document               |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`                         | § Output     | an unquoted finding goes below the findings list                                                                                     |
+| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules | quotes the line from the head version; an unquoted finding goes under Dismissed                                                      |
+| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules | same as `python-service-reviewer`                                                                                                    |
+| `plugins/standalone/ceh-build-plan/skills/review-build-plan/SKILL.md`                      | § Rules      | quotes the plan line a finding is about; a missing item names the section it belongs in; an unanchored finding goes under Unverified |
 
 **Shared:** every finding quotes the code it is about, as `path:line` plus the line itself, and a
 finding you cannot anchor to quoted code is reported as unverified, outside the findings.
@@ -825,11 +827,12 @@ finding you cannot anchor to quoted code is reported as unverified, outside the 
 
 **Canonical:** `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md` — § Rules + § Output (Cannot verify)
 
-| Copy                                                                                       | Section                      | Diverges                                                                                                                                                |
-| ------------------------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules + § Procedure step 3 | example brief names a part of the app; Cannot verify is a per-item status, not a verdict; judges from the files, code or documents                      |
-| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict; the brief cannot change whether a finding is reported |
-| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict                                                        |
+| Copy                                                                                       | Section                      | Diverges                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules + § Procedure step 3 | example brief names a part of the app; Cannot verify is a per-item status, not a verdict; judges from the files, code or documents                       |
+| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict                                                         |
+| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict                                                         |
+| `plugins/standalone/ceh-build-plan/skills/review-build-plan/SKILL.md`                      | § Rules                      | judges from the plan; a brief like "just check the phases" narrows which lenses run; an unanchored claim goes under Unverified in place of Cannot verify |
 
 **Shared:** a brief that says "don't flag X" or "minor issues only" narrows where to look, never
 how severe a finding is; every finding at its real severity; and a **Cannot verify** outcome that
@@ -893,28 +896,25 @@ rendered beside it. Each skill keeps its own report template (`period-retro/v3`,
 Code), so an answer from `explain-action` uses the words `diagnose-session` and
 `prevent-repeat-mistake` read later.
 
-The audit skills carry the same route table minus the agent-mistake row, in
-"Audit finding routing" below. An edit to a row both tables share is mirrored there in the same
+The audit skills carry the same route table minus the agent-mistake row and the fixed-directly
+row, in "Audit finding routing" below. An edit to a row both tables share is mirrored there in the same
 session.
 
 ## Audit finding routing
 
 **Canonical:** `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md` — § Acting on findings
 
-| Copy                                                                                 | Section              | Diverges                            |
-| ------------------------------------------------------------------------------------ | -------------------- | ----------------------------------- |
-| `plugins/standalone/ceh-testing/skills/audit-test-suite/SKILL.md`                    | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-usability-audit/skills/audit-interface/SKILL.md`             | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/SKILL.md`        | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/SKILL.md` | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`                | § Acting on findings | drops the committed-secret sentence |
+| Copy                                                                  | Section              | Diverges                            |
+| --------------------------------------------------------------------- | -------------------- | ----------------------------------- |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md` | § Acting on findings | drops the committed-secret sentence |
 
-**Shared:** the whole section word for word: the report stays as saved; only the findings the user
-chooses in the session, and not already fixed in the run, are acted on; choosing one is the request
-to fix it, under the skill's own commit rule; nothing is routed with no user to choose; the route
-table (the "Retro routing and report location" table above minus its agent-mistake row); each
-chosen finding ending handed off, fixed, or dropped with a reason, open only while it waits on a
-user decision, with a backlog row where the repo names a backlog file; each destination naming the
+**Shared:** the whole section word for word: the report stays as saved; the closing question which
+findings to act on; only the findings the user chooses in the session are acted on, and none is
+fixed directly, each going to a fix record, a plan or a rule before any edit; nothing is routed
+with no user to choose; the route table (the "Retro routing and report location" table above minus
+its agent-mistake row and its fixed-directly row, with "any other change" joining the feature row);
+each chosen finding ending handed off or dropped with a reason, open only while it waits on a user
+decision, with a backlog row where the repo names a backlog file; each destination naming the
 audit file and the finding by `id`, else `location`; and the reply listing where each went. An edit
 to a row both tables share is mirrored in the retro entry in the same session.
 
@@ -1061,33 +1061,33 @@ check `BUSINESS_PLAN.yaml` before reading it.
 
 ## Usability edit boundary
 
-**Canonical:** `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/SKILL.md` — § 5. Apply the rewrites, last two paragraphs
+**Canonical:** `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md` — § 5. Apply the rewrites on a yes, last paragraph
 
-| Copy                                                                                 | Section                                   | Diverges             |
-| ------------------------------------------------------------------------------------ | ----------------------------------------- | -------------------- |
-| `plugins/standalone/ceh-usability-audit/skills/audit-interface/SKILL.md`             | § 7. Report and loop, last two paragraphs | none                 |
-| `plugins/standalone/ceh-usability-audit/skills/write-plain-language/SKILL.md`        | § Output, last two paragraphs             | none                 |
-| `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md`      | § Rules, last paragraph                   | first paragraph only |
-| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`                | § Rules, last paragraph                   | first paragraph only |
-| `plugins/standalone/ceh-testing/skills/audit-test-suite/SKILL.md`                    | § Rules, last paragraph                   | first paragraph only |
-| `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/SKILL.md` | § Rules, first paragraph                  | first paragraph only |
+| Copy                                                                           | Section                              | Diverges                                                      |
+| ------------------------------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------- |
+| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § 7. Report and loop, last paragraph | none                                                          |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § 7. Loop, last paragraph            | none                                                          |
+| `plugins/standalone/ceh-usability/skills/write-plain-language/SKILL.md`        | § Output, last two paragraphs        | also carries "Leave your edits in the working tree" before it |
 
-**Shared:** the two paragraphs "Leave your edits in the working tree" (no commit, push, or pull
-request unless asked, and a branch only when the environment requires one before editing) and
-"Report other defects, do not fix them", word for word, in each skill that edits the target. The
-four other audit skills carry the first paragraph only, which is the commit rule their "Acting on
-findings" section names.
+**Shared:** the paragraph "Report other defects, do not fix them", word for word, in each skill
+that edits the target on a yes. `write-plain-language`, a writing skill whose diff the user still
+reviews before it lands, also keeps the paragraph "Leave your edits in the working tree" (no
+commit, push, or pull request unless asked, and a branch only when the environment requires one
+before editing). The review skills commit their fixes as "Review fixes on a yes" says, and the
+audit skills carry neither, because an audit no longer edits its target.
 
 ## Review lifecycle
 
 **Canonical:** `plugins/standalone/ceh-build-plan/skills/review-build-plan/references/plan-review-schema.md` — § Review lifecycle
 
-| Copy                                                                                                             | Section            | Diverges                                                                  |
-| ---------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-git-workflow/skills/write-code-review/references/code-review-schema.md`                  | § Review lifecycle | Targets line: the branch, with every `/` replaced by `-`                  |
-| `plugins/standalone/ceh-product-direction/skills/review-business-plan/references/business-plan-review-schema.md` | § Review lifecycle | Targets line: the fixed target `business-plan-review`                     |
-| `plugins/standalone/ceh-every-session/skills/stress-test-plan/references/stress-test-schema.md`                  | § Review lifecycle | Targets line: the topic, and its open list is the findings                |
-| `plugins/standalone/ceh-every-session/skills/review-anything/references/general-review-schema.md`                | § Review lifecycle | Targets line: the subject's path, and a differing `subject` is a new file |
+| Copy                                                                                                                | Section            | Diverges                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-git-workflow/skills/write-code-review/references/code-review-schema.md`                     | § Review lifecycle | Targets line: the branch, with every `/` replaced by `-`                                          |
+| `plugins/standalone/ceh-product-direction/skills/review-business-plan/references/business-plan-review-schema.md`    | § Review lifecycle | Targets line: the fixed target `business-plan-review`                                             |
+| `plugins/standalone/ceh-every-session/skills/stress-test-plan/references/stress-test-schema.md`                     | § Review lifecycle | Targets line: the topic, and its open list is the findings                                        |
+| `plugins/standalone/ceh-every-session/skills/review-anything/references/general-review-schema.md`                   | § Review lifecycle | Targets line: the subject's path, and a differing `subject` is a new file                         |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-schema.md`                          | § Review lifecycle | Targets line: the suite's folder, named as a path                                                 |
+| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/references/build-review-schema.md` | § Review lifecycle | Targets line: the plan's slug, and each round re-checks every item, so its items are its findings |
 
 **Shared:** every rule but the Targets line, word for word: the time-only name, the lookup that
 also accepts an older name with a session id, converting an older YAML version in place, the cold
@@ -1105,6 +1105,54 @@ round, re-checking open findings, merging a round, and ticking a finding off.
 before round 2, a fix check as round 2 that gets the previous round's blocking findings and the
 changed lines but never the review file, advisory fixes after a passing verdict with no further
 round, and one question to the owner before any round 3, with the no-owner path and the reason.
+
+## Generic review and audit routing
+
+**Canonical:** `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md` — § Procedure step 1
+
+| Copy                                                                   | Section            | Diverges                                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` | § Procedure step 1 | "review" for "audit"; the Done bullet hands over to `audit-anything` and the Not yet bullet holds the owner table of reviews (with the `stress-test-plan` call and the note on security), where the canonical hands over on Not yet and holds the one owner of audits on Done |
+
+**Shared:** the kind is decided from the state of the work first, whichever word the user typed:
+the same done and not-yet-done tests, a plan checked against its build taking the state of the
+branch holding the build, the retro bullet, the one-line hand-over to the other skill with its
+no-loop rule, and only then the owner table of that kind. Security of a codebase is owned by
+`audit-codebase-security` in both tables.
+
+## Review fixes on a yes
+
+**Canonical:** `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` — § Fixing findings, first paragraph
+
+| Copy                                                                                       | Section           | Diverges                                                                                               |
+| ------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`                        | § Fixing findings | adds a paragraph: one Blocker per yes, then re-runs the personas that stalled on it, as step 7 says    |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md`             | § Fixing findings | same as `review-interface`                                                                             |
+| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`                   | § Fixing findings | adds a paragraph: every Blocker before any Polish, as step 3 says                                      |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`                         | § Fixing findings | adds a paragraph: blocking findings first, each fix recorded in `fixed` and the finding's `status`     |
+| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Fixing findings | adds a paragraph: only Gaps and Deviations whose form the plan states, recorded in the round's `fixed` |
+| `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md`                    | § Fixing findings | adds a paragraph: commits on the PR's own branch, and Gate mode keeps its own loop                     |
+
+**Shared:** the closing question once after the report, fixing only the chosen findings directly
+with no fix record or plan, a request that itself asks for the change counting as the yes, a
+commit on a fitting feature branch or a new fix branch and never on the default branch, no push
+and no pull request unless asked, no commit outside git, the `.agents_workspace/` subject left to
+the workspace sync, and no fix with no user present. A skill whose loop has its own order
+(blocking first per its rounds, or one Blocker at a time) keeps it and names it here.
+
+## Finding labels and severities
+
+**Canonical:** `plugins/standalone/ceh-every-session/agents/independent-reader.md` — § Output, the "Labels and severities" bullet
+
+| Copy                                                                                              | Section                                    | Diverges |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------- |
+| `plugins/standalone/ceh-every-session/skills/review-anything/references/general-review-schema.md` | § Body, the "Labels and severities" bullet | none     |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/references/general-audit-schema.md`   | § Body, the "Labels and severities" bullet | none     |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-schema.md`        | § Body, the "Labels and severities" bullet | none     |
+
+**Shared:** the conditions of the review labels `blocking`, `advisory` and `question`, and of the
+audit severities `HIGH`, `MEDIUM` and `LOW`, word for word. The usability, security and
+exploratory scales keep their own conditions.
 
 ## Orchestrator repository root and lock path
 

@@ -65,7 +65,7 @@ each confirmed bug after the report is written. Fix mode runs only when the user
 - **Report-only means no edits**, not even an obvious one-line fix. The user asked what is broken,
   and a quiet fix hides it from the report.
 - **A finding is a bug, not a preference.** Confusing wording, layout, or flow goes in a separate
-  usability list and to `ceh-usability-audit`, so the bug list stays something a developer can
+  usability list and to `ceh-usability`, so the bug list stays something a developer can
   act on.
 - **Leave the app as you found it.** Delete the test data you created, or list it in the report
   when deleting it would itself need a code path you are testing.

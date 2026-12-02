@@ -1032,36 +1032,50 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {"script": f"{sec}/artifact-render-hook.py", "stdin": write("broken.yaml"), "env": no_uv, "out": ""},
         {"script": f"{sec}/generated-md-guard.py", "stdin": edit(generated.as_posix()), "out": "gen.yaml"},
     ]  # fmt: skip
-    # The three usability audits. Two share the name UX_AUDIT.yaml, and a missing commit is
-    # blocked under each schema.
+    # The three usability reviews. Two share the name UX_REVIEW.yaml, and a missing top-level
+    # commit is blocked under each schema.
+    rounds_4_5 = "rounds:\n  - {date: 2026-11-10, commit: abc1234, gate: {score: 4, out_of: 5, na: 0}}\n"
     good_fr = (
-        "schema: first-run-audit/v2\ntarget: wordy\nrun: 7\ndate: 2026-11-10\ncommit: abc1234\n"
-        "goal: Count words\nmilestones:\n  - {name: M1, budget: 5}\naudience: A terminal user.\n"
+        "schema: first-run-review/v1\ntarget: wordy\ndate: 2026-11-10\ncommit: abc1234\n"
+        "verdict: Not yet\nverdict_detail: One criterion fails.\n"
+        + rounds_4_5
+        + "goal: Count words\nmilestones:\n  - {name: M1, budget: 5}\naudience: A terminal user.\n"
         "frozen_set: The README.\nwalkers: {run: [Novice], skipped: [], mode: serially}\n"
         "gate: {score: 4, out_of: 5, na: 0}\nresults: []\nminutes: 5\nfindings: []\n"
         "hypotheses: []\nnot_covered: []\n"
     )
     good_ia = (
-        "schema: interface-audit/v2\ntarget: wordy\nsurface: CLI\nrun: 7\ndate: 2026-11-10\n"
-        "commit: abc1234\ngoals:\n  - {goal: Count words, budget: 5}\naudience: A terminal user.\n"
+        "schema: interface-review/v1\ntarget: wordy\nsurface: CLI\ndate: 2026-11-10\n"
+        "commit: abc1234\nverdict: Done\nverdict_detail: The gate passes.\nrounds:\n"
+        "  - {date: 2026-11-10, commit: abc1234, gate: {score: 4, out_of: 4, na: 1}}\n"
+        "goals:\n  - {goal: Count words, budget: 5}\naudience: A terminal user.\n"
         "allowlist: The help text.\nwalkers: {run: [Novice], skipped: []}\n"
         "gate: {score: 4, out_of: 4, na: 1}\nfive_questions: []\nfindings: []\nhypotheses: []\n"
         "delegated: []\nnot_covered: []\n"
     )
     good_em = (
-        "schema: error-messages-audit/v2\ntarget: wordy\nrun: 7\ndate: 2026-11-10\n"
-        "commit: abc1234\nharvested: 2\nalready_complete: 1\nrows: []\nsystemic: []\n"
+        "schema: error-messages-review/v1\ntarget: wordy\ndate: 2026-11-10\n"
+        "commit: abc1234\nverdict: Done\nverdict_detail: No Blocker row is open.\n"
+        "rounds:\n  - {date: 2026-11-10, commit: abc1234}\n"
+        "harvested: 2\nalready_complete: 1\nrows: []\nsystemic: []\n"
     )
-    ux = "ceh-usability-audit"
+    # An old interface-audit/v2 report: no model reads it any more, so the hook stays silent.
+    old_ia = tmp / "report-old-interface" / "UX_AUDIT.yaml"
+    old_ia.parent.mkdir(parents=True, exist_ok=True)
+    old_ia.write_text(
+        "schema: interface-audit/v2\ntarget: wordy\nrun: 7\n", encoding="utf-8"
+    )
+    ux = "ceh-usability"
 
     def no_commit(text: str) -> str:
-        return text.replace("commit: abc1234\n", "")
+        return text.replace("\ncommit: abc1234\n", "\n", 1)
 
     usability_fixtures = [
-        *report_fixtures(ux, "UX_AUDIT", good_fr, no_commit(good_fr), "commit", "**Gate:** 4/5", "first-run"),
-        *report_fixtures(ux, "UX_AUDIT", good_ia, no_commit(good_ia), "commit", "**Gate:** 4/4, 1 N/A", "interface"),
-        *report_fixtures(ux, "ERROR_MESSAGES", good_em, good_em.replace("already_complete: 1", "already_complete: 3"), "already_complete", "run 007"),
-        {"script": f"{ux}/artifact-render-hook.py", "stdin": write_at(tmp / "report-first-run" / "bad" / "UX_AUDIT.yaml"), "env": no_uv, "out": "uv is not installed"},
+        *report_fixtures(ux, "UX_REVIEW", good_fr, no_commit(good_fr), "commit", "**Gate:** 4/5", "first-run"),
+        *report_fixtures(ux, "UX_REVIEW", good_ia, no_commit(good_ia), "commit", "**Gate:** 4/4, 1 N/A", "interface"),
+        *report_fixtures(ux, "ERROR_MESSAGES", good_em, good_em.replace("already_complete: 1", "already_complete: 3"), "already_complete", "# Error messages review — wordy"),
+        {"script": f"{ux}/artifact-render-hook.py", "stdin": write_at(old_ia), "out": ""},
+        {"script": f"{ux}/artifact-render-hook.py", "stdin": write_at(tmp / "report-first-run" / "bad" / "UX_REVIEW.yaml"), "env": no_uv, "out": "uv is not installed"},
         {"script": f"{ux}/artifact-render-hook.py", "stdin": write("broken.yaml"), "env": no_uv, "out": ""},
         {"script": f"{ux}/generated-md-guard.py", "stdin": edit(generated.as_posix()), "out": "gen.yaml"},
     ]  # fmt: skip
@@ -1363,14 +1377,27 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         "  - name: Parsers\n    applied: [{candidate: merge parsers, before: '+40 -12', after: '+10 -30'}]\n"
         "    skipped: [{candidate: inline helper, reason: coverage, note: untested}]\n    bugs: []\n"
     )
-    good_ta = (
-        "schema: test-audit/v2\ndate: 2026-11-15\ncommit: abc1234\nmode: report-only\nfindings:\n"
-        "  - {severity: HIGH, location: src/discount.py, finding: 3 surviving mutants}\n"
-        "  - {severity: LOW, location: 'tests/test_parse.py:12', finding: 1.4s of real I/O}\n"
-        "fixed: null\nneeds_decision: []\nunverified: []\ncommands: [{command: pytest, verdict: passed}]\n"
+    good_tr = (
+        "schema: test-review/v1\ntarget: tests\nrounds:\n"
+        "  - {date: 2026-11-15, commit: abc1234, mode: report-only, verdict: Not yet,"
+        " verdict_detail: Mutants survive, commands: [{command: pytest, verdict: passed}], unverified: []}\n"
+        "findings:\n"
+        "  - {round: 1, label: advisory, location: 'tests/test_parse.py:12', finding: 1.4s of real I/O, status: open}\n"
+        "  - {round: 1, label: blocking, location: src/discount.py, finding: 3 surviving mutants, status: open}\n"
+        "fixed: []\n"
+    )
+    # An old test-audit/v2 report: no model reads it any more, so the hook stays silent.
+    old_ta = (
+        tmp
+        / "report-old-test-audit"
+        / "20261115-120000-7c9e6679-7425-40de-944b-e07fc1f90ae7-test-audit.yaml"
+    )
+    old_ta.parent.mkdir(parents=True, exist_ok=True)
+    old_ta.write_text(
+        "schema: test-audit/v2\ndate: 2026-11-15\ncommit: abc1234\n", encoding="utf-8"
     )
     good_st = (
-        "schema: stress-test/v2\ndate: 2026-11-15\ntopic: cache-layer\nplan: |\n  Add a cache.\n"
+        "schema: stress-test/v3\ndate: 2026-11-15\ntopic: cache-layer\nverdict: Not yet\nplan: |\n  Add a cache.\n"
         "decisions:\n  - {question: Which store, answer: Redis, reason: already deployed}\n"
         "open:\n  - {question: Which TTL, state: blocked, detail: the store answer}\n"
     )
@@ -1461,8 +1488,9 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         *report_fixtures("ceh-blog-and-seo", "2026-11-15-part-3-the-parser", good_bd, good_bd.replace("type: Lessons Learned", "type: Rant"), "type", "I wrote the parser by hand.", "blog-draft"),
         *report_fixtures("ceh-blog-and-seo", "part-3-the-parser-thread", good_rp, good_rp.replace("format: thread", "format: tiktok"), "format", "1/ I wrote the parser by hand.", "repurposed-post"),
         *report_fixtures("ceh-coding-conduct", "20261115-120000-7c9e6679-7425-40de-944b-e07fc1f90ae7-refactor", good_rr, good_rr.replace("reason: coverage", "reason: taste"), "clusters.0.skipped.0.reason", "| inline helper | coverage: untested |", "refactor-report"),
-        *report_fixtures("ceh-testing", "20261115-120000-7c9e6679-7425-40de-944b-e07fc1f90ae7-test-audit", good_ta, good_ta.replace("severity: HIGH", "severity: XHIGH"), "findings.0.severity", "HIGH      src/discount.py", "test-audit"),
-        *report_fixtures("ceh-testing", "20261115-120000-7c9e6679-7425-40de-944b-e07fc1f90ae7-test-audit", good_ta, good_ta.replace("severity: HIGH", "severity: TMP").replace("severity: LOW", "severity: HIGH").replace("severity: TMP", "severity: LOW"), "worst first", "HIGH      src/discount.py", "test-audit-order"),
+        *report_fixtures("ceh-testing", "20261115-120000-tests", good_tr, good_tr.replace("label: advisory", "label: CRITICAL"), "findings.0.label", "- `src/discount.py` [blocking] 3 surviving mutants (round 1, open)", "test-review"),
+        *report_fixtures("ceh-testing", "20261115-120000-tests", good_tr, good_tr.replace("verdict: Not yet", "verdict: Done"), "allows no blocking finding", "- `src/discount.py` [blocking] 3 surviving mutants (round 1, open)", "test-review-verdict"),
+        {"script": "ceh-testing/artifact-render-hook.py", "stdin": write_at(old_ta), "out": ""},
         *report_fixtures("ceh-every-session", "20261115-120000-7c9e6679-7425-40de-944b-e07fc1f90ae7-cache-layer", good_st, good_st.replace("state: blocked", "state: pending"), "open.0.state", "- Which TTL — blocked on the store answer", "stress-test"),
         *report_fixtures("ceh-every-session", "20261119-120000-docs-pricing-md", good_gr, good_gr.replace("label: blocking", "label: urgent"), "findings.0.label", "- `docs/pricing.md:3` [blocking] no price given", "general-review"),
         *report_fixtures("ceh-every-session", "20261119-120000-7c9e6679-7425-40de-944b-e07fc1f90ae7-docs", good_ga, good_ga.replace("severity: HIGH", "severity: URGENT"), "findings.0.severity", "- HIGH `docs/STRATEGY.md:12` names a retired plugin", "general-audit"),

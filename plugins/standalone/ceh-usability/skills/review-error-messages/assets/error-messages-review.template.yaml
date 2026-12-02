@@ -1,0 +1,23 @@
+schema: error-messages-review/v1
+target: <target>
+date: YYYY-MM-DD
+commit: <short-sha>
+verdict: <Done | Not yet | Cannot judge>
+verdict_detail: <what flips or settles it>
+rounds:
+  - date: YYYY-MM-DD
+    commit: <short-sha>
+harvested: <n>
+already_complete: <n>
+rows:
+  - location: <path>:<line>
+    current: <text>
+    checks: [<true | false>, <true | false>, <true | false>]
+    severity: <Blocker | Detour | Friction | Polish>
+    rewrite: <new>
+    applied: <true | false>
+    reason: <reason>
+systemic:
+  - handler: <handler or wrapper>
+    rows: [<n>]
+    fixed: <true | false>

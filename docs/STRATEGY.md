@@ -33,7 +33,7 @@ at once. This repo keeps its granularity and adds the second kind of idea withou
 | ----- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Shape | What should exist, for whom, and is it worth building? | `ceh-product-direction`, `ceh-competitor-analysis`                                                                                                              |
 | Build | How is it built? Then build it: code, UI, docs         | `ceh-build-plan`, `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`, `ceh-ui-design`, `ceh-ag-ui`, `ceh-documentation`, `ceh-codebase-explanation` |
-| Prove | Does it work, is it safe, and can a person use it?     | `ceh-testing`, `ceh-usability-audit`, `ceh-check-build-against-plan`, `ceh-security-audit`                                                                      |
+| Prove | Does it work, is it safe, and can a person use it?     | `ceh-testing`, `ceh-usability`, `ceh-check-build-against-plan`, `ceh-security-audit`                                                                            |
 | Tell  | Who should find it, and what do they read?             | `ceh-blog-and-seo`                                                                                                                                              |
 
 The vision's Core plugins (`ceh-every-session`, `ceh-coding-conduct`, `ceh-git-workflow`,

@@ -23,42 +23,44 @@ findings checked against their cited places, and the reply gives the verdict and
 
 1. **Name the subject, then route it.** The subject is the files or folders to review. A subject
    given only as text in the conversation is not reviewed: say to save it to a file first, and
-   stop. Then look for an owner first, whichever word the user typed:
+   stop. Then decide the kind from the state of the work, whichever word the user typed. It is
+   **done** when it is merged into the default branch, published, released, a plan with
+   `status: built`, or the user says it is done. It is **not yet done** when it is uncommitted,
+   on a branch that is not merged, a draft, or a plan not yet built. A plan checked against its
+   build takes the state of the branch holding the build, not its own `status`: unmerged or
+   uncommitted is not yet done, merged is done. When any part of the subject is not yet done,
+   such as a merged file with uncommitted edits, the whole subject is not yet done. When the
+   state cannot be told, as outside a git repository, the word the user typed decides. Check with
+   `git status` and `git log <default-branch> -- <path>`.
 
-   | Subject                           | Owner                                                   |
-   | --------------------------------- | ------------------------------------------------------- |
-   | A build plan not yet built        | `ceh-build-plan:review-build-plan`                      |
-   | A built plan against its build    | `ceh-check-build-against-plan:check-build-against-plan` |
-   | A diff or PR                      | `ceh-git-workflow:write-code-review`                    |
-   | A business plan                   | `ceh-product-direction:develop-business-plan`           |
-   | A plan to be questioned in rounds | `ceh-every-session:stress-test-plan`                    |
-   | Security of a codebase            | `ceh-security-audit:audit-codebase-security`            |
-   | A test suite                      | `ceh-testing:audit-test-suite`                          |
-   | An interface                      | `ceh-usability-audit:audit-interface`                   |
-   | Error text                        | `ceh-usability-audit:audit-error-messages`              |
-   | A first run                       | `ceh-usability-audit:simulate-newcomer-first-run`       |
-
-   For a plan to be questioned in rounds, Invoke the Skill tool with
-   skill="ceh-every-session:stress-test-plan" and stop here. For any other owner in the session's
-   skill list, load it, follow it, and stop here. When the owner is not installed, say in one line
-   which plugin is missing and go on.
-
-   With no owner, decide the kind from the state of the work. It is **done** when it is merged
-   into the default branch, published, released, a plan with `status: built`, or the user says it
-   is done. It is **not yet done** when it is uncommitted, on a branch that is not merged, a
-   draft, or a plan not yet built. When any part of the subject is not yet done, such as a merged
-   file with uncommitted edits, the whole subject is not yet done. When the state cannot be told,
-   as outside a git repository, the word the user typed decides. Check with `git status` and
-   `git log <default-branch> -- <path>`.
-
-   - Not yet done: go on to step 2.
+   - About how the work went, not the work itself: that is a retro. Name
+     `ceh-session-learning:diagnose-session` for a session, or the period retro skill of
+     `ceh-git-workflow` for a period, and stop.
    - Done: say in one line that the work is done, so it needs an audit, not a review, then Invoke
      the Skill tool with skill="ceh-every-session:audit-anything" and stop here. When this skill
      was itself reached by a hand-over from an audit, take the review kind and go on: never hand
      back, so the two cannot loop.
-   - About how the work went, not the work itself: that is a retro. Name
-     `ceh-session-learning:diagnose-session` for a session, or the period retro skill of
-     `ceh-git-workflow` for a period, and stop.
+   - Not yet done: look for an owner of the review:
+
+     | Subject                           | Owner                                                   |
+     | --------------------------------- | ------------------------------------------------------- |
+     | A build plan not yet built        | `ceh-build-plan:review-build-plan`                      |
+     | A plan checked against its build  | `ceh-check-build-against-plan:check-build-against-plan` |
+     | A diff or PR                      | `ceh-git-workflow:write-code-review`                    |
+     | A business plan                   | `ceh-product-direction:develop-business-plan`           |
+     | A plan to be questioned in rounds | `ceh-every-session:stress-test-plan`                    |
+     | Security of a codebase            | `ceh-security-audit:audit-codebase-security`            |
+     | A test suite                      | `ceh-testing:review-test-suite`                         |
+     | An interface                      | `ceh-usability:review-interface`                        |
+     | Error text                        | `ceh-usability:review-error-messages`                   |
+     | A first run                       | `ceh-usability:simulate-newcomer-first-run`             |
+
+     For a plan to be questioned in rounds, Invoke the Skill tool with
+     skill="ceh-every-session:stress-test-plan" and stop here. For any other owner in the
+     session's skill list, load it, follow it, and stop here. When the owner is not installed, say
+     in one line which plugin is missing and go on. With no owner, go on to step 2. Security of a
+     codebase goes to its audit skill whatever the state, because that audit covers the whole
+     checkout and a general review would lose its attack-surface method.
 
 2. **Settle the criteria:** the files the user named, otherwise the repo's vision, the rule files
    and `CLAUDE.md` that apply to the subject, otherwise the subject's own stated purpose. List the
@@ -87,9 +89,21 @@ findings checked against their cited places, and the reply gives the verdict and
    review went unchecked and unrendered. Reply with the verdict, the findings, what was not
    covered, and the file path.
 
-6. **Fix nothing unless asked.** When asked, fix blocking findings first and advisory ones only
-   after a passing verdict, per Rounds, then set each fixed finding's `status` and `resolution`
-   and render again.
+6. **Fix findings** only as the next section says.
+
+## Fixing findings
+
+End by asking the user which findings to fix, once, after the report. Fix only the chosen ones,
+directly, with no fix record or plan, because the work has not landed. A request that itself asks
+for the change, such as "improve the error messages", counts as the yes for the findings it names.
+Commit each fix on the current branch when it is a feature branch that fits the fix, otherwise on a
+new fix branch, never on the default branch. Push nothing and open no pull request unless the user
+asks, because landing is the user's call. Outside a git repository, make the edits and commit
+nothing. For a subject inside `.agents_workspace/`, make no branch and leave the commit to the
+workspace's own sync. With no user present, fix nothing and report the findings.
+
+Fix the chosen blocking findings first and advisory ones only after a passing verdict, per Rounds,
+then set each fixed finding's `status` and `resolution` and render again.
 
 ## Rules
 
@@ -105,7 +119,7 @@ findings checked against their cited places, and the reply gives the verdict and
 A review loop runs at most two rounds without asking: a full cold review, then one fix check.
 
 - Round 1 is the full cold review of step 3. A round 1 with no blocking finding ends the loop: the
-  author fixes the advisory findings and runs no round 2.
+  advisory findings are fixed only on the owner's yes, with no further round.
 - After a round with blocking findings, the author fixes the blocking findings only. Advisory
   fixes wait for a passing verdict, because a fix made before the next round can add the defect
   that round finds.
@@ -118,8 +132,8 @@ A review loop runs at most two rounds without asking: a full cold review, then o
   review file. It checks only that each finding is fixed and that the changed lines add no
   blocking finding, and returns the same Output as a full round. The round's `summary` opens with
   "Fix check:".
-- After a passing verdict, Done, the author fixes the advisory findings with no further round, and
-  the reply says they were not re-reviewed.
+- After a passing verdict, Done, the advisory findings are fixed only on the owner's yes, with no
+  further round, and the reply says they were not re-reviewed.
 - When the fix check still has a blocking finding, start no round 3. Report the open blocking
   findings and ask the owner once: run one more full round, fix them and ship without a round, or
   rethink. With no owner present, start no round, leave the subject not done, and report the open

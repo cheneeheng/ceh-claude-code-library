@@ -5,8 +5,10 @@ The file `stress-test-plan` saves to
 rendered beside it, when there is no plan file to write the outcome back to, one file per topic,
 updated in place by every later stress test of that topic. A reference to it names the `.yaml`.
 Its layout is `../assets/stress-test.template.md`, relative to this file. A new file is written as
-`stress-test/v2` YAML, per the section at the end, and an older `stress-test/v1` file, a `.md`
-with no YAML beside it, stays as written, its `schema:` line included.
+`stress-test/v3` YAML, per the section at the end. A found `stress-test/v2` file is converted to
+v3 in place before it is updated: its `schema` line changes and it gains a `verdict`. An older
+`stress-test/v1` file, a `.md` with no YAML beside it, stays as written, its `schema:` line
+included.
 
 ## Review lifecycle
 
@@ -50,17 +52,20 @@ A later stress test of the same topic, run without a plan file, updates the file
 
 - `date`: the date of the latest run on the topic.
 - `topic`: the plan's topic, matching the file name.
+- `verdict`: `Done` when no open question is left, `Not yet` when one is, `Cannot judge` when
+  there was no plan to test.
 
 ## Body
 
 - **Plan:** a one-line statement of the plan, above the sections.
-- **Decisions:** each settled question, with its answer and a one-line reason.
+- **Decisions:** the verdict as its first line, then each settled question, with its answer and a
+  one-line reason.
 - **Open:** each question left, with the recommendation assumed and `not confirmed`, or
   `blocked on <prerequisite>` when it waits on another answer.
 
-## stress-test/v2: YAML with generated Markdown
+## stress-test/v3: YAML with generated Markdown
 
-A `stress-test/v2` file is a copy of `../assets/stress-test.template.yaml`, and the `.md` of the
+A `stress-test/v3` file is a copy of `../assets/stress-test.template.yaml`, and the `.md` of the
 same name is generated from it in the layout above, beside it. The YAML is the source: agents read
 and edit it, and nobody edits the Markdown, which opens with `generated_from: <file>.yaml` and a
 do-not-edit `generated_note`. The format in code is `stress-test-model.py` beside this file, and
@@ -77,8 +82,9 @@ first open question.
 
 **Keys**, each required, and no other key allowed:
 
-- `schema`: `stress-test/v2`. `date`: an unquoted date. `topic`: lowercase words joined by
-  hyphens, as in the file name.
+- `schema`: `stress-test/v3`. `date`: an unquoted date. `topic`: lowercase words joined by
+  hyphens, as in the file name. `verdict`: `Done`, `Not yet` or `Cannot judge`. `Done` allows no
+  `open` question and `Not yet` needs one, which the model checks.
 - `plan`: the plan statement, in a `|` block.
 - `decisions`: `question`, `answer` and `reason`, each one line.
 - `open`: `question`, `state` and `detail`, each one line. `state: assumed` takes the
