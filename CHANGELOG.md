@@ -14,8 +14,7 @@ before this repo live in
 `ceh-ui-design` gains the Meridian and Tidewater themes as shadcn theme files, the first step of
 moving the skill onto UI SDK components with shadcn's nova styling. Each `theme.css` holds only
 shadcn's 31 colour tokens, light and dark, its 4 font tokens and its web-font import. One shared
-`global.css` wires either theme into Tailwind v4. The old `brand.css` files stay for now, so the
-skill and the plugins that copy its themes work as before.
+`global.css` wires either theme into Tailwind v4.
 
 `ceh-ag-ui` and `ceh-competitor-analysis` move onto those theme files. The canvas template is now
 built with Tailwind v4 and UI SDK components (`@ui-sdk/react`, in beta), every catalogue component
