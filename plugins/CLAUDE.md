@@ -36,7 +36,8 @@ page shell and `brand.css` in `assets/`), `ceh-competitor-analysis` (`analyze-co
 `scripts/render-page.py`, which builds the report page from its YAML into `assets/report-page.html`),
 and each skill carrying a YAML format's
 `<schema>-model.py` (its `scripts/artifact.py`, which checks and renders that format). Outside
-`plugins/`, the repo-local skills `model-audit` and `evaluate-plugin` carry the scripts they run.
+`plugins/`, the repo-local skills `model-audit`, `evaluate-plugin` and `find-unstructured-outputs`
+carry the scripts they run.
 
 `validate.py` cannot check part of speech, so the naming rule is a review rule.
 
