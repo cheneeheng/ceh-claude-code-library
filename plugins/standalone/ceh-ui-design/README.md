@@ -69,6 +69,10 @@ Three choices the user made on 2026-12-02, kept here so they are remembered:
 
 Both packages are installed only when one of those files is copied.
 
+### Testing the skill
+
+To rerun the four `design-ui` tests, follow [docs/TESTING.md](docs/TESTING.md).
+
 ## Not this plugin
 
 - The frontend code itself (SvelteKit or React, tests, accessibility): `ceh-web-frontend`.

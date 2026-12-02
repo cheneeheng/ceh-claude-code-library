@@ -39,16 +39,20 @@ and a check script for its findings, so a later agent can take the report to imp
 it saves a `structured-output-audit/v1` file, checked and rendered by its own `artifact.py`. It
 grew out of a one-off audit of `ceh-build-plan`, `ceh-every-session` and `ceh-testing`.
 
+The steps to rerun the four `design-ui` tests are now written down in the plugin's `docs/`, so a
+later change to the skill can be checked the same way.
+
 ### Plugin versions
 
 | Plugin                    | Version |
 | ------------------------- | ------- |
 | `ceh-ag-ui`               | 1.1.9   |
 | `ceh-competitor-analysis` | 1.2.20  |
-| `ceh-ui-design`           | 1.0.16  |
+| `ceh-ui-design`           | 1.0.17  |
 
 ### Added
 
+- `ceh-ui-design` 1.0.17: `docs/TESTING.md`, how to rerun the four `design-ui` tests.
 - `ceh-ui-design` 1.0.15: `design-ui/references/meridian/theme.css`,
   `tidewater/theme.css` and `global.css`.
 - `.claude/skills/find-unstructured-outputs`: the skill, its `structured-output-audit/v1` YAML
