@@ -57,20 +57,27 @@ Four audit skills told the agent to fix a chosen finding under "this skill's own
 and had no such rule. They now carry the rule the usability skills have: the edits stay in the
 working tree unless the request asks for a commit. The user chose it.
 
+`ceh-usability-audit` is renamed `ceh-usability`, and three skills take the verb review:
+`audit-interface` becomes `review-interface`, `audit-error-messages` becomes
+`review-error-messages`, and `ceh-testing`'s `audit-test-suite` becomes `review-test-suite`. The
+user made these skills reviews, because they check work before it is marked done. Only names and
+mentions change in this step. A prompt, `CLAUDE.md` or workflow that names an old skill or the old
+plugin must be updated, and the plugin must be reinstalled under its new name.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
 | `ceh-ag-ui`                 | 1.1.9   |
 | `ceh-competitor-analysis`   | 1.2.20  |
-| `ceh-every-session`         | 2.11.10 |
+| `ceh-every-session`         | 2.11.11 |
 | `ceh-git-workflow`          | 3.0.10  |
 | `ceh-python-service`        | 1.1.16  |
 | `ceh-security-audit`        | 1.1.21  |
 | `ceh-session-orchestration` | 1.0.17  |
-| `ceh-testing`               | 1.6.34  |
-| `ceh-ui-design`             | 1.0.17  |
-| `ceh-usability-audit`       | 1.2.22  |
+| `ceh-testing`               | 2.0.0   |
+| `ceh-ui-design`             | 1.0.18  |
+| `ceh-usability`             | 2.0.0   |
 
 ### Added
 
@@ -82,6 +89,11 @@ working tree unless the request asks for a commit. The user chose it.
 
 ### Changed
 
+- `ceh-usability` 2.0.0: renamed from `ceh-usability-audit`, with `review-interface` and
+  `review-error-messages` renamed from `audit-interface` and `audit-error-messages`.
+- `ceh-testing` 2.0.0: `review-test-suite` renamed from `audit-test-suite`.
+- `ceh-every-session` 2.11.11 and `ceh-ui-design` 1.0.18: mentions of the renamed plugin and
+  skills updated.
 - `ceh-ag-ui` 1.1.9: the canvas template, `build-ag-ui`, `add-canvas-component`,
   `add-live-state-panel`, `add-human-approval` and the examples use `global.css` and `theme.css`
   from `design-ui`, Tailwind utilities on shadcn's tokens and UI SDK's `Button`, `Input` and

@@ -1,4 +1,4 @@
-# ceh-usability-audit design notes
+# ceh-usability design notes
 
 Maintainer detail moved out of the plugin README on 2026-11-24, when the README was rewritten for
 the person installing the plugin. The site does not publish this file.
@@ -17,8 +17,8 @@ conditional, so neither `ceh-web-frontend` nor `ceh-ui-design` is a dependency.
 | Report render            | `PostToolUse` (`Edit`, `Write`, `MultiEdit`) | `artifact-render-hook.py` | on      |
 | Generated Markdown guard | `PreToolUse` (`Edit`, `Write`, `MultiEdit`)  | `generated-md-guard.py`   | on      |
 
-`simulate-newcomer-first-run` and `audit-interface` save `UX_AUDIT.yaml` (`first-run-audit/v2` and
-`interface-audit/v2`), and `audit-error-messages` saves `ERROR_MESSAGES.yaml`
+`simulate-newcomer-first-run` and `review-interface` save `UX_AUDIT.yaml` (`first-run-audit/v2` and
+`interface-audit/v2`), and `review-error-messages` saves `ERROR_MESSAGES.yaml`
 (`error-messages-audit/v2`). After every write to one, the render hook picks the model by the
 file's `schema:` key, checks the YAML through `uv` and renders the Markdown beside it, or reports
 each error back to the agent and leaves the Markdown as it was. The guard denies a direct edit to a

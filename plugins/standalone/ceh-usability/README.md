@@ -1,4 +1,4 @@
-# ceh-usability-audit
+# ceh-usability
 
 Measure whether a non-expert can actually use what you built: an app, a web UI, a CLI, or a
 library. Cold subagents walk it as newcomers, each holding one persona, and stop at the first thing
@@ -15,7 +15,7 @@ else it needs:
   finding.
 - **git CLI or a container runtime**: only to give each walker its own copy of the target when a
   walk writes to the working tree and the personas run in parallel.
-- **Claude in Chrome browser tools, or the CLI under audit installed**: only for `audit-interface`
+- **Claude in Chrome browser tools, or the CLI under audit installed**: only for `review-interface`
   on a live web UI or a CLI. Without them it audits screenshots, page text and static artifacts.
 - **uv**: to check and render each report's YAML. Without it the report is saved unchecked and its
   Markdown is not rendered.
@@ -23,12 +23,12 @@ else it needs:
 
 ## Skills
 
-| Skill                         | Say or type                                                                                                 | What it does                                                                                               |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `simulate-newcomer-first-run` | "can a new user figure this out", "test the onboarding", `/ceh-usability-audit:simulate-newcomer-first-run` | Checks whether a stranger gets from "just arrived" to a first success: install, sign-up, setup, first task |
-| `audit-interface`             | "this feels confusing", "users keep getting stuck", `/ceh-usability-audit:audit-interface`                  | Checks whether a web UI, CLI, API, or screen makes sense to someone already inside it                      |
-| `audit-error-messages`        | Loads by itself when writing or reviewing text a user reads when something goes wrong                       | Rewrites every user-reachable error message: what happened, what was wrong, and what to do next            |
-| `write-plain-language`        | Loads by itself when writing labels, help text, empty states, confirmation dialogs, or onboarding copy      | Rewrites product copy in plain language                                                                    |
+| Skill                         | Say or type                                                                                            | What it does                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `simulate-newcomer-first-run` | "can a new user figure this out", "test the onboarding", `/ceh-usability:simulate-newcomer-first-run`  | Checks whether a stranger gets from "just arrived" to a first success: install, sign-up, setup, first task |
+| `review-interface`            | "this feels confusing", "users keep getting stuck", `/ceh-usability:review-interface`                  | Checks whether a web UI, CLI, API, or screen makes sense to someone already inside it                      |
+| `review-error-messages`       | Loads by itself when writing or reviewing text a user reads when something goes wrong                  | Rewrites every user-reachable error message: what happened, what was wrong, and what to do next            |
+| `write-plain-language`        | Loads by itself when writing labels, help text, empty states, confirmation dialogs, or onboarding copy | Rewrites product copy in plain language                                                                    |
 
 ## Agents
 

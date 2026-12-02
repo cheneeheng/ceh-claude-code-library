@@ -1052,7 +1052,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         "schema: error-messages-audit/v2\ntarget: wordy\nrun: 7\ndate: 2026-11-10\n"
         "commit: abc1234\nharvested: 2\nalready_complete: 1\nrows: []\nsystemic: []\n"
     )
-    ux = "ceh-usability-audit"
+    ux = "ceh-usability"
 
     def no_commit(text: str) -> str:
         return text.replace("commit: abc1234\n", "")

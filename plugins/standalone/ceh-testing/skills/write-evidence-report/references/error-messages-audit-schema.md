@@ -1,6 +1,6 @@
 # Error messages audit schema
 
-The report `audit-error-messages` writes to
+The report `review-error-messages` writes to
 `.agents_workspace/product/audit/ux/<target>/run-<NNN>/ERROR_MESSAGES.yaml`, with its `.md`
 rendered beside it and a zero-padded run index so a re-run never overwrites the previous evidence.
 A reference to it names the `.yaml`. Its layout is

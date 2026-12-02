@@ -1,5 +1,5 @@
 ---
-name: audit-error-messages
+name: review-error-messages
 description: >-
   Load this skill when writing or reviewing text a user reads when something goes wrong: exception
   text, validation copy, CLI failures, toasts, HTTP error bodies. Trigger on "improve the error
@@ -12,7 +12,7 @@ compatibility: >-
 license: Apache-2.0
 ---
 
-# Audit error messages
+# Review error messages
 
 Error messages are the most-read and least-reviewed text in any product. They are read at the exact
 moment the user is least able to interpret them, and they are almost always written by the person
@@ -225,10 +225,10 @@ file and the finding as its source, the finding by its `id` where the format has
 
 ## Hands off to
 
-- The error is one finding in a wider interface problem: `ceh-usability-audit:audit-interface`.
+- The error is one finding in a wider interface problem: `ceh-usability:review-interface`.
 - The wording is fine but the whole product speaks system vocabulary:
-  `ceh-usability-audit:write-plain-language`.
-- The message is right but nobody reaches it during setup: `ceh-usability-audit:simulate-newcomer-first-run`.
+  `ceh-usability:write-plain-language`.
+- The message is right but nobody reaches it during setup: `ceh-usability:simulate-newcomer-first-run`.
 - This is log/metric plumbing, not user-facing text: `ceh-python-service:write-fastapi-endpoints`.
 - The rewrite breaks a documented exception or exit code: whoever owns the release, for example
   `ceh-python-library:publish-python-library` for a Python library.

@@ -48,7 +48,7 @@ dependency (see `docs/PLUGIN_DEPENDENCIES.md`), so the technique skill is always
 | "refactor this", "clean this up", "upgrade this dependency"                         | `verify-behavior-preserved`                                               |
 | "shrink the diff", "consolidate the branch"                                         | `ceh-coding-conduct:shrink-diff`, which names `verify-behavior-preserved` |
 | "is this ready", "before I open the PR", "race condition", "is this migration safe" | `close-test-risk-gaps`                                                    |
-| "are these tests any good", "why didn't the tests catch this", "flaky test"         | `audit-test-suite`, in report-only mode when the run is slow              |
+| "are these tests any good", "why didn't the tests catch this", "flaky test"         | `review-test-suite`, in report-only mode when the run is slow             |
 | "QA this", "click through the app and find bugs", "try to break it"                 | `explore-app-for-bugs`, report-only unless fix mode is asked for          |
 | "make sure it looks the same", "visual regression check"                            | `ceh-web-frontend:check-visual-parity`                                    |
 | "are we ready to launch", "what have we proven", before a post about the product    | `write-evidence-report`, which rolls up the reports the rows above leave  |
@@ -64,7 +64,7 @@ create unit/integration/system tests. make sure the tests have 100% code coverag
 1. Stack skill loads on the test paths: folder layout, what is real vs mocked, fixture patterns.
 2. The unit and integration tester agents delegate. The system tester fires because you named it.
    Each spawns with the stack skill + `design-test-cases`, writes into its folder, runs its script.
-3. `audit-test-suite` should pick up after the batch lands ("after generating a batch of tests").
+3. `review-test-suite` should pick up after the batch lands ("after generating a batch of tests").
 
 The second sentence is the problem, see [Coverage](#coverage-what-the-number-is-for). Prefer:
 
@@ -141,7 +141,7 @@ Sits directly before `ceh-git-workflow:pull-request` in a normal branch flow.
 
 ## Scenario F: is this suite worth anything
 
-Inline, `audit-test-suite` runs six checks cheapest-first: assertion audit, delete-the-code check,
+Inline, `review-test-suite` runs six checks cheapest-first: assertion audit, delete-the-code check,
 mutation testing scoped to the diff, flakiness and order dependence, level and speed, branch
 coverage last.
 
@@ -176,7 +176,7 @@ Every layer here agrees, and it is worth stating once because it contradicts the
 
 An explicit "100% coverage" instruction overrides all of that (per the contract's authority
 hierarchy, an in-session instruction outranks a skill), and what comes back is the padded,
-assertion-thin suite `audit-test-suite` exists to flag. The stack skills' own floors are 80% / 95%
+assertion-thin suite `review-test-suite` exists to flag. The stack skills' own floors are 80% / 95%
 core logic (Python) and 70% for `src/lib/` (frontend).
 
 ## Overlaps worth knowing
@@ -187,7 +187,7 @@ core logic (Python) and 70% for `src/lib/` (frontend).
 | `verify-behavior-preserved` vs `shrink-diff` / `refactor-repo` | Pair, don't compete: pin first, shrink second (Scenario D)                                                                                                                   |
 | `pytest-system-tester` vs `playwright-system-tester`           | Both say **do not use proactively** (slow, start real infrastructure). Name system or E2E tests explicitly                                                                   |
 | `pytest-unit-tester` vs `vitest-unit-tester`                   | The Python one runs only when you ask for unit tests. The Vitest one is proactive once you ask to write or improve them                                                      |
-| `audit-test-suite` inline vs report-only mode                  | Same checks. Inline for a quick read, report-only in a background subagent when the run is slow or noisy                                                                     |
+| `review-test-suite` inline vs report-only mode                 | Same checks. Inline for a quick read, report-only in a background subagent when the run is slow or noisy                                                                     |
 | `close-test-risk-gaps` vs `design-test-cases`                  | The ladder picks inputs for a function, the gate triages failure classes for a feature about to ship                                                                         |
 | `write-test-first` vs `test-a-bug-fix`                         | New behavior vs a defect. Both see the test fail before the code; only the bug fix proves the test red again with the fix removed                                            |
 | `ceh-coding-conduct:find-root-cause` vs `test-a-bug-fix`       | Cause unknown vs cause known. Find the cause first, then the bug-fix skill turns its reproduction into the regression test                                                   |

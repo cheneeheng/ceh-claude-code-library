@@ -3,7 +3,7 @@ name: write-plain-language
 description: >-
   Load this skill when writing words a user reads inside the product: labels, empty states,
   onboarding copy, tooltips, confirmation dialogs, CLI help. Trigger on "make this clearer", "plain
-  English", "reword this label". Not for error text (use ceh-usability-audit:audit-error-messages).
+  English", "reword this label". Not for error text (use ceh-usability:review-error-messages).
 disable-model-invocation: false
 user-invocable: false
 license: Apache-2.0
@@ -22,7 +22,7 @@ vocabulary is the vocabulary they have been living in for weeks, and it reads as
 
 1. **Harvest the strings.** UI labels and copy from the component/template files, CLI text from
    `--help` and the argument parser, plus any user-facing constants file. Errors are out of scope
-   here — route those to `audit-error-messages`.
+   here — route those to `review-error-messages`.
 2. **Run the floor over every string**, then the sentence rules. Most rewrites fall out mechanically.
 3. **Check one-name consistency.** The same concept must have exactly one word across UI, CLI, API,
    docs, and errors. Two good names for one thing is still a defect — list every alias and pick one.
@@ -114,7 +114,7 @@ when they read badly:
 | Security wording, and auth failure detail      | Vagueness on auth is deliberate — never say _which_ of email or password was wrong |
 | Exact identifiers, versions, paths, commands   | A friendlier rendering of a value the user must copy is a broken value             |
 | Exact numbers, limits, and units               | "A few" is not a limit anyone can plan against                                     |
-| The actual failing value in an error           | See `audit-error-messages` — the quoted value is the message                       |
+| The actual failing value in an error           | See `review-error-messages` — the quoted value is the message                      |
 
 Ambiguity is the cost of over-simplifying, and it is a usability failure in its own right. **Say
 less, not vaguer.**
@@ -144,13 +144,13 @@ diff to hold only this skill's edits.
   Renaming it is a breaking change, not a copy edit → flag it for whoever owns the release, for
   example `ceh-python-library:publish-python-library` for a Python library.
 - **The copy is fine and the interface is the problem.** Better words for a step that should not
-  exist is the wrong fix → route to `audit-interface`.
+  exist is the wrong fix → route to `review-interface`.
 
 ## Hands off to
 
-- The string is an error message: `ceh-usability-audit:audit-error-messages`.
-- The wording is a symptom of a confusing flow: `ceh-usability-audit:audit-interface`.
-- Does a newcomer get far enough to read this at all? `ceh-usability-audit:simulate-newcomer-first-run`.
+- The string is an error message: `ceh-usability:review-error-messages`.
+- The wording is a symptom of a confusing flow: `ceh-usability:review-interface`.
+- Does a newcomer get far enough to read this at all? `ceh-usability:simulate-newcomer-first-run`.
 - It's a docs page, not in-product copy: `ceh-documentation:write-guides-and-runbooks` for a guide
   or runbook, `ceh-documentation:write-concept-docs` for an explanation.
 - It's the README first screen or a package description: `ceh-blog-and-seo:write-project-listing-text`.

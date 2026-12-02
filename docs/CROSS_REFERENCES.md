@@ -254,7 +254,7 @@ The service copy adds the `--cov=app` command, the library copy `--cov=your_libr
 | -------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `plugins/standalone/ceh-testing/skills/verify-behavior-preserved/SKILL.md` | § What waits for a request | proves the refactor; lists the region coverage check, the separate commit of the pins, and the differential run; adds coverage beyond the region to the slow list |
 | `plugins/standalone/ceh-testing/skills/close-test-risk-gaps/SKILL.md`      | § What waits for a request | proof is per class that fires; adds a benchmark harness run and a migration against a production-sized copy to the slow list                                      |
-| `plugins/standalone/ceh-testing/skills/audit-test-suite/SKILL.md`          | § What waits for a request | judges existing tests rather than proving a change: checks 1 and 2 run unasked, checks 3 to 6 are the slow list                                                   |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`         | § What waits for a request | judges existing tests rather than proving a change: checks 1 and 2 run unasked, checks 3 to 6 are the slow list                                                   |
 | `plugins/standalone/ceh-testing/skills/write-test-first/SKILL.md`          | § What waits for a request | applies on every task that adds behavior, not only when asked                                                                                                     |
 
 **Shared:** the rule, stated in prose with no reference to `ceh-coding-conduct:agent-coding-contract`
@@ -367,12 +367,12 @@ the initial backend directory tree. Add it here as a copy if `ceh-scaffolding` i
 | `plugins/standalone/ceh-competitor-analysis/scripts/artifact.py`                                                                  | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-competitor-analysis/scripts/artifact-render-hook.py`                                                      | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-competitor-analysis/scripts/generated-md-guard.py`                                                        | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/scripts/artifact.py`                                   | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/skills/audit-interface/scripts/artifact.py`                                               | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/scripts/artifact.py`                                          | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/scripts/artifact.py`                                                                      | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/scripts/artifact-render-hook.py`                                                          | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-usability-audit/scripts/generated-md-guard.py`                                                            | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/scripts/artifact.py`                                         | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/skills/review-interface/scripts/artifact.py`                                                    | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/skills/review-error-messages/scripts/artifact.py`                                               | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/scripts/artifact.py`                                                                            | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/scripts/artifact-render-hook.py`                                                                | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-usability/scripts/generated-md-guard.py`                                                                  | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-testing/scripts/artifact.py`                                                                              | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-testing/scripts/artifact-render-hook.py`                                                                  | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-testing/scripts/generated-md-guard.py`                                                                    | whole file                                                  | none                                                                             |
@@ -419,7 +419,7 @@ the initial backend directory tree. Add it here as a copy if `ceh-scaffolding` i
 | `plugins/standalone/ceh-documentation/skills/write-concept-docs/scripts/artifact.py`                                              | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-python-service/skills/write-fastapi-endpoints/scripts/artifact.py`                                        | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-coding-conduct/skills/refactor-repo/scripts/artifact.py`                                                  | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-testing/skills/audit-test-suite/scripts/artifact.py`                                                      | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/scripts/artifact.py`                                                     | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-every-session/skills/stress-test-plan/scripts/artifact.py`                                                | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-every-session/skills/review-anything/scripts/artifact.py`                                                 | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-every-session/skills/audit-anything/scripts/artifact.py`                                                  | whole file                                                  | none                                                                             |
@@ -567,7 +567,7 @@ copy differs from the canonical file.
 
 ## Usability audit formats
 
-**Canonical:** whole files, `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/references/first-run-audit-schema.md`, `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/references/first-run-audit-model.py`, `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/assets/first-run-audit.template.md`, `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/assets/first-run-audit.template.yaml`, `plugins/standalone/ceh-usability-audit/skills/audit-interface/references/interface-audit-schema.md`, `plugins/standalone/ceh-usability-audit/skills/audit-interface/references/interface-audit-model.py`, `plugins/standalone/ceh-usability-audit/skills/audit-interface/assets/interface-audit.template.md`, `plugins/standalone/ceh-usability-audit/skills/audit-interface/assets/interface-audit.template.yaml`, `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/references/error-messages-audit-schema.md`, `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/references/error-messages-audit-model.py`, `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/assets/error-messages-audit.template.md`, `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/assets/error-messages-audit.template.yaml`
+**Canonical:** whole files, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/references/first-run-audit-schema.md`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/references/first-run-audit-model.py`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/assets/first-run-audit.template.md`, `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/assets/first-run-audit.template.yaml`, `plugins/standalone/ceh-usability/skills/review-interface/references/interface-audit-schema.md`, `plugins/standalone/ceh-usability/skills/review-interface/references/interface-audit-model.py`, `plugins/standalone/ceh-usability/skills/review-interface/assets/interface-audit.template.md`, `plugins/standalone/ceh-usability/skills/review-interface/assets/interface-audit.template.yaml`, `plugins/standalone/ceh-usability/skills/review-error-messages/references/error-messages-audit-schema.md`, `plugins/standalone/ceh-usability/skills/review-error-messages/references/error-messages-audit-model.py`, `plugins/standalone/ceh-usability/skills/review-error-messages/assets/error-messages-audit.template.md`, `plugins/standalone/ceh-usability/skills/review-error-messages/assets/error-messages-audit.template.yaml`
 
 | Copy                                                                                                    | Section    | Diverges |
 | ------------------------------------------------------------------------------------------------------- | ---------- | -------- |
@@ -775,13 +775,13 @@ criteria has them dated first.
 
 ## Usability persona set and severity scale
 
-**Canonical:** `plugins/standalone/ceh-usability-audit/skills/audit-interface/references/personas-and-severity.md` — § The personas, § Severity
+**Canonical:** `plugins/standalone/ceh-usability/skills/review-interface/references/personas-and-severity.md` — § The personas, § Severity
 
-| Copy                                                                                                            | Section                                                  | Diverges                                                                                       |
-| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/references/personas-and-severity.md` | whole file                                               | none                                                                                           |
-| `plugins/standalone/ceh-usability-audit/README.md`                                                              | § How it works › The personas, § How it works › Severity | condensed for the reader: column wording differs, the five personas and four severities do not |
-| `plugins/standalone/ceh-usability-audit/agents/newcomer-simulator.md`                                           | § Holding the persona                                    | the same five personas as second-person instructions to the walker, not a table                |
+| Copy                                                                                                      | Section                                                  | Diverges                                                                                       |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/references/personas-and-severity.md` | whole file                                               | none                                                                                           |
+| `plugins/standalone/ceh-usability/README.md`                                                              | § How it works › The personas, § How it works › Severity | condensed for the reader: column wording differs, the five personas and four severities do not |
+| `plugins/standalone/ceh-usability/agents/newcomer-simulator.md`                                           | § Holding the persona                                    | the same five personas as second-person instructions to the walker, not a table                |
 
 **Shared:** the five personas (Blank Slate, Cautious Returner, Interrupted, Wrong Turn, Small
 Screen) with their constraints and the failure class each catches, the four severities (Blocker,
@@ -814,7 +814,7 @@ visual choice is a semantic enum mapped to a theme class, agent output is render
 | Copy                                                                                       | Section      | Diverges                                                                                                               |
 | ------------------------------------------------------------------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules      | a Gap quotes the plan line it is missing; an unquoted finding goes under Unverified; quotes the file, code or document |
-| `plugins/standalone/ceh-testing/skills/audit-test-suite/SKILL.md`                          | § Output     | an unquoted finding goes below the findings list                                                                       |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`                         | § Output     | an unquoted finding goes below the findings list                                                                       |
 | `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules | quotes the line from the head version; an unquoted finding goes under Dismissed                                        |
 | `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules | same as `python-service-reviewer`                                                                                      |
 
@@ -901,13 +901,13 @@ session.
 
 **Canonical:** `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md` — § Acting on findings
 
-| Copy                                                                                 | Section              | Diverges                            |
-| ------------------------------------------------------------------------------------ | -------------------- | ----------------------------------- |
-| `plugins/standalone/ceh-testing/skills/audit-test-suite/SKILL.md`                    | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-usability-audit/skills/audit-interface/SKILL.md`             | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/SKILL.md`        | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/SKILL.md` | § Acting on findings | drops the committed-secret sentence |
-| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`                | § Acting on findings | drops the committed-secret sentence |
+| Copy                                                                           | Section              | Diverges                            |
+| ------------------------------------------------------------------------------ | -------------------- | ----------------------------------- |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`             | § Acting on findings | drops the committed-secret sentence |
+| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § Acting on findings | drops the committed-secret sentence |
+| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`       | § Acting on findings | drops the committed-secret sentence |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § Acting on findings | drops the committed-secret sentence |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`          | § Acting on findings | drops the committed-secret sentence |
 
 **Shared:** the whole section word for word: the report stays as saved; only the findings the user
 chooses in the session, and not already fixed in the run, are acted on; choosing one is the request
@@ -1061,16 +1061,16 @@ check `BUSINESS_PLAN.yaml` before reading it.
 
 ## Usability edit boundary
 
-**Canonical:** `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/SKILL.md` — § 5. Apply the rewrites, last two paragraphs
+**Canonical:** `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md` — § 5. Apply the rewrites, last two paragraphs
 
-| Copy                                                                                 | Section                                   | Diverges             |
-| ------------------------------------------------------------------------------------ | ----------------------------------------- | -------------------- |
-| `plugins/standalone/ceh-usability-audit/skills/audit-interface/SKILL.md`             | § 7. Report and loop, last two paragraphs | none                 |
-| `plugins/standalone/ceh-usability-audit/skills/write-plain-language/SKILL.md`        | § Output, last two paragraphs             | none                 |
-| `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md`      | § Rules, last paragraph                   | first paragraph only |
-| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`                | § Rules, last paragraph                   | first paragraph only |
-| `plugins/standalone/ceh-testing/skills/audit-test-suite/SKILL.md`                    | § Rules, last paragraph                   | first paragraph only |
-| `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/SKILL.md` | § Rules, first paragraph                  | first paragraph only |
+| Copy                                                                            | Section                                   | Diverges             |
+| ------------------------------------------------------------------------------- | ----------------------------------------- | -------------------- |
+| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`             | § 7. Report and loop, last two paragraphs | none                 |
+| `plugins/standalone/ceh-usability/skills/write-plain-language/SKILL.md`         | § Output, last two paragraphs             | none                 |
+| `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md` | § Rules, last paragraph                   | first paragraph only |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`           | § Rules, last paragraph                   | first paragraph only |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`              | § Rules, last paragraph                   | first paragraph only |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md`  | § Rules, first paragraph                  | first paragraph only |
 
 **Shared:** the two paragraphs "Leave your edits in the working tree" (no commit, push, or pull
 request unless asked, and a branch only when the environment requires one before editing) and

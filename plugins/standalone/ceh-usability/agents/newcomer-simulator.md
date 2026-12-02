@@ -2,7 +2,7 @@
 name: newcomer-simulator
 description: >-
   Use this agent to find where a newcomer gets stuck: it walks a target cold toward one goal as one
-  persona and reports the first stall. Dispatched one per persona by the ceh-usability-audit
+  persona and reports the first stall. Dispatched one per persona by the ceh-usability
   skills. Never edits the target. Runs setup commands only when told it may. Not for a live web
   UI.
 model: sonnet

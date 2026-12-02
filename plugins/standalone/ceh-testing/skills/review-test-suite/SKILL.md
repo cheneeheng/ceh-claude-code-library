@@ -1,5 +1,5 @@
 ---
-name: audit-test-suite
+name: review-test-suite
 description: >-
   Load this skill to find out whether a passing suite would catch a defect: assertion quality,
   mutation testing, flaky tests, tests that mirror the code. Trigger on "are these tests any good",
@@ -14,7 +14,7 @@ compatibility: >-
 license: Apache-2.0
 ---
 
-# Audit a Test Suite
+# Review a Test Suite
 
 Green means the tests ran, not that they check anything. A suite generated in bulk — by a person in
 a hurry or by a model — reliably contains tests that pass on broken code. This skill finds them.

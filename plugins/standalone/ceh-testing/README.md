@@ -25,7 +25,7 @@ which depend on it.
 | --------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `test-a-bug-fix`            | "fix this bug", a stack trace, `/ceh-testing:test-a-bug-fix`                                            | Writes the failing test before the fix, proves it goes red without the fix, bisects on it when the behavior used to work, and saves a fix record.                                                                        |
 | `design-test-cases`         | Loads by itself when deciding which inputs and scenarios a test should cover                            | Partitions, boundaries, decision tables, state transitions, pairwise, properties, metamorphic relations, fuzzing, forced dependency failure.                                                                             |
-| `audit-test-suite`          | "are these tests any good", "flaky test", `/ceh-testing:audit-test-suite`                               | Finds out whether a passing suite would catch a defect: assertion quality, mutation testing on the diff, flakiness, level and speed, branch coverage.                                                                    |
+| `review-test-suite`         | "are these tests any good", "flaky test", `/ceh-testing:review-test-suite`                              | Finds out whether a passing suite would catch a defect: assertion quality, mutation testing on the diff, flakiness, level and speed, branch coverage.                                                                    |
 | `verify-behavior-preserved` | "refactor this", "make sure nothing broke", `/ceh-testing:verify-behavior-preserved`                    | Before a change meant to alter no observable behavior (refactor, extraction, dependency or runtime upgrade, port), pins current behavior with characterization tests, golden files, a differential run.                  |
 | `close-test-risk-gaps`      | "is this ready", "before I open the PR", `/ceh-testing:close-test-risk-gaps`                            | A gate before calling work done: triages concurrency, contract drift, performance, authorization, and migration or rollout gaps. A class whose trigger does not fire is skipped explicitly.                              |
 | `write-test-first`          | "implement", "add a feature", "TDD", `/ceh-testing:write-test-first`                                    | Red, green, refactor per slice, whether or not tests were asked for.                                                                                                                                                     |
@@ -35,7 +35,7 @@ which depend on it.
 
 ## Agents
 
-This plugin has no agents. `audit-test-suite` has a report-only mode for a large or slow suite:
+This plugin has no agents. `review-test-suite` has a report-only mode for a large or slow suite:
 hand the audit to a background subagent with the skill loaded and it returns a ranked report
 without editing anything. Writing the missing tests belongs to the stack's own tester agents.
 
@@ -63,7 +63,7 @@ every plugin that ships it.
 
 The check covers the files this plugin's skills save: the evidence report, the QA report, the
 performance reports, the test-suite audit, and the fix record. It also checks a security audit,
-`UX_AUDIT.yaml` and `ERROR_MESSAGES.yaml`, so with `ceh-security-audit` or `ceh-usability-audit`
+`UX_AUDIT.yaml` and `ERROR_MESSAGES.yaml`, so with `ceh-security-audit` or `ceh-usability`
 installed an error in one is reported by both plugins. A file with errors keeps its old Markdown
 until the errors are fixed.
 
@@ -87,7 +87,7 @@ undo it.
 | ---------------------------------------- | --------------------------------------------------------------------- |
 | Which runner, fixtures, mocks, CI wiring | The stack plugin's testing skill (`ceh-python-*`, `ceh-web-frontend`) |
 | Which inputs and scenarios               | `design-test-cases`                                                   |
-| Is this suite trustworthy                | `audit-test-suite`                                                    |
+| Is this suite trustworthy                | `review-test-suite`                                                   |
 | Did this bug get a test                  | `test-a-bug-fix`                                                      |
 | Did this new code get a test first       | `write-test-first`                                                    |
 | What breaks when a person uses the app   | `explore-app-for-bugs`                                                |
@@ -107,7 +107,7 @@ coding session triggers them.
 | Canary, shadow traffic, progressive rollout, post-deploy smoke     | Deploy-pipeline verification, not a coding moment.                                                                                                                                            |
 | SAST, DAST, dependency and secrets scanning, pen testing           | Security review and dependency audits. Authorization testing is the one security technique kept here, because it is a unit/integration test.                                                  |
 | Continuous fuzzing at scale (OSS-Fuzz, libFuzzer corpora)          | In-suite fuzzing is rung 8. Standing fuzz infrastructure is a tooling decision, not a technique to apply inline.                                                                              |
-| MC/DC, condition and def-use path coverage                         | Cost far exceeds diff-scoped mutation testing outside regulated domains. Noted in `audit-test-suite` rather than taught.                                                                      |
+| MC/DC, condition and def-use path coverage                         | Cost far exceeds diff-scoped mutation testing outside regulated domains. Noted in `review-test-suite` rather than taught.                                                                     |
 | Model-based testing, usability, localization, cross-browser/device | Either manual practice or a tooling investment, with no in-session trigger moment. Exploratory, charter-based testing is in, as `explore-app-for-bugs`, since "QA this" is a moment.          |
 | Runner, fixtures, mocking library, coverage thresholds, CI wiring  | The stack testing skills own these by design.                                                                                                                                                 |
 

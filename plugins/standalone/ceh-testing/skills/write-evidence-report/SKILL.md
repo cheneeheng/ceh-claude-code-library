@@ -50,7 +50,7 @@ the product as a whole. This file is the one answer.
    `not run`, and names the skill that produces it: QA
    `ceh-testing:explore-app-for-bugs`, performance `ceh-testing:measure-performance`, security
    `ceh-security-audit:audit-codebase-security`, usability
-   `ceh-usability-audit:simulate-newcomer-first-run`.
+   `ceh-usability:simulate-newcomer-first-run`.
 
    When a report's `.yaml` sits beside its `.md`, read the YAML by key, never the Markdown: first
    run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` (formats in

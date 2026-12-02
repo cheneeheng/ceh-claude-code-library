@@ -96,7 +96,7 @@ fixes it is a stall, because a newcomer who pastes it gets the error instead.
 
 ### 4. Dispatch cold walkers
 
-Spawn one `ceh-usability-audit:newcomer-simulator` agent **per persona** (below). Each gets exactly six
+Spawn one `ceh-usability:newcomer-simulator` agent **per persona** (below). Each gets exactly six
 things:
 
 1. The success goal from step 1, **and its milestones with their action budgets**.
@@ -292,9 +292,9 @@ file and the finding as its source, the finding by its `id` where the format has
 
 ## Hands off to
 
-- They got in — is the interface itself usable? `ceh-usability-audit:audit-interface`.
-- The stall was an error message: `ceh-usability-audit:audit-error-messages`.
-- The stall was wording: `ceh-usability-audit:write-plain-language`.
+- They got in — is the interface itself usable? `ceh-usability:review-interface`.
+- The stall was an error message: `ceh-usability:review-error-messages`.
+- The stall was wording: `ceh-usability:write-plain-language`.
 - The stall was a missing or incorrect doc: `ceh-documentation:write-guides-and-runbooks`, or
   `ceh-git-workflow:update-readme` for the README.
 - The project has no docs set at all: `ceh-documentation:write-project-docs`.

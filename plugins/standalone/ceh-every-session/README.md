@@ -165,7 +165,7 @@ Only the drawing changes. The reply itself stays whole, and ctrl+o shows the raw
 - Reviewing a build plan: `ceh-build-plan:review-build-plan`. Reviewing a pull request:
   `ceh-git-workflow:write-code-review`.
 - Audits with their own skill, such as security or usability: `ceh-security-audit` and
-  `ceh-usability-audit`.
+  `ceh-usability`.
 
 ## Where its files live
 

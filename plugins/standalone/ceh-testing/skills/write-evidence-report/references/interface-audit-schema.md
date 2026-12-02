@@ -1,6 +1,6 @@
 # Interface audit schema
 
-The report `audit-interface` writes to
+The report `review-interface` writes to
 `.agents_workspace/product/audit/ux/<target>/run-<NNN>/UX_AUDIT.yaml`, with its `.md` rendered
 beside it, a zero-padded run index so a re-run never overwrites prior evidence, and the walker
 transcripts and screenshots beside it. A reference to it names the `.yaml`. Its layout is `../assets/interface-audit.template.md`, relative to this
@@ -32,7 +32,7 @@ older `interface-audit/v1` report stays as written, its `schema:` line included.
   stalled. **Expected / got** is what they thought would happen, and what happened. **Fix** is the
   concrete change.
 - **Hypotheses:** suspected problems no walker stalled on, unranked.
-- **Delegated:** what went to `make-ui-accessible`, `design-ui`, or `audit-error-messages`.
+- **Delegated:** what went to `make-ui-accessible`, `design-ui`, or `review-error-messages`.
 - **Not covered:** what this run did not walk or cannot measure.
 
 ## interface-audit/v2: YAML with generated Markdown

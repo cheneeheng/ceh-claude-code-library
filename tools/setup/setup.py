@@ -332,7 +332,7 @@ PLUGINS = {
         "group": "prove",
         "dependencies": [],
         "skills": [
-            "audit-test-suite",
+            "review-test-suite",
             "close-test-risk-gaps",
             "design-test-cases",
             "explore-app-for-bugs",
@@ -347,7 +347,7 @@ PLUGINS = {
             "python3": ["hooks"],
             "uv": [
                 "hooks",
-                "audit-test-suite",
+                "review-test-suite",
                 "close-test-risk-gaps",
                 "explore-app-for-bugs",
                 "measure-performance",
@@ -356,7 +356,7 @@ PLUGINS = {
                 "write-evidence-report",
             ],
             "bun": [
-                "audit-test-suite",
+                "review-test-suite",
                 "close-test-risk-gaps",
                 "test-a-bug-fix",
                 "verify-behavior-preserved",
@@ -369,12 +369,12 @@ PLUGINS = {
             "chrome-extension": ["explore-app-for-bugs"],
         },
     },
-    "ceh-usability-audit": {
+    "ceh-usability": {
         "group": "prove",
         "dependencies": [],
         "skills": [
-            "audit-error-messages",
-            "audit-interface",
+            "review-error-messages",
+            "review-interface",
             "simulate-newcomer-first-run",
             "write-plain-language",
         ],
@@ -383,12 +383,12 @@ PLUGINS = {
             "python3": ["hooks"],
             "uv": [
                 "hooks",
-                "audit-error-messages",
-                "audit-interface",
+                "review-error-messages",
+                "review-interface",
                 "simulate-newcomer-first-run",
             ],
             "git": ["simulate-newcomer-first-run"],
-            "chrome-extension": ["audit-interface"],
+            "chrome-extension": ["review-interface"],
         },
     },
     "ceh-security-audit": {

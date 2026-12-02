@@ -21,10 +21,10 @@ saves `QA_REPORT.yaml` (`qa-report/v2`), and `measure-performance` saves `<metri
 through `uv` and renders the Markdown beside it, or reports each error back to the agent and leaves
 the Markdown as it was. It checks a `<YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml`, `UX_AUDIT.yaml` and
 `ERROR_MESSAGES.yaml` too, through `write-evidence-report`'s copies of their models, so with
-`ceh-security-audit` or `ceh-usability-audit` installed an error in one is reported by both
+`ceh-security-audit` or `ceh-usability` installed an error in one is reported by both
 plugins. `test-a-bug-fix` completes or creates a fix record, `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<slug>.yaml`
 (`fix-record/v3`), which the hook checks through the skill's model too, as `ceh-coding-conduct`'s
-does. `audit-test-suite` saves its audit as a `.yaml` in `.agents_workspace/product/audit/test/`
+does. `review-test-suite` saves its audit as a `.yaml` in `.agents_workspace/product/audit/test/`
 (`test-audit/v2`), which the hook checks and renders too.
 
 ## Skill checks

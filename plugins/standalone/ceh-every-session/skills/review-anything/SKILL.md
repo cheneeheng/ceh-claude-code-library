@@ -33,10 +33,10 @@ findings checked against their cited places, and the reply gives the verdict and
    | A business plan                   | `ceh-product-direction:develop-business-plan`           |
    | A plan to be questioned in rounds | `ceh-every-session:stress-test-plan`                    |
    | Security of a codebase            | `ceh-security-audit:audit-codebase-security`            |
-   | A test suite                      | `ceh-testing:audit-test-suite`                          |
-   | An interface                      | `ceh-usability-audit:audit-interface`                   |
-   | Error text                        | `ceh-usability-audit:audit-error-messages`              |
-   | A first run                       | `ceh-usability-audit:simulate-newcomer-first-run`       |
+   | A test suite                      | `ceh-testing:review-test-suite`                         |
+   | An interface                      | `ceh-usability:review-interface`                        |
+   | Error text                        | `ceh-usability:review-error-messages`                   |
+   | A first run                       | `ceh-usability:simulate-newcomer-first-run`             |
 
    For a plan to be questioned in rounds, Invoke the Skill tool with
    skill="ceh-every-session:stress-test-plan" and stop here. For any other owner in the session's

@@ -76,7 +76,7 @@ To rerun the four `design-ui` tests, follow [docs/TESTING.md](docs/TESTING.md).
 ## Not this plugin
 
 - The frontend code itself (SvelteKit or React, tests, accessibility): `ceh-web-frontend`.
-- The words on the page (labels, empty states, error text): `ceh-usability-audit`.
+- The words on the page (labels, empty states, error text): `ceh-usability`.
 
 ## Where its files live
 

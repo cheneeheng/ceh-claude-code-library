@@ -1,7 +1,7 @@
 ---
-name: audit-interface
+name: review-interface
 description: >-
-  Load this skill to audit whether an existing UI, CLI, or API makes sense to a non-expert already
+  Load this skill to review whether an existing UI, CLI, or API makes sense to a non-expert already
   inside it, or before shipping a screen or public API. Trigger on "this feels confusing", "users
   keep getting stuck", "is this intuitive". Not for the install path or first run.
 disable-model-invocation: false
@@ -15,7 +15,7 @@ compatibility: >-
 license: Apache-2.0
 ---
 
-# Audit an interface
+# Review an interface
 
 `simulate-newcomer-first-run` asks whether a stranger can get _in_. This skill asks whether, once in, they can
 tell **where they are, what to do, and what just happened** — on any surface, without being told.
@@ -77,7 +77,7 @@ that is clean on all twelve is genuinely rare.
 | **Silent success**        | Action completes, nothing visibly changes                     | Confirm in place, and show the changed thing                                                               |
 | **Dead end**              | An error or empty state with no action leading out of it      | Every terminal state carries the next action as a control, not as prose                                    |
 | **Jargon leak**           | Implementation vocabulary on the surface                      | Rename to what the user would say. See `write-plain-language`                                              |
-| **Blame copy**            | "Invalid input", "You must…"                                  | Name what was expected and give an example. See `audit-error-messages`                                     |
+| **Blame copy**            | "Invalid input", "You must…"                                  | Name what was expected and give an example. See `review-error-messages`                                    |
 | **Hidden requirement**    | A rule revealed only on failure — password rules after submit | State the rule before and beside the field; validate as they leave it                                      |
 | **Ambiguous destructive** | "Remove" / "Delete" / "Archive" with no stated consequence    | Say what disappears, whether it comes back, and how                                                        |
 | **Modal trap**            | A dialog with no visible way to dismiss                       | Visible cancel, plus Escape                                                                                |
@@ -113,7 +113,7 @@ Two corollaries worth checking explicitly:
 
 The three passes above find the failures you can see. The personas find the ones you cannot, because
 they constrain what the reader is allowed to know. Dispatch
-`ceh-usability-audit:newcomer-simulator` per persona with a concrete in-product goal (not "explore" —
+`ceh-usability:newcomer-simulator` per persona with a concrete in-product goal (not "explore" —
 **"change the account email"**), the surface's entry point, an explicit allowlist of what they may
 read, and two things without which the battery misreports:
 
@@ -233,9 +233,9 @@ file and the finding as its source, the finding by its `id` where the format has
 
 ## Hands off to
 
-- Can a stranger even get in? `ceh-usability-audit:simulate-newcomer-first-run`.
-- The finding is an error string: `ceh-usability-audit:audit-error-messages`.
-- The finding is wording: `ceh-usability-audit:write-plain-language`.
+- Can a stranger even get in? `ceh-usability:simulate-newcomer-first-run`.
+- The finding is an error string: `ceh-usability:review-error-messages`.
+- The finding is wording: `ceh-usability:write-plain-language`.
 - Layout, hierarchy, spacing, theme: `ceh-ui-design:design-ui`.
 - Keyboard, contrast, ARIA, focus: `ceh-web-frontend:make-ui-accessible`.
 - The fix is a doc, not the product: `ceh-documentation:write-guides-and-runbooks` when the reader
