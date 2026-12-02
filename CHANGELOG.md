@@ -31,6 +31,14 @@ and the skill tells the user which components came from there. The old `brand.cs
 a project themed with an old `brand.css` keeps working, but the skill no longer installs or reads
 it.
 
+A new repo-local skill, `.claude/skills/find-unstructured-outputs/`, finds the outputs of a skill,
+agent or plugin in this repo that other code or agents read field by field. It traces each output
+to its reader by file and line and gives one verdict: already structured, should be structured,
+prose is right, or unclear. It changes nothing in what it checks. The user chose YAML with a model
+and a check script for its findings, so a later agent can take the report to implement the fixes:
+it saves a `structured-output-audit/v1` file, checked and rendered by its own `artifact.py`. It
+grew out of a one-off audit of `ceh-build-plan`, `ceh-every-session` and `ceh-testing`.
+
 ### Plugin versions
 
 | Plugin                    | Version |
@@ -43,6 +51,8 @@ it.
 
 - `ceh-ui-design` 1.0.15: `design-ui/references/meridian/theme.css`,
   `tidewater/theme.css` and `global.css`.
+- `.claude/skills/find-unstructured-outputs`: the skill, its `structured-output-audit/v1` YAML
+  format with a model, schema and templates, and a registered copy of `artifact.py`.
 
 ### Changed
 
