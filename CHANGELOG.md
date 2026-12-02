@@ -48,14 +48,29 @@ scope ruled out ("<branch> only. Keep the branch name"), while workers pushing t
 passed. The cause is inferred from that difference, because the check logs no reasoning. A refused
 landing also no longer moves later landings to the orchestrator.
 
+Two skill defects are fixed. `write-period-retro` searched the history for a capital-R `Revert`
+and so caught a `revert:` commit only when its body happened to start a line with `Reverts`.
+`write-fastapi-endpoints` told the agent to write an API version timeline into a hand-written
+`ARCHITECTURE.md` when no YAML sat beside it, against the architecture schema it bundles.
+
+Four audit skills told the agent to fix a chosen finding under "this skill's own rule on commits"
+and had no such rule. They now carry the rule the usability skills have: the edits stay in the
+working tree unless the request asks for a commit. The user chose it.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
 | `ceh-ag-ui`                 | 1.1.9   |
 | `ceh-competitor-analysis`   | 1.2.20  |
+| `ceh-every-session`         | 2.11.10 |
+| `ceh-git-workflow`          | 3.0.10  |
+| `ceh-python-service`        | 1.1.16  |
+| `ceh-security-audit`        | 1.1.21  |
 | `ceh-session-orchestration` | 1.0.17  |
+| `ceh-testing`               | 1.6.34  |
 | `ceh-ui-design`             | 1.0.17  |
+| `ceh-usability-audit`       | 1.2.22  |
 
 ### Added
 
@@ -81,6 +96,14 @@ landing also no longer moves later landings to the orchestrator.
 
 - `ceh-session-orchestration` 1.0.17: `orchestrate-worker-sessions` says how a landing task for a
   branch other than the worker's own is scoped, and what to do when a worker's push is refused.
+- `ceh-git-workflow` 3.0.10: `write-period-retro` finds both git's `Revert "..."` subjects and
+  `revert` type commits, without counting merge commits.
+- `ceh-python-service` 1.1.16: `write-fastapi-endpoints` records the version timeline in
+  `.agents_workspace/product/ARCHITECTURE.yaml`, moving a Markdown-only file to YAML first.
+- `ceh-security-audit` 1.1.21, `ceh-every-session` 2.11.10, `ceh-testing` 1.6.34,
+  `ceh-usability-audit` 1.2.22: `audit-codebase-security`, `audit-anything`, `audit-test-suite` and
+  `simulate-newcomer-first-run` leave a fix uncommitted unless the request asks for a commit.
+  `audit-test-suite` now asks for the reason behind a corrected assertion in the report.
 
 ---
 

@@ -1063,14 +1063,20 @@ check `BUSINESS_PLAN.yaml` before reading it.
 
 **Canonical:** `plugins/standalone/ceh-usability-audit/skills/audit-error-messages/SKILL.md` — § 5. Apply the rewrites, last two paragraphs
 
-| Copy                                                                          | Section                                   | Diverges |
-| ----------------------------------------------------------------------------- | ----------------------------------------- | -------- |
-| `plugins/standalone/ceh-usability-audit/skills/audit-interface/SKILL.md`      | § 7. Report and loop, last two paragraphs | none     |
-| `plugins/standalone/ceh-usability-audit/skills/write-plain-language/SKILL.md` | § Output, last two paragraphs             | none     |
+| Copy                                                                                 | Section                                   | Diverges             |
+| ------------------------------------------------------------------------------------ | ----------------------------------------- | -------------------- |
+| `plugins/standalone/ceh-usability-audit/skills/audit-interface/SKILL.md`             | § 7. Report and loop, last two paragraphs | none                 |
+| `plugins/standalone/ceh-usability-audit/skills/write-plain-language/SKILL.md`        | § Output, last two paragraphs             | none                 |
+| `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md`      | § Rules, last paragraph                   | first paragraph only |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`                | § Rules, last paragraph                   | first paragraph only |
+| `plugins/standalone/ceh-testing/skills/audit-test-suite/SKILL.md`                    | § Rules, last paragraph                   | first paragraph only |
+| `plugins/standalone/ceh-usability-audit/skills/simulate-newcomer-first-run/SKILL.md` | § Rules, first paragraph                  | first paragraph only |
 
 **Shared:** the two paragraphs "Leave your edits in the working tree" (no commit, push, or pull
-request unless asked, and a branch only when the environment requires one before editing) and "Report other defects, do not fix them", word for word, in each
-skill that edits the target.
+request unless asked, and a branch only when the environment requires one before editing) and
+"Report other defects, do not fix them", word for word, in each skill that edits the target. The
+four other audit skills carry the first paragraph only, which is the commit rule their "Acting on
+findings" section names.
 
 ## Review lifecycle
 

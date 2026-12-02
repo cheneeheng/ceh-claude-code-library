@@ -21,8 +21,8 @@ through `other_file`, whose issues are the issues of both files.
 - **Shipped:** one bullet per change, as `<type(scope)>: <one line>`, then its PR numbers.
 - **Flow:** the three measures, each with where the value came from: PRs merged (`gh pr list` or
   the merges), median time to merge (PR `createdAt` to `mergedAt`), and reverts
-  (`git log --grep='^Revert'`). Then the churn hotspots: each path with its commit count,
-  separated by commas.
+  (the revert `git log` command in the skill's history step). Then the churn hotspots: each path
+  with its commit count, separated by commas.
 - **Issues:** one numbered `### <n>. <Kind>: <what went wrong>` per issue. **Evidence** names the
   commits or PRs. **Route** names the skill, or `user: <where the fix lands>` for a fix outside
   this repo. **Status** is `handed off: <plan, fix record, or commit>` or `open: <why>`.

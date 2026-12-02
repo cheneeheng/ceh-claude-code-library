@@ -110,6 +110,10 @@ file and the finding as its source, the finding by its `id` where the format has
   it belongs in.
 - With no human present the skill still runs whole, since it asks nothing.
 
+**Leave your edits in the working tree.** Make no commit, push, or pull request unless the request
+asks for one, because the user reviews the diff before anything lands. If the environment requires
+a branch before editing, create one; still do not commit.
+
 ## Output
 
 A `general-audit/v1` file, a copy of `${CLAUDE_SKILL_DIR}/assets/general-audit.template.yaml`,
