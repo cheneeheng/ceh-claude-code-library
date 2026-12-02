@@ -75,6 +75,10 @@ saved.
 - Save the report under `.agents_workspace/`, never in a committed path: a committed audit of an
   unfixed hole publishes it.
 
+**Leave your edits in the working tree.** Make no commit, push, or pull request unless the request
+asks for one, because the user reviews the diff before anything lands. If the environment requires
+a branch before editing, create one; still do not commit.
+
 ## Output
 
 Save to `.agents_workspace/product/audit/security/<YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml`, so a

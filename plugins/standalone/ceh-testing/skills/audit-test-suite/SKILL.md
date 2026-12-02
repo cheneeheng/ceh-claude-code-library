@@ -200,6 +200,10 @@ find less. Use them only under an external mandate (DO-178C, IEC 61508 and simil
 - **Never mark a test as expected-to-fail (`xfail` / `.skip`) without an issue reference and a
   reason.** Unexplained skips accumulate until nobody knows what the suite covers.
 
+**Leave your edits in the working tree.** Make no commit, push, or pull request unless the request
+asks for one, because the user reviews the diff before anything lands. If the environment requires
+a branch before editing, create one; still do not commit.
+
 ## Output
 
 Report worst-first, each finding with file and line, and separate what you fixed from what needs a

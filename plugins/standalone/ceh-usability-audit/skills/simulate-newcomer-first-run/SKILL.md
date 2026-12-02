@@ -216,6 +216,10 @@ every iteration
 
 ## Rules
 
+**Leave your edits in the working tree.** Make no commit, push, or pull request unless the request
+asks for one, because the user reviews the diff before anything lands. If the environment requires
+a branch before editing, create one; still do not commit.
+
 ### Honest limits — state these in the report
 
 An LLM playing a novice is a proxy, not a user test. It **reliably** catches undefined jargon,
