@@ -36,7 +36,7 @@ which depend on it.
 ## Agents
 
 This plugin has no agents. `review-test-suite` has a report-only mode for a large or slow suite:
-hand the audit to a background subagent with the skill loaded and it returns a ranked report
+hand the review to a background subagent with the skill loaded and it returns a labelled round
 without editing anything. Writing the missing tests belongs to the stack's own tester agents.
 
 ## Hooks
@@ -118,7 +118,8 @@ The plugin saves and reads its files in `.agents_workspace/product/`:
 - `EVIDENCE.yaml`, the evidence report
 - `qa/<YYYYMMDD-HHMMSS>-<session-id>/QA_REPORT.yaml`, the QA report
 - `perf/<metric>.yaml`, a performance report
-- `audit/test/`, the test-suite audits
+- `review/test/<YYYYMMDD-HHMMSS>-<suite>.yaml`, the test-suite review, one per suite, a later run
+  adding a round. Older `audit/test/` reports are read and never edited.
 - `fix/<YYYYMMDD-HHMMSS>-<slug>.yaml`, a fix record
 
 Each YAML file has its Markdown rendered beside it. A project with a root `product/` folder moves

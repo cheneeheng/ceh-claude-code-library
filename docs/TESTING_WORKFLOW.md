@@ -141,13 +141,13 @@ Sits directly before `ceh-git-workflow:pull-request` in a normal branch flow.
 
 ## Scenario F: is this suite worth anything
 
-Inline, `review-test-suite` runs six checks cheapest-first: assertion audit, delete-the-code check,
+Inline, `review-test-suite` runs six checks cheapest-first: assertion check, delete-the-code check,
 mutation testing scoped to the diff, flakiness and order dependence, level and speed, branch
-coverage last.
+coverage last. It ends with a verdict and asks which findings to fix, and fixes only those.
 
-When the suite is large, the run is slow, or mutation output would flood the session, hand the audit
+When the suite is large, the run is slow, or mutation output would flood the session, hand the review
 to a background subagent with the skill loaded and tell it to use **report-only mode**. It skips
-the delete-the-code check, edits nothing, and hands back its findings ranked worst-first, with the
+the delete-the-code check, edits nothing, and hands back its findings blocking first, with the
 commands run and the two or three fixes worth making first. Writing the missing tests
 goes back to the stack's tester agents.
 

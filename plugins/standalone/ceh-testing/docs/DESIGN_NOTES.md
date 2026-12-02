@@ -24,8 +24,9 @@ the Markdown as it was. It checks a `<YYYYMMDD-HHMMSS>-<session-id>-security-aud
 `ceh-security-audit` or `ceh-usability` installed an error in one is reported by both
 plugins. `test-a-bug-fix` completes or creates a fix record, `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<slug>.yaml`
 (`fix-record/v3`), which the hook checks through the skill's model too, as `ceh-coding-conduct`'s
-does. `review-test-suite` saves its audit as a `.yaml` in `.agents_workspace/product/audit/test/`
-(`test-audit/v2`), which the hook checks and renders too.
+does. `review-test-suite` saves its review as a `.yaml` in `.agents_workspace/product/review/test/`
+(`test-review/v1`), which the hook checks and renders too. An older `test-audit/v2` file has no
+model left, so the hook stays silent on it.
 
 ## Skill checks
 

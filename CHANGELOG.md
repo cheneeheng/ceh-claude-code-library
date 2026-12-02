@@ -92,6 +92,14 @@ commits each fix on a feature or fix branch, and with no user present fixes noth
 review fixes one Blocker per yes and re-runs the stalled personas from the fix commit, so a
 walker's copy of the target holds the fix.
 
+`review-test-suite` is a review in the same way. Its findings take the labels `blocking`,
+`advisory` and `question` in place of `CRITICAL` to `LOW`, and each review ends in a verdict. It
+saves one file per suite in `.agents_workspace/product/review/test/`, where a later run adds a
+round, in the new `test-review/v1` format. Old `audit/test/` reports stay as written. It reports
+first and fixes only the findings the user chooses, so the request "findings without fixes" no
+longer needs its own mode, and its report-only subagent's findings are re-read before they are
+saved.
+
 ### Plugin versions
 
 | Plugin                      | Version |
@@ -104,7 +112,7 @@ walker's copy of the target holds the fix.
 | `ceh-python-service`        | 1.1.16  |
 | `ceh-security-audit`        | 1.1.22  |
 | `ceh-session-orchestration` | 1.0.17  |
-| `ceh-testing`               | 2.0.1   |
+| `ceh-testing`               | 2.0.2   |
 | `ceh-ui-design`             | 1.0.18  |
 | `ceh-usability`             | 2.0.1   |
 | `ceh-web-frontend`          | 1.3.9   |
@@ -137,6 +145,10 @@ walker's copy of the target holds the fix.
   and no `run`; the three usability skills save to `review/ux/`, end with "Fixing findings" in
   place of "Acting on findings", and lose the no-commit paragraph; `write-evidence-report` reads
   the new reports first and the old ones by their Markdown.
+- `ceh-testing` 2.0.2: `test-review/v1` replaces `test-audit/v2`, with labels, rounds, a verdict
+  per round and a status per finding; `review-test-suite` saves to `review/test/`, ends with
+  "Fixing findings" in place of "Acting on findings", loses the no-commit paragraph, and re-reads a
+  report-only subagent's findings before saving them.
 - `ceh-build-plan` 2.1.10: `review-build-plan` names the subagent's Output keys, re-reads cited
   plan lines before merging a round, and fixes advisory findings only on the owner's yes.
 - `ceh-web-frontend` 1.3.9: `web-frontend-reviewer`'s brief rule also covers whether a finding is

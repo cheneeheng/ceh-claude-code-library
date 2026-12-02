@@ -23,6 +23,8 @@ The task is done when checks 1 and 2 have run, every later check has run or is n
 its command, and each finding in the report quotes the code it is about.
 
 Run the checks in order: each is cheaper than the one after it, and the cheap ones find most of it.
+Where a check names a fix, that is the right fix, applied only to the findings the user chooses, as
+Fixing findings says.
 
 ## What waits for a request
 
@@ -33,7 +35,7 @@ requested, name the command and what it would reveal, and state what stays unver
 
 ## Procedure
 
-### 1. Assertion audit (seconds, no tooling)
+### 1. Assertion check (seconds, no tooling)
 
 Grep the suite for the four shapes that pass on almost any bug:
 
@@ -122,13 +124,13 @@ survivors is the deliverable.
 
 If the tool is not installed, do not install it unprompted: report the one-line command
 (`uv add --dev mutmut`, `bun add -d @stryker-mutator/core`) and continue with the other checks.
-Installing edits the lockfile, which an audit has no mandate to change.
+Installing edits the lockfile, which a review has no mandate to change.
 
 Cap the run, for example `timeout 900 mutmut run ...`. Run it after checks 1 and 2 so a timeout
 still leaves the cheap findings intact, and if it does not finish, report partial results and say
 the run was truncated.
 
-For a large or slow suite, delegate the whole audit to a background subagent with this skill loaded
+For a large or slow suite, delegate the whole review to a background subagent with this skill loaded
 and tell it to use report-only mode (below) — the run is long and high-output, which is exactly what
 a background subagent is for.
 
@@ -200,71 +202,67 @@ find less. Use them only under an external mandate (DO-178C, IEC 61508 and simil
 - **Never mark a test as expected-to-fail (`xfail` / `.skip`) without an issue reference and a
   reason.** Unexplained skips accumulate until nobody knows what the suite covers.
 
-**Leave your edits in the working tree.** Make no commit, push, or pull request unless the request
-asks for one, because the user reviews the diff before anything lands. If the environment requires
-a branch before editing, create one; still do not commit.
-
 ## Output
 
-Report worst-first, each finding with file and line, and separate what you fixed from what needs a
-decision. **Quote or suppress:** every finding quotes the code it is about, as `path:line` plus the
-line itself. A finding you cannot anchor to quoted code goes below the list as unverified, never in
-it.
+List the findings blocking first, then question, then advisory, each with file and line, then ask
+which to fix, as Fixing findings says. Label each by the conditions in the "Labels and severities"
+bullet of `references/test-review-schema.md`: a test that passes on broken code, or a flaky test,
+is `blocking`. End with a verdict: `Done` when the round raised no blocking finding, `Not yet`
+when it raised one, `Cannot judge` when the suite could not be run or read. **Quote or suppress:**
+every finding quotes the code it is about, as `path:line` plus the line itself. A finding you
+cannot anchor to quoted code goes below the list as unverified, never in it.
 
 ```
-CRITICAL  tests/unit/test_billing.py:41  no assertion — only checks no exception raised
-CRITICAL  tests/unit/test_pricing.py:88  expectation computed with the code's own formula
-HIGH      src/discount.py               3 surviving mutants (boundary `>=` → `>` unnoticed)
-MEDIUM    tests/integration/test_orders.py  fails under --random-order (shared session fixture)
-LOW       tests/unit/test_parse.py:12   1.4s in tests/unit — real filesystem I/O
+blocking  tests/unit/test_billing.py:41  no assertion — only checks no exception raised
+blocking  tests/unit/test_pricing.py:88  expectation computed with the code's own formula
+blocking  src/discount.py               3 surviving mutants (boundary `>=` → `>` unnoticed)
+blocking  tests/integration/test_orders.py  fails under --random-order (shared session fixture)
+advisory  tests/unit/test_parse.py:12   1.4s in tests/unit — real filesystem I/O
 ```
 
-Save the report to `.agents_workspace/product/audit/test/<YYYYMMDD-HHMMSS>-<session-id>-test-audit.yaml`, filling
-`assets/test-audit.template.yaml` per the `test-audit/v2` section of
-`references/test-audit-schema.md`, so the findings that need a decision outlive the session, and
-name the path in the reply. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`.
-After the last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
-which writes the `.md` beside it in the layout of `assets/test-audit.template.md`, and fix the
-YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
-in the reply that the report went unchecked and unrendered. A subagent in report-only mode
-returns the YAML instead, and its caller saves and renders it.
+Save the review to `.agents_workspace/product/review/test/<YYYYMMDD-HHMMSS>-<target>.yaml`, with
+`<target>` the suite's folder named as a path, filling `assets/test-review.template.yaml` per the
+`test-review/v1` section of `references/test-review-schema.md`, and name the path in the reply.
+Follow the schema's Review lifecycle: a later review of the same suite finds its file and adds a
+round, re-checking each `open` finding first. Take `<YYYYMMDD-HHMMSS>` from one
+`date +%Y%m%d-%H%M%S` call when the file is first saved. An older report in
+`.agents_workspace/product/audit/test/` is read, never edited. After the last edit, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
+`.md` beside it in the layout of `assets/test-review.template.md`, and fix the YAML for each error
+it lists. Before editing a saved review, run it with `check` and stop on exit 1 with its errors.
+Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the review
+went unchecked and unrendered.
 
 ### Report-only mode
 
-Use it when the audit is delegated to a subagent, or the user asks for findings without fixes. A
-subagent cannot ask the parent anything, so the report has to stand alone.
+Use it when the review is delegated to a subagent. A subagent cannot ask the parent anything, so
+the report has to stand alone. It returns one round and its findings as `test-review/v1` YAML,
+never saved. Before the caller merges them into the review file, it reads the quoted line of every
+finding it saves and drops one whose line does not say what it claims, recording it in the round's
+`unverified` with the reason.
 
 - Skip check 2 (it breaks source on purpose), never edit any file, and never install a package or
   change a lockfile or CI config.
 - Keep the list to findings that let a suite pass on broken code or let a real failure go
-  unnoticed, ranked worst-first, because a long tail buries the few fixes that matter.
+  unnoticed, blocking first, because a long tail buries the few fixes that matter.
 - After the list, add: the commands run and their verdicts, including checks skipped and why (tool
   missing, timed out, not run); the zero-coverage files the diff touches; the 2–3 fixes worth making
   first, as concrete suggestions; and any bug found in source, reported and never fixed.
 
-## Acting on findings
+## Fixing findings
 
-The saved report stays as it is: it records what the audit found, never what came of it. Act only
-on the findings the user chooses in this session, and only on those this run did not already fix.
-Choosing a finding is the request to fix it, and a fix made directly follows this skill's own rule
-on commits. With no user to choose, as in a headless run or a report-only subagent, route nothing:
-the report stands, and a calling agent does any routing.
+End by asking the user which findings to fix, once, after the report. Fix only the chosen ones,
+directly, with no fix record or plan, because the work has not landed. A request that itself asks
+for the change, such as "improve the error messages", counts as the yes for the findings it names.
+Commit each fix on the current branch when it is a feature branch that fits the fix, otherwise on a
+new fix branch, never on the default branch. Push nothing and open no pull request unless the user
+asks, because landing is the user's call. Outside a git repository, make the edits and commit
+nothing. For a subject inside `.agents_workspace/`, make no branch and leave the commit to the
+workspace's own sync. With no user present, fix nothing and report the findings.
 
-| Finding is                               | Route                                                     |
-| ---------------------------------------- | --------------------------------------------------------- |
-| A bug in this repo's code or config      | `ceh-coding-conduct:find-root-cause`, writes a fix record |
-| A feature or design change in this repo  | `ceh-build-plan:write-build-plan`                         |
-| A rule for how work is done in this repo | `ceh-every-session:record-project-decisions`              |
-| Anything else in this repo               | Fixed directly, with the check that proves it             |
-| Outside this repo                        | Left for the user                                         |
-
-Each chosen finding ends handed off, fixed, or dropped with a reason, and stays open only while it
-waits on a user decision: one outside the repo, or a route whose plugin is not installed. A row in
-a backlog file the repo names (in its README, `CLAUDE.md` or `AGENTS.md`) counts as handed off, and
-an open finding gets one there too. Every plan, fix record, rule or backlog row names the audit
-file and the finding as its source, the finding by its `id` where the format has one, else by its
-`location`. The reply lists each chosen finding with where it went.
+This skill fixes the blocking findings first, and records each fix in the review's `fixed` and
+the finding's `status`.
 
 ## Stop conditions
 
-- The suite is already failing → report that and stop. An audit of a red suite is meaningless.
+- The suite is already failing → report that and stop. A review of a red suite is meaningless.

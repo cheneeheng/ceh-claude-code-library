@@ -904,10 +904,9 @@ session.
 
 **Canonical:** `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md` — § Acting on findings
 
-| Copy                                                                  | Section              | Diverges                                                                                                                                |
-| --------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md` | § Acting on findings | drops the committed-secret sentence                                                                                                     |
-| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`    | § Acting on findings | the section before audits stopped fixing directly, kept until the skill fixes on a yes as a review; drops the committed-secret sentence |
+| Copy                                                                  | Section              | Diverges                            |
+| --------------------------------------------------------------------- | -------------------- | ----------------------------------- |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md` | § Acting on findings | drops the committed-secret sentence |
 
 **Shared:** the whole section word for word: the report stays as saved; the closing question which
 findings to act on; only the findings the user chooses in the session are acted on, and none is
@@ -1064,12 +1063,11 @@ check `BUSINESS_PLAN.yaml` before reading it.
 
 **Canonical:** `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md` — § 5. Apply the rewrites on a yes, last paragraph
 
-| Copy                                                                           | Section                              | Diverges                                                                                                     |
-| ------------------------------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § 7. Report and loop, last paragraph | none                                                                                                         |
-| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § 7. Loop, last paragraph            | none                                                                                                         |
-| `plugins/standalone/ceh-usability/skills/write-plain-language/SKILL.md`        | § Output, last two paragraphs        | also carries "Leave your edits in the working tree" before it                                                |
-| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`             | § Rules, last paragraph              | carries "Leave your edits in the working tree" in its place, kept until the skill fixes on a yes as a review |
+| Copy                                                                           | Section                              | Diverges                                                      |
+| ------------------------------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------- |
+| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § 7. Report and loop, last paragraph | none                                                          |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § 7. Loop, last paragraph            | none                                                          |
+| `plugins/standalone/ceh-usability/skills/write-plain-language/SKILL.md`        | § Output, last two paragraphs        | also carries "Leave your edits in the working tree" before it |
 
 **Shared:** the paragraph "Report other defects, do not fix them", word for word, in each skill
 that edits the target on a yes. `write-plain-language`, a writing skill whose diff the user still
@@ -1088,6 +1086,7 @@ audit skills carry neither, because an audit no longer edits its target.
 | `plugins/standalone/ceh-product-direction/skills/review-business-plan/references/business-plan-review-schema.md` | § Review lifecycle | Targets line: the fixed target `business-plan-review`                     |
 | `plugins/standalone/ceh-every-session/skills/stress-test-plan/references/stress-test-schema.md`                  | § Review lifecycle | Targets line: the topic, and its open list is the findings                |
 | `plugins/standalone/ceh-every-session/skills/review-anything/references/general-review-schema.md`                | § Review lifecycle | Targets line: the subject's path, and a differing `subject` is a new file |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-schema.md`                       | § Review lifecycle | Targets line: the suite's folder, named as a path                         |
 
 **Shared:** every rule but the Targets line, word for word: the time-only name, the lookup that
 also accepts an older name with a session id, converting an older YAML version in place, the cold
@@ -1129,6 +1128,7 @@ no-loop rule, and only then the owner table of that kind. Security of a codebase
 | `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`            | § Fixing findings | adds a paragraph: one Blocker per yes, then re-runs the personas that stalled on it, as step 7 says |
 | `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § Fixing findings | same as `review-interface`                                                                          |
 | `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`       | § Fixing findings | adds a paragraph: every Blocker before any Polish, as step 3 says                                   |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`             | § Fixing findings | adds a paragraph: blocking findings first, each fix recorded in `fixed` and the finding's `status`  |
 
 **Shared:** the closing question once after the report, fixing only the chosen findings directly
 with no fix record or plan, a request that itself asks for the change counting as the yes, a
@@ -1145,6 +1145,7 @@ the workspace sync, and no fix with no user present. A skill whose loop has its 
 | ------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------- |
 | `plugins/standalone/ceh-every-session/skills/review-anything/references/general-review-schema.md` | § Body, the "Labels and severities" bullet | none     |
 | `plugins/standalone/ceh-every-session/skills/audit-anything/references/general-audit-schema.md`   | § Body, the "Labels and severities" bullet | none     |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-schema.md`        | § Body, the "Labels and severities" bullet | none     |
 
 **Shared:** the conditions of the review labels `blocking`, `advisory` and `question`, and of the
 audit severities `HIGH`, `MEDIUM` and `LOW`, word for word. The usability, security and

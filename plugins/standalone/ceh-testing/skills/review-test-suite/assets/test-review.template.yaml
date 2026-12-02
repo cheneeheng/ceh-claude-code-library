@@ -1,0 +1,23 @@
+schema: test-review/v1
+target: <target>
+rounds:
+  - date: YYYY-MM-DD
+    commit: <short sha>
+    mode: <fix | report-only>
+    verdict: <Done | Not yet | Cannot judge>
+    verdict_detail: <what flips or settles it>
+    commands:
+      - command: <command>
+        verdict: <verdict>
+    unverified:
+      - <finding>
+findings:
+  - round: <n>
+    label: <blocking | question | advisory>
+    location: <path:line>
+    finding: <finding>
+    status: <open | fixed | won't fix>
+    resolution: <commit or reason>
+fixed:
+  - fix: <fix>
+    closes: <finding>
