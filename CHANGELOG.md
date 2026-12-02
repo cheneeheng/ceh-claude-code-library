@@ -103,6 +103,7 @@ working tree unless the request asks for a commit. The user chose it.
 - `ceh-security-audit` 1.1.21, `ceh-every-session` 2.11.10, `ceh-testing` 1.6.34,
   `ceh-usability-audit` 1.2.22: `audit-codebase-security`, `audit-anything`, `audit-test-suite` and
   `simulate-newcomer-first-run` leave a fix uncommitted unless the request asks for a commit.
+  `audit-test-suite` now asks for the reason behind a corrected assertion in the report.
 
 ---
 

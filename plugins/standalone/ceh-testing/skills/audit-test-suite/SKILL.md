@@ -194,7 +194,7 @@ find less. Use them only under an external mandate (DO-178C, IEC 61508 and simil
 
 - **Never delete or skip a failing test to get the suite green.** A red test is information; deleting
   it destroys the information and keeps the bug. If a test is genuinely wrong, fix its assertion and
-  say why in the commit.
+  say why in the report.
 - **Never weaken an assertion to make it pass.** Widening `== 42` to `is not None` converts a real
   failure into a permanent blind spot.
 - **Never mark a test as expected-to-fail (`xfail` / `.skip`) without an issue reference and a
