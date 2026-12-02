@@ -1,0 +1,29 @@
+schema: structured-output-audit/v1
+date: YYYY-MM-DD
+target: <target>
+code_ref: <short commit sha>
+subject:
+  - <path>
+summary: |
+  <summary>
+outputs:
+  - id: 1
+    component: <plugin:skill or plugin:agent>
+    output: <what is written>
+    written_at: <path:line>
+    reader: <who reads it, or person>
+    read_at: <path:line, or null when the reader is a person>
+    verdict: <already | should | prose | unclear>
+    note: <optional one line>
+    fields:
+      - <a field the reader uses, should rows only>
+    interpreted_at: <path:line where the reader interprets prose, should rows only>
+    shape: <none | grammar, should rows only>
+    evidence:
+      - <a recorded failure or sample variance, should rows only>
+    verified: <true when this session opened the reader, should rows only>
+    settle: <what would settle it, unclear rows only>
+notes:
+  - <what was seen outside the subject>
+not_covered:
+  - <what was not judged, and why>
