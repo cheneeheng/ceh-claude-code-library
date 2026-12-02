@@ -42,13 +42,20 @@ grew out of a one-off audit of `ceh-build-plan`, `ceh-every-session` and `ceh-te
 The steps to rerun the four `design-ui` tests are now written down in the plugin's `docs/`, so a
 later change to the skill can be checked the same way.
 
+A landing task that pushes a branch other than the worker's own now names each such branch in its
+scope. Claude Code's auto-mode check refused a worker's push of a second branch that its task's
+scope ruled out ("<branch> only. Keep the branch name"), while workers pushing their own branch
+passed. The cause is inferred from that difference, because the check logs no reasoning. A refused
+landing also no longer moves later landings to the orchestrator.
+
 ### Plugin versions
 
-| Plugin                    | Version |
-| ------------------------- | ------- |
-| `ceh-ag-ui`               | 1.1.9   |
-| `ceh-competitor-analysis` | 1.2.20  |
-| `ceh-ui-design`           | 1.0.17  |
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-ag-ui`                 | 1.1.9   |
+| `ceh-competitor-analysis`   | 1.2.20  |
+| `ceh-session-orchestration` | 1.0.17  |
+| `ceh-ui-design`             | 1.0.17  |
 
 ### Added
 
@@ -69,6 +76,11 @@ later change to the skill can be checked the same way.
 - `ceh-ui-design` 1.0.16: `design-ui` rewritten for UI SDK, Tailwind on shadcn's tokens and the
   nova shapes, with a "Not in UI SDK" notice for components taken from shadcn's source. The four
   old theme files (`meridian/` and `tidewater/` `brand.css` and `brand-guide.html`) are removed.
+
+### Fixed
+
+- `ceh-session-orchestration` 1.0.17: `orchestrate-worker-sessions` says how a landing task for a
+  branch other than the worker's own is scoped, and what to do when a worker's push is refused.
 
 ---
 
