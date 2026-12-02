@@ -24,10 +24,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parent / "assets" / "report-page.html"
+# The word carries Covered and Partial, so neither takes a colour of its own.
 BADGE = {
-    "Covered": "text-success",
-    "Partial": "text-warning",
-    "Gap": "text-danger",
+    "Covered": "badge",
+    "Partial": "badge badge-outline",
+    "Gap": "badge badge-destructive",
     "N/A": "muted",
 }
 TITLE = re.compile(r"<title>(.*?)</title>", re.S)
@@ -172,7 +173,7 @@ def body(doc, legend: str, navlinks: str) -> str:
     for g in doc.coverage:
         trs = "\n      ".join(
             f"<tr><td>{inline(r.component)}</td><td>{inline(r.what)}</td>"
-            f'<td><span class="badge {BADGE[r.rating]}">{r.rating}</span></td>'
+            f'<td><span class="{BADGE[r.rating]}">{r.rating}</span></td>'
             f"<td>{inline(r.ours) if r.ours else '—'}</td></tr>"
             for r in g.rows
         )
@@ -284,7 +285,7 @@ def main(argv: list[str]) -> int:
         theme = found[0].stem if len(found) == 1 else "meridian"
     css = folder / "themes" / f"{theme}.css"
     if not css.is_file():
-        print(f"{css}: missing, copy the theme's brand.css there first")
+        print(f"{css}: missing, copy the theme's theme.css there first")
         return 2
     shell = TEMPLATE.read_text(encoding="utf-8")
     head = shell[shell.index("<html") : shell.index("</head>") + len("</head>")]

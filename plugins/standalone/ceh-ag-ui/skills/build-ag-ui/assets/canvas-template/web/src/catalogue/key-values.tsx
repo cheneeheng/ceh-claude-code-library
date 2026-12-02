@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { card, cardTitle } from "../ui";
 import { defineComponent } from "./define";
 
 export const keyValues = defineComponent({
@@ -10,13 +11,13 @@ export const keyValues = defineComponent({
   }),
   example: { title: "Order #1042", items: [{ key: "Status", value: "Shipped" }, { key: "Total", value: "$129.00" }] },
   Component: ({ title, items }) => (
-    <article className="card">
-      <h2>{title}</h2>
-      <dl className="key-values">
+    <article className={card}>
+      <h2 className={cardTitle}>{title}</h2>
+      <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
         {items.map(({ key, value }) => (
-          <div key={key}>
-            <dt className="muted">{key}</dt>
-            <dd className={typeof value === "number" ? "numeric" : undefined}>{value}</dd>
+          <div key={key} className="contents">
+            <dt className="text-muted-foreground">{key}</dt>
+            <dd className={typeof value === "number" ? "tabular-nums" : undefined}>{value}</dd>
           </div>
         ))}
       </dl>

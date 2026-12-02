@@ -41,6 +41,7 @@ part of it follows the Rules below:
 
 ```tsx
 import { z } from "zod";
+import { card, cardTitle } from "../ui";
 import { defineComponent } from "./define";
 
 export const timeline = defineComponent({
@@ -64,12 +65,13 @@ export const timeline = defineComponent({
     ],
   },
   Component: ({ title, events }) => (
-    <article className="card">
-      <h2>{title}</h2>
-      <ol>
+    <article className={card}>
+      <h2 className={cardTitle}>{title}</h2>
+      <ol className="flex flex-col gap-1">
         {events.map((e) => (
           <li key={e.date + e.label}>
-            <span className="mono muted">{e.date}</span> {e.label}
+            <span className="font-mono text-muted-foreground">{e.date}</span>{" "}
+            {e.label}
           </li>
         ))}
       </ol>
@@ -88,7 +90,7 @@ With the mock agent and the canvas running (see the template `README.md`):
 3. **Rejected:** `show_timeline {"title":"x"}` is refused, and the chat shows which field failed.
 4. **Styling ignored:** add `"style":{"color":"red"},"className":"x"` to the arguments from check 2.
    The component renders exactly as it did in check 2.
-5. **Theme swap:** it still looks right with the other theme's `brand.css` in place. This proves
+5. **Theme swap:** it still looks right with the other theme's `theme.css` in place. This proves
    it uses only tokens.
 
 Then run `bun run typecheck`. The `Component` props are inferred from the schema, so a mismatch is a
@@ -119,7 +121,7 @@ both answer the same request, the agent will pick between them at random.
   reviewer should reject that just as the regex would.
 - **A visual choice that carries meaning becomes a semantic enum**, as with
   `tone: "info" | "success" | "warning" | "danger"` in `show_callout`. The component maps each
-  value to a theme class. The agent picks what the content _means_, and the theme decides what that looks like.
+  value to token utilities. The agent picks what the content _means_, and the theme decides what that looks like.
 - **Put limits on it**: `.min(1)`, `.max(n)` on arrays, `.nonnegative()` on bar values. Limits keep
   a runaway answer from breaking the layout, and the agent sees them in the JSON Schema it receives.
 - Use optional fields for content that can really be missing. Give an input with a sensible default
@@ -133,15 +135,20 @@ component. It also shows the agent the expected shape, because it goes out in th
 
 ### Component, theme only
 
-Build against the token and class contract of `ceh-ui-design:design-ui` (see Hands off to):
+Build against the theme of `ceh-ui-design:design-ui` (see Hands off to), shadcn's tokens wired
+into Tailwind:
 
-- **Use theme classes and tokens only.** That means `.card`, `.table`, `.badge`, `.bar-track` /
-  `.bar-fill.is-N`, `.eyebrow`, `.muted`, `.numeric`, and `var(--token)` in `app.css` for anything
-  new. No hex values, pixel sizes, or inline styles.
+- **UI SDK for interactive parts, Tailwind utilities on the tokens for everything else.** Import
+  a button, input, progress bar or any other interactive part from `@ui-sdk/react/<name>`. Style
+  it and every other element with token utilities (`bg-card`, `text-muted-foreground`,
+  `bg-chart-N`, `font-mono`, `tabular-nums`) and the shared nova-shaped classes in `src/ui.ts`
+  (`card`, `cardTitle`, `eyebrow`, the buttons, `input`). No hex values, pixel sizes, arbitrary
+  values such as `p-[13px]`, or inline styles.
 - **The one exception is geometry that comes from validated numbers**, such as a bar's width
   percentage. It is never a string the agent wrote.
-- **Colour follows meaning, not the agent.** The sign of a change picks success or danger, and a
-  series index picks the data-ramp colour.
+- **Colour follows meaning, not the agent.** A fall in a change takes `text-destructive` and its
+  sign carries the direction in words, and a series index picks the `bg-chart-N` colour, written
+  as a whole class name so Tailwind finds it.
 - **Props in, markup out.** No `fetch`, no global state, and no `dangerouslySetInnerHTML` with
   agent text.
 - **Keep it accessible.** Wrap it in a labelled region, use real headings, and put tables in

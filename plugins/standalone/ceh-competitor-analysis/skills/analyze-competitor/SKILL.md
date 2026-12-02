@@ -75,7 +75,9 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
    its key, per the schema's "Converting a `v1` report", then amend the YAML.
 9. **Render the HTML page.** Invoke the Skill tool with skill="ceh-ui-design:design-ui" for the
    theme: Meridian unless the user names another or `.agents_workspace/competitor-analysis/themes/`
-   already holds one, its `brand.css` copied once to `themes/<theme>.css`. Then run
+   already holds one, its `theme.css` copied once to `themes/<theme>.css`. A `themes/` file with
+   no `--background` is an older theme copy: replace it with the new `theme.css` of the same
+   name, because the page reads only shadcn's variables. Then run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/render-page.py <slug>.yaml`, which writes
    `<slug>.html` from the YAML into the COMPETITOR-ONLY blocks of
    `${CLAUDE_SKILL_DIR}/assets/report-page.html`, links the one theme in `themes/` (or the one

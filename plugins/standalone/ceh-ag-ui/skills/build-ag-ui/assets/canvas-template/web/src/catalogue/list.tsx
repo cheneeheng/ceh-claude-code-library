@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { card, cardTitle } from "../ui";
 import { defineComponent } from "./define";
 
 export const list = defineComponent({
@@ -9,9 +10,11 @@ export const list = defineComponent({
   Component: ({ title, items, ordered }) => {
     const Tag = ordered ? "ol" : "ul";
     return (
-      <article className="card">
-        <h2>{title}</h2>
-        <Tag>{items.map((item, i) => <li key={i}>{item}</li>)}</Tag>
+      <article className={card}>
+        <h2 className={cardTitle}>{title}</h2>
+        <Tag className={`flex flex-col gap-1 pl-5 ${ordered ? "list-decimal" : "list-disc"}`}>
+          {items.map((item, i) => <li key={i}>{item}</li>)}
+        </Tag>
       </article>
     );
   },

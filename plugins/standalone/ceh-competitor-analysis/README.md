@@ -112,7 +112,9 @@ All output goes to `.agents_workspace/competitor-analysis/`:
 - `<competitor>.yaml`, the source of each report, with `<competitor>.md` rendered beside it and
   `<competitor>.html`. Every partial or gap component must appear in "What we take".
 - `comparison.md`, the source of the comparison, and `comparison.html`.
-- The shared theme stylesheet under `themes/` (Meridian by default).
+- The shared theme stylesheet under `themes/`: a copy of the theme's `theme.css` from
+  `design-ui` (Meridian by default), whose shadcn variables the page's own styles read. A copy of
+  an older theme file there, one with no `--background`, is replaced on the next run.
 
 The HTML pages carry the same content as their source, with detail folded into expandable cards.
 Do not edit a competitor page by hand: it is generated from the YAML. Older reports saved as

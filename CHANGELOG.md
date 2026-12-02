@@ -17,16 +17,34 @@ shadcn's 31 colour tokens, light and dark, its 4 font tokens and its web-font im
 `global.css` wires either theme into Tailwind v4. The old `brand.css` files stay for now, so the
 skill and the plugins that copy its themes work as before.
 
+`ceh-ag-ui` and `ceh-competitor-analysis` move onto those theme files. The canvas template is now
+built with Tailwind v4 and UI SDK components (`@ui-sdk/react`, in beta), every catalogue component
+styled with utilities on shadcn's tokens, and the theme swaps by replacing `theme.css`. The
+competitor report page reads `theme.css`'s variables in its own style block, takes dark mode from
+an inline script that follows the OS setting, and shows Covered, Partial and Gap as badges whose
+word carries the meaning. The old theme classes are gone from both plugins.
+
 ### Plugin versions
 
-| Plugin          | Version |
-| --------------- | ------- |
-| `ceh-ui-design` | 1.0.15  |
+| Plugin                    | Version |
+| ------------------------- | ------- |
+| `ceh-ag-ui`               | 1.1.9   |
+| `ceh-competitor-analysis` | 1.2.20  |
+| `ceh-ui-design`           | 1.0.15  |
 
 ### Added
 
 - `ceh-ui-design` 1.0.15: `design-ui/references/meridian/theme.css`,
   `tidewater/theme.css` and `global.css`.
+
+### Changed
+
+- `ceh-ag-ui` 1.1.9: the canvas template, `build-ag-ui`, `add-canvas-component`,
+  `add-live-state-panel`, `add-human-approval` and the examples use `global.css` and `theme.css`
+  from `design-ui`, Tailwind utilities on shadcn's tokens and UI SDK's `Button`, `Input` and
+  `Progress`.
+- `ceh-competitor-analysis` 1.2.20: `report-page.html` and `render-page.py` read the new
+  `theme.css`, and an older theme copy in `themes/` is replaced on the next run.
 
 ---
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { card, cardTitle } from "../ui";
 import { defineComponent } from "./define";
 
 const cell = z.union([z.string(), z.number()]);
@@ -17,22 +18,25 @@ export const table = defineComponent({
     rows: [["North", 412, "$38,200"], ["South", 367, "$31,900"]],
   },
   Component: ({ title, columns, rows }) => (
-    <article className="card">
-      <table className="table">
-        <caption>{title}</caption>
+    <article className={card}>
+      {/* Cells wrap; the table scrolls sideways only when a phone is too narrow for it. */}
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+        <caption className={`${cardTitle} mb-2 text-left`}>{title}</caption>
         <thead>
-          <tr>{columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr>
+          <tr className="border-b">{columns.map((c) => <th key={c} scope="col" className="h-10 px-2 text-left font-medium">{c}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i}>
+            <tr key={i} className="border-b last:border-0 hover:bg-muted/50">
               {columns.map((c, j) => (
-                <td key={c} className={typeof row[j] === "number" ? "numeric" : undefined}>{row[j] ?? ""}</td>
+                <td key={c} className={`p-2 ${typeof row[j] === "number" ? "tabular-nums" : ""}`}>{row[j] ?? ""}</td>
               ))}
             </tr>
           ))}
         </tbody>
-      </table>
+        </table>
+      </div>
     </article>
   ),
 });

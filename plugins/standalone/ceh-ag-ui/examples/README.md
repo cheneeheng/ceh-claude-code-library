@@ -37,8 +37,8 @@ Install from a terminal in your project folder:
 **What happens:**
 
 1. The bundled template is copied to `apps/assistant/web` and `apps/assistant/agent`.
-2. `ceh-ui-design:design-ui` is loaded, and Tidewater's `brand.css` is copied to
-   `web/src/brand.css`.
+2. `ceh-ui-design:design-ui` is loaded, and its `global.css` and Tidewater's `theme.css` are
+   copied to `web/src/global.css` and `web/src/theme.css`.
 3. The seven default components are kept, unless you said which ones the app does not need.
 
 **Run it** (two terminals):
@@ -63,7 +63,8 @@ example data defined for it.
 **What happens:** Claude Code looks for four parts in your template: a component catalogue, the
 agent connection, the canvas and the theme. It adds only the parts that are missing, in your
 template's own style. Your layout and design system stay. If you already have a token file with
-the same token names and classes as `design-ui`, it is kept in place of Tidewater.
+shadcn's token names, the ones `design-ui`'s `theme.css` defines, it is kept in place of
+Tidewater.
 
 ---
 
@@ -83,7 +84,7 @@ the same token names and classes as `design-ui`, it is kept in place of Tidewate
   - a description written for the agent ("use show_table for records without an order")
   - content-only fields: a title and a list of `{date, label}` events
   - example data
-  - markup built only from theme classes
+  - markup built only from UI SDK parts and Tailwind utilities on the theme's tokens
 
 **Try it:**
 
@@ -98,7 +99,7 @@ the same token names and classes as `design-ui`, it is kept in place of Tidewate
 
 The canvas fails at startup: `"color" lets the agent style the component`. Claude Code suggests a
 meaning-based option instead, `emphasis: "normal" | "important"`. The component maps that option
-to a theme class, so the agent picks the meaning and the theme picks the look.
+to token utilities, so the agent picks the meaning and the theme picks the look.
 
 ---
 
@@ -109,8 +110,8 @@ to a theme class, so the agent picks the meaning and the theme picks the look.
 **Skill:** `ceh-ui-design:design-ui` (the theme layer). This works because every `ceh-ag-ui`
 component uses only theme tokens.
 
-**What happens:** `web/src/brand.css` is replaced with Meridian's. No component file changes. Both
-themes use the same token names and class names.
+**What happens:** `web/src/theme.css` is replaced with Meridian's `theme.css`. No component file
+changes. Both themes define the same shadcn token names.
 
 ---
 
