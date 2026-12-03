@@ -40,7 +40,9 @@ Two failure modes produce almost all bad UI, and this file targets both:
 
 ### The design pass
 
-Answer these five questions and state the answers (one line each) so the choices are reviewable:
+Answer these five questions before any markup, one line each. State the answers in the
+final reply only, per _Output_, so the choices are reviewable and a run with no human never pauses
+for them:
 
 1. **What kind of surface is this?** Data-dense tool, content/marketing page, focused single-task
    flow, metric overview, or a document read top to bottom (a plan, report, or spec). This
@@ -102,7 +104,8 @@ page in another archetype may add one without becoming a second archetype.
 #### Responsive behavior
 
 Decide the mobile form of the archetype up front: sidebar collapses to a drawer or bottom tab bar
-(pick one, not both); top-nav collapses to a menu button; dashboard grids stack to one column in
+(pick one, not both); top-nav collapses to a menu button, a `<details>` and `<summary>` on a page
+with no JavaScript; dashboard grids stack to one column in
 card-importance order; tables wrap their cells first, and only a table whose wrapped cells still
 cannot fit reflows to key-value cards or, last, scrolls inside its own container — never squash
 columns (see _Humanized tables_).
@@ -146,7 +149,7 @@ columns (see _Humanized tables_).
   past about seven, users scan the list instead of finding the item.
 - **The active location must be visibly marked:** the current nav item takes
   `bg-sidebar-accent text-sidebar-accent-foreground` and `aria-current="page"`. A user should know
-  where they are from the nav alone.
+  where they are from the nav alone. A page with no JavaScript writes both into each page's markup.
 - Icons in nav are optional; if used, every item gets one (no partial icon rows) and each icon is
   paired with its text label. Icon-only nav requires an established, unambiguous icon set.
 
@@ -169,7 +172,8 @@ do not navigate, so the frequency-order and max-7 rules above do not apply.
   level indented one step further than its parent. Markdown renders all five levels, and a reader
   jumps to a subsection as often as to a chapter.
 - **Mark the section in view** with the active nav item's style plus `aria-current="location"`,
-  driven by an `IntersectionObserver` on the sections. The URL cannot say where the reader is.
+  driven by an `IntersectionObserver` on the sections. The URL cannot say where the reader is. A
+  page with no JavaScript leaves this marking out, and the reply says so.
 - **Offset jumps:** with any sticky header, set `scroll-padding-top` to its height so a jumped-to
   heading never lands under it.
 
@@ -234,7 +238,9 @@ named, when its condition holds:
 
 - Label every list, table, and grid section with an uppercase eyebrow plus count (`PROJECTS · 2`)
   and a one-line muted caption explaining what the section is. The eyebrow is
-  `text-xs font-medium uppercase tracking-wide text-muted-foreground`.
+  `text-xs font-medium uppercase tracking-wide text-muted-foreground`. On a page without Tailwind,
+  write the same in plain CSS: `font-size: 0.75rem; font-weight: 500; text-transform: uppercase;`
+  `letter-spacing: 0.025em; color: var(--muted-foreground)`.
 - The header sits on the page **above** the panel — never inside the card.
 - Use the same vocabulary on every view (`PROJECTS`, `QUEUED ORDERS`, `ROUND HISTORY`) so the
   pages read as one system. This replaces the redundant page title.
@@ -262,6 +268,10 @@ Default table styling is the strongest primitive tell. Every data table gets thi
   inside a cell `whitespace-normal`, because one long label that does not wrap forces the whole
   table to scroll. Scroll the table's own container only when wrapped cells still cannot fit, as
   with a wide table on a phone.
+- **On a page without Tailwind,** apply the same rules in plain CSS on `theme.css`'s variables: a
+  plain `<table>` in a panel with `background: var(--card)`, `border: 1px solid var(--border)`
+  and `border-radius: var(--radius)`, and a status as a `<span>` styled like the badge variant
+  (`background: var(--secondary)`, or `var(--destructive)` for a failure).
 
 #### Stat blocks
 
@@ -346,7 +356,8 @@ input. Motion that explains nothing is decoration, and it gets cut.
 
 ### Review pass
 
-Before calling the UI done, verify:
+Before calling the UI done, verify the items below. With no browser in the session, judge items 1
+to 3 from the code, and name each in the reply as unchecked on screen.
 
 1. **Squint test:** blur your mental view — does the primary action and the page's structure still
    read? If it's a uniform gray blur, hierarchy failed.
@@ -355,16 +366,21 @@ Before calling the UI done, verify:
    arbitrary values.
 4. **One primary action** per view; active nav state visible; title rule applied.
 5. **State coverage:** empty, loading, error, overflow all handled.
-6. **Token compliance:** no hex value, no colour variable of your own, no arbitrary colour or font
-   size; every colour is a token utility (`bg-primary`, `text-muted-foreground`). A px value is
+6. **Token compliance:** no hex value, no colour variable this build defined outside `theme.css`,
+   no arbitrary colour or font size. Every colour is a token utility (`bg-primary`,
+   `text-muted-foreground`), or, on a page without Tailwind, a `var(--<token>)` from `theme.css`
+   or from the project's own existing tokens. The one colour that is not a token is nova's
+   overlay, `bg-black/10` (`rgb(0 0 0 / 0.1)` in plain CSS). A px value is
    allowed for a fixed component dimension the scale does not cover (a stepper node, a monogram
    tile, a content-column cap).
 7. **Finish audit:** surfaces distinct (chrome vs cards vs recessed wells); table cells read as
    words with lifecycle colors consistent across every representation; section eyebrows share one
    vocabulary; global state and its action appear exactly once.
 8. **Theme audit:** `theme.css` and `global.css` installed whole, per Install, with the theme's
-   fonts; every interactive component from UI SDK, and every component UI SDK lacks from shadcn's
-   nova source with its source named to the user; a contents list where In-page contents calls for
+   fonts, or, on a page with no theme layer and no styles of its own, `theme.css` alone, whole and
+   linked, per _Which projects take it_; a light/dark switch per _Dark mode_; every interactive
+   component from UI SDK, and every component UI SDK lacks from shadcn's nova source with its
+   source named to the user; a contents list where In-page contents calls for
    one; for a Mermaid page, `document.fonts.ready` awaited and every diagram measured. A `less-code`
    comment is no exemption: the theme is the shortcut, and a partial copy of it is the drift
    Install warns about.
@@ -384,10 +400,11 @@ Take the first that holds:
 2. An existing project whose `package.json` depends on `react` and `vite`: the theme layer.
 3. Any other existing project (Astro, SvelteKit, Next.js, a static HTML page): no theme layer. The
    rest of the rules still apply, built on the project's own styles. SvelteKit also has a
-   `vite.config`, which is why 2 reads `package.json` for `react`.
-
-A calling skill that renders a page without a build links `theme.css` directly and reads its
-variables in plain CSS, as its own steps say.
+   `vite.config`, which is why 2 reads `package.json` for `react`. A page with no styles of its
+   own, such as a plain HTML page, or a page a calling skill renders without a build, copies one
+   bundled `references/<theme>/theme.css` beside it, links it, and uses its variables in plain CSS
+   (`var(--primary)`). That is still no theme layer, which means Tailwind with UI SDK and both
+   theme files.
 
 #### Choose
 
@@ -407,18 +424,31 @@ and `bun` is the default when it has none.
 
 | Step                         | React on Vite                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| New project                  | `bun create vite <name> --template react-ts --no-interactive`, then `bun install`                                                                                                                                                                                                                                                                                                                                         |
+| New project                  | `bun create vite <name> --template react-ts --no-interactive`, then `bun install`. When the project folder already exists and is empty, run it inside that folder with `.` as the name: `bun create vite . --template react-ts --no-interactive`                                                                                                                                                                          |
 | Tailwind                     | `bun add tailwindcss @tailwindcss/vite`, and `tailwindcss()` from `@tailwindcss/vite` in `vite.config.ts` `plugins`                                                                                                                                                                                                                                                                                                       |
 | UI SDK                       | `bun add @ui-sdk/react @ui-sdk/core` (needs React 19). Do not import `@ui-sdk/core/web.css`: its default look fights the nova shapes                                                                                                                                                                                                                                                                                      |
 | Global CSS, new project      | copy `references/global.css` to `src/global.css`, change `main.tsx`'s `import './index.css'` to `import './global.css'`, delete `src/index.css`, and delete `src/App.css` and its import, so no template style fights the theme                                                                                                                                                                                           |
 | Global CSS, existing project | keep the entry CSS. Add `@import "./theme.css";` as its first line. When it has no `@import "tailwindcss"`, add the rest of `global.css` below its first line. When it already has Tailwind, add only the `@custom-variant`, `:root { --radius }`, `@theme` and `@layer base` blocks it lacks. When it already holds shadcn's `:root` and `.dark` token blocks, delete them, because `theme.css` now defines those tokens |
 | Theme                        | copy `references/<theme>/theme.css` beside the global CSS, as `theme.css`                                                                                                                                                                                                                                                                                                                                                 |
-| Dark mode                    | toggle `.dark` on `<html>`, as shadcn's Vite `ThemeProvider` does                                                                                                                                                                                                                                                                                                                                                         |
+| Dark mode                    | toggle `.dark` on `<html>` from a light/dark switch, per _Dark mode_ below                                                                                                                                                                                                                                                                                                                                                |
 
 `global.css` imports `theme.css` first, so the theme's web-font import lands above Tailwind, then
 wires each token into a Tailwind colour (`bg-primary`, `text-muted-foreground`, `bg-chart-1`),
 sets shadcn's radius scale, and gives `body` the background, foreground and `font-sans`, and `h1`
 to `h6` `font-heading`, so Tidewater's Fraunces headings need no class.
+
+#### Dark mode
+
+Every UI gets a light/dark switch, because both themes carry a dark set and a reader picks it.
+
+- **React on Vite:** shadcn's Vite `ThemeProvider` pattern: light, dark and system, kept in
+  `localStorage`, toggling `.dark` on `<html>`, with the switch a UI SDK `Menu` or button.
+- **A page with no JavaScript:** no switch. Dark mode follows the system setting through one
+  inline script of about four lines in `<head>`, its only script, toggling `.dark` from
+  `matchMedia("(prefers-color-scheme: dark)")` and listening for changes. The reply says there is
+  no switch.
+- **Any other existing project (rule 3):** a switch with the project's own controls only when its
+  styles already define dark colours. Otherwise the reply says the project has no dark mode.
 
 #### The nova shape table
 
@@ -443,8 +473,10 @@ to the table's shapes.
 #### Build rules
 
 - **UI SDK for every interactive component it has.** Import each from `@ui-sdk/react/<name>`.
-  Its API and parts are in the installed `node_modules/@ui-sdk/react/docs/llms.txt`: read it there
-  rather than guessing.
+  Its API and parts are in the installed package, not to be guessed:
+  `node_modules/@ui-sdk/react/docs/llms.txt` holds the conventions every part shares and indexes
+  the components, and `docs/components/<name>.md` beside it holds each component's API. Read the
+  page of every component you use.
 - **Not in UI SDK: take shadcn's nova source and tell the user.** A component the design needs that
   is not in UI SDK comes from shadcn's base-nova source file, per _Copied shadcn file_ below. Tell
   the user, naming the component, that UI SDK does not have it yet, and where it came from:
@@ -483,12 +515,25 @@ shadcn's installer is never run. For each component:
    hook to `src/hooks/<file>`.
 3. Rewrite the imports the registry leaves for its installer: `@/registry/base-nova/ui/<x>` to
    `./<x>`, `@/registry/base-nova/hooks/<x>` to `../../hooks/<x>`, and `IconPlaceholder` to the
-   `lucide-react` icon its `lucide="..."` attribute names.
+   `lucide-react` icon its `lucide="..."` attribute names. Then delete the `IconPlaceholder` import
+   line and import each icon from `lucide-react`.
 4. Each `registryDependencies` entry: a component UI SDK has (button, input, textarea, separator,
    sheet, tooltip, collapsible) is swapped for UI SDK's part, so a project never holds two Buttons.
-   One UI SDK lacks is copied the same way.
+   One UI SDK lacks is copied the same way. The parts' APIs differ, so check each swapped part
+   against its `docs/components/<name>.md`. In Sidebar the swap changes this, or the build fails:
+   - `Sheet` becomes `Drawer` with `side` on the `Drawer` root, and `SheetContent` becomes
+     `DrawerContent` with a `DrawerBackdrop` before it, styled `bg-black/10`.
+   - The sheet header becomes a `<div className="sr-only">` holding `DrawerTitle` and
+     `DrawerDescription`.
+   - `TooltipProvider` is dropped: UI SDK has no providers.
+   - `SidebarTrigger` passes no `variant` or `size` to UI SDK's `Button`: write the nova classes
+     from the shape table instead. Its `onClick` forwards every argument,
+     `onClick={(...args) => { onClick?.(...args); toggleSidebar() }}`, because UI SDK's handler
+     takes more than the event (`TS2554` otherwise).
 5. Install every package the file imports, not only the item's `dependencies`, which can miss some
-   (`class-variance-authority` in Badge): `cn` always, the class-name helper every file imports.
+   (`class-variance-authority` in Badge): the npm package `cn` always, the class-name helper every
+   file imports. Give every `animate-*` class in a copied file its `motion-reduce:animate-none`
+   (Skeleton's `animate-pulse` ships without it), per _Motion_.
    For Attachment, Badge, Breadcrumb, Bubble, Button Group, Item, Marker or Sidebar also
    `@base-ui/react`, which they import only for the helper behind their `render` prop. For
    Attachment, Button Group, Code Block, Message Scroller, Questionnaire, Sidebar or Trace also
@@ -497,14 +542,16 @@ shadcn's installer is never run. For each component:
    `scroll-fade-*`, `shimmer`), and `shadcn`'s CLI is never run.
 
 Accessibility comes with UI SDK's parts and the focus ring above. Keep semantic HTML (`<button>`,
-`<nav>`, `<main>`) — see `ceh-web-frontend:make-ui-accessible`.
+`<nav>`, `<main>`) — see `ceh-web-frontend:make-ui-accessible` when that plugin is installed.
 
 ## Output
 
 The built UI in the project's own files, with the chosen theme's `theme.css` and `global.css`
-installed whole on React on Vite. Done when every item of the review pass holds. Open the final
-reply with the five design-pass answers, one labeled line each (Surface, Layout, Primary action,
-Theme, States), before any list of changes. Then one line "Not in UI SDK:" listing each component
+installed whole on React on Vite. Done when every item of the review pass holds. The session's
+output style sets the reply's shape: whatever it puts first, such as a summary list, comes first,
+and the five design-pass answers open the body right after it, one labeled line each (Surface,
+Layout, Primary action, Theme, States). Then one line "Not in UI SDK:" listing each component
 taken from shadcn's source with where it came from ("shadcn's source" or "shadcn's source with
-swapped imports"), or "none" when every component came from UI SDK; with no human present the line
-still goes in the reply. Then name any review-pass item that does not hold, with the reason.
+swapped imports"), "none" when every component came from UI SDK, or "no theme layer (<reason>)",
+such as "Not in UI SDK: no theme layer (plain HTML page)"; with no human present the line still
+goes in the reply. Then name any review-pass item that does not hold, with the reason.
