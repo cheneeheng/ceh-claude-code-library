@@ -126,7 +126,7 @@ With no PRD, run Covers against the features taken in step 1 and mark Qualities
 `.agents_workspace/product/ARCHITECTURE.yaml`, or the file step 1 found at the path the repo's
 `CLAUDE.md` names, in the shape of `${CLAUDE_SKILL_DIR}/assets/architecture.template.yaml`, per the
 `architecture/v3` section of `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`. A missing
-file starts as a copy of the template, and an `ARCHITECTURE.md` with no YAML is moved first, as
+file starts as a copy of the template, and an `ARCHITECTURE.md` with no YAML beside it is moved first, as
 that section says. `ARCHITECTURE.md` is rendered beside it and never edited by hand.
 
 Close the reply with the path, each entry by its topic, each entry changed with its history

@@ -30,12 +30,27 @@ Step 8 now searches the whole workspace and counts sample shapes. Subagent brief
 sections in place of a hand-made copy, and a run no longer reads `docs/VISION.md`. It changes no
 plugin.
 
+Three side effects of the 2026-12-02 skill fixes are closed. `write-period-retro` counts every
+subject that starts with "revert", in any case, again, so a hand-written "Revert: x" is a revert
+in the retro's Flow numbers. The architecture model now rejects a value left as a template
+placeholder, such as `<what the system does, for whom>`, which it used to pass as valid, and
+`write-fastapi-endpoints` says what a new `ARCHITECTURE.yaml` holds when it records a version
+timeline. The clause that moves a Markdown-only architecture file now says "beside it", as the
+schema does, so a user's own repo-root `ARCHITECTURE.md` is not read as a file to move.
+
 ### Plugin versions
 
-| Plugin                    | Version |
-| ------------------------- | ------- |
-| `ceh-ag-ui`               | 1.1.10  |
-| `ceh-competitor-analysis` | 1.2.21  |
+| Plugin                     | Version |
+| -------------------------- | ------- |
+| `ceh-ag-ui`                | 1.1.10  |
+| `ceh-build-plan`           | 2.1.12  |
+| `ceh-codebase-explanation` | 1.3.26  |
+| `ceh-competitor-analysis`  | 1.2.21  |
+| `ceh-documentation`        | 1.0.17  |
+| `ceh-every-session`        | 2.11.15 |
+| `ceh-git-workflow`         | 3.0.12  |
+| `ceh-product-direction`    | 2.1.12  |
+| `ceh-python-service`       | 1.1.17  |
 
 ### Changed
 
@@ -49,6 +64,21 @@ plugin.
   `.agents_workspace/competitor-analysis/<slug>.yaml`.
 - `.claude/skills/find-unstructured-outputs`: `SKILL.md` and
   `references/structured-output-audit-schema.md`, the 26 points of the test runs.
+
+### Fixed
+
+- `ceh-git-workflow` 3.0.12: `write-period-retro`'s revert search matches any subject starting
+  with "revert", in any case, and still skips merge commits.
+- `ceh-build-plan` 2.1.12, `ceh-codebase-explanation` 1.3.26, `ceh-documentation` 1.0.17,
+  `ceh-every-session` 2.11.15, `ceh-product-direction` 2.1.12 and `ceh-python-service` 1.1.17:
+  `architecture-model.py` rejects a value that is one `<...>` template placeholder, and a lone
+  `<...>` line in `flow` or `mermaid`, and `architecture-schema.md` says so.
+- `ceh-python-service` 1.1.17: `write-fastapi-endpoints` spells out a new `ARCHITECTURE.yaml`:
+  the overview from the README, `diagrams: []`, no `technical_design`, and the timeline as its one
+  key decision.
+- `ceh-build-plan` 2.1.12 and `ceh-python-service` 1.1.17: `implement-from-plan`,
+  `write-technical-design` and `write-fastapi-endpoints` move only an `ARCHITECTURE.md` with no
+  YAML beside it.
 
 ---
 

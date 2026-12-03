@@ -32,7 +32,7 @@ repo's scope has been handed to its route, and the path, headline numbers, and r
    git log --since=<since> --until=<until> --no-merges --pretty='%h %ad %s' --date=short
    git log --since=<since> --until=<until> --merges --first-parent <default-branch> --pretty='%h %ad %s' --date=short
    git log --since=<since> --until=<until> --no-merges --name-only --pretty=format: | sort | uniq -c | sort -rn | head -10
-   git log --since=<since> --until=<until> --no-merges -E --grep='^(Revert "|revert(\([^)]*\))?!?: )' --pretty='%h %s'
+   git log --since=<since> --until=<until> --no-merges -E -i --grep='^revert([ :("!]|$)' --pretty='%h %s'
    ```
 
    With `gh`, add the merged PRs:

@@ -103,7 +103,9 @@ failure, and `3` means no model for that version. Field paths count from 0.
   `consequences`. `status` is `Accepted`, or `Superseded by YYYY-MM-DD <title>` naming another
   entry by its date and title. An entry is never deleted. `[]` when none.
 
-No title or name holds an em dash, which would leave a double hyphen in its anchor. Free text goes
+No text is left as a template placeholder: a value that is one `<...>` token, or a line of `flow`
+or `mermaid` that is, is an error, so a new file replaces every placeholder or drops its
+optional key. No title or name holds an em dash, which would leave a double hyphen in its anchor. Free text goes
 in `|` blocks or quotes, because ` #` starts a YAML comment and a `: ` in a plain value breaks it.
 
 A `v1` or `v2` `ARCHITECTURE.md` with no YAML beside it is moved on its next update: write

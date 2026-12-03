@@ -84,7 +84,7 @@ reason recorded.
    `key_decisions` in `.agents_workspace/product/ARCHITECTURE.yaml`, in the shape of
    `assets/architecture.template.yaml`, per the `architecture/v3` section of
    `references/architecture-schema.md` (a missing file starts as a copy of the template, and an
-   `ARCHITECTURE.md` with no YAML is moved first, as that section says). Check the YAML with
+   `ARCHITECTURE.md` with no YAML beside it is moved first, as that section says). Check the YAML with
    `artifact.py check` before the edit and `render` it after, as for the plan, and never edit the
    generated `ARCHITECTURE.md`. Skip a decision the log already holds, under the same title or
    with the same decision, or that a `technical_design` entry already states, and say which
