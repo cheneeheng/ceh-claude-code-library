@@ -37,19 +37,21 @@ first row.
 - `subject`: a list of the paths audited, at least one.
 - `summary`: a `|` block, what the audit found in a few lines.
 - `outputs`: one item per output, at least one, with `id` numbered 1, 2, 3 in order (checked):
-  - `component`: the skill or agent that writes it, as `<plugin>:<name>`.
+  - `component`: the skill or agent that writes it, as `<plugin>:<name>`, or a hook or script, as
+    `<plugin>:<script path>`.
   - `output`: what is written, one line.
   - `written_at`: where the component writes it, `path:line` or `path:start-end`.
   - `reader`: who reads it, one line, `person` when only a person does.
-  - `read_at`: where the reader reads it, a location, or `null` when the reader is a person or
-    none was found. Required on a `should` row.
+  - `read_at`: where the reader reads it, a location, or `null` when the reader is a person, a
+    tool outside the repo, or none was found. Required on a `should` row.
   - `verdict`: one bare token, `already` (already structured), `should` (should be structured),
     `prose` (prose is right) or `unclear`.
   - `note`: optional, one line.
   - On a `should` row only, all required: `fields` (the fields the reader uses, at least one),
     `interpreted_at` (the location where the reader interprets prose), `shape` (`none` when no
-    shape is defined, `grammar` when a line grammar is), `evidence` (each recorded failure or
-    sample variance found, `[]` when none) and `verified` (`true` when this session opened the
+    shape is defined, `grammar` when a shape with no model is: a line grammar, a fixed-column
+    table, a template), `evidence` (each failure to read this output's content, as
+    `<path>: <what failed>`, and the shape count of its real samples, `[]` when none) and `verified` (`true` when this session opened the
     reader, `false` otherwise).
   - On an `unclear` row only, required: `settle`, what would settle it.
 - `notes`: what was seen outside the subject, such as code that parses a reply only to re-display
