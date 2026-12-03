@@ -223,6 +223,8 @@ reaches the user with its error.
   YAML beside it.
 - `ceh-build-plan` 2.1.15 and `ceh-product-direction` 2.1.14: `strategy-model.py` no longer adds a
   period to an open question that already ends in `?`, `!` or `.` when it renders `STRATEGY.md`.
+- The docs site workflow runs `checkout` v7, `setup-node` v7, `configure-pages` v6, `upload-pages-artifact` v5 and `deploy-pages`
+  v5, which are on Node 24, and an edit to `docs/RETRO_WORKFLOW.md` now redeploys the site.
 
 ---
 
