@@ -140,8 +140,7 @@ the first has landed. If the first ends any other way, the orchestrator asks you
 the second.
 
 - Keep no `CLAUDE.md` in the hub: a session in a nested repository loads every `CLAUDE.md` above
-  it. Keep the hub free of `.claude/rules/` too, since whether those load in a nested repository
-  is unverified.
+  it. A hub's `.claude/rules/` does not load in a nested repository.
 - Each nested repository's first worker stops at "Workspace not trusted", because trust does not
   reach into a nested repository. Run `claude` in that repository once, accept, and close that
   session, since with the plugin on it becomes that repository's orchestrator.
@@ -149,6 +148,9 @@ the second.
   never the hub's.
 - The orchestrator's scope guard covers the nested repositories too, so their edits always go to a
   worker.
+
+To rerun the live check of a hub, follow [docs/CHECKLIST.md](docs/CHECKLIST.md), which uses
+[docs/build_hub.py](docs/build_hub.py).
 
 ### What the orchestrator does not do
 
