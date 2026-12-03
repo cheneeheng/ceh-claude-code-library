@@ -225,6 +225,8 @@ reaches the user with its error.
   period to an open question that already ends in `?`, `!` or `.` when it renders `STRATEGY.md`.
 - The docs site workflow runs `checkout` v7, `setup-node` v7, `configure-pages` v6, `upload-pages-artifact` v5 and `deploy-pages`
   v5, which are on Node 24, and an edit to `docs/RETRO_WORKFLOW.md` now redeploys the site.
+- `docs/GETTING_STARTED.md` says the branch guard lets edits through in a repo with no commit
+  yet, as the guard does, and asks for a branch from the first commit on.
 
 ---
 
