@@ -130,17 +130,17 @@ Every hook script carries the check, and `checks/hooks.py` in `tools/validate-pl
 directory), the full deny text for denials 1 to 3, then one line carrying "denial N this session",
 and every deny, full or short, naming the setting that switches the guard off.
 
-## Bulk-reader answer format (Answer / Not found / Coverage)
+## Bulk-reader answer format (answer / no_match / uncertain / coverage)
 
 **Canonical:** `plugins/standalone/ceh-every-session/agents/bulk-reader.md` — § Output to parent session
 
-| Copy                                                                       | Section                            | Diverges                                                                            |
-| -------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-every-session/skills/delegate-bulk-reads/SKILL.md` | § Trust the anchors, not the prose | names the sections only and carries the caller-side verification rules, no template |
+| Copy                                                                       | Section                            | Diverges                                                                             |
+| -------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-every-session/skills/delegate-bulk-reads/SKILL.md` | § Trust the anchors, not the prose | names the keys only and carries the caller-side verification rules, no example block |
 
-**Shared:** the three fixed sections and their order — `## Answer` (every claim anchored
-`path:line`), `## Not found / uncertain` (never omitted, `- Nothing outstanding.` when clean),
-`## Coverage` (lines read per file, then the sum).
+**Shared:** one fenced `yaml` block: `answer` (every claim with its `anchor`), `no_match` (each
+path with what was searched), `uncertain` (never left out, `[]` when clean), and `coverage` (lines
+read per file, summed by the caller).
 
 ## Blog voice (Voice block)
 
@@ -816,7 +816,7 @@ visual choice is a semantic enum mapped to a theme class, agent output is render
 | ------------------------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules      | a Gap quotes the plan line it is missing; an unquoted finding goes under Unverified; quotes the file, code or document               |
 | `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`                         | § Output     | an unquoted finding goes below the findings list                                                                                     |
-| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules | quotes the line from the head version; an unquoted finding goes under Dismissed                                                      |
+| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules | quotes the line from the head version; an unquoted finding goes in the return block's `dismissed` list                               |
 | `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules | same as `python-service-reviewer`                                                                                                    |
 | `plugins/standalone/ceh-build-plan/skills/review-build-plan/SKILL.md`                      | § Rules      | quotes the plan line a finding is about; a missing item names the section it belongs in; an unanchored finding goes under Unverified |
 
@@ -830,13 +830,28 @@ finding you cannot anchor to quoted code is reported as unverified, outside the 
 | Copy                                                                                       | Section                      | Diverges                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules + § Procedure step 3 | example brief names a part of the app; Cannot verify is a per-item status, not a verdict; judges from the files, code or documents                       |
-| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict                                                         |
-| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict                                                         |
+| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules + § Output      | Cannot verify is the return block's `cannot_verify` list; the calling `write-code-review` gives the verdict                                              |
+| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules + § Output      | Cannot verify is the return block's `cannot_verify` list; the calling `write-code-review` gives the verdict                                              |
 | `plugins/standalone/ceh-build-plan/skills/review-build-plan/SKILL.md`                      | § Rules                      | judges from the plan; a brief like "just check the phases" narrows which lenses run; an unanchored claim goes under Unverified in place of Cannot verify |
 
 **Shared:** a brief that says "don't flag X" or "minor issues only" narrows where to look, never
 how severe a finding is; every finding at its real severity; and a **Cannot verify** outcome that
 names what would settle it.
+
+## Review subagent return
+
+**Canonical:** `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md` — § Subagent returns
+
+| Copy                                                                      | Section  | Diverges                                                                 |
+| ------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md` | § Output | no `verdict` or `rechecked` (gate only)                                  |
+| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`     | § Output | no `verdict` or `rechecked` (gate only); adds the optional `deeper_look` |
+
+**Shared:** the brief opens with a fenced `yaml` block of `diff`, `intent`, `base` and `head`, and
+the reviewer ends with one fenced `yaml` block of `findings` (`location`, `label`, `quote`,
+`comment`, most severe first, at most fifteen), `cannot_verify` (`location`, `settles`) and
+`dismissed` (`location`, `reason`), in block style with every free-text value double-quoted.
+`write-code-review` checks the block against `code-review-model.py`'s `Finding` before it merges.
 
 ## Pre-commit hooks (stack env skills)
 
@@ -1097,9 +1112,9 @@ round, re-checking open findings, merging a round, and ticking a finding off.
 
 **Canonical:** `plugins/standalone/ceh-build-plan/skills/review-build-plan/SKILL.md` — § Rounds
 
-| Copy                                                                   | Section  | Diverges                                                                                                                                                                                                                                                                                                                                                               |
-| ---------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` | § Rounds | Verdict names (Done and Cannot judge for Ready to build and Rethink), the fix checker (`independent-reader`, marked by a `summary` opening "Fix check:", whose brief also holds the kind `review` and the criteria), round 1 as step 3 for step 2, "leave the subject not done" for "set the plan to `status: draft`", and "subject" and "ship" for "plan" and "build" |
+| Copy                                                                   | Section  | Diverges                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` | § Rounds | Verdict names (Done and Cannot judge for Ready to build and Rethink), the fix checker (`independent-reader`, marked by a `summary` opening "Fix check:", whose brief also holds the kind `review` and the criteria, and which returns its own fenced `yaml` block in the `general-review/v1` keys where the canonical's subagent returns the `plan-review/v3` keys), round 1 as step 3 for step 2, "leave the subject not done" for "set the plan to `status: draft`", and "subject" and "ship" for "plan" and "build" |
 
 **Shared:** the round rule, word for word otherwise: a full cold round 1, blocking fixes only
 before round 2, a fix check as round 2 that gets the previous round's blocking findings and the

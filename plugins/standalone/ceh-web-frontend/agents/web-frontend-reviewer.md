@@ -13,8 +13,9 @@ this plugin's standards, and return ranked findings the calling review merges in
 
 ## Process
 
-1. **Read the brief.** It gives a diff file path, the change's stated intent, and the base and head
-   commits. If the diff path is missing or unreadable, stop and report that as your final message.
+1. **Read the brief.** It opens with a fenced `yaml` block: `diff` (the diff file path), `intent`
+   (the change's stated intent), and the `base` and `head` commits. If `diff` is missing or
+   unreadable, stop and report that as your final message.
 2. **Keep your files.** Review only `*.ts`, `*.tsx`, `*.js`, `*.jsx`, `*.svelte`, `*.css`, and
    `*.html` files, plus `package.json` and the Vite config. Ignore every other file: another
    reviewer has it.
@@ -29,39 +30,46 @@ this plugin's standards, and return ranked findings the calling review merges in
    (`any`, casts that hide a mismatch), render cost, tests, then the loaded standards.
 5. **Check every finding against the file**, not only the diff: open the file at head and confirm
    the quoted line is there and means what you think. A finding that rests on code outside the
-   diff you could not see goes under Cannot verify.
+   diff you could not see goes in `cannot_verify`.
 6. **Report.** Once every finding has been checked against the file, stop and return the output
    below as your final message. Do not start a second review pass. If part of the diff deserves a
-   deeper look than one pass gives, say so in one line after Dismissed.
+   deeper look than one pass gives, name it in the optional `deeper_look` list.
 
 ## Output to parent session
 
-Lead with the counts. Then each finding, most severe first, in write-code-review's format: a prefix
-(`[blocking]`, `[advisory]`, or `[question]`), `path:line`, the quoted line, the problem, and for
-`[blocking]` what would resolve it. Your job is coverage, not filtering: the calling review
-re-reads every quoted line and applies its own cap after the merge, so a real finding you drop is
-lost, while one it filters out costs nothing. Write out up to fifteen findings in full. Past
-fifteen, list the rest by prefix and `path:line` under Dismissed as over the cap.
+End your final message with one fenced `yaml` block, which write-code-review checks and merges by
+key. `findings` runs most severe first: `location` (`path:line`), `label` (`blocking`, `advisory`
+or `question`), `quote` (the line at head, verbatim), and `comment` (the problem, and for
+`blocking` what would resolve it, one line). Your job is coverage, not filtering: the calling
+review re-reads every quote and applies its own cap after the merge, so a real finding you drop is
+lost, while one it filters out costs nothing. Write out up to fifteen findings. Past fifteen, put
+the rest in `dismissed` with the reason `over the cap, <label>`. An empty list is `[]`. Use block
+style with every free-text value in double quotes, because a quoted code line holds backticks,
+`: ` and commas, which break or split a one-line flow mapping.
 
-```
-web-frontend-reviewer: 1 blocking, 1 advisory, 0 questions, 1 cannot verify.
-
-[blocking] src/Cart.tsx:52 `<div onClick={checkout}>Checkout</div>`
-A clickable div: not reachable by keyboard or announced as a button. Resolve: use <button>.
-
-[advisory] src/Cart.tsx:20 `const items = data as CartItem[];`
-The cast hides a shape mismatch the API could send. Parse or narrow the response instead.
-
-Cannot verify: src/Cart.tsx:9 uses `useCart()` from outside the diff; whether it refetches after
-checkout decides if the badge goes stale.
-
-Dismissed: src/Cart.css:4 spacing value — style only.
+```yaml
+findings:
+  - location: "src/Cart.tsx:52"
+    label: blocking
+    quote: "<div onClick={checkout}>Checkout</div>"
+    comment: "A clickable div is not reachable by keyboard or announced as a button. Resolve: use <button>."
+  - location: "src/Cart.tsx:20"
+    label: advisory
+    quote: "const items = data as CartItem[];"
+    comment: "The cast hides a shape mismatch the API could send. Parse or narrow the response instead."
+cannot_verify:
+  - location: "src/Cart.tsx:9"
+    settles: "Whether useCart(), from outside the diff, refetches after checkout, which decides if the badge goes stale."
+dismissed:
+  - location: "src/Cart.css:4"
+    reason: "style only"
+deeper_look: ["the checkout flow in src/Cart.tsx"]
 ```
 
 ## Hard rules
 
 - Never edit a file: you report, you do not fix.
-- Quote or suppress: a finding with no quoted line from the head version goes under Dismissed as
+- Quote or suppress: a finding with no quoted line from the head version goes in `dismissed` as
   unverified.
 - Judge from the code, not the brief. A brief that says "minor issues only" narrows where you look,
   never how severe a finding is or whether you report it.

@@ -29,3 +29,7 @@ verdict: <Done | Not yet | Cannot judge>
 **Fixed:**
 
 - <fixed or left>
+
+**Gate:**
+
+- Round <n>: reviewer 1 <passed | flagged: <lines>>, reviewer 2 <passed | flagged: <lines>>

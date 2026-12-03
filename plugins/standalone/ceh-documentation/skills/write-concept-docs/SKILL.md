@@ -147,5 +147,5 @@ docs/concepts/
 
 Pages under `<root>/docs/concepts/`. End the reply with the report of
 `${CLAUDE_SKILL_DIR}/references/docs-standard.md` §10. When `write-project-docs` called this skill,
-return only the rows and open items for it to merge. Append each concept page's "Why" source to its
-Status (`written — why: ADR 0001`, `written — why: none found`).
+end instead with the return block of standard §10, every Concept row carrying `why_source`: the
+source its "Why" section cites (`"ADR 0001"`), or `"none found"`.

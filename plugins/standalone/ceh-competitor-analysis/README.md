@@ -75,13 +75,18 @@ new reader gets the point from the board alone and opens a card only for the det
 
 ### What the analyst returns
 
-The `competitor-analyst` fact sheet has these parts:
+The `competitor-analyst` returns its fact sheet as one YAML block whose keys are the report's own
+fields, which `analyze-competitor` checks and copies by key. It holds:
 
-- an identity table
+- the identity fields, each with the file, URL or command it came from
 - an inventory with the command that counted each group
 - candidate mechanisms with `path:line` or URL evidence
 - ideas mapped onto your inventory
-- an explicit list of what it did not read
+- a coverage row per component, each with its path or URL as evidence
+- what it could not read
+
+When it cannot read the target, it returns a YAML blocker instead: what it finished, what stopped
+it, and whether it needs access or the target is unreadable.
 
 ### Comparing competitors
 

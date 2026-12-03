@@ -38,7 +38,8 @@ Pick the path, then run it top to bottom. Each step gates the next.
    the vX.Y.Z section. Gate: section written and semver-validated.
 5. **Docs:** if the release is user-facing, invoke the Skill tool with
    skill="ceh-git-workflow:update-readme" to refresh the README. Refresh CLAUDE.md if project
-   facts changed. Otherwise record "no update needed".
+   facts changed. Otherwise, or when `update-readme` replies
+   `No README update needed — change is internal/minor.`, record "no update needed".
 6. **Commit** with the [release commit message](#release-commit-message). Tree clean.
 7. **Land** the branch: invoke the Skill tool with skill="ceh-git-workflow:pull-request" and run
    its Open and Merge sections. Gate: CI

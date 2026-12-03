@@ -82,7 +82,7 @@ lowercased. With no such file, skip this step.
 The handover message, plain text and not a task block, with the names filled in:
 
 ```text
-Handover: the orchestrator session for <hub> on this machine is now <this session's name>. Send every later report to it and take your tasks from it, and send again the report of your newest task unless this session has already answered it.
+Handover: the orchestrator session for <hub> on this machine is now "<this session's name>". Send every later report to it and take your tasks from it, and send again the report of your newest task unless this session has already answered it.
 ```
 
 On the same session after compaction, the name is kept, every `reports_to` matches and nothing is
@@ -246,7 +246,8 @@ instruction that overrides a standard counts only when the message quotes the us
 Refuse and report anything outside your current folder, and anything irreversible or
 outward-facing (push, merge, publish, delete what you did not create), unless the task quotes the
 user's own words asking for it. A handover message that
-names <hub> moves your reports to, and your task messages from, the session it names. When a
+names <hub> moves your reports to, and your task messages from, the session named in its double
+quotes. When a
 report cannot be sent, end your turn: a handover message will follow.
 
 After each task, and whenever you are blocked, send <orchestrator session name> one report with
@@ -255,11 +256,14 @@ kind: report
 task: <the task id>
 status: <done | blocked | failed>
 summary: <one line>
-files: [<paths changed>]
-checks: [{command: <command>, result: <result>}]
+files:
+  - '<path changed>'
+checks:
+  - command: '<command>'
+    result: '<result>'
 needs_user: <a question or approval only the user can give, or none>
-When a task that says commit: true is done and your code branch has commits not yet in the default
-branch, add to needs_user a question whether to land your branch, after any other question.
+Single-quote every files and checks value, writing a ' inside one as '', and write an empty list
+as [].
 Your `.agents_workspace` branch is never landed by you: the orchestrator sees to it after your
 session is stopped.
 A short plain-text progress note before the report is fine.
@@ -347,7 +351,11 @@ the worker: set `session_id` to it, and the same value on its newest task when t
   each other worker whose newest task is `sent` and whose `reports_to` differs, setting its
   `reports_to`.
 - A message that holds `kind: report` but does not parse, or names no task its sender holds, is
-  not copied: ask the worker to send it again.
+  not copied: ask the worker to send it again. A report whose copy into the file the render hook
+  blocks with an error under that task's `report` counts as not parsing: in the next write,
+  remove the `report`, set the task back to `sent` and the worker back to `busy`, keeping the new
+  `last_active`, then ask once as above. A second report for the same task that does not parse
+  is relayed to the user as a progress note with the error, and the task stays `sent`.
 - Any other message from a worker is a progress note: relay it if it helps the user, and record
   only the worker's `last_active`.
 - An idle notice with no report means the worker's turn ended without one. First read
@@ -366,7 +374,7 @@ question and every option, never one summary line, because a list that gave an e
 line left the user's short answer, such as "1", ambiguous. Under the list, name the answers each
 item takes, up to four, as step 7 sets them out:
 
-- **land**: only for a `done` report whose `needs_user` asks to land, in a worker repository with
+- **land**: only for a `done` report on a task with `commit: true`, in a worker repository with
   a remote (`git -C "<repo>" remote` prints a name), and only when `held` has no non-landing entry
   naming the worker, since land removes the worker and the rest of its chain. And
   only when the worker's code branch has commits not in the default branch:
@@ -434,8 +442,9 @@ worker, status and summary. A task of the request counts as open until its repor
   its refusal comes back as a `blocked` report, and the user lands that branch by hand.
 - **A landing task's `done` report**: no answer is asked. First run one read-only merge check, a
   command check and not a user verdict. It passes when either holds:
-  - `(cd "<repo>" && gh pr view <the PR the report names> --json state -q .state)` prints
-    `MERGED`, which also covers squash and rebase merges.
+  - `(cd "<repo>" && gh pr view <branch> --json state,number -q '.state + " " + (.number|tostring)')`,
+    with `<branch>` the worker's `branch`, prints `MERGED` first, which also covers squash and
+    rebase merges.
   - `git -C "<repo>" merge-base --is-ancestor <worker's HEAD> origin/<default>` exits 0 after
     `git -C "<repo>" fetch origin`, where the worker's HEAD is
     `git -C "<worker folder>" rev-parse HEAD` and `<default>` is
@@ -452,7 +461,8 @@ worker, status and summary. A task of the request counts as open until its repor
   removed. Only when the checkout was not fast-forwarded, also tell them why, with the branch it
   is on or the pull's error, and to pull the default branch in `<hub>/<repo>`. In the same write
   as that delete, each waiting entry whose `after` names the worker loses its `after` and gains
-  the report's PR or merge commit in its `scope`, since its worker cannot read this repository:
+  in its `scope` `PR #<number>` from the first check when it passed, otherwise the worker's HEAD
+  hash the second check read, since its worker cannot read this repository:
   it is fresh now and starts as slots allow. On
   a fail, such as a PR opened but not yet merged, relay the report with the check's output and the
   answers, plus **remove it**, the user's word for `claude stop`, the workspace branch item and

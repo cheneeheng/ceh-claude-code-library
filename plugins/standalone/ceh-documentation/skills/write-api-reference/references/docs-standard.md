@@ -296,6 +296,38 @@ the samples-not-run marker, which gets one line naming every page that carries i
 when empty. A reference coverage line, when there is one, sits above the table in one form:
 `Reference coverage: 19 of 19 public items documented (API 12/12, CLI 4/4, configuration 1/1, errors 2/2).`
 
-**When another skill called this one**, return only the table rows and open items. The caller
-merges every delegated result into the single report it ends its own reply with — the user sees one
-report per run, not one per skill.
+**When another skill called this one**, end the reply with one fenced `yaml` block in place of the
+table, the coverage line and the open items, with nothing after it. The caller checks the block by
+key and merges every delegated result into the single report it ends its own reply with — the user
+sees one report per run, not one per skill.
+
+```yaml
+generator: "<the recommended reference generator, or none>"
+coverage:
+  - kind: <API | CLI | configuration | errors>
+    documented: <count>
+    surface: <count>
+pages:
+  - page: "<docs/ path>"
+    mode: <Tutorial | How-to | Concept | Reference | Example | Hub | Front page>
+    status: <written | updated | unchanged | cut>
+    reason: "<why it was cut>"
+    why_source: "<the cited source, or none found>"
+    ends_verified: <true | false>
+open:
+  - type: <verify | undocumented | not-run>
+    pages: ["<docs/ path>"]
+    text: "<the [VERIFY: ...] text, the undocumented item, or the not-run marker>"
+```
+
+`mode` takes the seven names of §2 and `status` the four above. `reason` is present exactly when
+`status` is `cut`. `generator` and `coverage` come only from `write-api-reference`: `generator` is
+`none` when a reference generator is already wired into the docs build, and `coverage` has one
+entry per kind it counted. `why_source` is on every Concept row from `write-concept-docs`.
+`ends_verified` is on every Tutorial and How-to row from `write-guides-and-runbooks` except
+troubleshooting pages. Every other skill leaves those keys out. `open` has one `verify` item per
+`[VERIFY: …]`, one `undocumented` item per surface item counted and not documented, and one
+`not-run` item naming every page that carries the samples-not-run marker; `open: []` when empty.
+Write the block in block style, never as one-line `{...}` mappings, with every free-text value in
+double quotes (a `"` inside one as `\"`), because a `[VERIFY: …]` text or a reason holding `: `, a
+backtick or a comma breaks an unquoted value.

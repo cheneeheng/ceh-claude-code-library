@@ -51,21 +51,102 @@ the bundled `global.css` themes scrollbars itself.
 The Mermaid check command every skill gives now runs through `bunx` instead of `npx`, so a
 machine that renders a diagram needs bun.
 
+`review-build-plan`'s fresh-context subagent, and its fix check, now return one fenced `yaml` block
+in the plan-review/v3 keys of one round, which the main session loads and checks before it merges
+the round by key, asking the subagent once for a block that does not load. The 19 saved returns of
+an earlier review run wrote the verdict line in 6 forms, and their finding counts had to be
+cross-checked by hand. `review-anything` keeps its own fix-check return, recorded as a divergence in
+`docs/CROSS_REFERENCES.md`.
+
+The `ceh-usability:newcomer-simulator` agent now ends its walk with one fenced `yaml` block in fixed
+keys, with fixed values for `reached_goal` and `stopped_because`, instead of a Markdown report.
+Saved walker files showed six forms for the yes-or-no "Reached goal" line and almost no "Stopped
+because" line. `simulate-newcomer-first-run` and `review-interface` now read each walker's outcome,
+counts and stalls by key, and treat a missing or unparseable block as an instrument failure: resume
+once, then re-dispatch.
+
+The subagents `write-code-review` dispatches (the stack reviewers, the spec checker, the panel and
+the gate) now each return one fenced `yaml` block whose finding keys match the code review model's
+`Finding`. The main session checks each block with one `uv run` command before merging by key, and
+asks once for a block that fails. The brief to every reviewer is a keyed block too, and the reviewer
+agents' counts line is gone, since it could disagree with the findings it counted. The saved
+`code-review/v3` format is unchanged.
+
+`write-project-docs` now records its survey as one fenced `yaml` block with fixed keys, and each of
+the three skills it calls returns its pages, open items and, for the reference, its coverage
+counts as one fenced `yaml` block defined in docs-standard §10. The pipeline's three gates are
+checked by key with one `uv run` command instead of read from a Markdown table and prose, and the
+guides skill takes its audience, scope, sources and prerequisites from named survey keys, which
+ends a survey numbering that did not match the table. The standalone report a user reads is
+unchanged. `tools/setup/setup.py` lists `write-project-docs` as degrading without uv.
+
+The `competitor-analyst` agent now ends with one fenced `yaml` block whose keys are the
+`competitor-report/v2` fields, or a `blocker` block whose `cause` (`needs access` or `unreadable`)
+picks the stop condition. `analyze-competitor` checks the block, asks the analyst once for a
+corrected one when the check fails, and copies values by key instead of transcribing Markdown
+tables. Every coverage row now carries the competitor's path or URL, which the comparison step
+already required and the old table had no column for. The report format is unchanged.
+
+The build check's gate reviewers now end with one fenced `yaml` block in the build-review/v1 `Item`
+keys, which the main session checks before using it, where their prose returns had no shape. A new
+optional `gate` key on a round gives a gated fix's per-reviewer lines a place in the saved report,
+which the Output section asked for but the model had no key to hold. Reports saved earlier still
+validate and render unchanged.
+
+The two returns `diagnose-session` merges are now fenced `yaml` blocks it checks before use. The
+transcript analysts return their findings in the `session-retro/v3` `Finding` and
+`FirstWrongTurn` keys, so the skill copies them into the retro by key, and the scrub audit returns
+one item per grep hit with a yes-or-no `leak`. The scrub loop now ends on a round with no
+`leak: true` hit, where before every hit had to be fixed, so a term such as `token` in "93k
+tokens" no longer runs the audit to its three-round cap.
+
+Two single outputs in the Core plugins now have a fixed form their caller reads. A
+worktree-isolated subagent under `agent-coding-contract` ends its report with one fenced `yaml`
+block of its decisions, in the Decision log's fields, and its new workspace records, which the
+dispatching session parses before writing anything and asks for once again on a fault.
+`pull-request` and `release` now record "no update needed" when `update-readme` stops on its fixed
+line, as they do on their own skip. `tools/setup/setup.py` lists `agent-coding-contract` as
+degrading without uv, since its new `compatibility` line names uv.
+
+Three `ceh-every-session` outputs that another step reads field by field now have fixed YAML keys.
+`independent-reader` and `bulk-reader` each end with one fenced `yaml` block. `review-anything` and
+`audit-anything` check the reader's block with a short `uv run` parse before filling the review or
+audit by key, while the session that dispatched `bulk-reader` checks its block by reading, to keep
+its context small, as the user chose. `hand-off-session` appends to `~/.claude/handoff/index.yaml`
+and load still reads the older `index.md`, taking the newest entry across both, so a handoff saved
+before the change is still found. A backlog row removes that read around 2027-02-03.
+
+`orchestrate-worker-sessions` now reads three values from fields it already holds instead of from
+free text. Land is offered from the task's `commit` and the branch's commits, the landing merge
+check finds the PR with `gh pr view` on the worker's branch, and the handover message puts the new
+orchestrator name in double quotes. The land offer itself is unchanged: the orchestrator checks the
+rule the worker used to apply, so only who raises it moves. The report's `files` and `checks` move
+to block style with single-quoted values, so a command holding a comma no longer splits into a
+stray key. New behaviour, kept on the user's answer: a report the orchestration file's check
+rejects now counts as not parsing, the task and worker are set back, and a second bad report
+reaches the user with its error.
+
 ### Plugin versions
 
-| Plugin                     | Version |
-| -------------------------- | ------- |
-| `ceh-ag-ui`                | 1.1.10  |
-| `ceh-blog-and-seo`         | 2.0.17  |
-| `ceh-build-plan`           | 2.1.13  |
-| `ceh-codebase-explanation` | 1.3.27  |
-| `ceh-competitor-analysis`  | 1.2.21  |
-| `ceh-documentation`        | 1.0.18  |
-| `ceh-every-session`        | 2.11.15 |
-| `ceh-git-workflow`         | 3.0.12  |
-| `ceh-product-direction`    | 2.1.13  |
-| `ceh-python-service`       | 1.1.17  |
-| `ceh-ui-design`            | 1.0.20  |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-ag-ui`                    | 1.1.10  |
+| `ceh-blog-and-seo`             | 2.0.17  |
+| `ceh-build-plan`               | 2.1.14  |
+| `ceh-check-build-against-plan` | 1.1.27  |
+| `ceh-codebase-explanation`     | 1.3.27  |
+| `ceh-coding-conduct`           | 2.5.24  |
+| `ceh-competitor-analysis`      | 1.2.22  |
+| `ceh-documentation`            | 1.0.19  |
+| `ceh-every-session`            | 2.11.16 |
+| `ceh-git-workflow`             | 3.0.14  |
+| `ceh-product-direction`        | 2.1.13  |
+| `ceh-python-service`           | 1.1.18  |
+| `ceh-session-learning`         | 2.0.13  |
+| `ceh-session-orchestration`    | 1.0.18  |
+| `ceh-ui-design`                | 1.0.20  |
+| `ceh-usability`                | 2.0.2   |
+| `ceh-web-frontend`             | 1.3.10  |
 
 ### Changed
 
@@ -87,6 +168,39 @@ machine that renders a diagram needs bun.
   system setting on a page with no JavaScript), the plain HTML page (`theme.css` linked, no theme
   layer), pages with no JavaScript, nova's overlay as the one non-token colour, the reply opening,
   and visual review items with no browser. `docs/TESTING.md` expects them in tests 1 to 3.
+- `ceh-build-plan` 2.1.14: `review-build-plan`'s subagent returns a fenced `yaml` block, parsed
+  before the merge.
+- `ceh-usability` 2.0.2: `newcomer-simulator` returns its walk report as one fenced `yaml` block,
+  which `simulate-newcomer-first-run` and `review-interface` read by key.
+- `ceh-git-workflow` 3.0.13: `write-code-review` sends a keyed brief block, and checks and merges
+  the stack reviewer, spec checker, panel and gate returns by key, per a new Subagent returns
+  section.
+- `ceh-python-service` 1.1.18: `python-service-reviewer` reads the brief by key and returns its
+  findings, `cannot_verify` and `dismissed` as one fenced `yaml` block.
+- `ceh-web-frontend` 1.3.10: `web-frontend-reviewer` does the same, with its deeper-look line as
+  the optional `deeper_look` key.
+- `ceh-documentation` 1.0.19: `write-project-docs` records a survey block and checks the gates by
+  key on the docs-standard §10 return block, which `write-api-reference`, `write-concept-docs` and
+  `write-guides-and-runbooks` return when called.
+- `ceh-competitor-analysis` 1.2.22: `competitor-analyst` returns its fact sheet and blocker as YAML
+  in the report's keys, and `analyze-competitor` parses, checks and copies them by key.
+- `ceh-check-build-against-plan` 1.1.27: gate reviewers return one fenced `yaml` block, checked
+  before use, and build-review/v1 gains an optional `gate` key on a round, rendered as a Gate list.
+- `ceh-session-learning` 2.0.13: `transcript-analyst` returns one fenced `yaml` block in the
+  retro's keys, and `diagnose-session` checks it and each scrub-audit `hits` block before use, with
+  one retry.
+- `ceh-coding-conduct` 2.5.24: `agent-coding-contract` gives a worktree subagent's decisions and
+  new records one fenced `yaml` return, parsed before anything is written to the workspace.
+- `ceh-git-workflow` 3.0.14: `pull-request` and `release` record "no update needed" when
+  `update-readme` stops on its fixed line.
+- `ceh-every-session` 2.11.16: `independent-reader` and `bulk-reader` return one fenced `yaml`
+  block with fixed keys, which `review-anything`, `audit-anything` and `delegate-bulk-reads` check
+  before use, and the global handoff index moves to `~/.claude/handoff/index.yaml`, with load still
+  reading the older `index.md`.
+- `ceh-session-orchestration` 1.0.18: `orchestrate-worker-sessions` decides the land offer itself,
+  finds the landed PR from the worker's branch, and quotes the handover name, and the report's
+  `files` and `checks` are block style. New: a report the file check rejects is undone and asked
+  for again, then relayed with its error.
 
 ### Fixed
 

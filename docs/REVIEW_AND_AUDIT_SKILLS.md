@@ -30,20 +30,20 @@ All paths below are under `.agents_workspace/product/`.
 
 ## Review style
 
-| Skill or agent                | Plugin                         | Checks                                                             | Saves to                  | Verdict                                            |
-| ----------------------------- | ------------------------------ | ------------------------------------------------------------------ | ------------------------- | -------------------------------------------------- |
-| `review-anything`             | `ceh-every-session`            | Unfinished work no other review owns, through `independent-reader` | `review/general/`         | Done, Not yet, Cannot judge                        |
-| `stress-test-plan`            | `ceh-every-session`            | A plan or design, by its open questions                            | `review/stress-test/`     | Done, Not yet, Cannot judge                        |
-| `review-build-plan`           | `ceh-build-plan`               | A build plan before anything is built                              | `review/plan/`            | Ready to build, Revise first, Rethink              |
-| `check-build-against-plan`    | `ceh-check-build-against-plan` | Finished work against its plan, item by item                       | `review/build/`           | Done, Not yet, Cannot judge                        |
-| `write-code-review`           | `ceh-git-workflow`             | A diff or pull request before it lands                             | `review/code/`, or the PR | Approve, Request changes, Comment, Cannot verify   |
-| `review-business-plan`        | `ceh-product-direction`        | A business plan, on seven lenses                                   | `review/business-plan/`   | build, fix first, do not build                     |
-| `review-interface`            | `ceh-usability`                | An existing UI, CLI or API, by cold personas                       | `review/ux/`              | Done, Not yet, Cannot judge                        |
-| `simulate-newcomer-first-run` | `ceh-usability`                | The path from arrival to a first success, by cold personas         | `review/ux/`              | Done, Not yet, Cannot judge                        |
-| `review-error-messages`       | `ceh-usability`                | Text a user reads when something goes wrong                        | `review/ux/`              | Done, Not yet, Cannot judge                        |
-| `review-test-suite`           | `ceh-testing`                  | Whether a passing suite would catch a defect                       | `review/test/`            | Done, Not yet, Cannot judge                        |
-| `python-service-reviewer`     | `ceh-python-service`           | Python service code in a large diff, for `write-code-review`       | nothing, returns findings | none, `[blocking]` `[advisory]` `[question]` lines |
-| `web-frontend-reviewer`       | `ceh-web-frontend`             | Frontend code in a large diff, for `write-code-review`             | nothing, returns findings | none, `[blocking]` `[advisory]` `[question]` lines |
+| Skill or agent                | Plugin                         | Checks                                                             | Saves to                  | Verdict                                                                               |
+| ----------------------------- | ------------------------------ | ------------------------------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------- |
+| `review-anything`             | `ceh-every-session`            | Unfinished work no other review owns, through `independent-reader` | `review/general/`         | Done, Not yet, Cannot judge                                                           |
+| `stress-test-plan`            | `ceh-every-session`            | A plan or design, by its open questions                            | `review/stress-test/`     | Done, Not yet, Cannot judge                                                           |
+| `review-build-plan`           | `ceh-build-plan`               | A build plan before anything is built                              | `review/plan/`            | Ready to build, Revise first, Rethink                                                 |
+| `check-build-against-plan`    | `ceh-check-build-against-plan` | Finished work against its plan, item by item                       | `review/build/`           | Done, Not yet, Cannot judge                                                           |
+| `write-code-review`           | `ceh-git-workflow`             | A diff or pull request before it lands                             | `review/code/`, or the PR | Approve, Request changes, Comment, Cannot verify                                      |
+| `review-business-plan`        | `ceh-product-direction`        | A business plan, on seven lenses                                   | `review/business-plan/`   | build, fix first, do not build                                                        |
+| `review-interface`            | `ceh-usability`                | An existing UI, CLI or API, by cold personas                       | `review/ux/`              | Done, Not yet, Cannot judge                                                           |
+| `simulate-newcomer-first-run` | `ceh-usability`                | The path from arrival to a first success, by cold personas         | `review/ux/`              | Done, Not yet, Cannot judge                                                           |
+| `review-error-messages`       | `ceh-usability`                | Text a user reads when something goes wrong                        | `review/ux/`              | Done, Not yet, Cannot judge                                                           |
+| `review-test-suite`           | `ceh-testing`                  | Whether a passing suite would catch a defect                       | `review/test/`            | Done, Not yet, Cannot judge                                                           |
+| `python-service-reviewer`     | `ceh-python-service`           | Python service code in a large diff, for `write-code-review`       | nothing, returns findings | none, findings labelled `blocking`, `advisory` or `question` in a fenced `yaml` block |
+| `web-frontend-reviewer`       | `ceh-web-frontend`             | Frontend code in a large diff, for `write-code-review`             | nothing, returns findings | none, findings labelled `blocking`, `advisory` or `question` in a fenced `yaml` block |
 
 The two reviewer agents are read-only. `write-code-review` merges what they return into its own
 review and verdict.

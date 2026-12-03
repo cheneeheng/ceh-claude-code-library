@@ -47,14 +47,35 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
 4. **Dispatch one `competitor-analyst` per target in parallel**, each with its path or URLs, the
    scope from step 1, and our inventory from step 3. Read a target inline instead only when its
    relevant files total under about 400 lines, because a subagent costs more than that read.
-5. **Verify before writing.** For every "oh wow" row and every count, open the cited file or URL,
-   or rerun the command, and confirm it says what the analyst reported. Drop or relabel what does
-   not hold. A row you could not check gets "unverified" in its evidence cell.
+   **Parse each return.** The analyst ends with one fenced `yaml` block. Write it to a scratch file
+   outside the repo and run `uv run --with "pyyaml>=6,<7" python -c "<check>" <file>`, a check
+   that loads it with `yaml.safe_load` and exits 1 when: its top-level keys are neither exactly
+   `blocker` nor exactly the fact sheet's (`competitor`, `source`, `summary`, `how_it_works`,
+   `fields`, `sources`, `inventory`, `mechanisms`, `ideas`, `coverage`); a `rating` is not
+   `Covered`, `Partial`, `Gap` or `N/A`, a `level` not `read` or `claimed`, or a `cause` not
+   `needs access` or `unreadable`; a coverage row's keys are not `component`, `evidence`, `what`,
+   `rating` and optional `ours`, or a mechanism's not `what`, `one_line`, `how`, `evidence`,
+   `level`; a Covered or Partial row has no `ours`; or a `count` is not an integer. On a failure,
+   send the analyst one SendMessage with the error, asking for the block again. On a second
+   failure, read the return by hand and say so in the reply. Copy nothing until the block parses.
+   A block whose only key is `blocker` is a blocker: its `cause` picks the Stop condition.
+5. **Verify before writing.** Check each `mechanisms` row's `evidence` by opening the cited file or
+   URL, rerun each `inventory` group's `counted_with`, and check `fields.version` against
+   `version_from`, `fields.size` against `size_command`, and the author and license against
+   `sources`. Drop or relabel what does not hold. A row you could not check gets "unverified" in its
+   evidence cell. Then copy the fact sheet into the report by key: `competitor`, `source`,
+   `summary`, `how_it_works` and `fields` as they are, with `fields.read` added and your own
+   missing paths appended to `missing` with `; `; each verified mechanism into `oh_wow` without
+   `level`, its evidence cell saying "claimed" when `level` is `claimed`; each `inventory` group
+   into `inventory.groups` with `group` and `count`, and `items` the `component` names of the
+   coverage group of that name joined with `, `, or `—` at count 0, sorted largest count first;
+   and each idea into the `take` row step 7 picks, its `conflicts` in that row's `why` or
+   `why_not`.
 6. **Rate coverage.** List every user-facing unit the competitor ships, one row each, grouped by
    the competitor's own component types for a repo or by feature for a product. Rate each against our inventory as **Covered** (ours does the same job), **Partial**
    (ours does part of it), **Gap** (we ship nothing for it), or **N/A** (plumbing for the
    competitor's own product, host, or vendor), and name our component. Start from the analyst's
-   ratings and correct them against our inventory. Every rating rests on evidence from both
+   `coverage` groups, copied as they are, and correct them against our inventory. Every rating rests on evidence from both
    sides: the competitor component carries its path or URL, and a Covered or Partial row names
    our component as `ceh-<plugin>:<name>` or a repo path. A Covered or Partial rating with no
    component of ours to name is a Gap. Rate each row on its own and add no overall score.
@@ -126,10 +147,11 @@ YAML, which the hook or `artifact.py render` renders again.
 
 ## Stop conditions
 
-- A repo will not clone at all, or a product has no readable public pages → report the target as
-  not analysed, with the error, and continue with the remaining targets.
-- The target needs credentials to read (private repo, paywalled docs) → stop for that target and
-  ask the user for access. With no user present, report the target as not analysed, as for a repo
+- A repo will not clone at all, or a product has no readable public pages, or an analyst's
+  blocker has `cause: unreadable` → report the target as not analysed, with the error (the
+  blocker's `stopped_by`), and continue with the remaining targets.
+- The target needs credentials to read (private repo, paywalled docs), or an analyst's blocker
+  has `cause: needs access` → stop for that target and ask the user for access. With no user present, report the target as not analysed, as for a repo
   that will not clone, and continue. Never guess at content you cannot read.
 
 ## Hands off to

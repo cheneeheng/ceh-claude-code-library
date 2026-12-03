@@ -61,8 +61,8 @@ first finding.
   why, `[]` when none.
 
 The format has no rounds, no status and no resolution, because the file is never edited. The
-`independent-reader` agent's `<location> | <label> | <comment>` line maps to `location`,
-`severity` and `finding`, and its `## Not covered` to `not_covered`.
+`independent-reader` agent's findings, each with `location`, `severity` and `finding`, go to
+`findings` as they are, and its `not_covered` to `not_covered`. Its `coverage` goes to no key.
 
 **Quote a one-line value that holds `: ` or ` #`, or starts with a quote or a backtick**, because
 YAML reads ` #` as a comment and refuses a plain value that starts with a backtick.

@@ -229,7 +229,7 @@ PLUGINS = {
         "degrades": {
             "python3": ["hooks"],
             "bash": ["hooks"],
-            "uv": ["hooks", "find-root-cause"],
+            "uv": ["hooks", "agent-coding-contract", "find-root-cause"],
             "git": ["refactor-repo", "shrink-diff"],
         },
     },
@@ -314,7 +314,7 @@ PLUGINS = {
         "requires": [],
         "degrades": {
             "git": ["write-api-reference", "write-concept-docs", "write-project-docs"],
-            "uv": ["write-concept-docs", "write-examples"],
+            "uv": ["write-concept-docs", "write-examples", "write-project-docs"],
             "bun": ["write-examples"],
         },
     },

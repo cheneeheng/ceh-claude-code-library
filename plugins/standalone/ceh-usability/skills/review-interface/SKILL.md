@@ -141,9 +141,18 @@ is what keeps the report from becoming a list of preferences. Assign each stall 
 severities (Blocker, Detour, Friction, Polish) by the conditions in
 `${CLAUDE_SKILL_DIR}/references/personas-and-severity.md`.
 
-A walker that ran out of turns produced no result at all — re-dispatch it over a narrower goal, and
-never read turn exhaustion as a failure to complete. Overrunning the action budget is a **Detour**
-(a **Blocker** past 2×), which keeps "technically possible but absurdly long" from passing as clean.
+Each walker ends with one fenced `yaml` block. Read it by key: each `stalls` entry's `where`,
+`expected` and `got` copy to a finding's `where`, `expected` and `got`, and its `missing` goes into
+the finding's `fix` as the fact the fix must supply. `lookups` and `wait_s` have no field here.
+
+A walker that ran out of turns (`stopped_because: ran out of turns`) produced no result at all —
+re-dispatch it over a narrower goal, and never read turn exhaustion as a failure to complete. A
+return with no block, a block that does not parse, a `reached_goal` or `stopped_because` outside
+its fixed values or disagreeing with the other, or a stall without exactly its five keys is an
+instrument failure: resume the walker once with SendMessage asking for the block alone, then
+re-dispatch it over a narrower goal. Overrunning the action budget (the last `milestones` row's
+`actions` against its `budget`) is a **Detour** (a **Blocker** past 2×), which keeps "technically
+possible but absurdly long" from passing as clean.
 
 An anti-pattern you spotted that no walker stalled on is a **Hypothesis**, not a finding. It is
 listed separately, unranked, and does not count against the gate. This will feel too strict on a

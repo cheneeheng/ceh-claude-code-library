@@ -28,9 +28,28 @@ route in this repo's scope has been acted on, and the report is saved.
 3. **Dispatch the analysts.** Send `ceh-session-learning:transcript-analyst` four times, in the
    background and in parallel, one per lens: `instructions`, `tools`, `context`, `claims`. Each
    brief carries the transcript paths, the lens, and the symptom. Parallel lenses keep one
-   reader's first theory from shaping what the others look for.
+   reader's first theory from shaping what the others look for. Each analyst ends with one
+   fenced `yaml` block of `lens`, `findings`, `other_lens`, `not_read` and an optional `stopped`.
+   Write each block to a scratchpad file outside the repo with the Write tool and check it before
+   using it:
+
+   ```bash
+   uv run --with "pyyaml>=6,<7" python -c "import re,sys,yaml; d=yaml.safe_load(open(sys.argv[1],encoding='utf-8')); L={'instructions','tools','context','claims'}; c=lambda v: isinstance(v,str) and re.fullmatch(r'\S+:\d+',v); K={'lens','findings','other_lens','not_read'}; assert isinstance(d,dict) and K<=set(d)<=K|{'stopped'}, 'top keys must be lens, findings, other_lens, not_read and an optional stopped'; assert d['lens'] in L, 'lens must be instructions, tools, context or claims'; assert all(isinstance(d[k],list) for k in ('findings','other_lens','not_read')), 'findings, other_lens and not_read must be lists'; assert all(isinstance(f,dict) and set(f)=={'citation','finding','quote','first_wrong_turn'} and c(f['citation']) and isinstance(f['first_wrong_turn'],dict) and set(f['first_wrong_turn'])=={'citation','quote'} and c(f['first_wrong_turn']['citation']) for f in d['findings']), 'each finding needs exactly citation, finding, quote and first_wrong_turn (citation, quote), every citation <file>:<line>'; assert all(isinstance(o,dict) and set(o)=={'lens','citation','finding'} and o['lens'] in L and c(o['citation']) for o in d['other_lens']), 'each other_lens entry needs exactly lens, citation and finding'; print('ok')" <block file>
+   ```
+
+   It prints `ok` on a good block and exits 1 with the error otherwise. On a failure, send that
+   analyst one SendMessage with the error, asking for the block again, since it still holds its
+   reading. On a second failure, read its return by hand and say so in the reply. Merge nothing
+   from a block until it passes.
+
 4. **Verify before concluding.** Re-read each cited line that a root cause will rest on, with Grep
-   or Read at that line. Drop a finding whose quote is not on its line.
+   or Read at that line. Drop a finding whose `quote` is not on its `citation` line, reading each
+   `<secret>` in the quote as any text. Then copy by key into the retro: a finding that becomes a
+   root cause gives its `first_wrong_turn` unchanged to `root_causes[].first_wrong_turn`; every
+   other finding goes to `other_findings` as `lens`, `finding` and `citation`; each `other_lens`
+   entry joins `other_findings` under its own lens, once per `citation` when two analysts cite the
+   same line. Name each analyst's `not_read` and `stopped` in the reply, and list a root cause that
+   rests on an unread range as a hypothesis.
 5. **Diagnose.** For each symptom, write the chain from the first wrong turn to the visible
    failure, then class the root cause:
 
@@ -76,8 +95,30 @@ Only when the report will leave this machine (an issue, a bug report, a message 
    placeholders such as `<token>` and `<home>`. Cut quotes the diagnosis does not need.
 2. **Audit the scrub with a fresh reader.** Dispatch one background subagent, which never saw the
    original, to read the copy and grep it for what step 1 removes (`@`, `/Users/`, `C:\Users\`,
-   `/home/`, `sk-`, `ghp_`, `token`, `password`, `key`) and report every hit. Fix each hit and
-   audit again with a new subagent. Stop after three rounds and report what is still flagged.
+   `/home/`, `sk-`, `ghp_`, `token`, `password`, `key`) and end its final message with one
+   fenced `yaml` block, nothing after it, block style with every free-text value in double quotes:
+
+   ```yaml
+   hits:
+     - line: <line number in the file audited>
+       pattern: "<the grep term it matched>"
+       text: "<the matched text, at most 200 characters, a secret masked as <secret>>"
+       leak: <true | false>
+       why: "<one line>"
+   ```
+
+   `hits: []` is a clean file. Write the block to a scratchpad file and check it, with the same
+   SendMessage retry and hand-read fallback as Procedure step 3:
+
+   ```bash
+   uv run --with "pyyaml>=6,<7" python -c "import sys,yaml; d=yaml.safe_load(open(sys.argv[1],encoding='utf-8')); assert isinstance(d,dict) and set(d)=={'hits'} and isinstance(d['hits'],list), 'the one top key must be hits, a list'; assert all(isinstance(h,dict) and set(h)=={'line','pattern','text','leak','why'} and type(h['line']) is int and type(h['leak']) is bool for h in d['hits']), 'each hit needs exactly line (an integer), pattern, text, leak (true or false) and why'; print('ok')" <block file>
+   ```
+
+   Read each `leak: false` line yourself and fix it when you disagree, because a term such as
+   `token` in "93k tokens" is no leak and cannot be fixed. A round with no `leak: true` hit ends
+   the loop. Otherwise fix each `leak: true` hit and audit again with a new subagent. Stop after
+   three rounds and report what is still flagged.
+
 3. **Hand the clean copy to the user.** Posting it anywhere is outward-facing: do it only when the
    user asks for that exact post.
 

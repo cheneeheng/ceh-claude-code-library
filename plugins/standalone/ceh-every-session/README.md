@@ -170,7 +170,7 @@ Only the drawing changes. The reply itself stays whole, and ctrl+o shows the raw
 ## Where its files live
 
 The plugin saves and reads its files in `.agents_workspace/`, and product files such as reviews and
-audits in `.agents_workspace/product/`. `hand-off-session` also adds one line per handoff to
-`~/.claude/handoff/index.md`, so a handoff can be found from any folder. A project with a root
+audits in `.agents_workspace/product/`. `hand-off-session` also adds one entry per handoff to
+`~/.claude/handoff/index.yaml`, so a handoff can be found from any folder. A project with a root
 `product/` folder moves each file to the same sub-path under `.agents_workspace/product/`, or
 names its own location in `CLAUDE.md`.

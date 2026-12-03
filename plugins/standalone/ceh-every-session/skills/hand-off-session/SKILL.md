@@ -55,12 +55,38 @@ spare handoff file costs nothing and a missing one loses the state.
    `.md`. On exit 2 or 3, or without uv, say in the reply that the handoff went unchecked and
    unrendered.
 
-4. **Append one line to the global index** at `~/.claude/handoff/index.md`, creating it if absent:
-   `- <YYYY-MM-DD HH:MM> — <cwd> — <branch or "no git"> — <one-line state> — <file path>`, the
-   path of the `.yaml`.
+4. **Append one entry to the global index** at `~/.claude/handoff/index.yaml`, creating it with
+   the entry if absent. The file is a top-level YAML list in block style, every value in double
+   quotes, and `file` is the path of the `.yaml`:
+
+   ```yaml
+   - saved: "<YYYY-MM-DD HH:MM>"
+     cwd: "<cwd>"
+     branch: "<branch, or no git>"
+     state: "<one-line state>"
+     file: "<path of the .yaml>"
+   ```
+
+   Appending a whole entry keeps the list valid. Then check the file, and fix the entry you just
+   wrote when it exits 1:
+
+   ```bash
+   uv run --with "pyyaml>=6,<7" python -c '
+   import sys, yaml
+   d = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
+   if not isinstance(d, list):
+       sys.exit("fault: not a list")
+   for e in d:
+       if not isinstance(e, dict) or set(e) != {"saved", "cwd", "branch", "state", "file"} or not all(isinstance(v, str) for v in e.values()):
+           sys.exit(f"fault: entry {e}")
+   print("ok")
+   ' ~/.claude/handoff/index.yaml
+   ```
+
    The index is what finds the file days later without remembering which directory it was in.
    With `--file`, skip this step: the caller knows where its file is, and a line per save would
    grow without bound.
+
 5. **Report the file path and its content** as your message, so the handoff is readable without
    opening the file.
 
@@ -71,10 +97,13 @@ one file.
 ## Load
 
 1. **Find the file.** Use the path given. Otherwise take the newest `*-handoff.*` or older `HANDOFF-*` in
-   `.agents_workspace/handoff/` by the timestamp in its name, `.yaml` and `.md` alike, and if there
-   is none, the newest index line in `~/.claude/handoff/index.md` whose cwd matches. If several
-   plausible files exist and none was named, list the newest few with their one-line state and
-   take the newest, saying so. Whichever path you took, when a `.yaml` of the same stem exists
+   `.agents_workspace/handoff/` by the timestamp in its name, `.yaml` and `.md` alike. If there is
+   none, take the newest index entry whose `cwd` matches, comparing `saved` across
+   `~/.claude/handoff/index.yaml` and the older `~/.claude/handoff/index.md`, which a plugin copy
+   before 2.11.16 still appends to. Split an `index.md` line on `—`, take the time and cwd from
+   the left and the file path from the right, so an em dash in its state cannot shift the path.
+   If several plausible files exist and none was named, list the newest few with their one-line
+   state and take the newest, saying so. Whichever path you took, when a `.yaml` of the same stem exists
    beside it, that YAML is the handoff: run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` and stop on exit 1
    with its errors, then read it by key, `open.0` as the next step. A `.md` with no `.yaml` beside

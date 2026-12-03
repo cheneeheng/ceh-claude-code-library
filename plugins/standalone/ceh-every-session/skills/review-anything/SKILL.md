@@ -69,11 +69,45 @@ findings checked against their cited places, and the reply gives the verdict and
    when this session did not write the subject, so there is one path. The brief holds the kind
    `review`, the subject paths and the criteria, and never an earlier review file. A later round
    is a fix check, per Rounds below.
-4. **Check what came back before saving.** Read the cited place of every `blocking` finding, and
-   drop a finding whose place does not say what it claims. Record each dropped finding in the
-   round's `not_covered` with the reason, and name it in the reply. Then set the verdict from what
-   remains: `Done` when no `blocking` finding is left, saying in `verdict_detail` that a finding
-   was dropped.
+4. **Check what came back before saving.** First parse the reader's fenced `yaml` block: write it
+   with the Write tool to a scratch file outside the repo, such as in the system temp folder, and
+   run:
+
+   ```bash
+   uv run --with "pyyaml>=6,<7" python -c '
+   import sys, yaml
+   d = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
+   def need(ok, what):
+       if not ok:
+           sys.exit("fault: " + what)
+   def items(key, fields):
+       need(isinstance(d[key], list), key + " is not a list")
+       for i in d[key]:
+           need(isinstance(i, dict) and set(i) == fields, f"{key} item keys {i}")
+       return d[key]
+   need(isinstance(d, dict) and set(d) == {"verdict", "verdict_detail", "findings", "not_covered", "coverage"}, "top-level keys")
+   need(d["verdict"] in ("Done", "Not yet", "Cannot judge"), "verdict")
+   need(isinstance(d["verdict_detail"], str), "verdict_detail")
+   labels = [f["label"] for f in items("findings", {"location", "label", "comment"})]
+   need(all(x in ("blocking", "advisory", "question") for x in labels), "label")
+   need(isinstance(d["not_covered"], list) and all(isinstance(x, str) for x in d["not_covered"]), "not_covered")
+   need(all(type(c["lines"]) is int for c in items("coverage", {"path", "lines"})), "coverage lines")
+   need(not (d["verdict"] == "Done" and "blocking" in labels), "Done with a blocking finding")
+   need(not (d["verdict"] == "Not yet" and "blocking" not in labels), "Not yet without a blocking finding")
+   print("ok")
+   ' <file>
+   ```
+
+   On a fault, or a return with no block, send the reader one SendMessage naming the fault and
+   asking for the block alone, since it still holds what it read. On a second failure, read the
+   reply as text, apply the same checks by hand, and say so in the reply. Without uv, read the
+   block by eye and say the parse was skipped. Nothing is saved until the block passes.
+
+   Then read the cited place of every `blocking` finding, and drop a finding whose place does not
+   say what it claims. Record each dropped finding in the round's `not_covered` with the reason,
+   and name it in the reply. Then set the verdict from what remains: `Done` when no `blocking`
+   finding is left, saying in `verdict_detail` that a finding was dropped.
+
 5. **Save the review**, per Output, following the Review lifecycle in
    `${CLAUDE_SKILL_DIR}/references/general-review-schema.md`:
    1. Find the target's file in `.agents_workspace/product/review/general/` by its Lookup rule.
@@ -154,5 +188,6 @@ A `general-review/v1` file, a copy of
 `date +%Y%m%d-%H%M%S` call when the file is first saved, with its `.md` rendered beside it in the
 layout of `${CLAUDE_SKILL_DIR}/assets/general-review.template.md`. Every key, the target name rule
 and the verdict rules are in `${CLAUDE_SKILL_DIR}/references/general-review-schema.md`. The
-reader's `<location> | <label> | <comment>` line maps to `location`, `label` and `comment`, and its
-`## Not covered` to the round's `not_covered`.
+reader's `verdict`, `verdict_detail` and `not_covered` go to the round's keys of the same names,
+and each finding's `location`, `label` and `comment` to a finding's, with `round` and
+`status: open` set here. Its `coverage` goes to no key.

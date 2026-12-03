@@ -130,7 +130,8 @@ the next.
    skill="ceh-git-workflow:update-changelog" in **Unreleased mode**. A genuinely invisible change
    (typo, test-only tweak) is the one exception; record the skip.
 3. If the change is user-facing, invoke the Skill tool with skill="ceh-git-workflow:update-readme"
-   to refresh the README. Otherwise record "no update needed".
+   to refresh the README. Otherwise, or when it replies
+   `No README update needed — change is internal/minor.`, record "no update needed".
 4. Commit the work and docs: invoke the Skill tool with skill="ceh-git-workflow:commit". Tree clean
    before the next step.
 5. Run [Open](#open), then [Merge](#merge). If Open queued auto-merge, Merge only waits for it to

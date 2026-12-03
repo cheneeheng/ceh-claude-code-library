@@ -151,11 +151,22 @@ reproducible:
   names its own fix.
 - **Machine wait** — real seconds spent waiting on the product (install, build, first response).
 
-A run that ends because the walker exhausted its turns is **not a result**. It is an instrument
-failure, and it is never a Blocker — only a stall the walker actually reported is a finding.
-Resume the stopped walker first, so it carries on from where it stopped. When it cannot be
-resumed, re-dispatch over a **narrower goal** (one milestone per walker, chained), since the
-agent's turn ceiling is fixed in its frontmatter and a caller cannot raise it for one dispatch.
+Each walker ends with one fenced `yaml` block. Read it by key and copy, never reword: `persona`,
+`furthest` and `lookups` go to the walker's `results` row, `stop_reason` takes `stopped_because`,
+`actions` and `budget` come from the last `milestones` row (the milestone it stopped on), and
+`wait_s` is the sum over `milestones`. Each `stalls` entry's `where`, `expected`, `got` and
+`missing` become a finding's `where`, `expected`, `got` and `missing_knowledge`.
+
+A run that ends because the walker exhausted its turns (`stopped_because: ran out of turns`) is
+**not a result**. It is an instrument failure, and it is never a Blocker — only a stall the walker
+actually reported is a finding. Resume the stopped walker first, so it carries on from where it
+stopped. When it cannot be resumed, re-dispatch over a **narrower goal** (one milestone per walker,
+chained), since the agent's turn ceiling is fixed in its frontmatter and a caller cannot raise it
+for one dispatch. A return with no block, a block that does not parse, a `reached_goal` or
+`stopped_because` outside its fixed values or disagreeing with the other, or a stall without
+exactly its five keys is an instrument failure too: resume the walker once with SendMessage asking
+for the block alone, then re-dispatch as for turn exhaustion. Merge nothing from it until it
+parses.
 
 #### The budget — how long "too long" is
 

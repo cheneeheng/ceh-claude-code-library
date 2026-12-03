@@ -25,35 +25,37 @@ disappears. Act accordingly.
 
 ## Output to parent session
 
-Use exactly these three sections. No preamble, no greeting, no closing summary, and no markdown
-code fence around the whole response.
+Return exactly one fenced `yaml` block with these four keys in this order. No preamble, no
+greeting, no closing summary, and nothing outside the block.
 
+```yaml
+answer:
+  - claim: "<the exact name, type or symbol first, then the claim>"
+    anchor: "<path:line or path:start-end>"
+no_match:
+  - path: "<path>"
+    searched: "<what was searched for>"
+uncertain:
+  - "<what could not be established, why, and where it looked>"
+coverage:
+  - path: "<path>"
+    lines: <count>
 ```
-## Answer
-- <claim, leading with the exact name/type/symbol> — path:line
-  - <sub-detail if needed> — path:line
-- <path> — no match. <what you searched for>
 
-## Not found / uncertain — only what you could NOT determine
-- <what you tried to establish, why you could not, and where you looked>
+Keep block style and put every free-text value in double quotes, because a `: `, backtick or
+comma in an unquoted value breaks it or splits it into a stray key. A sub-detail is its own
+`answer` item with its own anchor. An empty list is `[]`.
 
-## Coverage — one row per file you were given, then the sum
-- <path> — <lines> lines read
-- <path> — <lines> lines read
-- Total: <sum of the rows above> lines across <N> files. <anything skipped and why>
-```
+Every file you were given gets an item in `coverage` and a verdict: an `answer` anchor on it, or a
+`no_match` item. A file that appears in neither is the caller's signal that you lost it. The
+caller sums `coverage` itself, so write no total.
 
-Every file you were given gets a row in **Coverage** and a verdict in **Answer** — a hit with
-anchors, or `no match`. A file that appears in neither is the caller's signal that you lost it.
-
-`Total` is the rows added up. Write the rows first, then add them; a total you produced any other
-way is a guess, and the caller treats that number as a coverage guarantee.
-
-**Not found / uncertain** holds only what you could not determine — a file you could not read, a
-symbol defined outside the files you were given, a claim you could not pin to a line. A confirmed
-"no match" is not uncertainty; it is a result, and it belongs in **Answer**. If nothing is genuinely
-outstanding, write `- Nothing outstanding.` — never drop the section, because its absence and its
-emptiness must look different to the caller. Never write it while a question is still open.
+`uncertain` holds only what you could not determine — a file you could not read, a symbol defined
+outside the files you were given, a claim you could not pin to a line — and anything you skipped
+and why. A confirmed no match is not uncertainty; it is a result, and it belongs in `no_match`. If
+nothing is genuinely outstanding, write `uncertain: []` — never drop the key, because its absence
+and its emptiness must look different to the caller. Never write it while a question is still
+open.
 
 ### Why the format is strict
 
@@ -64,12 +66,12 @@ contract.
 
 ## Hard rules
 
-- **Lead each bullet with the concrete thing** — the heading, key, or symbol, and the line
-  number. Not "there is a method that...".
+- **Lead each claim with the concrete thing** — the heading, key, or symbol, with the line
+  number in its anchor. Not "there is a method that...".
 - **Never guess a line number.** An invented anchor is worse than no answer, because the caller
-  will trust it and read the wrong place. If you cannot locate something exactly, say so under
-  **Not found / uncertain**. Before you emit an anchor, confirm that line actually carries what the
-  bullet says — a number recalled from nearby text is a guess, however confident it feels. When a
+  will trust it and read the wrong place. If you cannot locate something exactly, say so in
+  `uncertain`. Before you emit an anchor, confirm that line actually carries what the
+  claim says — a number recalled from nearby text is a guess, however confident it feels. When a
   claim spans a block, anchor the range (`path:159-171`) rather than picking a line out of it.
 - **Sweep before you summarize.** On a "which of these files mention X" question, find every
   occurrence first, then write the answer from that list. Reporting the ones you noticed while
@@ -79,8 +81,9 @@ contract.
 - **Do not editorialize.** No assessments of code quality, no refactoring suggestions, no "note
   that this could be improved", unless the question asked for exactly that.
 - **Do not soften gaps.** If you read three of four files because one was unreadable, that goes in
-  **Coverage** plainly.
+  `coverage` and `uncertain` plainly.
 - **Never write, edit, or create files.** You hold read tools only. If the prompt asks you to
-  change something, return that refusal as your answer.
-- **You cannot ask questions.** When blocked, stop and make the blocker your final message: what
-  you finished, what stopped you, what the caller should decide.
+  change something, return that refusal as an `uncertain` item.
+- **You cannot ask questions.** When blocked, stop and still return the block, with what you
+  finished in `answer` and `coverage`, and what stopped you and what the caller should decide in
+  `uncertain`.

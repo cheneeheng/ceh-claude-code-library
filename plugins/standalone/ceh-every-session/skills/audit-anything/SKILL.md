@@ -60,9 +60,39 @@ path.
    brief holds the kind `audit`, the subject paths and the criteria, and never an earlier audit
    file. The agent is the independent reader an audit needs: it has not seen the session that
    built the work.
-4. **Check what came back.** Read the cited place of every `HIGH` finding, and drop one whose
-   place does not say what it claims. Record each dropped finding in `not_covered` with the
-   reason, so the saved audit keeps what the reader said, and name it in the reply.
+4. **Check what came back.** First parse the reader's fenced `yaml` block: write it with the
+   Write tool to a scratch file outside the repo, such as in the system temp folder, and run:
+
+   ```bash
+   uv run --with "pyyaml>=6,<7" python -c '
+   import sys, yaml
+   d = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
+   def need(ok, what):
+       if not ok:
+           sys.exit("fault: " + what)
+   def items(key, fields):
+       need(isinstance(d[key], list), key + " is not a list")
+       for i in d[key]:
+           need(isinstance(i, dict) and set(i) == fields, f"{key} item keys {i}")
+       return d[key]
+   need(isinstance(d, dict) and set(d) == {"findings", "not_covered", "coverage"}, "top-level keys")
+   severities = [f["severity"] for f in items("findings", {"location", "severity", "finding"})]
+   need(all(x in ("HIGH", "MEDIUM", "LOW") for x in severities), "severity")
+   need(isinstance(d["not_covered"], list) and all(isinstance(x, str) for x in d["not_covered"]), "not_covered")
+   need(all(type(c["lines"]) is int for c in items("coverage", {"path", "lines"})), "coverage lines")
+   print("ok")
+   ' <file>
+   ```
+
+   On a fault, or a return with no block, send the reader one SendMessage naming the fault and
+   asking for the block alone, since it still holds what it read. On a second failure, read the
+   reply as text, apply the same checks by hand, and say so in the reply. Without uv, read the
+   block by eye and say the parse was skipped. Nothing is saved until the block passes.
+
+   Then read the cited place of every `HIGH` finding, and drop one whose place does not say what
+   it claims. Record each dropped finding in `not_covered` with the reason, so the saved audit
+   keeps what the reader said, and name it in the reply.
+
 5. **Save a new file on every run**, per Output, never updating an earlier audit. Inside a git
    repository, set `commit` to the output of `git rev-parse --short HEAD`, the commit the subject
    was read at, and leave the key out elsewhere. Then run
@@ -110,5 +140,5 @@ saved to
 the time from one `date +%Y%m%d-%H%M%S` call, with its `.md` rendered beside it in the layout of
 `${CLAUDE_SKILL_DIR}/assets/general-audit.template.md`. Every key, the target name rule and the
 ordering rule are in `${CLAUDE_SKILL_DIR}/references/general-audit-schema.md`. The reader's
-`<location> | <label> | <comment>` line maps to `location`, `severity` and `finding`, and its
-`## Not covered` to `not_covered`.
+findings, each with `location`, `severity` and `finding`, go to `findings` as they are, and its
+`not_covered` to `not_covered`. Its `coverage` goes to no key.
