@@ -51,13 +51,20 @@ the bundled `global.css` themes scrollbars itself.
 The Mermaid check command every skill gives now runs through `bunx` instead of `npx`, so a
 machine that renders a diagram needs bun.
 
+`review-build-plan`'s fresh-context subagent, and its fix check, now return one fenced `yaml` block
+in the plan-review/v3 keys of one round, which the main session loads and checks before it merges
+the round by key, asking the subagent once for a block that does not load. The 19 saved returns of
+an earlier review run wrote the verdict line in 6 forms, and their finding counts had to be
+cross-checked by hand. `review-anything` keeps its own fix-check return, recorded as a divergence in
+`docs/CROSS_REFERENCES.md`.
+
 ### Plugin versions
 
 | Plugin                     | Version |
 | -------------------------- | ------- |
 | `ceh-ag-ui`                | 1.1.10  |
 | `ceh-blog-and-seo`         | 2.0.17  |
-| `ceh-build-plan`           | 2.1.13  |
+| `ceh-build-plan`           | 2.1.14  |
 | `ceh-codebase-explanation` | 1.3.27  |
 | `ceh-competitor-analysis`  | 1.2.21  |
 | `ceh-documentation`        | 1.0.18  |
@@ -87,6 +94,8 @@ machine that renders a diagram needs bun.
   system setting on a page with no JavaScript), the plain HTML page (`theme.css` linked, no theme
   layer), pages with no JavaScript, nova's overlay as the one non-token colour, the reply opening,
   and visual review items with no browser. `docs/TESTING.md` expects them in tests 1 to 3.
+- `ceh-build-plan` 2.1.14: `review-build-plan`'s subagent returns a fenced `yaml` block, parsed
+  before the merge.
 
 ### Fixed
 

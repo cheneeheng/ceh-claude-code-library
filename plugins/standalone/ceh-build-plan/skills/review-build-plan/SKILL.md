@@ -42,13 +42,39 @@ quotes the plan, and the verdict is delivered.
 
 2. **Review from a fresh context when this session wrote the plans, or a plan already has a
    review file.** Dispatch one background subagent on the session's own model with every plan path
-   and `${CLAUDE_SKILL_DIR}/SKILL.md`, told to run steps 3 to 6 on each and return one Output per
-   plan: the round's `verdict`, `lenses`, `skipped`, `questions` and `unverified`, and its
-   `findings`, as the plan-review/v3 keys of one round, returned as text and never saved. Never
-   give it a review file, so earlier rounds cannot anchor it. One subagent reads
+   and `${CLAUDE_SKILL_DIR}/SKILL.md`, told to run steps 3 to 6 on each and return
+   one fenced `yaml` block as the last thing in its final message, never saved: a list with one item per plan, each the
+   plan's YAML path as `plan` and the plan-review/v3 keys of one round, without the keys only the
+   main session sets (`date` and `fixes_made`, and a finding's `round`, `status` and
+   `resolution`). Block style with every free-text value in double quotes, because a plan line
+   holds backticks, `: ` and commas, which break a plain value or split a flow-style one:
+
+   ```yaml
+   - plan: "<path of the plan's YAML>"
+     verdict: <Ready to build | Revise first | Rethink>
+     lenses: ["<lens>"]
+     skipped:
+       - lens: "<lens>"
+         reason: "<reason>"
+     questions:
+       - question: "<question>"
+         recommended: "<answer>"
+     unverified:
+       - finding: "<finding>"
+         why: "<why>"
+     findings:
+       - lens: "<lens>"
+         severity: <blocking | advisory>
+         plan_line: "<quoted plan line>"
+         finding: "<finding>"
+         fix: "<fix>"
+   ```
+
+   Never give it a review file, so earlier rounds cannot anchor it. One subagent reads
    the shared repo once, where one per plan would read it again for each. The author reads what
    they meant, a fresh reader reads what is written, and only the second is what the builder gets.
    A later round is a fix check, per Rounds below.
+
 3. **Read what the plan rests on**: every file, route, model, and dependency it names in the
    repo. Read no business plan, even when an older plan links to one: the review judges
    the plan against the repo, the vision and the strategy only. A plan claim the repo contradicts
@@ -116,7 +142,7 @@ A review loop runs at most two rounds without asking: a full cold review, then o
   and each blocking finding of the previous round, quoted from that round's Output, with the plan
   lines as they now read after its fix under it. It never gets the review file. It checks only
   that each finding is fixed and that the changed lines add no blocking finding, and returns the
-  same Output as a full round. The round is recorded with `lenses: [Fix check]` and an empty
+  same fenced `yaml` block as a full round. The round is recorded with `lenses: [Fix check]` and an empty
   `skipped`.
 - After a passing verdict, Ready to build, the advisory findings are fixed only on the owner's
   yes, with no further round, and the reply says they were not re-reviewed.
@@ -161,8 +187,14 @@ later session needs the findings and which are still open. Follow the schema's R
 3. Append the round, and add its findings with `round: <n>` and `status: open`, skipping one that
    repeats an `open` finding and reopening one that repeats a `fixed` finding.
 
-The main session does this, never the subagent, which returns only its Output. Before merging the
-round, read the cited plan line of every blocking finding, and drop one whose line does not say
+The main session does this, never the subagent, which returns only its block. Before merging,
+load the block with a YAML parser, such as
+`uv run --with pyyaml python -c "import sys,yaml; print(yaml.safe_load(sys.stdin))"` with the block
+on stdin, and check that each item holds only the keys of the example and that `verdict` and
+`severity` take its values. On a block that fails either, send the subagent one message asking for
+the block again with the error, since it still holds its review. On a second failure, transcribe
+the round by hand and say so in the reply. Nothing is merged until the block loads, so a retry
+writes nothing. Then merge by key. Before merging the round, read the cited plan line of every blocking finding, and drop one whose line does not say
 what it claims, recording it in the round's `unverified` with the reason. Reply with the
 verdict, the blocking findings, the findings still open from earlier rounds, and the path.
 
