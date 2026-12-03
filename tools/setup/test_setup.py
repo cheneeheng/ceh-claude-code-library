@@ -216,6 +216,41 @@ class ExitCodeTests(unittest.TestCase):
         self.assertEqual(self.run_main(0), 0)
 
 
+class LinuxInstallOfferTests(unittest.TestCase):
+    def report(self, on_path):
+        """A --check run on Linux with only on_path found and every tool missing."""
+        with tempfile.TemporaryDirectory() as tmp:
+            with (
+                patch.object(setup.sys, "platform", "linux"),
+                patch.object(
+                    setup.shutil, "which", lambda c: c if c in on_path else None
+                ),
+                patch.object(setup, "run", return_value=(1, "")),
+                patch.object(setup, "claude_json", return_value=[]),
+                patch.object(setup, "probe", return_value=(False, "missing")),
+                patch.object(setup, "settings_path", return_value=Path(tmp) / "s.json"),
+                patch("builtins.print") as out,
+            ):
+                setup.main(["--check", "--plugins", "ceh-git-workflow"])
+        return " ".join(
+            " ".join(str(c.args[0]).split()) for c in out.call_args_list if c.args
+        )
+
+    def test_sudo_without_apt_get_offers_no_apt_command(self):
+        text = self.report({"claude", "sudo"})
+        self.assertNotIn("apt-get", text)
+        self.assertIn("install git from its own install page", text)
+
+    def test_sudo_with_apt_get_offers_it(self):
+        self.assertIn(
+            "would offer: sudo apt-get install -y git",
+            self.report({"claude", "sudo", "apt-get"}),
+        )
+
+    def test_apt_get_without_sudo_offers_no_apt_command(self):
+        self.assertNotIn("apt-get", self.report({"claude", "apt-get"}))
+
+
 class VersionTests(unittest.TestCase):
     def test_python3_probe_output_meets_its_floor(self):
         self.assertEqual(setup.version_of("3.13\n"), (3, 13))

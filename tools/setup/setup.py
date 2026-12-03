@@ -1041,7 +1041,9 @@ def main(argv: list[str] | None = None) -> int:
         ok, what = probe(tool)
         row("ok" if ok else "bad", tool, short_version(what) if ok else what, 10)
         cmd = TOOLS[tool]["install"][platform]
-        if not ok and cmd and shutil.which(cmd[0]):
+        # Behind sudo, the installer is the second word, and both must be there.
+        needed = cmd[: 2 if cmd and cmd[0] == "sudo" else 1] if cmd else []
+        if not ok and needed and all(shutil.which(c) for c in needed):
             if report_only:
                 note("would offer: " + " ".join(cmd))
             elif ask(f"Install {tool} with `{' '.join(cmd)}`?", False):

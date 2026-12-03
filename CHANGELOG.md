@@ -227,6 +227,8 @@ reaches the user with its error.
   v5, which are on Node 24, and an edit to `docs/RETRO_WORKFLOW.md` now redeploys the site.
 - `docs/GETTING_STARTED.md` says the branch guard lets edits through in a repo with no commit
   yet, as the guard does, and asks for a branch from the first commit on.
+- `tools/setup/setup.py` offers an `apt-get` install on Linux only when both `sudo` and
+  `apt-get` are there, and otherwise names the tool's install page.
 
 ---
 
