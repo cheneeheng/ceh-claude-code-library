@@ -80,6 +80,13 @@ guides skill takes its audience, scope, sources and prerequisites from named sur
 ends a survey numbering that did not match the table. The standalone report a user reads is
 unchanged. `tools/setup/setup.py` lists `write-project-docs` as degrading without uv.
 
+The `competitor-analyst` agent now ends with one fenced `yaml` block whose keys are the
+`competitor-report/v2` fields, or a `blocker` block whose `cause` (`needs access` or `unreadable`)
+picks the stop condition. `analyze-competitor` checks the block, asks the analyst once for a
+corrected one when the check fails, and copies values by key instead of transcribing Markdown
+tables. Every coverage row now carries the competitor's path or URL, which the comparison step
+already required and the old table had no column for. The report format is unchanged.
+
 ### Plugin versions
 
 | Plugin                     | Version |
@@ -88,7 +95,7 @@ unchanged. `tools/setup/setup.py` lists `write-project-docs` as degrading withou
 | `ceh-blog-and-seo`         | 2.0.17  |
 | `ceh-build-plan`           | 2.1.14  |
 | `ceh-codebase-explanation` | 1.3.27  |
-| `ceh-competitor-analysis`  | 1.2.21  |
+| `ceh-competitor-analysis`  | 1.2.22  |
 | `ceh-documentation`        | 1.0.19  |
 | `ceh-every-session`        | 2.11.15 |
 | `ceh-git-workflow`         | 3.0.13  |
@@ -132,6 +139,8 @@ unchanged. `tools/setup/setup.py` lists `write-project-docs` as degrading withou
 - `ceh-documentation` 1.0.19: `write-project-docs` records a survey block and checks the gates by
   key on the docs-standard §10 return block, which `write-api-reference`, `write-concept-docs` and
   `write-guides-and-runbooks` return when called.
+- `ceh-competitor-analysis` 1.2.22: `competitor-analyst` returns its fact sheet and blocker as YAML
+  in the report's keys, and `analyze-competitor` parses, checks and copies them by key.
 
 ### Fixed
 
