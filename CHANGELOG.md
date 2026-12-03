@@ -9,6 +9,31 @@ before this repo live in
 
 ---
 
+## 2026-12-03
+
+`ceh-ag-ui` closes the text gaps a UI-design test found. `build-ag-ui`'s step 4 checks now run on
+every catalogue entry the app kept, so deleting a default component no longer breaks them. Step 3
+also cleans a deleted component out of the copied README. Step 2 says only `design-ui`'s theme layer
+applies to a canvas. Done no longer needs a real agent: with no API key, the reply says the
+real-agent run was not run and gives the commands. `add-canvas-component` gets a schema-fit test
+for whether a request is an existing component with different content.
+
+### Plugin versions
+
+| Plugin      | Version |
+| ----------- | ------- |
+| `ceh-ag-ui` | 1.1.10  |
+
+### Changed
+
+- `ceh-ag-ui:build-ag-ui`: step 4 checks run on every kept entry, step 3 updates the copied
+  README, step 2 limits `design-ui` to its theme layer, and Output says what done means without a
+  real agent.
+- `ceh-ag-ui:add-canvas-component`: step 1 decides "existing component with different content" by
+  whether its schema holds every field the request needs.
+
+---
+
 ## 2026-12-02
 
 `ceh-ui-design` gains the Meridian and Tidewater themes as shadcn theme files, the first step of

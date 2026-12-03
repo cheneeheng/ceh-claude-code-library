@@ -14,7 +14,7 @@ a removed plugin loses its row.
 
 | Plugin                         | Version | Changed in   |
 | ------------------------------ | ------- | ------------ |
-| `ceh-ag-ui`                    | 1.1.9   | `2026-12-02` |
+| `ceh-ag-ui`                    | 1.1.10  | `2026-12-03` |
 | `ceh-blog-and-seo`             | 2.0.16  | `2026-11-24` |
 | `ceh-build-plan`               | 2.1.11  | `2026-12-02` |
 | `ceh-product-direction`        | 2.1.11  | `2026-11-28` |

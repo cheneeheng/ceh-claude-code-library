@@ -27,8 +27,11 @@ Check the existing catalogue first. A new entry costs tokens on every run, since
 catalogue is sent as tools each time. It also gives the agent one more option to confuse with the
 others.
 
-- **Is it just an existing component with different content?** Then it is not a new component. A
-  "sales table" is `show_table`.
+- **Is it just an existing component with different content?** It is when that component's
+  schema holds every field the request needs without packing two facts into one string. Then it
+  is not a new component. A "sales table" is `show_table`, and a weather card's facts fit
+  `show_key_values`. A todo list with a done state is new, because `show_list` items are plain
+  strings.
 - **Is its only difference how it looks?** Then there is nothing to add. Look belongs to the theme,
   never to a new variant the agent can pick.
 - **Does it show a genuinely different shape of information** (a timeline, a map, a form, a
