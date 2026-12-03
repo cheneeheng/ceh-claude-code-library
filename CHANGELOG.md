@@ -116,6 +116,16 @@ its context small, as the user chose. `hand-off-session` appends to `~/.claude/h
 and load still reads the older `index.md`, taking the newest entry across both, so a handoff saved
 before the change is still found. A backlog row removes that read around 2027-02-03.
 
+`orchestrate-worker-sessions` now reads three values from fields it already holds instead of from
+free text. Land is offered from the task's `commit` and the branch's commits, the landing merge
+check finds the PR with `gh pr view` on the worker's branch, and the handover message puts the new
+orchestrator name in double quotes. The land offer itself is unchanged: the orchestrator checks the
+rule the worker used to apply, so only who raises it moves. The report's `files` and `checks` move
+to block style with single-quoted values, so a command holding a comma no longer splits into a
+stray key. New behaviour, kept on the user's answer: a report the orchestration file's check
+rejects now counts as not parsing, the task and worker are set back, and a second bad report
+reaches the user with its error.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -133,6 +143,7 @@ before the change is still found. A backlog row removes that read around 2027-02
 | `ceh-product-direction`        | 2.1.13  |
 | `ceh-python-service`           | 1.1.18  |
 | `ceh-session-learning`         | 2.0.13  |
+| `ceh-session-orchestration`    | 1.0.18  |
 | `ceh-ui-design`                | 1.0.20  |
 | `ceh-usability`                | 2.0.2   |
 | `ceh-web-frontend`             | 1.3.10  |
@@ -186,6 +197,10 @@ before the change is still found. A backlog row removes that read around 2027-02
   block with fixed keys, which `review-anything`, `audit-anything` and `delegate-bulk-reads` check
   before use, and the global handoff index moves to `~/.claude/handoff/index.yaml`, with load still
   reading the older `index.md`.
+- `ceh-session-orchestration` 1.0.18: `orchestrate-worker-sessions` decides the land offer itself,
+  finds the landed PR from the worker's branch, and quotes the handover name, and the report's
+  `files` and `checks` are block style. New: a report the file check rejects is undone and asked
+  for again, then relayed with its error.
 
 ### Fixed
 

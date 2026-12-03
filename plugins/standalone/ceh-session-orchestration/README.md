@@ -71,8 +71,8 @@ undo it.
 2. The worker does the task in `.claude/worktrees/<worker>` of its repository and sends back a
    YAML report: status,
    summary, files changed, checks run, and anything only you can answer.
-3. The orchestrator relays the report, and when the worker's branch has new commits the report
-   asks whether to land it. You answer by item number:
+3. The orchestrator relays the report, and when the worker's branch has new commits it asks
+   whether to land it. You answer by item number:
    - **land**: the orchestrator sends the same worker a landing task that quotes your words, and
      the worker lands its branch with the repository's own landing procedure. Once a merge check
      confirms the branch is in the default branch, the orchestrator fast-forwards that branch in
