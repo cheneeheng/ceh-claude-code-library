@@ -136,6 +136,11 @@ the guard cannot find is unguarded: its call is allowed.
 `ceh-build-plan`'s build record guard had the same fault with `implement-from-plan` and now reads a
 subagent's own transcript too, and allows a subagent whose transcript it cannot find.
 
+The hub live check of `ceh-session-orchestration` passed, run by the user on Windows. Linux and
+macOS are not run. Its README now says a hub's `.claude/rules/` does not load in a nested
+repository, where it said unverified, and the plugin's `docs/` holds the checklist and the script
+that builds the test hubs, for a rerun.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -153,13 +158,16 @@ subagent's own transcript too, and allows a subagent whose transcript it cannot 
 | `ceh-product-direction`        | 2.1.14  |
 | `ceh-python-service`           | 1.1.18  |
 | `ceh-session-learning`         | 2.0.13  |
-| `ceh-session-orchestration`    | 1.0.18  |
+| `ceh-session-orchestration`    | 1.0.19  |
 | `ceh-testing`                  | 2.0.3   |
 | `ceh-ui-design`                | 1.0.20  |
 | `ceh-usability`                | 2.0.2   |
 | `ceh-web-frontend`             | 1.3.10  |
 
 ### Changed
+
+- `ceh-session-orchestration` 1.0.19: the README's hub subsection states the rules answer of the
+  live check, and `docs/CHECKLIST.md` and `docs/build_hub.py` are added for a rerun.
 
 - `ceh-blog-and-seo` 2.0.17, `ceh-build-plan` 2.1.13, `ceh-codebase-explanation` 1.3.27,
   `ceh-documentation` 1.0.18, `ceh-product-direction` 2.1.13 and `ceh-ui-design` 1.0.20: the
