@@ -32,6 +32,10 @@ Three hooks run by themselves while the plugin is enabled. [Settings](#settings)
 | Generated-file guard | Stops a hand edit to a Markdown file that is generated from a YAML file, and names the YAML to edit instead, so the edit is not lost at the next render. |
 | Build record guard   | Stops a "Built Phase" line being added to a plan unless `implement-from-plan` ran in the session, so the plan never records a build that was not proven. |
 
+A subagent has to start `implement-from-plan` itself for the build record guard: the session's own
+start does not count for it. For forked subagents, teammates and Workflow agents this is not
+verified. A subagent whose transcript the guard does not find is unguarded: the edit is allowed.
+
 ## Settings
 
 Set a variable under `env` in a Claude Code settings file. The

@@ -2273,6 +2273,10 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {"script": "build-record-guard.py", "stdin": record("MultiEdit", {"edits": [{"old_string": built, "new_string": built + "- x\n"}]}), "out": ""},
         {"script": "build-record-guard.py", "stdin": record("Edit", add_built), "env": {"CEH_BUILD_RECORD_GUARD": "off"}, "out": ""},
         {"script": "build-record-guard.py", "stdin": record("Edit", add_built), "env": {"CEH_DISABLED_HOOKS": "build-record-guard"}, "out": ""},
+        # A subagent's own start counts and the session's start does not.
+        in_subagent({"script": "build-record-guard.py", "stdin": record("Edit", add_built), "out": ""}, tx["none"], tx["skill"]),
+        in_subagent({"script": "build-record-guard.py", "stdin": record("Edit", add_built), "out": "implement-from-plan"}, tx["skill"], tx["none"]),
+        in_subagent({"script": "build-record-guard.py", "stdin": record("Edit", add_built), "out": ""}, tx["none"], None),
         {"script": "ask-user-question-guard.py", "stdin": {"tool_name": "AskUserQuestion", "tool_input": {}}, "env": {"CEH_DISABLED_HOOKS": "ask-user-question-guard"}, "out": ""},
         # skill-started-guard (ceh-git-workflow): commit, CHANGELOG.md, README.md and a code review file need their skill started.
         {**guard(gw, "Bash", commit), "out": "ceh-git-workflow:commit"},

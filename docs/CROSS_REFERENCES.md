@@ -978,6 +978,17 @@ own plugin's rows in `RULES`, so each plugin works installed alone. Check with
 `diff <(sed '/^RULES = \[/,/^\]/d' <a>) <(sed '/^RULES = \[/,/^\]/d' <b>)`, where only the
 tester-agent lines differ.
 
+## Subagent transcript lookup (`own_transcript()`)
+
+**Canonical:** `plugins/standalone/ceh-git-workflow/scripts/skill-started-guard.py` — `own_transcript()`
+
+| Copy                                                              | Section            | Diverges |
+| ----------------------------------------------------------------- | ------------------ | -------- |
+| `plugins/standalone/ceh-build-plan/scripts/build-record-guard.py` | `own_transcript()` | none     |
+
+**Shared:** how a hook finds a subagent's own transcript from the payload's `agent_id`. The
+`ceh-testing` copy of the guard is covered by the Skill-started guard entry above.
+
 ## Blog bundled files
 
 **Canonical:** whole files, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/ask-the-author.md`, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/blog-draft-schema.md`, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/blog-draft-model.py`, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/assets/blog-draft.template.md`, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/assets/blog-draft.template.yaml`

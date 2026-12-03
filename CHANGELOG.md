@@ -133,13 +133,16 @@ subagents that passed before. Verified for Agent tool subagents, nested ones inc
 forked subagents, teammates or Workflow agents. On the user's answer a subagent whose transcript
 the guard cannot find is unguarded: its call is allowed.
 
+`ceh-build-plan`'s build record guard had the same fault with `implement-from-plan` and now reads a
+subagent's own transcript too, and allows a subagent whose transcript it cannot find.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.1.10  |
 | `ceh-blog-and-seo`             | 2.0.17  |
-| `ceh-build-plan`               | 2.1.15  |
+| `ceh-build-plan`               | 2.1.16  |
 | `ceh-check-build-against-plan` | 1.1.27  |
 | `ceh-codebase-explanation`     | 1.3.27  |
 | `ceh-coding-conduct`           | 2.5.24  |
@@ -228,6 +231,7 @@ the guard cannot find is unguarded: its call is allowed.
   key decision.
 - `ceh-git-workflow` 3.0.15 and `ceh-testing` 2.0.3: `skill-started-guard.py` reads a subagent's
   own transcript, found by the payload's `agent_id`, in place of the session's.
+- `ceh-build-plan` 2.1.16: `build-record-guard.py` does the same.
 - `ceh-build-plan` 2.1.12 and `ceh-python-service` 1.1.17: `implement-from-plan`,
   `write-technical-design` and `write-fastapi-endpoints` move only an `ARCHITECTURE.md` with no
   YAML beside it.
