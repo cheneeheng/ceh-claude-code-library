@@ -29,7 +29,9 @@ privileged operator commands.
 ### 1. Pin down audience, scope, and source of truth
 
 Pin these down before writing. When `ceh-documentation:write-project-docs` called this skill, its
-survey table already answers 1, 3, and 4: take them from it rather than re-deriving them. When
+survey block already answers all four: take Audience from `audience`, Scope from `tasks`, Source
+of truth from `sources`, and Prerequisites from `prerequisites` and `install`, rather than
+re-deriving them. When
 sources conflict (the README says `uvicorn`, the user says Docker), the user's stated setup sets
 the scope. Record the contradiction as an open item.
 
@@ -222,4 +224,7 @@ Step standards:
 
 Files under `<root>/docs/guide/` and `<root>/docs/operations/` in the layout of step 3. End the
 reply with the report of `${CLAUDE_SKILL_DIR}/references/docs-standard.md` §10. When
-`write-project-docs` called this skill, return only the rows and open items for it to merge.
+`write-project-docs` called this skill, end instead with the return block of standard §10, every
+Tutorial and How-to row except troubleshooting pages carrying `ends_verified`: `true` when
+getting-started ends at a working result, or when every procedure on a how-to or operations page
+ends in its **Verify** check (step 4), else `false`.

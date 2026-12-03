@@ -314,7 +314,7 @@ PLUGINS = {
         "requires": [],
         "degrades": {
             "git": ["write-api-reference", "write-concept-docs", "write-project-docs"],
-            "uv": ["write-concept-docs", "write-examples"],
+            "uv": ["write-concept-docs", "write-examples", "write-project-docs"],
             "bun": ["write-examples"],
         },
     },

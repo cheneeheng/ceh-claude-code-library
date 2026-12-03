@@ -200,7 +200,13 @@ version as its heading does. With neither tags nor a changelog, omit the markers
 ## Output
 
 Pages under `<root>/docs/reference/`. End the reply with the report of
-`${CLAUDE_SKILL_DIR}/references/docs-standard.md` §10. When `write-project-docs` called this skill,
-return only the rows, open items, and coverage line for it to merge. Put the coverage line above
-the table in the form of standard §10, and the generator recommendation when no reference generator
-is wired into the docs build. Open items include every undocumented surface item.
+`${CLAUDE_SKILL_DIR}/references/docs-standard.md` §10. Put the coverage line above the table in the
+form of standard §10, and the generator recommendation when no reference generator is wired into the
+docs build. Open items include every undocumented surface item.
+
+When `write-project-docs` called this skill, end instead with the return block of standard §10:
+
+- `generator:` the fitting generator, or `none` when one is already wired into the docs build.
+- `coverage:` one entry per kind of step 2, with its `documented` and `surface` counts.
+- `open:` one `undocumented` item per counted surface item with no entry, besides the `verify`
+  items.

@@ -12,7 +12,8 @@ compatibility: >-
   (`git -C <root> log`, `git tag`). Without git or without history it still runs: "Added in"
   markers come from CHANGELOG.md alone, and commit-sourced design rationale is skipped. Checking
   samples needs the project's own runtime (Python and venv, Node, …); without it samples are marked
-  not run. Writes Markdown only and installs no docs framework.
+  not run. Writes Markdown only and installs no docs framework. Checking the delegated returns uses
+  uv if present.
 license: Apache-2.0
 ---
 
@@ -49,22 +50,48 @@ a lockfile, or a cache directory in `<root>`.
 
 ### 2. Survey
 
-Read before planning. Record the answers in a survey table in the session. The table stays in the
-conversation: pass `<root>` as the argument to each delegated skill, which reads audience, scope,
-prerequisites, and sources from the table instead of re-deriving them.
+Read before planning. Record the answers in the session as one fenced `yaml` block, the survey
+block, under the keys of the table's Key column, plus `sources`. The block stays in the
+conversation: pass `<root>` and the survey block to each delegated skill, which reads `audience`,
+`tasks`, `prerequisites`, `install`, and `sources` from it instead of re-deriving them.
 
-| Question                                                                                            | Where to look                                                                                    |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| What kind of project? (library, CLI, HTTP API / SaaS, service, app)                                 | Manifest, entry points, route files, `Dockerfile`                                                |
-| Who reads the docs, and which audience is primary? (callers, operators, contributors)               | The request, the project kind, deploy files                                                      |
-| What is the public surface, roughly how big?                                                        | Package exports, routes, CLI definitions, env reads — `write-api-reference` does the exact count |
-| How is it installed and run? What must a reader have first (runtime versions, access, credentials)? | Manifest, README, `Makefile`, CI config, `.env.example`, auth code                               |
-| What does a first working result look like?                                                         | README, `examples/`, the simplest test that exercises the public API                             |
-| What are the core ideas a user must hold?                                                           | Public class and type names, repeated terms in docstrings and errors                             |
-| Where does design rationale live?                                                                   | ADRs, `ARCHITECTURE.md`, decision logs, PR/commit bodies, `CHANGELOG.md`                         |
-| Release history?                                                                                    | `git -C <root> tag --sort=-creatordate`, `CHANGELOG.md`                                          |
-| What docs exist already, and is a docs framework configured?                                        | `docs/`, `mkdocs.yml`, `conf.py`, `docusaurus.config.*`, `astro.config.*`                        |
-| Known limitations and failure modes?                                                                | Raised errors, `TODO`/`NotImplementedError`, issue templates, README caveats                     |
+| Key             | Question                                                                              | Where to look                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `kind`          | What kind of project? (library, CLI, HTTP API / SaaS, service, app)                   | Manifest, entry points, route files, `Dockerfile`                                                |
+| `audience`      | Who reads the docs, and which audience is primary? (callers, operators, contributors) | The request, the project kind, deploy files                                                      |
+| `surface`       | What is the public surface, roughly how big?                                          | Package exports, routes, CLI definitions, env reads — `write-api-reference` does the exact count |
+| `install`       | How is it installed and run?                                                          | Manifest, README, `Makefile`, CI config                                                          |
+| `prerequisites` | What must a reader have first (runtime versions, access, credentials)?                | Manifest, README, CI config, `.env.example`, auth code                                           |
+| `first_result`  | What does a first working result look like?                                           | README, `examples/`, the simplest test that exercises the public API                             |
+| `tasks`         | What tasks do readers come to the docs to do?                                         | README, CLI commands, routes, issue titles                                                       |
+| `core_ideas`    | What are the core ideas a user must hold?                                             | Public class and type names, repeated terms in docstrings and errors                             |
+| `rationale`     | Where does design rationale live?                                                     | ADRs, `ARCHITECTURE.md`, decision logs, PR/commit bodies, `CHANGELOG.md`                         |
+| `releases`      | Release history?                                                                      | `git -C <root> tag --sort=-creatordate`, `CHANGELOG.md`                                          |
+| `existing_docs` | What docs exist already, and is a docs framework configured?                          | `docs/`, `mkdocs.yml`, `conf.py`, `docusaurus.config.*`, `astro.config.*`                        |
+| `limitations`   | Known limitations and failure modes?                                                  | Raised errors, `TODO`/`NotImplementedError`, issue templates, README caveats                     |
+
+```yaml
+kind: <library | CLI | HTTP API | service | app>
+audience:
+  primary: <callers | operators | contributors>
+  others: ["<audience>"]
+surface: "<rough size>"
+install: "<how it is installed and run>"
+prerequisites: ["<runtime version, access or credential a reader needs first>"]
+first_result: "<what a first working result looks like>"
+tasks: ["<a task a reader comes to the docs to do>"]
+core_ideas: ["<idea>"]
+rationale: ["<path of an ADR, design doc, decision log or commit>"]
+releases: ["<tag or changelog heading, newest first>"]
+existing_docs:
+  pages: ["<docs/ path>"]
+  framework: "<the configured docs framework, or none>"
+limitations: ["<limitation>"]
+sources: ["<every path an answer came from>"]
+```
+
+Write it in block style with every free-text value in double quotes, as for the return block of
+standard §10.
 
 ### 3. Plan the page set
 
@@ -100,17 +127,76 @@ When a docs framework is configured, add every new page to its nav config (`nav:
 
 Run in order. Reference comes first because every other page links into it. The front pages come
 last because they link to everything. Links to pages planned but not yet written are fine along the
-way: step 6 checks them. Each delegated skill returns its rows and open items instead of its own
-report, and this skill merges them into the one report at the end.
+way: step 6 checks them. Each delegated skill ends with the return block of standard §10 instead of
+its own report, and this skill checks it and merges it into the one report at the end.
 
-| #   | Pages                                 | Delegate to                                                                                                                        | Gate before next step                                                                        |
-| --- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 1   | `docs/reference/`                     | Invoke the Skill tool with skill="ceh-documentation:write-api-reference" — pass `<root>` and the survey table                      | Every surface item counted in its coverage check has an entry, or is listed as an open item  |
-| 2   | `docs/concepts/`                      | Invoke the Skill tool with skill="ceh-documentation:write-concept-docs" — pass `<root>`, the survey table, the reference page list | Each concept page has a "Why it works this way" section with a cited source, or an open item |
-| 3   | `docs/guide/`, `docs/operations/`     | Invoke the Skill tool with skill="ceh-documentation:write-guides-and-runbooks" — pass `<root>`, the audience, and the brief below  | Getting-started reaches a working result; every how-to ends in a verify step                 |
-| 4   | `docs/examples/`, `docs/migration.md` | this skill — see below                                                                                                             | Each example ran, and its shown output is what it printed                                    |
-| 5   | `docs/why.md`, `docs/index.md`        | this skill — see step 5                                                                                                            | Index links every section; no page unreachable from it                                       |
-| 6   | Link pass                             | this skill — see step 6                                                                                                            | Zero broken relative links                                                                   |
+| #   | Pages                                 | Delegate to                                                                                                                           | Gate before next step                                                                                             |
+| --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1   | `docs/reference/`                     | Invoke the Skill tool with skill="ceh-documentation:write-api-reference" — pass `<root>` and the survey block                         | The sum of `surface` minus the sum of `documented` over `coverage` equals the number of `undocumented` open items |
+| 2   | `docs/concepts/`                      | Invoke the Skill tool with skill="ceh-documentation:write-concept-docs" — pass `<root>`, the survey block, the reference page list    | Every Concept row has a `why_source` other than `none found`, or a `verify` open item whose `pages` names it      |
+| 3   | `docs/guide/`, `docs/operations/`     | Invoke the Skill tool with skill="ceh-documentation:write-guides-and-runbooks" — pass `<root>`, the survey block, and the brief below | Getting-started reaches a working result; every how-to ends in a verify step: every `ends_verified` row is `true` |
+| 4   | `docs/examples/`, `docs/migration.md` | this skill — see below                                                                                                                | Each example ran, and its shown output is what it printed                                                         |
+| 5   | `docs/why.md`, `docs/index.md`        | this skill — see step 5                                                                                                               | Index links every section; no page unreachable from it                                                            |
+| 6   | Link pass                             | this skill — see step 6                                                                                                               | Zero broken relative links                                                                                        |
+
+**Check each returned block** before its row's gate passes. Save the block's YAML, without the
+fence, to a scratch file outside `<root>`, and run this with the row number (`1`, `2` or `3`) as
+`<row>`:
+
+```bash
+uv run --with "pyyaml>=6,<7" python -c "
+import sys, yaml
+b = yaml.safe_load(open(sys.argv[1], encoding='utf-8'))
+row, bad = sys.argv[2], []
+enum = {'mode': {'Tutorial', 'How-to', 'Concept', 'Reference', 'Example', 'Hub', 'Front page'},
+        'status': {'written', 'updated', 'unchanged', 'cut'},
+        'kind': {'API', 'CLI', 'configuration', 'errors'},
+        'type': {'verify', 'undocumented', 'not-run'}}
+need = {'coverage': {'kind', 'documented', 'surface'}, 'pages': {'page', 'mode', 'status'},
+        'open': {'type', 'pages', 'text'}}
+extra = {'coverage': set(), 'pages': {'reason', 'why_source', 'ends_verified'}, 'open': set()}
+if not isinstance(b, dict) or set(b) - {'generator', *need} or not {'pages', 'open'} <= set(b):
+    sys.exit('top-level keys: ' + str(b)[:300])
+for key in need:
+    for it in b.get(key) or []:
+        if not isinstance(it, dict) or set(it) - need[key] - extra[key] or need[key] - set(it):
+            bad.append(key + ' keys: ' + str(it))
+            continue
+        bad += [key + ' ' + k + ': ' + str(it[k]) for k in enum if k in it and it[k] not in enum[k]]
+        if key == 'pages' and (it['status'] == 'cut') != ('reason' in it):
+            bad.append('reason must be present exactly when cut: ' + str(it['page']))
+        if not isinstance(it.get('ends_verified', True), bool) or key == 'open' and not isinstance(it['pages'], list):
+            bad.append(key + ' value type: ' + str(it))
+        if key == 'coverage' and not all(type(it[k]) is int for k in ('documented', 'surface')):
+            bad.append('coverage counts: ' + str(it))
+if bad:
+    sys.exit('\n'.join(bad))
+pages, opens = b['pages'] or [], b['open'] or []
+if row == '1':
+    cov = b.get('coverage') or []
+    gap = sum(c['surface'] - c['documented'] for c in cov)
+    n = sum(o['type'] == 'undocumented' for o in opens)
+    if not cov or gap != n:
+        bad.append(f'gate 1: {gap} items counted but not documented, {n} undocumented open items')
+if row == '2':
+    flagged = {p for o in opens if o['type'] == 'verify' for p in o['pages']}
+    bad += ['gate 2: no cited why source and no verify item: ' + str(p['page']) for p in pages
+            if p['mode'] == 'Concept' and p['status'] != 'cut'
+            and p.get('why_source', 'none found') == 'none found' and p['page'] not in flagged]
+if row == '3':
+    bad += ['gate 3: does not end verified: ' + str(p['page']) for p in pages if p.get('ends_verified') is False]
+print('\n'.join(bad) or 'OK')
+sys.exit(1 if bad else 0)
+" <file> <row>
+```
+
+It loads the block, checks its keys, the values of `mode`, `status`, `kind` and `type`, and that
+`reason` is present exactly when `status` is `cut`, then checks the row's gate, printing each
+failure and exiting 1 on any. A failed gate sends the pipeline back to that row's skill before the
+next row. On a parse or key failure, write the block once more from the pages that skill just
+wrote, writing no page. On a second failure, check the gate by hand from the pages and say so in
+the report. Without `uv` on PATH, count the gate from the block by eye and say in the report that
+the gates went unchecked.
 
 **Brief for `write-guides-and-runbooks`:** its `docs/guide/` and `docs/operations/` mean
 `<root>/docs/guide/` and `<root>/docs/operations/`. Write `operations/` only when the project is
@@ -236,9 +322,16 @@ which fits a docs-only change. The README stays the storefront, the docs are the
 ## Output
 
 End with the report of `${CLAUDE_SKILL_DIR}/references/docs-standard.md` §10, covering every page
-in the set, the delegated skills' rows merged in: one report for the whole run. Put three lines
+in the set, the delegated skills' blocks merged in: one report for the whole run. Put three lines
 above the table: pages written / updated / cut, the reference coverage line in the form of standard
-§10, and a generator recommendation when no reference generator is wired into the docs build.
+§10, and the generator recommendation. Render the delegated parts from the blocks:
+
+- A table row per `pages` item, its Status the `status`, plus ` — <reason>` when cut and
+  ` — why: <why_source>` on a Concept row. `ends_verified` is gate input and is not rendered.
+- The coverage line's totals are the sums of `documented` and `surface`, and each kind reads
+  `<kind> <documented>/<surface>`.
+- The generator line is the reference block's `generator`, left out when it is `none`.
+- One Open items bullet per `open` item: `<pages> — <text>`.
 
 ## Stop conditions
 

@@ -72,6 +72,14 @@ asks once for a block that fails. The brief to every reviewer is a keyed block t
 agents' counts line is gone, since it could disagree with the findings it counted. The saved
 `code-review/v3` format is unchanged.
 
+`write-project-docs` now records its survey as one fenced `yaml` block with fixed keys, and each of
+the three skills it calls returns its pages, open items and, for the reference, its coverage
+counts as one fenced `yaml` block defined in docs-standard §10. The pipeline's three gates are
+checked by key with one `uv run` command instead of read from a Markdown table and prose, and the
+guides skill takes its audience, scope, sources and prerequisites from named survey keys, which
+ends a survey numbering that did not match the table. The standalone report a user reads is
+unchanged. `tools/setup/setup.py` lists `write-project-docs` as degrading without uv.
+
 ### Plugin versions
 
 | Plugin                     | Version |
@@ -81,7 +89,7 @@ agents' counts line is gone, since it could disagree with the findings it counte
 | `ceh-build-plan`           | 2.1.14  |
 | `ceh-codebase-explanation` | 1.3.27  |
 | `ceh-competitor-analysis`  | 1.2.21  |
-| `ceh-documentation`        | 1.0.18  |
+| `ceh-documentation`        | 1.0.19  |
 | `ceh-every-session`        | 2.11.15 |
 | `ceh-git-workflow`         | 3.0.13  |
 | `ceh-product-direction`    | 2.1.13  |
@@ -121,6 +129,9 @@ agents' counts line is gone, since it could disagree with the findings it counte
   findings, `cannot_verify` and `dismissed` as one fenced `yaml` block.
 - `ceh-web-frontend` 1.3.10: `web-frontend-reviewer` does the same, with its deeper-look line as
   the optional `deeper_look` key.
+- `ceh-documentation` 1.0.19: `write-project-docs` records a survey block and checks the gates by
+  key on the docs-standard §10 return block, which `write-api-reference`, `write-concept-docs` and
+  `write-guides-and-runbooks` return when called.
 
 ### Fixed
 
