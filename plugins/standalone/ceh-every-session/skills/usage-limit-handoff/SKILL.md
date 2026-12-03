@@ -41,8 +41,8 @@ Execute these steps in order, then end the turn.
    authorizes no change to the user's working tree.
 3. **Save the handoff.** Invoke the Skill tool with skill="ceh-every-session:hand-off-session"
    and args `save`, and follow its save procedure: it writes the artifact under
-   `.agents_workspace/handoff/`, appends the line to the global index at
-   `~/.claude/handoff/index.md`, and reports the content as your message. Add this line to the
+   `.agents_workspace/handoff/`, appends the entry to the global index at
+   `~/.claude/handoff/index.yaml`, and reports the content as your message. Add this line to the
    handoff's `header`, single-quoted because it starts with `*`, from the guard message:
    `- '**Window:** <name> at N%, resets at HH:MM'`
 4. **End the turn.** Do not resume work in this session unless the user explicitly says to

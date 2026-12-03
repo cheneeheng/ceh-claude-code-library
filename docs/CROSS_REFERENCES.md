@@ -130,17 +130,17 @@ Every hook script carries the check, and `checks/hooks.py` in `tools/validate-pl
 directory), the full deny text for denials 1 to 3, then one line carrying "denial N this session",
 and every deny, full or short, naming the setting that switches the guard off.
 
-## Bulk-reader answer format (Answer / Not found / Coverage)
+## Bulk-reader answer format (answer / no_match / uncertain / coverage)
 
 **Canonical:** `plugins/standalone/ceh-every-session/agents/bulk-reader.md` — § Output to parent session
 
-| Copy                                                                       | Section                            | Diverges                                                                            |
-| -------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-every-session/skills/delegate-bulk-reads/SKILL.md` | § Trust the anchors, not the prose | names the sections only and carries the caller-side verification rules, no template |
+| Copy                                                                       | Section                            | Diverges                                                                             |
+| -------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-every-session/skills/delegate-bulk-reads/SKILL.md` | § Trust the anchors, not the prose | names the keys only and carries the caller-side verification rules, no example block |
 
-**Shared:** the three fixed sections and their order — `## Answer` (every claim anchored
-`path:line`), `## Not found / uncertain` (never omitted, `- Nothing outstanding.` when clean),
-`## Coverage` (lines read per file, then the sum).
+**Shared:** one fenced `yaml` block: `answer` (every claim with its `anchor`), `no_match` (each
+path with what was searched), `uncertain` (never left out, `[]` when clean), and `coverage` (lines
+read per file, summed by the caller).
 
 ## Blog voice (Voice block)
 
@@ -1112,9 +1112,9 @@ round, re-checking open findings, merging a round, and ticking a finding off.
 
 **Canonical:** `plugins/standalone/ceh-build-plan/skills/review-build-plan/SKILL.md` — § Rounds
 
-| Copy                                                                   | Section  | Diverges                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` | § Rounds | Verdict names (Done and Cannot judge for Ready to build and Rethink), the fix checker (`independent-reader`, marked by a `summary` opening "Fix check:", whose brief also holds the kind `review` and the criteria), round 1 as step 3 for step 2, "leave the subject not done" for "set the plan to `status: draft`", "subject" and "ship" for "plan" and "build", and the fix check's return (the `review-build-plan` fix check returns the fenced `yaml` block of step 2, while `independent-reader` returns its own line format) |
+| Copy                                                                   | Section  | Diverges                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` | § Rounds | Verdict names (Done and Cannot judge for Ready to build and Rethink), the fix checker (`independent-reader`, marked by a `summary` opening "Fix check:", whose brief also holds the kind `review` and the criteria, and which returns its own fenced `yaml` block in the `general-review/v1` keys where the canonical's subagent returns the `plan-review/v3` keys), round 1 as step 3 for step 2, "leave the subject not done" for "set the plan to `status: draft`", and "subject" and "ship" for "plan" and "build" |
 
 **Shared:** the round rule, word for word otherwise: a full cold round 1, blocking fixes only
 before round 2, a fix check as round 2 that gets the previous round's blocking findings and the

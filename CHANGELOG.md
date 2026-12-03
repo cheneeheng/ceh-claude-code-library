@@ -108,6 +108,14 @@ dispatching session parses before writing anything and asks for once again on a 
 line, as they do on their own skip. `tools/setup/setup.py` lists `agent-coding-contract` as
 degrading without uv, since its new `compatibility` line names uv.
 
+Three `ceh-every-session` outputs that another step reads field by field now have fixed YAML keys.
+`independent-reader` and `bulk-reader` each end with one fenced `yaml` block. `review-anything` and
+`audit-anything` check the reader's block with a short `uv run` parse before filling the review or
+audit by key, while the session that dispatched `bulk-reader` checks its block by reading, to keep
+its context small, as the user chose. `hand-off-session` appends to `~/.claude/handoff/index.yaml`
+and load still reads the older `index.md`, taking the newest entry across both, so a handoff saved
+before the change is still found. A backlog row removes that read around 2027-02-03.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -120,7 +128,7 @@ degrading without uv, since its new `compatibility` line names uv.
 | `ceh-coding-conduct`           | 2.5.24  |
 | `ceh-competitor-analysis`      | 1.2.22  |
 | `ceh-documentation`            | 1.0.19  |
-| `ceh-every-session`            | 2.11.15 |
+| `ceh-every-session`            | 2.11.16 |
 | `ceh-git-workflow`             | 3.0.14  |
 | `ceh-product-direction`        | 2.1.13  |
 | `ceh-python-service`           | 1.1.18  |
@@ -174,6 +182,10 @@ degrading without uv, since its new `compatibility` line names uv.
   new records one fenced `yaml` return, parsed before anything is written to the workspace.
 - `ceh-git-workflow` 3.0.14: `pull-request` and `release` record "no update needed" when
   `update-readme` stops on its fixed line.
+- `ceh-every-session` 2.11.16: `independent-reader` and `bulk-reader` return one fenced `yaml`
+  block with fixed keys, which `review-anything`, `audit-anything` and `delegate-bulk-reads` check
+  before use, and the global handoff index moves to `~/.claude/handoff/index.yaml`, with load still
+  reading the older `index.md`.
 
 ### Fixed
 

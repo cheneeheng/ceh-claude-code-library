@@ -93,8 +93,9 @@ first finding.
   `Not yet` needs one. `Cannot judge` sets neither, and is for a subject or criteria the reader
   could not read.
 
-The `independent-reader` agent's `<location> | <label> | <comment>` line maps to `location`,
-`label` and `comment`, and its `## Not covered` to the round's `not_covered`.
+The `independent-reader` agent's `verdict`, `verdict_detail` and `not_covered` go to the round's
+keys of the same names, and each finding's `location`, `label` and `comment` to a finding's, with
+`round` and `status: open` set by the skill. Its `coverage` goes to no key.
 
 **Quote a one-line value that holds `: ` or ` #`, or starts with a quote or a backtick**, because
 YAML reads ` #` as a comment and refuses a plain value that starts with a backtick.

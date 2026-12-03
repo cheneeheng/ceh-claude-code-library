@@ -9,7 +9,7 @@ license: Apache-2.0
 
 # Delegate bulk reads
 
-The `bulk-reader` subagent reads on a small model and returns anchored bullets. The file contents
+The `bulk-reader` subagent reads on a small model and returns anchored claims. The file contents
 never enter this context, so its answer is all there is to work with. Its own description says when
 it is the wrong tool; this covers how to drive it and how to treat what comes back.
 
@@ -68,31 +68,42 @@ read.
 
 ### Trust the anchors, not the prose
 
-The reply has three sections: `## Answer` with every claim anchored `path:line`,
-`## Not found / uncertain`, and `## Coverage`.
+The reply is one fenced `yaml` block with four keys: `answer` (each `claim` with its `anchor`,
+`path:line`), `no_match` (each `path` with what was `searched`), `uncertain`, and `coverage`
+(each `path` with its `lines`).
 
+- **Read the block here, then check its shape.** No Write and no script: the point of the
+  delegation is to keep context, so check by reading that the top-level keys are exactly those
+  four, that each `answer` item has exactly `claim` and `anchor`, each `no_match` item exactly
+  `path` and `searched`, each `coverage` item exactly `path` and `lines`, that `uncertain` is a
+  list of strings, and that every `lines` is an unquoted integer. A one-line `{claim: ...}` item
+  whose text holds a comma has split into a stray key, so count it as a fault. On a fault, or a
+  reply with no block, send the worker one SendMessage naming the fault and asking for the block
+  alone, since it still holds what it read. On a second failure, read the reply as text, apply
+  the same checks by hand, and say so in the reply. Act on nothing until the block passes.
 - **Read the anchored lines before acting on them.** Before an edit, a refactor, or a claim
   reported to the user, `Read(path, offset=..., limit=...)` the region. These files were never
   seen here, so judging whether the summary "looks right" is not a check. An anchor can point at a
   real line and still describe it backwards — the line number being right is not the claim being
   right.
-- **A bullet with no anchor is unverified.** Re-delegate with a narrower question instead of
+- **A claim with no anchor is unverified.** Re-delegate with a narrower question instead of
   building on it.
-- **Distrust a clean `Not found / uncertain`.** Silent omission is the dominant failure mode of a
-  summarizing worker: an answer missing a case looks identical to a complete one. This section is
-  the worker's own account of its gaps, so it fails exactly when you most need it — `- Nothing
-outstanding.` has come back from runs that missed a quarter of the real hits. An empty section on
-  a multi-file question is a reason to check, not a reassurance.
-- **Treat `Coverage` as a claim, never as a count.** The rows do add up — the worker sums them
-  correctly — and each file usually comes back about one line too long, because a trailing newline
-  reads as an extra line. Do not let that small familiar error teach you to skim the section. The
-  case that costs you is the other one: a worker that read only the first 50 lines of a 300-line
-  file reports `50 lines read`, accurately, under an answer that looks finished. Compare the row
-  against the real length whenever the answer matters — it is the only claim in the reply you can
-  check without opening the file.
+- **Distrust a clean `uncertain`.** Silent omission is the dominant failure mode of a
+  summarizing worker: an answer missing a case looks identical to a complete one. This key is
+  the worker's own account of its gaps, so it fails exactly when you most need it — an empty one
+  has come back from runs that missed a quarter of the real hits. `uncertain: []` on a
+  multi-file question is a reason to check, not a reassurance.
+- **Treat `coverage` as a claim, never as a count.** Sum the `lines` yourself. Each file usually
+  comes back about one line too long, because a trailing newline reads as an extra line. Do not
+  let that small familiar error teach you to skim the key. The case that costs you is the other
+  one: a worker that read only the first 50 lines of a 300-line file reports `lines: 50`,
+  accurately, under an answer that looks finished. Compare each `lines` against the file's real
+  length whenever the answer matters — it is the only claim in the reply you can check without
+  opening the file.
 - **Check every path got a verdict, then confirm with a cheap Grep.** The free check first: the
-  worker owes every path you sent a verdict in `Answer` — a hit with anchors, or `no match` — so a
-  path appearing in none of the three sections was dropped. That costs no tool call and works on a
-  question with no greppable pattern. Where the question does have one, `grep -c` it against the
-  paths you sent and compare with what came back. Do both when the answer is empty, when
-  `Not found / uncertain` is empty, and whenever `Coverage` quotes a number you have not checked.
+  paths you sent must equal the paths of the `answer` anchors plus the `no_match` paths, counting
+  a path an `uncertain` item names as unreadable as having its verdict there. A sent path in none
+  of them was dropped, and a path in them you never sent is a fault. That costs no tool call and
+  works on a question with no greppable pattern. Where the question does have one, `grep -c` it
+  against the paths you sent and compare with what came back. Do both when `answer` is empty,
+  when `uncertain` is empty, and whenever `coverage` quotes a number you have not checked.
