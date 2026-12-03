@@ -22,6 +22,14 @@ for whether a request is an existing component with different content.
 `render-page.py` looks for it, beside the report YAML, and gives its two commands the YAML's path
 from the repo root.
 
+The repo-local skill `find-unstructured-outputs` now places the outputs its five test runs left
+readers guessing at, and their answers had differed. It says what counts as an output and which
+row owns it, who counts as a reader, and how one row cites several readers. A defined shape with
+no model is `should` with `shape: grammar`, and a format owned outside the repo is not judged.
+Step 8 now searches the whole workspace and counts sample shapes. Subagent briefs name the skill's
+sections in place of a hand-made copy, and a run no longer reads `docs/VISION.md`. It changes no
+plugin.
+
 ### Plugin versions
 
 | Plugin                    | Version |
@@ -39,6 +47,8 @@ from the repo root.
 - `ceh-competitor-analysis:analyze-competitor`: step 9 finds `themes/` beside the report YAML, and
   steps 8 and 9 run their commands from the repo root on
   `.agents_workspace/competitor-analysis/<slug>.yaml`.
+- `.claude/skills/find-unstructured-outputs`: `SKILL.md` and
+  `references/structured-output-audit-schema.md`, the 26 points of the test runs.
 
 ---
 
