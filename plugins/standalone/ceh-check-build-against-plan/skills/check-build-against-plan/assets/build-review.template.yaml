@@ -14,3 +14,7 @@ rounds:
       - <unverified finding>
     fixed:
       - <fixed or left>
+    gate:
+      - reviewer_1:
+          - <item> | <status> | <evidence>
+        reviewer_2: []

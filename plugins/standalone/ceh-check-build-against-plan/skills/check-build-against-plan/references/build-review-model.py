@@ -34,6 +34,13 @@ class Item(_Strict):
     evidence: Line
 
 
+class Gate(_Strict):
+    # One gate round. Each list holds the items that reviewer reported Gap, Deviation or
+    # Failing among the items the fix touched, [] when it passed.
+    reviewer_1: list[Line]
+    reviewer_2: list[Line]
+
+
 class Round(_Strict):
     date: dt.date
     commit: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{7,40}$")]
@@ -43,6 +50,8 @@ class Round(_Strict):
     unverified: list[Line]
     # What a fix run fixed and what it left, [] when the run fixed nothing.
     fixed: list[Line]
+    # One entry per gate round of a gated fix, at most three; absent outside a gated fix.
+    gate: list[Gate] = Field(default=[], max_length=3)
 
     @model_validator(mode="after")
     def _verdict(self) -> Round:
@@ -82,6 +91,10 @@ def _key(key: str, value: object) -> str:
 
 def _cell(text: str) -> str:
     return text.replace("|", "\\|")
+
+
+def _flags(lines: list[str]) -> str:
+    return f"flagged: {'; '.join(lines)}" if lines else "passed"
 
 
 def render(doc: BuildReview, source: str) -> str:
@@ -133,5 +146,11 @@ def render(doc: BuildReview, source: str) -> str:
                 out += [f"**{title}:**", "", *(f"- {x}" for x in lines)]
             else:
                 out.append(f"**{title}:** None")
+        if r.gate:
+            out += ["", "**Gate:**", ""]
+            out += [
+                f"- Round {g}: reviewer 1 {_flags(e.reviewer_1)}, reviewer 2 {_flags(e.reviewer_2)}"
+                for g, e in enumerate(r.gate, 1)
+            ]
     out += ["", "<!-- prettier-ignore-end -->"]
     return "\n".join(out) + "\n"

@@ -87,6 +87,12 @@ corrected one when the check fails, and copies values by key instead of transcri
 tables. Every coverage row now carries the competitor's path or URL, which the comparison step
 already required and the old table had no column for. The report format is unchanged.
 
+The build check's gate reviewers now end with one fenced `yaml` block in the build-review/v1 `Item`
+keys, which the main session checks before using it, where their prose returns had no shape. A new
+optional `gate` key on a round gives a gated fix's per-reviewer lines a place in the saved report,
+which the Output section asked for but the model had no key to hold. Reports saved earlier still
+validate and render unchanged.
+
 ### Plugin versions
 
 | Plugin                     | Version |
@@ -94,6 +100,7 @@ already required and the old table had no column for. The report format is uncha
 | `ceh-ag-ui`                | 1.1.10  |
 | `ceh-blog-and-seo`         | 2.0.17  |
 | `ceh-build-plan`           | 2.1.14  |
+| `ceh-check-build-against-plan` | 1.1.27 |
 | `ceh-codebase-explanation` | 1.3.27  |
 | `ceh-competitor-analysis`  | 1.2.22  |
 | `ceh-documentation`        | 1.0.19  |
@@ -141,6 +148,8 @@ already required and the old table had no column for. The report format is uncha
   `write-guides-and-runbooks` return when called.
 - `ceh-competitor-analysis` 1.2.22: `competitor-analyst` returns its fact sheet and blocker as YAML
   in the report's keys, and `analyze-competitor` parses, checks and copies them by key.
+- `ceh-check-build-against-plan` 1.1.27: gate reviewers return one fenced `yaml` block, checked
+  before use, and build-review/v1 gains an optional `gate` key on a round, rendered as a Gate list.
 
 ### Fixed
 

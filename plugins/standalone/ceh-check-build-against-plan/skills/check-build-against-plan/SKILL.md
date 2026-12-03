@@ -62,12 +62,41 @@ feature that was never built. Done means every plan item has a status and the re
 5. **Gate the fix with two reviewers, when asked** ("gate it", "two reviewers", "don't trust one
    pass"). It costs two extra checks per round, so it runs only on request. After the fixes,
    dispatch two background subagents in parallel on the session's own model, each with the same
-   brief: the plan path, `${CLAUDE_SKILL_DIR}/SKILL.md`, and "run steps 1 to 3, report only".
-   Neither sees this session or the other's report, so neither inherits the fixer's belief that
-   the fix worked. The build passes only when both report no Gap, Deviation, or Failing on an item
-   the fix touched. Otherwise fix exactly the items either one flagged, quoting its finding, and
-   nothing else, then gate again with two fresh reviewers. Stop after three rounds and report what
-   is still flagged, by which reviewer, and the fixes each round tried.
+   brief: the plan path, `${CLAUDE_SKILL_DIR}/SKILL.md`, and "run steps 1 to 3, report only: save
+   no file, append no Record line, and end your final message with one fenced `yaml` block,
+   nothing after it", in this shape:
+
+   ```yaml
+   items:
+     - item: "<plan item, led by In:, Design:, Out: or Phase <n> check>"
+       status: <Built | Gap | Deviation | Extra | Failing | Cannot verify>
+       evidence: "<path:line and the quoted line, or the plan line a Gap misses>"
+   unverified:
+     - "<finding that could not be quoted>"
+   ```
+
+   Block style, every free-text value in double quotes and paths written with `/`, because an
+   item holds backticks, `: ` and commas that a one-line mapping misreads, and a backslash in
+   double quotes is an escape. Neither reviewer sees this session or the other's report, so neither
+   inherits the fixer's belief that the fix worked. Write each block to a scratchpad file with the
+   Write tool and check it before using it:
+
+   ```bash
+   uv run --with "pyyaml>=6,<7" python -c "import sys,yaml; d=yaml.safe_load(open(sys.argv[1],encoding='utf-8')); S={'Built','Gap','Deviation','Extra','Failing','Cannot verify'}; assert isinstance(d,dict) and set(d)=={'items','unverified'}, 'top keys must be items and unverified'; assert all(isinstance(i,dict) and set(i)=={'item','status','evidence'} and i['status'] in S for i in d['items']), 'each item needs exactly item, status, evidence, with status one of the six'; print('ok')" <block file>
+   ```
+
+   It prints `ok` on a good block and exits 1 with the error otherwise. On a failure, send that
+   reviewer one SendMessage with the error, asking for the block again. On a second failure, read
+   its prose by hand, say so in the reply, and open its flagged lines with "read by hand:". The
+   build passes only when both report no Gap, Deviation, or Failing on an item the fix touched.
+   Otherwise fix exactly the items either one flagged, quoting its finding, and nothing else, add
+   those fixes to the same round's `fixed`, then gate again with two fresh reviewers. Each gate
+   round, once both blocks are read, adds one entry to that round's `gate`: `reviewer_1` and
+   `reviewer_2` each list `<item> | <status> | <evidence>`, copied from the block, for every item
+   the fix touched that it reported Gap, Deviation or Failing, `[]` when it passed. Stop after
+   three rounds and report what is still flagged, by which reviewer, and the fixes each round
+   tried.
+
 6. **Record the check in the plan.** Append one Checked entry to the plan's Record, as a `record`
    entry in a `plan/v2` YAML or a line under `## Record` in a `plan/v1` plan: the count per status,
    each item that is not Built, and `report <path>` naming the saved report. It is the one write
@@ -100,8 +129,8 @@ feature that was never built. Done means every plan item has a status and the re
 ```
 
 Below the table: counts per status, Cannot verify items with what would settle them, Unverified
-findings, and, in fix mode, what was fixed and what was left. A gated fix adds one line per round:
-each reviewer's verdict and the items it flagged. End with a verdict: `Done` when no item is Gap,
+findings, and, in fix mode, what was fixed and what was left. A gated fix keeps each gate round's
+per-reviewer result in the fixed round's `gate`, as step 5 says. End with a verdict: `Done` when no item is Gap,
 Deviation, Extra or Failing, `Not yet` when one is, `Cannot judge` when no item could be checked.
 
 Save the report, checking against a plan, to

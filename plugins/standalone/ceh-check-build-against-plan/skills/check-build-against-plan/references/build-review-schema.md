@@ -43,8 +43,9 @@ into each review format's schema, and only the Targets line differs.
   when no item could be checked.
 - **Rounds:** one section per check, oldest first, with its date, the commit checked and its
   verdict, then a table of every plan item with its status and evidence, the count per status,
-  the findings that could not be quoted (Unverified), and in a fix run what was fixed and what was
-  left.
+  the findings that could not be quoted (Unverified), in a fix run what was fixed and what was
+  left, and in a gated fix one Gate line per gate round with each reviewer's result: passed, or
+  the items it flagged.
 
 The statuses are those of the skill's step 3: Built, Gap, Deviation, Extra, Failing and Cannot
 verify. A Deviation, Extra or Failing item quotes the file it is about as `path:line` plus the
@@ -67,7 +68,7 @@ Exit `0` is valid, `1` lists each error as `<path>: <field path>: <error>`, `2` 
 failure, and `3` means no model for that version. Field paths count from 0, so `rounds.0` is the
 first round.
 
-**Keys**, each required, and no other key allowed:
+**Keys**, each required unless marked optional, and no other key allowed:
 
 - `schema`: `build-review/v1`. `target`: the plan's slug, as in the file name. `plan`: the plan's
   repo-relative path.
@@ -76,7 +77,14 @@ first round.
   `Cannot judge`, as the Body says, checked against the items), `verdict_detail` (what flips or
   settles it, one line), `items`, `unverified` (a list of one-line findings that could not be
   quoted, `[]` when none) and `fixed` (a list of one line per item a fix run fixed or left, `[]`
-  when the run fixed nothing).
+  when the run fixed nothing, with a gated fix's later rounds adding their fixes to the same
+  round's list), and `gate` (optional).
+- `gate` (optional, only on a gated fix's round, the one whose `fixed` lists the fixes): one entry
+  per gate round, in order, at most three, each with `reviewer_1` and `reviewer_2`, a list per
+  reviewer of `<item> | <status> | <evidence>` lines copied from its returned block for every item
+  the fix touched that it reported Gap, Deviation or Failing, `[]` when it passed. A line read
+  from a reviewer's prose because its block failed the check twice opens with `read by hand:`.
+  The round's own `verdict` stays the main session's check.
 - `items`: one per plan item, each with `item` (the plan item, led by `In:`, `Design:`, `Out:` or
   `Phase <n> check`), `status` (one of the six statuses) and `evidence` (one line). The counts are
   rendered from the items, never stored.
