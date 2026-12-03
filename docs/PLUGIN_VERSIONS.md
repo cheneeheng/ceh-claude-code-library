@@ -20,11 +20,11 @@ a removed plugin loses its row.
 | `ceh-product-direction`        | 2.1.13  | `2026-12-03` |
 | `ceh-check-build-against-plan` | 1.1.27  | `2026-12-03` |
 | `ceh-codebase-explanation`     | 1.3.27  | `2026-12-03` |
-| `ceh-coding-conduct`           | 2.5.23  | `2026-11-24` |
+| `ceh-coding-conduct`           | 2.5.24  | `2026-12-03` |
 | `ceh-competitor-analysis`      | 1.2.22  | `2026-12-03` |
 | `ceh-documentation`            | 1.0.19  | `2026-12-03` |
 | `ceh-every-session`            | 2.11.15 | `2026-12-03` |
-| `ceh-git-workflow`             | 3.0.13  | `2026-12-03` |
+| `ceh-git-workflow`             | 3.0.14  | `2026-12-03` |
 | `ceh-python-library`           | 1.0.6   | `2026-11-24` |
 | `ceh-python-service`           | 1.1.18  | `2026-12-03` |
 | `ceh-security-audit`           | 1.1.22  | `2026-12-02` |

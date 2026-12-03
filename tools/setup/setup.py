@@ -229,7 +229,7 @@ PLUGINS = {
         "degrades": {
             "python3": ["hooks"],
             "bash": ["hooks"],
-            "uv": ["hooks", "find-root-cause"],
+            "uv": ["hooks", "agent-coding-contract", "find-root-cause"],
             "git": ["refactor-repo", "shrink-diff"],
         },
     },

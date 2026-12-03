@@ -100,6 +100,14 @@ one item per grep hit with a yes-or-no `leak`. The scrub loop now ends on a roun
 `leak: true` hit, where before every hit had to be fixed, so a term such as `token` in "93k
 tokens" no longer runs the audit to its three-round cap.
 
+Two single outputs in the Core plugins now have a fixed form their caller reads. A
+worktree-isolated subagent under `agent-coding-contract` ends its report with one fenced `yaml`
+block of its decisions, in the Decision log's fields, and its new workspace records, which the
+dispatching session parses before writing anything and asks for once again on a fault.
+`pull-request` and `release` now record "no update needed" when `update-readme` stops on its fixed
+line, as they do on their own skip. `tools/setup/setup.py` lists `agent-coding-contract` as
+degrading without uv, since its new `compatibility` line names uv.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -109,10 +117,11 @@ tokens" no longer runs the audit to its three-round cap.
 | `ceh-build-plan`               | 2.1.14  |
 | `ceh-check-build-against-plan` | 1.1.27  |
 | `ceh-codebase-explanation`     | 1.3.27  |
+| `ceh-coding-conduct`           | 2.5.24  |
 | `ceh-competitor-analysis`      | 1.2.22  |
 | `ceh-documentation`            | 1.0.19  |
 | `ceh-every-session`            | 2.11.15 |
-| `ceh-git-workflow`             | 3.0.13  |
+| `ceh-git-workflow`             | 3.0.14  |
 | `ceh-product-direction`        | 2.1.13  |
 | `ceh-python-service`           | 1.1.18  |
 | `ceh-session-learning`         | 2.0.13  |
@@ -161,6 +170,10 @@ tokens" no longer runs the audit to its three-round cap.
 - `ceh-session-learning` 2.0.13: `transcript-analyst` returns one fenced `yaml` block in the
   retro's keys, and `diagnose-session` checks it and each scrub-audit `hits` block before use, with
   one retry.
+- `ceh-coding-conduct` 2.5.24: `agent-coding-contract` gives a worktree subagent's decisions and
+  new records one fenced `yaml` return, parsed before anything is written to the workspace.
+- `ceh-git-workflow` 3.0.14: `pull-request` and `release` record "no update needed" when
+  `update-readme` stops on its fixed line.
 
 ### Fixed
 
