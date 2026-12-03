@@ -18,11 +18,16 @@ applies to a canvas. Done no longer needs a real agent: with no API key, the rep
 real-agent run was not run and gives the commands. `add-canvas-component` gets a schema-fit test
 for whether a request is an existing component with different content.
 
+`ceh-competitor-analysis`'s `analyze-competitor` now names the `themes/` folder where
+`render-page.py` looks for it, beside the report YAML, and gives its two commands the YAML's path
+from the repo root.
+
 ### Plugin versions
 
-| Plugin      | Version |
-| ----------- | ------- |
-| `ceh-ag-ui` | 1.1.10  |
+| Plugin                    | Version |
+| ------------------------- | ------- |
+| `ceh-ag-ui`               | 1.1.10  |
+| `ceh-competitor-analysis` | 1.2.21  |
 
 ### Changed
 
@@ -31,6 +36,9 @@ for whether a request is an existing component with different content.
   real agent.
 - `ceh-ag-ui:add-canvas-component`: step 1 decides "existing component with different content" by
   whether its schema holds every field the request needs.
+- `ceh-competitor-analysis:analyze-competitor`: step 9 finds `themes/` beside the report YAML, and
+  steps 8 and 9 run their commands from the repo root on
+  `.agents_workspace/competitor-analysis/<slug>.yaml`.
 
 ---
 

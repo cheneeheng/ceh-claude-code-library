@@ -64,7 +64,8 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
    Write or MultiEdit, because the check rejects a Partial or Gap no row covers.
 8. **Write the report** as `.agents_workspace/competitor-analysis/<slug>.yaml`, in the shape under
    Output, one file per competitor. Create the directory if it does not exist. After the last
-   write, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <slug>.yaml` and fix
+   write, run from the repo root
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check .agents_workspace/competitor-analysis/<slug>.yaml` and fix
    every error it lists, and run the same command with `render` when the hook is off, since the
    hook renders `<slug>.md` on each write. Without uv, say in the reply that the report went
    unchecked and unrendered.
@@ -74,11 +75,12 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
    render straight over the `v1` Markdown: carry every `v1` row and paragraph word for word into
    its key, per the schema's "Converting a `v1` report", then amend the YAML.
 9. **Render the HTML page.** Invoke the Skill tool with skill="ceh-ui-design:design-ui" for the
-   theme: Meridian unless the user names another or `.agents_workspace/competitor-analysis/themes/`
-   already holds one, its `theme.css` copied once to `themes/<theme>.css`. A `themes/` file with
+   theme: Meridian unless the user names another or `themes/` beside the report YAML
+   (`.agents_workspace/competitor-analysis/themes/` for a report saved where step 8 says) already
+   holds one, its `theme.css` copied once to `themes/<theme>.css`. A `themes/` file with
    no `--background` is an older theme copy: replace it with the new `theme.css` of the same
-   name, because the page reads only shadcn's variables. Then run
-   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/render-page.py <slug>.yaml`, which writes
+   name, because the page reads only shadcn's variables. Then run, from the repo root,
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/render-page.py .agents_workspace/competitor-analysis/<slug>.yaml`, which writes
    `<slug>.html` from the YAML into the COMPETITOR-ONLY blocks of
    `${CLAUDE_SKILL_DIR}/assets/report-page.html`, links the one theme in `themes/` (or the one
    `--theme <name>` names), and lists every page in the folder in its nav. It exits as
