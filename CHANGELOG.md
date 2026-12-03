@@ -38,6 +38,16 @@ placeholder, such as `<what the system does, for whom>`, which it used to pass a
 timeline. The clause that moves a Markdown-only architecture file now says "beside it", as the
 schema does, so a user's own repo-root `ARCHITECTURE.md` is not read as a file to move.
 
+`design-ui` closes the gaps that four test runs of 2026-12-02 found in its text. The sidebar swap
+now lists how UI SDK's `Drawer`, `Tooltip` and `Button` differ from shadcn's sheet, tooltip and
+button, including the `onClick` signature that failed one test's first build. Every UI gets a
+light/dark switch; a page with no JavaScript follows the system setting through one four-line
+script instead. A plain HTML page links a bundled `theme.css` and uses its variables in plain CSS,
+so the token rule of the review pass holds there too, and nav marking, the mobile menu and the
+table and eyebrow recipes say what a page with no JavaScript or Tailwind does. The reply follows
+the session's output style, the visual review items say how to report them without a browser, and
+the bundled `global.css` themes scrollbars itself.
+
 ### Plugin versions
 
 | Plugin                     | Version |
@@ -51,6 +61,7 @@ schema does, so a user's own repo-root `ARCHITECTURE.md` is not read as a file t
 | `ceh-git-workflow`         | 3.0.12  |
 | `ceh-product-direction`    | 2.1.12  |
 | `ceh-python-service`       | 1.1.17  |
+| `ceh-ui-design`            | 1.0.19  |
 
 ### Changed
 
@@ -64,9 +75,18 @@ schema does, so a user's own repo-root `ARCHITECTURE.md` is not read as a file t
   `.agents_workspace/competitor-analysis/<slug>.yaml`.
 - `.claude/skills/find-unstructured-outputs`: `SKILL.md` and
   `references/structured-output-audit-schema.md`, the 26 points of the test runs.
+- `ceh-ui-design` 1.0.19: `design-ui` takes the user's answers on dark mode (a switch always,
+  system setting on a page with no JavaScript), the plain HTML page (`theme.css` linked, no theme
+  layer), pages with no JavaScript, nova's overlay as the one non-token colour, the reply opening,
+  and visual review items with no browser. `docs/TESTING.md` expects them in tests 1 to 3.
 
 ### Fixed
 
+- `ceh-ui-design` 1.0.19: `design-ui` names the API differences of the Sidebar swap and deletes
+  the `IconPlaceholder` import, points to `docs/components/<name>.md` for UI SDK's component APIs,
+  names `cn` as an npm package, gives copied `animate-*` classes a reduced-motion override, gives
+  `bun create vite .` for an existing empty folder, and makes the `make-ui-accessible` pointer
+  conditional. `global.css` carries the themed scrollbar rule.
 - `ceh-git-workflow` 3.0.12: `write-period-retro`'s revert search matches any subject starting
   with "revert", in any case, and still skips merge commits.
 - `ceh-build-plan` 2.1.12, `ceh-codebase-explanation` 1.3.26, `ceh-documentation` 1.0.17,

@@ -166,7 +166,8 @@ current-row highlight:
 ```
 
 `Card`, `Table` and `Badge` are shadcn's nova files (UI SDK has none of them), `CheckIcon` is from
-`lucide-react`.
+`lucide-react`. On a page without Tailwind, the same table is a plain `<table>` styled in plain CSS
+on `theme.css`'s variables, per _Humanized tables_ in `SKILL.md`.
 
 ## Lifecycle stepper
 

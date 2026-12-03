@@ -1,6 +1,6 @@
 {
   "name": "ceh-ui-design",
-  "version": "1.0.18",
+  "version": "1.0.19",
   "description": "CEH UI design: visual design for any UI or HTML page — layout archetypes, hierarchy, navigation placement (including in-page contents), empty/loading/error states, density, a variants board, finishing recipes, and on React with Vite, UI SDK components styled with Tailwind on two shadcn themes (Meridian, Tidewater) in the nova style.",
   "author": { "name": "cheneeheng", "email": "eeheng.chen@gmail.com" },
   "repository": "https://github.com/cheneeheng/ceh-claude-code-library",
