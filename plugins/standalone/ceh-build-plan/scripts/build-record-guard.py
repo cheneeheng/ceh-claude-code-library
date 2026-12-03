@@ -5,7 +5,8 @@ Matches Edit|Write|MultiEdit. A Built Phase line in .agents_workspace/product/pl
 `event: Built Phase` record entry in a plan/v2 .agents_workspace/product/plan/*.yaml, is the
 evidence that a phase was built the way
 implement-from-plan builds it, so writing one by hand, without that skill started in this session,
-records a build its procedure never ran. CEH_BUILD_RECORD_GUARD=off disables it.
+records a build its procedure never ran. A subagent has to start the skill itself.
+CEH_BUILD_RECORD_GUARD=off disables it.
 
 Fails open: anything unexpected allows the edit, because a guard that blocked work on its own bugs
 would cost more than it saves.
@@ -32,6 +33,18 @@ REASON = (
     'skill="ceh-build-plan:implement-from-plan" and build the phase through it. '
     "The user can turn this guard off with `CEH_BUILD_RECORD_GUARD=off`."
 )
+
+
+def own_transcript(payload: dict) -> str:
+    """The caller's transcript. A subagent's payload names the session's file and an agent_id."""
+    path = Path(payload["transcript_path"])
+    agent = payload.get("agent_id")
+    if agent:
+        # rglob: a Workflow agent's file sits a folder deeper than an Agent tool subagent's.
+        found = (path.with_suffix("") / "subagents").rglob(f"agent-{agent}.jsonl")
+        # No file there raises, so the hook fails open: that subagent is unguarded.
+        path = next(found)
+    return path.read_text(encoding="utf-8")
 
 
 def old_text(tool: str, ti: dict, path: str) -> str:
@@ -64,8 +77,7 @@ def main() -> None:
     new += "".join(e.get("new_string", "") for e in ti.get("edits", []))
     if len(built.findall(new)) <= len(built.findall(old_text(tool, ti, path))):
         return
-    transcript = Path(payload["transcript_path"]).read_text(encoding="utf-8")
-    if STARTED.search(transcript):
+    if STARTED.search(own_transcript(payload)):
         return
     print(
         json.dumps(

@@ -106,8 +106,10 @@ completion notice arrives. An edit made during that merge can stay in a stash, w
 
 A skill counts as started through the Skill tool or its slash command. A skill another skill only
 names still has to be started. Files outside the session's project pass, and so does
-`git commit` quoted inside another command, such as a `grep`. A subagent starts the skill itself.
-The guard fails open.
+`git commit` quoted inside another command, such as a `grep`. A subagent starts the skill itself:
+the session's own start does not count for it. The guard finds an Agent tool subagent's transcript,
+nested ones included. For forked subagents, teammates and Workflow agents this is not verified. A
+subagent whose transcript it does not find is unguarded: the call is allowed. The guard fails open.
 
 ## Settings
 
