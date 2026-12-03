@@ -132,7 +132,7 @@ reaches the user with its error.
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.1.10  |
 | `ceh-blog-and-seo`             | 2.0.17  |
-| `ceh-build-plan`               | 2.1.14  |
+| `ceh-build-plan`               | 2.1.15  |
 | `ceh-check-build-against-plan` | 1.1.27  |
 | `ceh-codebase-explanation`     | 1.3.27  |
 | `ceh-coding-conduct`           | 2.5.24  |
@@ -140,7 +140,7 @@ reaches the user with its error.
 | `ceh-documentation`            | 1.0.19  |
 | `ceh-every-session`            | 2.11.16 |
 | `ceh-git-workflow`             | 3.0.14  |
-| `ceh-product-direction`        | 2.1.13  |
+| `ceh-product-direction`        | 2.1.14  |
 | `ceh-python-service`           | 1.1.18  |
 | `ceh-session-learning`         | 2.0.13  |
 | `ceh-session-orchestration`    | 1.0.18  |
@@ -221,6 +221,8 @@ reaches the user with its error.
 - `ceh-build-plan` 2.1.12 and `ceh-python-service` 1.1.17: `implement-from-plan`,
   `write-technical-design` and `write-fastapi-endpoints` move only an `ARCHITECTURE.md` with no
   YAML beside it.
+- `ceh-build-plan` 2.1.15 and `ceh-product-direction` 2.1.14: `strategy-model.py` no longer adds a
+  period to an open question that already ends in `?`, `!` or `.` when it renders `STRATEGY.md`.
 
 ---
 
