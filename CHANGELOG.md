@@ -58,6 +58,13 @@ an earlier review run wrote the verdict line in 6 forms, and their finding count
 cross-checked by hand. `review-anything` keeps its own fix-check return, recorded as a divergence in
 `docs/CROSS_REFERENCES.md`.
 
+The `ceh-usability:newcomer-simulator` agent now ends its walk with one fenced `yaml` block in fixed
+keys, with fixed values for `reached_goal` and `stopped_because`, instead of a Markdown report.
+Saved walker files showed six forms for the yes-or-no "Reached goal" line and almost no "Stopped
+because" line. `simulate-newcomer-first-run` and `review-interface` now read each walker's outcome,
+counts and stalls by key, and treat a missing or unparseable block as an instrument failure: resume
+once, then re-dispatch.
+
 ### Plugin versions
 
 | Plugin                     | Version |
@@ -73,6 +80,7 @@ cross-checked by hand. `review-anything` keeps its own fix-check return, recorde
 | `ceh-product-direction`    | 2.1.13  |
 | `ceh-python-service`       | 1.1.17  |
 | `ceh-ui-design`            | 1.0.20  |
+| `ceh-usability`            | 2.0.2   |
 
 ### Changed
 
@@ -96,6 +104,8 @@ cross-checked by hand. `review-anything` keeps its own fix-check return, recorde
   and visual review items with no browser. `docs/TESTING.md` expects them in tests 1 to 3.
 - `ceh-build-plan` 2.1.14: `review-build-plan`'s subagent returns a fenced `yaml` block, parsed
   before the merge.
+- `ceh-usability` 2.0.2: `newcomer-simulator` returns its walk report as one fenced `yaml` block,
+  which `simulate-newcomer-first-run` and `review-interface` read by key.
 
 ### Fixed
 
