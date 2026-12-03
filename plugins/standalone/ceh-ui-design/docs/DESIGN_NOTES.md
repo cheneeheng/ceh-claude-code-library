@@ -197,8 +197,8 @@ The user's answers of 2026-12-02, each with its reason:
   The file holds no `@import` (checked: `unpkg.com/shadcn@4.23.1/dist/tailwind.css`), so it needs
   no `tw-animate-css`.
 - **bun in place of npm.** The user said "Use bun instead of npm please". The skill's commands and
-  the canvas use bun. The Mermaid CLI line keeps `npx`, because it is a registered copy shared with
-  other plugins.
+  the canvas use bun. The Mermaid CLI line uses `bunx` too. It is a registered copy shared with
+  other plugins, so it changed in all of them at once (2026-12-03).
 
 A worker decision on top: both packages are installed only when a copied file needs them, because
 `shadcn` brings its installer's dependencies (ts-morph, babel, an MCP server, per its `package.json`

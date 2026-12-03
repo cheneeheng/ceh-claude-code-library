@@ -100,7 +100,7 @@ A diagram can render without an error and still be unreadable:
 - Set a horizontal `xychart-beta`'s height under `config.xyChart.height` in the diagram's front
   matter, or a chart with few bars renders far too tall.
 - Validate every diagram with the Mermaid CLI,
-  `npx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md`, then look at the rendered
+  `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md`, then look at the rendered
   result, because overflowing labels and a diagram scaled down to unreadable text both pass the
   CLI.
 
