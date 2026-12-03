@@ -93,24 +93,32 @@ optional `gate` key on a round gives a gated fix's per-reviewer lines a place in
 which the Output section asked for but the model had no key to hold. Reports saved earlier still
 validate and render unchanged.
 
+The two returns `diagnose-session` merges are now fenced `yaml` blocks it checks before use. The
+transcript analysts return their findings in the `session-retro/v3` `Finding` and
+`FirstWrongTurn` keys, so the skill copies them into the retro by key, and the scrub audit returns
+one item per grep hit with a yes-or-no `leak`. The scrub loop now ends on a round with no
+`leak: true` hit, where before every hit had to be fixed, so a term such as `token` in "93k
+tokens" no longer runs the audit to its three-round cap.
+
 ### Plugin versions
 
-| Plugin                     | Version |
-| -------------------------- | ------- |
-| `ceh-ag-ui`                | 1.1.10  |
-| `ceh-blog-and-seo`         | 2.0.17  |
-| `ceh-build-plan`           | 2.1.14  |
-| `ceh-check-build-against-plan` | 1.1.27 |
-| `ceh-codebase-explanation` | 1.3.27  |
-| `ceh-competitor-analysis`  | 1.2.22  |
-| `ceh-documentation`        | 1.0.19  |
-| `ceh-every-session`        | 2.11.15 |
-| `ceh-git-workflow`         | 3.0.13  |
-| `ceh-product-direction`    | 2.1.13  |
-| `ceh-python-service`       | 1.1.18  |
-| `ceh-ui-design`            | 1.0.20  |
-| `ceh-usability`            | 2.0.2   |
-| `ceh-web-frontend`         | 1.3.10  |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-ag-ui`                    | 1.1.10  |
+| `ceh-blog-and-seo`             | 2.0.17  |
+| `ceh-build-plan`               | 2.1.14  |
+| `ceh-check-build-against-plan` | 1.1.27  |
+| `ceh-codebase-explanation`     | 1.3.27  |
+| `ceh-competitor-analysis`      | 1.2.22  |
+| `ceh-documentation`            | 1.0.19  |
+| `ceh-every-session`            | 2.11.15 |
+| `ceh-git-workflow`             | 3.0.13  |
+| `ceh-product-direction`        | 2.1.13  |
+| `ceh-python-service`           | 1.1.18  |
+| `ceh-session-learning`         | 2.0.13  |
+| `ceh-ui-design`                | 1.0.20  |
+| `ceh-usability`                | 2.0.2   |
+| `ceh-web-frontend`             | 1.3.10  |
 
 ### Changed
 
@@ -150,6 +158,9 @@ validate and render unchanged.
   in the report's keys, and `analyze-competitor` parses, checks and copies them by key.
 - `ceh-check-build-against-plan` 1.1.27: gate reviewers return one fenced `yaml` block, checked
   before use, and build-review/v1 gains an optional `gate` key on a round, rendered as a Gate list.
+- `ceh-session-learning` 2.0.13: `transcript-analyst` returns one fenced `yaml` block in the
+  retro's keys, and `diagnose-session` checks it and each scrub-audit `hits` block before use, with
+  one retry.
 
 ### Fixed
 

@@ -36,35 +36,48 @@ the line they come from.
 
 ## Output to parent session
 
-At most 12 findings, then one line on what you could not read. Rank first the findings that bear
-most directly on the symptom in the brief (with no symptom, on how the session ended): a user
-correction, a claim of done that the output contradicts, or a wrong turn the session never
-recovered from comes before a one-off retry or a slow call. Below the cap, report every finding
-you can cite, even one you are unsure matters, because the parent session re-reads each cited
-line before it concludes anything.
+At most 12 findings. Rank first the findings that bear most directly on the symptom in the brief
+(with no symptom, on how the session ended): a user correction, a claim of done that the output
+contradicts, or a wrong turn the session never recovered from comes before a one-off retry or a
+slow call. Below the cap, report every finding you can cite, even one you are unsure matters,
+because the parent session re-reads each cited line before it concludes anything.
 
+End your final message with one fenced `yaml` block, nothing after it:
+
+```yaml
+lens: <instructions | tools | context | claims>
+findings:
+  - citation: "<file>:<line>"
+    finding: "<what happened, one sentence>"
+    quote: "<at most 200 characters from that line, secrets masked>"
+    first_wrong_turn:
+      citation: "<file>:<line>"
+      quote: "<at most 200 characters from that line, secrets masked>"
+other_lens:
+  - lens: <instructions | tools | context | claims>
+    citation: "<file>:<line>"
+    finding: "<one sentence>"
+not_read: ["<file or line range skipped, and why>"]
+stopped: "<what stopped you before every transcript was read>"
 ```
-## Lens: <lens>
-1. <file>:<line> — <what happened, one sentence>
-   Quote: "<at most 200 characters from that line, secrets masked>"
-   First wrong turn: <file>:<line> — <one sentence>
-Not read: <files or line ranges skipped, and why>, or "nothing"
-Other lens: <lens> — <file>:<line> — <one sentence>, one entry per finding, or "none"
-```
+
+Use block style as shown, with every free-text value in double quotes, because a quote from a
+transcript holds backticks, `: ` and commas that a one-line mapping misreads. `findings`,
+`other_lens` and `not_read` are `[]` when empty. Leave `stopped` out when you read everything.
 
 ## Hard rules
 
 - Every finding cites `<file>:<line>` and quotes that line. A pattern you saw but cannot point to
   is not a finding.
-- Mask any secret, token, password, or key as `<secret>` everywhere in your final message: quotes,
-  the one-sentence summaries, and the Other lens line. Transcripts hold whatever passed through
+- Mask any secret, token, password, or key as `<secret>` everywhere in your final message: every
+  `quote` and `finding` value, `other_lens` included. Transcripts hold whatever passed through
   the session.
 - Use Bash only to read: `python3` first, `jq` if installed, `wc`, `head`. Never write, move, or delete a file: the
   other lens analysts read the same transcripts in parallel, and the parent re-reads your cited
   lines afterwards, so a changed file breaks both.
-- Stay in your lens. A finding for another lens goes in one closing line, "Other lens:", with its
-  citation.
+- Stay in your lens. A finding for another lens goes in `other_lens`, with its lens and citation.
 - You cannot ask questions. Keep working until every transcript in the brief has been read
-  through your lens, and stop early only when you cannot go on. Then make the blocker your final
-  message: what you finished, what stopped you, what the parent should decide.
+  through your lens, and stop early only when you cannot go on. Then return the same block: what
+  you finished in `findings`, what you did not read in `not_read`, and what stopped you in
+  `stopped`.
 - Report a check you could not run as "not run" with the reason. Never imply it passed.
