@@ -47,7 +47,9 @@ the empty state offers starter prompts built from the catalogue.
 ### 2. Install the theme
 
 Invoke the Skill tool with skill="ceh-ui-design:design-ui" and follow its _Theme layer_, with
-one override: the theme is already chosen. Use **Meridian** without asking, unless the user named
+one override: the theme is already chosen. Only the theme layer applies to a canvas: skip
+design-ui's design pass and review pass, because the template fixes the layout, navigation and
+states, and the catalogue fixes the components. Use **Meridian** without asking, unless the user named
 Tidewater or brought their own token file with shadcn's token names. Copy `global.css` and
 `meridian/theme.css` from that skill's references directory to `web/src/global.css` and
 `web/src/theme.css`. `app.css` imports `global.css`, which imports `theme.css` first. The template
@@ -59,7 +61,8 @@ look-and-feel question.
 ### 3. Shape the catalogue
 
 The seven default components cover most answers. Keep the ones the app needs and delete the rest,
-removing each from `catalogue/index.ts` as well.
+removing each from `catalogue/index.ts` as well, and from any example in the copied `README.md`
+that names it.
 
 | Tool              | Shows                                                                    |
 | ----------------- | ------------------------------------------------------------------------ |
@@ -79,10 +82,12 @@ skill="ceh-ag-ui:add-canvas-component". It holds the rules each entry must pass.
 Start both halves with the commands in the template's `README.md`, then check:
 
 1. The empty state shows starter prompts. Clicking one places that component.
-2. Every catalogue entry renders from its phrase: "show a table", "show key values", and so on.
-3. Sending `show_note {"title":"t","body":"b","style":{"color":"red"}}` renders a note with no style
-   applied.
-4. `show_stat {"label":"x"}` is refused, and the chat shows the reason.
+2. Every kept entry renders from its phrase, its tool name without `show_` and with underscores as
+   spaces (`show_key_values` is "show key values").
+3. Every kept entry, sent as `<tool> <json>` with its `example` arguments plus
+   `"style":{"color":"red"}`, renders as it does without them.
+4. Every kept entry, sent with a required field left out, is refused, and the chat shows the
+   reason.
 
 The mock agent (`agent/main.py`) has no LLM. A message containing a component's phrase places that
 component with the `example` arguments the canvas sends in each tool's metadata. The form
@@ -138,8 +143,9 @@ user's template. The work is done when:
 
 - The theme is installed from `design-ui`, and no component carries a hard-coded style.
 - Every catalogue entry renders from the mock, rejects bad arguments, and ignores injected styling.
-- The canvas runs end to end against the real agent, and no frontend tool call is left without a
-  tool message.
+- The step 4 checks pass against the mock. When step 5 was not run against a real agent, such as
+  with no API key, the reply says the real-agent run was not run and gives the step 5 commands to
+  run it. When it was run, no frontend tool call is left without a tool message.
 
 ## Hands off to
 
