@@ -126,6 +126,13 @@ stray key. New behaviour, kept on the user's answer: a report the orchestration 
 rejects now counts as not parsing, the task and worker are set back, and a second bad report
 reaches the user with its error.
 
+The skill-started guard now judges a subagent by its own transcript. It read the session's, so a
+subagent that had loaded the owning skill was still denied, and one that had loaded nothing passed
+once the session had. On the user's answer only the subagent's own load counts, which denies
+subagents that passed before. Verified for Agent tool subagents, nested ones included, not for
+forked subagents, teammates or Workflow agents. On the user's answer a subagent whose transcript
+the guard cannot find is unguarded: its call is allowed.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -139,11 +146,12 @@ reaches the user with its error.
 | `ceh-competitor-analysis`      | 1.2.22  |
 | `ceh-documentation`            | 1.0.19  |
 | `ceh-every-session`            | 2.11.16 |
-| `ceh-git-workflow`             | 3.0.14  |
+| `ceh-git-workflow`             | 3.0.15  |
 | `ceh-product-direction`        | 2.1.14  |
 | `ceh-python-service`           | 1.1.18  |
 | `ceh-session-learning`         | 2.0.13  |
 | `ceh-session-orchestration`    | 1.0.18  |
+| `ceh-testing`                  | 2.0.3   |
 | `ceh-ui-design`                | 1.0.20  |
 | `ceh-usability`                | 2.0.2   |
 | `ceh-web-frontend`             | 1.3.10  |
@@ -218,6 +226,8 @@ reaches the user with its error.
 - `ceh-python-service` 1.1.17: `write-fastapi-endpoints` spells out a new `ARCHITECTURE.yaml`:
   the overview from the README, `diagrams: []`, no `technical_design`, and the timeline as its one
   key decision.
+- `ceh-git-workflow` 3.0.15 and `ceh-testing` 2.0.3: `skill-started-guard.py` reads a subagent's
+  own transcript, found by the payload's `agent_id`, in place of the session's.
 - `ceh-build-plan` 2.1.12 and `ceh-python-service` 1.1.17: `implement-from-plan`,
   `write-technical-design` and `write-fastapi-endpoints` move only an `ARCHITECTURE.md` with no
   YAML beside it.

@@ -134,6 +134,23 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         }
         return {"script": f"{plugin}/skill-started-guard.py", "stdin": stdin}
 
+    # A subagent's call carries the session's transcript_path and a bare agent_id. Its own
+    # transcript sits under <session>/subagents/, one folder deeper for a Workflow agent.
+    def in_subagent(
+        case: dict, parent: str, own: str | None, folder: str = "subagents"
+    ) -> dict:
+        session = Path(tempfile.mkdtemp(dir=tmp)) / "session"
+        (session / folder).mkdir(parents=True)
+        main_tx = session.with_suffix(".jsonl")
+        main_tx.write_text(Path(parent).read_text(encoding="utf-8"), encoding="utf-8")
+        if own:
+            (session / folder / "agent-a1.jsonl").write_text(
+                Path(own).read_text(encoding="utf-8"), encoding="utf-8"
+            )
+        ids = {"agent_id": "a1", "agent_type": "general-purpose"}
+        stdin = {**case["stdin"], **ids, "transcript_path": main_tx.as_posix()}
+        return {**case, "stdin": stdin}
+
     gw = "ceh-git-workflow"
     commit = {"command": "git commit -m x"}
     changelog = {
@@ -2293,6 +2310,15 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         # A tester agent preloads a testing skill, so its own test file passes. Any other agent does not.
         {**guard(tst, "Write", test_file), "stdin": {**guard(tst, "Write", test_file)["stdin"], "agent_type": "ceh-python-service:pytest-unit-tester"}, "out": ""},
         {**guard(tst, "Write", test_file), "stdin": {**guard(tst, "Write", test_file)["stdin"], "agent_type": "general-purpose"}, "out": "ceh-testing:write-test-first"},
+        # A subagent's own load counts and the session's load does not. With no transcript of its own
+        # found, the guard allows the call.
+        in_subagent(guard(gw, "Write", {**readme, "content": "y"}) | {"out": ""}, tx["none"], started("ceh-git-workflow:update-readme")),
+        in_subagent(guard(gw, "Write", readme) | {"out": ""}, tx["none"], started("ceh-git-workflow:update-readme"), "subagents/workflows/wf_1"),
+        in_subagent(guard(gw, "Write", readme) | {"out": "ceh-git-workflow:update-readme"}, started("ceh-git-workflow:update-readme"), tx["none"]),
+        in_subagent(guard(gw, "Write", readme) | {"out": ""}, tx["none"], None),
+        in_subagent(guard(tst, "Write", test_file) | {"out": ""}, tx["none"], None),
+        in_subagent(guard(tst, "Write", test_file) | {"out": ""}, tx["none"], started("ceh-testing:write-test-first")),
+        in_subagent(guard(tst, "Write", test_file) | {"out": "ceh-testing:write-test-first"}, started("ceh-testing:write-test-first"), tx["none"]),
         # sync-agents-workspace: one sequence on the tmp project above, in this order.
         {**sync("start", wt), "env": {**who, "CEH_DISABLED_HOOKS": "sync-agents-workspace"}, "out": "",
          "after": lambda: "created despite the kill switch" if os.path.lexists(wt_ws) else None},

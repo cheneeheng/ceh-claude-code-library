@@ -56,8 +56,11 @@ the edit once a skill that owns writing tests has been started in the session, b
 call or a slash command: `write-test-first`, `test-a-bug-fix`, `verify-behavior-preserved`, or a
 stack testing skill named above. A skill that another skill's steps only name ("`write-test-first`
 sets out how") still has to be started. Files outside the session's project pass, and so do the
-six tester agents' writes, since each preloads a testing skill. Its setting switches it off in
-every plugin that ships it.
+six tester agents' writes, since each preloads a testing skill. Any other subagent starts the skill
+itself: the session's own start does not count for it. The guard finds an Agent tool subagent's
+transcript, nested ones included. For forked subagents, teammates and Workflow agents this is not
+verified. A subagent whose transcript it does not find is unguarded: the edit is allowed. Its
+setting switches it off in every plugin that ships it.
 
 ### Report check
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """PreToolUse hook: deny a call whose owning skill has not been started in this session.
 
+A subagent has to start the skill itself: the session's own start does not count for it.
+
 Matches the tools its RULES name. Each rule names a moment (a command, a file) and the skills that
 own it; the call is denied until one of them was started, by a Skill tool call or a user's slash
 command, never a mention. A parent skill that only names a child ("following X", "X sets out how")
@@ -54,6 +56,18 @@ def started(skill: str, transcript: str) -> bool:
     )
 
 
+def own_transcript(payload: dict) -> str:
+    """The caller's transcript. A subagent's payload names the session's file and an agent_id."""
+    path = Path(payload["transcript_path"])
+    agent = payload.get("agent_id")
+    if agent:
+        # rglob: a Workflow agent's file sits a folder deeper than an Agent tool subagent's.
+        found = (path.with_suffix("") / "subagents").rglob(f"agent-{agent}.jsonl")
+        # No file there raises, so the hook fails open: that subagent is unguarded.
+        path = next(found)
+    return path.read_text(encoding="utf-8")
+
+
 def subject(kind: str, ti: dict, cwd: str) -> str:
     """The text a rule matches against, or "" when the rule does not apply."""
     if kind == "command":
@@ -83,7 +97,7 @@ def main() -> None:
         ):
             continue
         if transcript is None:
-            transcript = Path(payload["transcript_path"]).read_text(encoding="utf-8")
+            transcript = own_transcript(payload)
         if any(started(s, transcript) for s in skills):
             continue
         reason = (
