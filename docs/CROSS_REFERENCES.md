@@ -816,7 +816,7 @@ visual choice is a semantic enum mapped to a theme class, agent output is render
 | ------------------------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules      | a Gap quotes the plan line it is missing; an unquoted finding goes under Unverified; quotes the file, code or document               |
 | `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`                         | § Output     | an unquoted finding goes below the findings list                                                                                     |
-| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules | quotes the line from the head version; an unquoted finding goes under Dismissed                                                      |
+| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules | quotes the line from the head version; an unquoted finding goes in the return block's `dismissed` list                               |
 | `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules | same as `python-service-reviewer`                                                                                                    |
 | `plugins/standalone/ceh-build-plan/skills/review-build-plan/SKILL.md`                      | § Rules      | quotes the plan line a finding is about; a missing item names the section it belongs in; an unanchored finding goes under Unverified |
 
@@ -830,13 +830,28 @@ finding you cannot anchor to quoted code is reported as unverified, outside the 
 | Copy                                                                                       | Section                      | Diverges                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Rules + § Procedure step 3 | example brief names a part of the app; Cannot verify is a per-item status, not a verdict; judges from the files, code or documents                       |
-| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict                                                         |
-| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules + § Output      | Cannot verify is a list in the agent's report; the calling `write-code-review` gives the verdict                                                         |
+| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md`                  | § Hard rules + § Output      | Cannot verify is the return block's `cannot_verify` list; the calling `write-code-review` gives the verdict                                              |
+| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`                      | § Hard rules + § Output      | Cannot verify is the return block's `cannot_verify` list; the calling `write-code-review` gives the verdict                                              |
 | `plugins/standalone/ceh-build-plan/skills/review-build-plan/SKILL.md`                      | § Rules                      | judges from the plan; a brief like "just check the phases" narrows which lenses run; an unanchored claim goes under Unverified in place of Cannot verify |
 
 **Shared:** a brief that says "don't flag X" or "minor issues only" narrows where to look, never
 how severe a finding is; every finding at its real severity; and a **Cannot verify** outcome that
 names what would settle it.
+
+## Review subagent return
+
+**Canonical:** `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md` — § Subagent returns
+
+| Copy                                                                      | Section  | Diverges                                                                 |
+| ------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-python-service/agents/python-service-reviewer.md` | § Output | no `verdict` or `rechecked` (gate only)                                  |
+| `plugins/standalone/ceh-web-frontend/agents/web-frontend-reviewer.md`     | § Output | no `verdict` or `rechecked` (gate only); adds the optional `deeper_look` |
+
+**Shared:** the brief opens with a fenced `yaml` block of `diff`, `intent`, `base` and `head`, and
+the reviewer ends with one fenced `yaml` block of `findings` (`location`, `label`, `quote`,
+`comment`, most severe first, at most fifteen), `cannot_verify` (`location`, `settles`) and
+`dismissed` (`location`, `reason`), in block style with every free-text value double-quoted.
+`write-code-review` checks the block against `code-review-model.py`'s `Finding` before it merges.
 
 ## Pre-commit hooks (stack env skills)
 

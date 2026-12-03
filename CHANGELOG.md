@@ -65,6 +65,13 @@ because" line. `simulate-newcomer-first-run` and `review-interface` now read eac
 counts and stalls by key, and treat a missing or unparseable block as an instrument failure: resume
 once, then re-dispatch.
 
+The subagents `write-code-review` dispatches (the stack reviewers, the spec checker, the panel and
+the gate) now each return one fenced `yaml` block whose finding keys match the code review model's
+`Finding`. The main session checks each block with one `uv run` command before merging by key, and
+asks once for a block that fails. The brief to every reviewer is a keyed block too, and the reviewer
+agents' counts line is gone, since it could disagree with the findings it counted. The saved
+`code-review/v3` format is unchanged.
+
 ### Plugin versions
 
 | Plugin                     | Version |
@@ -76,11 +83,12 @@ once, then re-dispatch.
 | `ceh-competitor-analysis`  | 1.2.21  |
 | `ceh-documentation`        | 1.0.18  |
 | `ceh-every-session`        | 2.11.15 |
-| `ceh-git-workflow`         | 3.0.12  |
+| `ceh-git-workflow`         | 3.0.13  |
 | `ceh-product-direction`    | 2.1.13  |
-| `ceh-python-service`       | 1.1.17  |
+| `ceh-python-service`       | 1.1.18  |
 | `ceh-ui-design`            | 1.0.20  |
 | `ceh-usability`            | 2.0.2   |
+| `ceh-web-frontend`         | 1.3.10  |
 
 ### Changed
 
@@ -106,6 +114,13 @@ once, then re-dispatch.
   before the merge.
 - `ceh-usability` 2.0.2: `newcomer-simulator` returns its walk report as one fenced `yaml` block,
   which `simulate-newcomer-first-run` and `review-interface` read by key.
+- `ceh-git-workflow` 3.0.13: `write-code-review` sends a keyed brief block, and checks and merges
+  the stack reviewer, spec checker, panel and gate returns by key, per a new Subagent returns
+  section.
+- `ceh-python-service` 1.1.18: `python-service-reviewer` reads the brief by key and returns its
+  findings, `cannot_verify` and `dismissed` as one fenced `yaml` block.
+- `ceh-web-frontend` 1.3.10: `web-frontend-reviewer` does the same, with its deeper-look line as
+  the optional `deeper_look` key.
 
 ### Fixed
 
