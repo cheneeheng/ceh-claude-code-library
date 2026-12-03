@@ -70,7 +70,7 @@ entry, diagram and answer assumed.
 7. **Run the tests below,** and rewrite or cut what fails.
 8. **Render.** Run `artifact.py render` on the file and fix the YAML for each error it lists.
    When the Mermaid CLI can run, render each new Mermaid block with
-   `npx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md` and look at the images.
+   `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md` and look at the images.
    Otherwise say in the reply that the diagrams were not rendered.
 
 ## Rules

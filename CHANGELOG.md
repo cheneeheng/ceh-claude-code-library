@@ -48,22 +48,30 @@ table and eyebrow recipes say what a page with no JavaScript or Tailwind does. T
 the session's output style, the visual review items say how to report them without a browser, and
 the bundled `global.css` themes scrollbars itself.
 
+The Mermaid check command every skill gives now runs through `bunx` instead of `npx`, so a
+machine that renders a diagram needs bun.
+
 ### Plugin versions
 
 | Plugin                     | Version |
 | -------------------------- | ------- |
 | `ceh-ag-ui`                | 1.1.10  |
-| `ceh-build-plan`           | 2.1.12  |
-| `ceh-codebase-explanation` | 1.3.26  |
+| `ceh-blog-and-seo`         | 2.0.17  |
+| `ceh-build-plan`           | 2.1.13  |
+| `ceh-codebase-explanation` | 1.3.27  |
 | `ceh-competitor-analysis`  | 1.2.21  |
-| `ceh-documentation`        | 1.0.17  |
+| `ceh-documentation`        | 1.0.18  |
 | `ceh-every-session`        | 2.11.15 |
 | `ceh-git-workflow`         | 3.0.12  |
-| `ceh-product-direction`    | 2.1.12  |
+| `ceh-product-direction`    | 2.1.13  |
 | `ceh-python-service`       | 1.1.17  |
-| `ceh-ui-design`            | 1.0.19  |
+| `ceh-ui-design`            | 1.0.20  |
 
 ### Changed
+
+- `ceh-blog-and-seo` 2.0.17, `ceh-build-plan` 2.1.13, `ceh-codebase-explanation` 1.3.27,
+  `ceh-documentation` 1.0.18, `ceh-product-direction` 2.1.13 and `ceh-ui-design` 1.0.20: the
+  Mermaid CLI check is `bunx -p @mermaid-js/mermaid-cli mmdc`, in place of `npx`.
 
 - `ceh-ag-ui:build-ag-ui`: step 4 checks run on every kept entry, step 3 updates the copied
   README, step 2 limits `design-ui` to its theme layer, and Output says what done means without a
