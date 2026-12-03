@@ -14,18 +14,52 @@ import re
 from typing import Annotated, Literal, Optional
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 NAME = "architecture"
 VERSION = 3
 
-Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+# A template placeholder such as `<what the system does, for whom>`, left in place of real text.
+PLACEHOLDER = re.compile(r"^<[^<>\n]+>$")
+
+
+def _not_placeholder(value: str) -> str:
+    if PLACEHOLDER.match(value):
+        raise ValueError(f"is the template placeholder {value}: write the real text")
+    return value
+
+
+def _no_placeholder_line(value: str) -> str:
+    """A Mermaid line is never a lone `<...>`, so any such line is a placeholder. Markdown fields
+    check the whole value only, since a lone `<details>` line is valid there."""
+    for line in value.splitlines():
+        _not_placeholder(line.strip())
+    return value
+
+
+Text = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1),
+    AfterValidator(_not_placeholder),
+]
+Mermaid = Annotated[Text, AfterValidator(_no_placeholder_line)]
 Line = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, pattern=r"^[^\n]*$")
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, pattern=r"^[^\n]*$"),
+    AfterValidator(_not_placeholder),
 ]
 # A heading the renderer numbers: no em dash, which leaves a double hyphen in the anchor.
 Heading = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, pattern=r"^[^\n—]*$")
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, pattern=r"^[^\n—]*$"),
+    AfterValidator(_not_placeholder),
 ]
 SUPERSEDED = re.compile(r"^Superseded by (\d{4}-\d{2}-\d{2}) (.+)$")
 
@@ -36,14 +70,14 @@ class _Strict(BaseModel):
 
 class Overview(_Strict):
     bullets: list[Text] = Field(min_length=1)
-    flow: Text
+    flow: Mermaid
 
 
 class Part(_Strict):
     title: Heading
     walkthrough: Text
     notice: list[Text] = Field(max_length=3)
-    mermaid: Text
+    mermaid: Mermaid
 
 
 class Diagram(_Strict):
@@ -54,7 +88,7 @@ class Diagram(_Strict):
     planned: Optional[Literal[True]] = None
     walkthrough: Text
     notice: list[Text] = Field(max_length=3)
-    mermaid: Optional[Text] = None
+    mermaid: Optional[Mermaid] = None
     parts: Optional[list[Part]] = Field(default=None, min_length=1)
 
     @model_validator(mode="after")
