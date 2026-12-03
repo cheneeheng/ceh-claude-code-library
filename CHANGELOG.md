@@ -132,7 +132,7 @@ reaches the user with its error.
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.1.10  |
 | `ceh-blog-and-seo`             | 2.0.17  |
-| `ceh-build-plan`               | 2.1.14  |
+| `ceh-build-plan`               | 2.1.15  |
 | `ceh-check-build-against-plan` | 1.1.27  |
 | `ceh-codebase-explanation`     | 1.3.27  |
 | `ceh-coding-conduct`           | 2.5.24  |
@@ -140,7 +140,7 @@ reaches the user with its error.
 | `ceh-documentation`            | 1.0.19  |
 | `ceh-every-session`            | 2.11.16 |
 | `ceh-git-workflow`             | 3.0.14  |
-| `ceh-product-direction`        | 2.1.13  |
+| `ceh-product-direction`        | 2.1.14  |
 | `ceh-python-service`           | 1.1.18  |
 | `ceh-session-learning`         | 2.0.13  |
 | `ceh-session-orchestration`    | 1.0.18  |
@@ -221,6 +221,14 @@ reaches the user with its error.
 - `ceh-build-plan` 2.1.12 and `ceh-python-service` 1.1.17: `implement-from-plan`,
   `write-technical-design` and `write-fastapi-endpoints` move only an `ARCHITECTURE.md` with no
   YAML beside it.
+- `ceh-build-plan` 2.1.15 and `ceh-product-direction` 2.1.14: `strategy-model.py` no longer adds a
+  period to an open question that already ends in `?`, `!` or `.` when it renders `STRATEGY.md`.
+- The docs site workflow runs `checkout` v7, `setup-node` v7, `configure-pages` v6, `upload-pages-artifact` v5 and `deploy-pages`
+  v5, which are on Node 24, and an edit to `docs/RETRO_WORKFLOW.md` now redeploys the site.
+- `docs/GETTING_STARTED.md` says the branch guard lets edits through in a repo with no commit
+  yet, as the guard does, and asks for a branch from the first commit on.
+- `tools/setup/setup.py` offers an `apt-get` install on Linux only when both `sudo` and
+  `apt-get` are there, and otherwise names the tool's install page.
 
 ---
 

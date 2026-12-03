@@ -186,7 +186,14 @@ def render(doc: Strategy, source: str) -> str:
         "## Open questions",
         "",
         *(
-            [_item("- ", f"**{o.question}.** {o.assumption}") for o in doc.open]
+            [
+                _item(
+                    "- ",
+                    f"**{o.question}{'' if o.question.endswith(('?', '!', '.')) else '.'}**"
+                    f" {o.assumption}",
+                )
+                for o in doc.open
+            ]
             or ["None"]
         ),
     ]

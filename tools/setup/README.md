@@ -67,8 +67,8 @@ each tool's own uninstaller. The summary names everything the script changed.
 
 Windows is tested. Linux and macOS are built but untested. `uv` and Bun install through their
 own install scripts. The other tools install with `winget` on Windows, `brew` on macOS, and
-`apt-get` through `sudo` on Linux. When that installer is not on `PATH`, the script names the
-tool's install page instead. Node.js has no Linux
+`apt-get` through `sudo` on Linux. When that installer is not on `PATH`, or on Linux `sudo` or
+`apt-get` is not, the script names the tool's install page instead. Node.js has no Linux
 installer here, because Ubuntu's `nodejs` package is older than the 20 the web skills need. The
 Linux statusline needs `jq`.
 

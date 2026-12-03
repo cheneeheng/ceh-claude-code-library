@@ -184,14 +184,14 @@ claude plugin install ceh-git-workflow@ceh-claude-code-library --scope local
 claude plugin install ceh-coding-conduct@ceh-claude-code-library --scope local
 ```
 
-`ceh-git-workflow` blocks file edits on the default branch, so in a brand-new repo create a
-branch before the first skill writes anything:
+`ceh-git-workflow` blocks file edits on the default branch. A brand-new repo with no commit yet
+passes. From the first commit on, create a branch before a skill writes anything:
 
 ```
 git checkout -b <name>
 ```
 
-It works even before the first commit. Without a branch, Claude's first edit is denied with
+Without a branch, Claude's edit is denied with
 `On the default branch (main). Create a feature branch first ...`. To edit the default branch
 anyway, set `CEH_BRANCH_GUARD` to `off`, as described in
 [Environment variables](ENVIRONMENT_VARIABLES.md).
