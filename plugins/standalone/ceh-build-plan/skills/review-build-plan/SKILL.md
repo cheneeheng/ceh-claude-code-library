@@ -187,14 +187,15 @@ later session needs the findings and which are still open. Follow the schema's R
 3. Append the round, and add its findings with `round: <n>` and `status: open`, skipping one that
    repeats an `open` finding and reopening one that repeats a `fixed` finding.
 
-The main session does this, never the subagent, which returns only its block. Before merging,
-load the block with a YAML parser, such as
+The main session does this, never the subagent, which returns only its block. A report with more
+than one fenced `yaml` block fails, even when one of them is right: take none of them. Before
+merging, load the block with a YAML parser, such as
 `uv run --with pyyaml python -c "import sys,yaml; print(yaml.safe_load(sys.stdin))"` with the block
 on stdin, and check that each item holds only the keys of the example and that `verdict` and
-`severity` take its values. On a block that fails either, send the subagent one message asking for
-the block again with the error, since it still holds its review. On a second failure, transcribe
-the round by hand and say so in the reply. Nothing is merged until the block loads, so a retry
-writes nothing. Then merge by key. Before merging the round, read the cited plan line of every blocking finding, and drop one whose line does not say
+`severity` take its values. On a report or block that fails any of these, send the subagent one
+message asking for the block again with the error, since it still holds its review. On a second
+failure, transcribe the round by hand and say so in the reply. Nothing is merged until one block
+passes, so a retry writes nothing. Then merge by key. Before merging the round, read the cited plan line of every blocking finding, and drop one whose line does not say
 what it claims, recording it in the round's `unverified` with the reason. Reply with the
 verdict, the blocking findings, the findings still open from earlier rounds, and the path.
 
