@@ -487,8 +487,9 @@ Every UI gets a light/dark switch, because both themes carry a dark set and a re
 #### Components
 
 - **Every component from `shadcn add`.** Add each with `bunx shadcn@latest add <name> -y` and
-  import it from `@/components/ui/<name>`. The added files wrap UI SDK's parts and already carry
-  nova's shapes, so write no nova classes by hand and import nothing from `@ui-sdk/react` in app
+  import it from `@/components/ui/<name>`. The added files already carry nova's shapes, and only a
+  component with a UI SDK part imports from `@ui-sdk/react` (sidebar and badge do, table and
+  chart, plain table elements and Recharts, do not), so write no nova classes by hand and import nothing from `@ui-sdk/react` in app
   code: one Button, one source. The API of a UI SDK part a file wraps is in
   `node_modules/@ui-sdk/react/docs/components/<name>.md`, not to be guessed.
 - **No registry item: copy it from its docs page and tell the user.** Three components have no

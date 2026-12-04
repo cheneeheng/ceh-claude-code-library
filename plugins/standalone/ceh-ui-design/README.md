@@ -45,8 +45,9 @@ What `design-ui` decides and builds:
 - **Finish:** a command dock, readable tables, lifecycle steppers, and Mermaid diagrams.
 - **Theme:** Meridian or Tidewater, each a `theme.css` of shadcn's colour and font tokens, wired
   into Tailwind by one shared `global.css`. The project is set up with
-  `shadcn init --base ui-sdk --preset nova`, and every component comes from `shadcn add`, built
-  on UI SDK and shaped like shadcn's nova style. A component with no registry item (Data Table,
+  `shadcn init --base ui-sdk --preset nova`, and every component comes from `shadcn add`, shaped
+  like shadcn's nova style. Only a component with a UI SDK part imports from `@ui-sdk/react`:
+  sidebar and badge do, while table (plain table elements) and chart (on Recharts) do not. A component with no registry item (Data Table,
   Date Picker, Typography) is copied from shadcn's docs, and the skill tells you which ones were.
   A page with no build, such as a generated report, links `theme.css`
   and reads its variables in plain CSS.
