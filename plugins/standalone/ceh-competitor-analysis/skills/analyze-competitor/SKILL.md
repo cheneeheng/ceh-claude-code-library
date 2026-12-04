@@ -10,7 +10,7 @@ user-invocable: true
 compatibility: >-
   Repo targets need git 2.x and network access for the shallow clone. Product targets need WebFetch
   or WebSearch. Without them the skill can analyse only a local checkout or pasted material, and the
-  report says which sources were missing. Checking and rendering the report needs uv
+  report says which sources were missing. Checking and rendering the report needs uv 0.4.19+
   (https://docs.astral.sh/uv/), which runs scripts/artifact.py and scripts/render-page.py with
   pydantic. Without it the YAML goes unchecked, its Markdown and HTML page are not built, and the
   reply says so.

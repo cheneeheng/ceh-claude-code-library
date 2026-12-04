@@ -8,7 +8,7 @@ argument-hint: "[plan-or-idea]"
 compatibility: >-
   The HTML rebuild needs Node.js 18+ and network access: npx fetches the marked CLI on first run,
   and the page loads Mermaid from a CDN. Without Node or the network, the plan is still written
-  and the HTML is skipped. Checking and rendering BUSINESS_PLAN.yaml needs uv; without it the YAML
+  and the HTML is skipped. Checking and rendering BUSINESS_PLAN.yaml needs uv 0.4.19+; without it the YAML
   is saved unchecked and its Markdown is not rendered.
 disable-model-invocation: false
 user-invocable: true

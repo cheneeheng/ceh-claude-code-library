@@ -8,7 +8,7 @@ argument-hint: "[record <decision> | seed]"
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  Uses uv, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check a
+  Uses uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check a
   plan, ARCHITECTURE or GLOSSARY YAML before reading it. Without uv they are read unchecked.
 license: Apache-2.0
 ---

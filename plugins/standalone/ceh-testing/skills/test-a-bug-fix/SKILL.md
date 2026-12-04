@@ -11,7 +11,7 @@ compatibility: >-
   Requires the git CLI on PATH and a git working tree, since bisection runs `git bisect run`, plus
   the target project's own test runner (`pytest` via `uv run`, or `vitest` via `bun`) as the
   reproducer must be runnable at every commit in the range. Neither runner is assumed installed.
-  Checking and rendering the fix record's YAML needs uv; without it the record is saved unchecked.
+  Checking and rendering the fix record's YAML needs uv 0.4.19+; without it the record is saved unchecked.
 license: Apache-2.0
 ---
 

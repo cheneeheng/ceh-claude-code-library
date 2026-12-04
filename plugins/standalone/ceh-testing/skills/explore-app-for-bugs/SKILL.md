@@ -11,7 +11,7 @@ compatibility: >-
   Needs whatever the target app needs to run locally (its runtime, package manager, database).
   Driving a web UI needs the Claude in Chrome tools in the main session, or Playwright through the
   project's own setup; without either, only a CLI or HTTP API can be explored. Checking and
-  rendering QA_REPORT.yaml needs uv; without it the report is saved unchecked and unrendered.
+  rendering QA_REPORT.yaml needs uv 0.4.19+; without it the report is saved unchecked and unrendered.
 license: Apache-2.0
 ---
 

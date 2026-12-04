@@ -9,7 +9,7 @@ argument-hint: "[draft file or pasted draft]"
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  Uses uv, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check the
+  Uses uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check the
   voice profile YAML before reading it. Without uv it is read unchecked.
 license: Apache-2.0
 ---

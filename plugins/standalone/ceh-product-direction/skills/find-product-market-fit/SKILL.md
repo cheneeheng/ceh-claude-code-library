@@ -7,7 +7,7 @@ description: >-
 disable-model-invocation: false
 user-invocable: false
 compatibility: >-
-  Checking and rendering BUSINESS_PLAN.yaml needs uv; without it the YAML is saved unchecked
+  Checking and rendering BUSINESS_PLAN.yaml needs uv 0.4.19+; without it the YAML is saved unchecked
   and its Markdown is not rendered.
 license: Apache-2.0
 ---

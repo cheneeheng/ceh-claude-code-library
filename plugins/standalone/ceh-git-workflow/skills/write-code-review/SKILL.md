@@ -5,6 +5,9 @@ description: >-
   branch: review order, blocking versus advisory comments, the verdict, and the saved review
   file. Trigger on "review this PR", "review my branch". Not for finding defects (use the built-in
   /code-review).
+compatibility: >-
+  Needs uv 0.4.19+, which runs scripts/artifact.py to check the review's YAML and render its
+  Markdown. Without uv the review is saved unchecked and unrendered.
 disable-model-invocation: false
 user-invocable: true
 license: Apache-2.0

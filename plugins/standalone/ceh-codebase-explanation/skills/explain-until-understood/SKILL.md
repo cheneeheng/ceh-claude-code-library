@@ -5,6 +5,9 @@ description: >-
   explain from zero until they can answer unaided. Trigger on "explain this to me", "I don't
   understand this diff". Not for a repo-wide file (use ceh-codebase-explanation:explain-codebase).
 argument-hint: "[what to explain]"
+compatibility: >-
+  Needs uv 0.4.19+, which runs scripts/artifact.py to check the opt-in learning record's YAML and
+  render its Markdown. Without uv the record goes unchecked and unrendered.
 disable-model-invocation: false
 user-invocable: true
 license: Apache-2.0

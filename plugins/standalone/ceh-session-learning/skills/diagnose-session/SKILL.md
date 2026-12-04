@@ -5,6 +5,9 @@ description: >-
   transcript, every finding cited and each root cause routed to a fix. Trigger on "diagnose this
   session", "why did that session go wrong", "the agent kept doing X".
 argument-hint: "[session-id] [symptom]"
+compatibility: >-
+  Needs uv 0.4.19+, which runs scripts/artifact.py to check the session retro's YAML and render its
+  Markdown. Without uv the report is saved unchecked and unrendered.
 disable-model-invocation: false
 user-invocable: true
 license: Apache-2.0

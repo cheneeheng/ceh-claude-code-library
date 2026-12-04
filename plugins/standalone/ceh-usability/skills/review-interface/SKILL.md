@@ -11,7 +11,7 @@ compatibility: >-
   Probing a live web UI needs the Claude in Chrome browser tools in the main session, and probing a
   CLI needs it installed and runnable. Without them the review falls back to screenshots, page text
   and static artifacts, and reports those findings as unwalked. Checking and rendering the report's
-  YAML needs uv; without it the report is saved unchecked and unrendered.
+  YAML needs uv 0.4.19+; without it the report is saved unchecked and unrendered.
 license: Apache-2.0
 ---
 

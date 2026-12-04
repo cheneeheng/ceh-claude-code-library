@@ -177,6 +177,7 @@ PLUGINS = {
                 "prevent-repeat-mistake",
                 "record-project-decisions",
                 "review-anything",
+                "stress-test-plan",
                 "whats-next",
             ],
         },
@@ -197,7 +198,7 @@ PLUGINS = {
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
-            "uv": ["hooks"],
+            "uv": ["hooks", "write-period-retro", "write-code-review"],
             "git": [
                 "hooks",
                 "commit",
@@ -229,7 +230,12 @@ PLUGINS = {
         "degrades": {
             "python3": ["hooks"],
             "bash": ["hooks"],
-            "uv": ["hooks", "agent-coding-contract", "find-root-cause"],
+            "uv": [
+                "hooks",
+                "agent-coding-contract",
+                "find-root-cause",
+                "refactor-repo",
+            ],
             "git": ["refactor-repo", "shrink-diff"],
         },
     },
@@ -417,7 +423,13 @@ PLUGINS = {
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
-            "uv": ["hooks", "draft-post", "edit-post", "write-project-listing-text"],
+            "uv": [
+                "hooks",
+                "draft-post",
+                "edit-post",
+                "repurpose-post",
+                "write-project-listing-text",
+            ],
         },
     },
     "ceh-python-service": {
@@ -480,7 +492,12 @@ PLUGINS = {
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
-            "uv": ["hooks", "document-architecture", "maintain-glossary"],
+            "uv": [
+                "hooks",
+                "document-architecture",
+                "explain-until-understood",
+                "maintain-glossary",
+            ],
             "git": ["explain-codebase", "trace-code-rationale"],
             "gh": ["trace-code-rationale"],
         },
@@ -524,7 +541,7 @@ PLUGINS = {
         "dependencies": [],
         "skills": ["diagnose-session", "turn-session-into-skill"],
         "requires": [],
-        "degrades": {"python3": ["hooks"], "uv": ["hooks"]},
+        "degrades": {"python3": ["hooks"], "uv": ["hooks", "diagnose-session"]},
     },
     "ceh-session-orchestration": {
         "group": "later",

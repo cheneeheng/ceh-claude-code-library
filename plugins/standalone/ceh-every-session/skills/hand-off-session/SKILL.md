@@ -8,7 +8,7 @@ argument-hint: "[save [--file <path>] | load [path]]"
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  Checking and rendering the handoff's YAML needs uv; without it the handoff is saved unchecked
+  Checking and rendering the handoff's YAML needs uv 0.4.19+; without it the handoff is saved unchecked
   and unrendered.
 license: Apache-2.0
 ---

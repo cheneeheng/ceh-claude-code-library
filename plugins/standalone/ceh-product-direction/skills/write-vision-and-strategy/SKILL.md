@@ -8,7 +8,7 @@ description: >-
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  Checking and rendering VISION.yaml and STRATEGY.yaml needs uv; without it the files are saved
+  Checking and rendering VISION.yaml and STRATEGY.yaml needs uv 0.4.19+; without it the files are saved
   unchecked and their Markdown is not rendered.
 license: Apache-2.0
 ---

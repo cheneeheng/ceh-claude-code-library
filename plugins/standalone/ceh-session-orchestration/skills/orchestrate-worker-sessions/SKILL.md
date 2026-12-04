@@ -7,7 +7,7 @@ user-invocable: false
 compatibility: >-
   Claude Code v2.1.236+ for cross-session messaging with notify_when_idle, without which no worker
   can be messaged. git for worker worktrees, without which
-  workers run one at a time in the current folder. uv for the orchestration file check, without
+  workers run one at a time in the current folder. uv 0.4.19+ for the orchestration file check, without
   which the file goes unchecked and unrendered.
 license: Apache-2.0
 ---

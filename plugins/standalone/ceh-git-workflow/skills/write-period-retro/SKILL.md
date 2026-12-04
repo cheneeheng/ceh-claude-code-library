@@ -9,7 +9,9 @@ disable-model-invocation: false
 user-invocable: true
 compatibility: >-
   Requires the git CLI and a git working tree. The GitHub CLI (gh), authenticated, adds PR open and
-  merge times and review counts. Without it, the retro uses merge commits only and says so.
+  merge times and review counts. Without it, the retro uses merge commits only and says so. Needs
+  uv 0.4.19+, which runs scripts/artifact.py to check the retro's YAML and render its Markdown.
+  Without uv the retro is saved unchecked and unrendered.
 license: Apache-2.0
 ---
 
