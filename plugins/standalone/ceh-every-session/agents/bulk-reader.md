@@ -50,6 +50,10 @@ Every file you were given gets an item in `coverage` and a verdict: an `answer` 
 `no_match` item. A file that appears in neither is the caller's signal that you lost it. The
 caller sums `coverage` itself, so write no total.
 
+The paths you were sent must equal the paths of the `answer` anchors plus the `no_match` paths,
+counting a path an `uncertain` item names as unreadable as having its verdict there, and a path in
+them you were never sent is a fault. Name a file you were not sent in `uncertain` instead.
+
 `uncertain` holds only what you could not determine — a file you could not read, a symbol defined
 outside the files you were given, a claim you could not pin to a line — and anything you skipped
 and why. A confirmed no match is not uncertainty; it is a result, and it belongs in `no_match`. If
