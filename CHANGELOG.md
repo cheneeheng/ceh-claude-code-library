@@ -9,6 +9,33 @@ before this repo live in
 
 ---
 
+## 2026-12-04
+
+`design-ui` now sets a React on Vite project up with shadcn's installer on the UI SDK base, which
+shadcn 4.24.0 added on 2026-12-03: `bun create vite`, Tailwind and the `@/` alias, then
+`shadcn init --base ui-sdk --preset nova`, and every component from `shadcn add`. The added files
+already wrap UI SDK and carry nova's shapes, so the hand install of UI SDK, the nova shape table,
+the copied-file procedure with its import rewrites, the Base UI helper install and the Sidebar swap
+rules are gone. Meridian and Tidewater install unchanged over the installer's tokens through a
+four-line entry CSS. A calling skill with its own template, such as `ceh-ag-ui`'s canvas, still
+copies only `theme.css` and `global.css`. The reply's "Not in UI SDK:" line becomes "Not in
+shadcn's registry:", naming Data Table, Date Picker or Typography when one is copied from its docs
+page. This reverses the 2026-12-01 choice to never run shadcn's installer, made before the base
+existed.
+
+### Plugin versions
+
+| Plugin          | Version |
+| --------------- | ------- |
+| `ceh-ui-design` | 1.0.21  |
+
+### Changed
+
+- `ceh-ui-design` 1.0.21: `design-ui` sets projects up with `shadcn init --base ui-sdk --preset
+nova` and `shadcn add`, in place of hand-installed UI SDK parts and copied base-nova files.
+
+---
+
 ## 2026-12-03
 
 `ceh-ag-ui` closes the text gaps a UI-design test found. `build-ag-ui`'s step 4 checks now run on

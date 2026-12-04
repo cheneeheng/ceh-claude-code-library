@@ -59,8 +59,8 @@
     {
       "name": "ceh-ui-design",
       "source": "./plugins/standalone/ceh-ui-design",
-      "version": "1.0.20",
-      "description": "CEH UI design: visual design for any UI or HTML page — layout archetypes, hierarchy, navigation placement (including in-page contents), empty/loading/error states, density, a variants board, finishing recipes, and on React with Vite, UI SDK components styled with Tailwind on two shadcn themes (Meridian, Tidewater) in the nova style."
+      "version": "1.0.21",
+      "description": "CEH UI design: visual design for any UI or HTML page — layout archetypes, hierarchy, navigation placement (including in-page contents), empty/loading/error states, density, a variants board, finishing recipes, and on React with Vite, shadcn's nova components on the UI SDK base, set up by shadcn's installer, on two shadcn themes (Meridian, Tidewater)."
     },
     {
       "name": "ceh-blog-and-seo",
