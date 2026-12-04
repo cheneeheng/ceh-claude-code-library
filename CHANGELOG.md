@@ -19,6 +19,11 @@ names the full version, and a newer one needs a hand edit. It changes no plugin.
 in the main checkout. It took such a session for a main-checkout one, so the worker's workspace
 changes were never committed. A session that entered its worktree mid-session is still missed.
 
+A follow-up to that fix lists `CLAUDE_PROJECT_DIR`, which the hook now reads, in the plugin's
+Settings table and the environment variables page, corrects the design notes on when a session's
+end only catches up the main checkout, and adds a test that a cwd in another repository's main
+checkout leaves the worktree alone. The hook itself does not change.
+
 `design-ui` now sets a React on Vite project up with shadcn's installer on the UI SDK base, which
 shadcn 4.24.0 added on 2026-12-03: `bun create vite`, Tailwind and the `@/` alias, then
 `shadcn init --base ui-sdk --preset nova`, and every component from `shadcn add`. The added files
@@ -41,7 +46,7 @@ subagent now says an `other_lens` entry takes only the three keys `diagnose-sess
 | Plugin                 | Version |
 | ---------------------- | ------- |
 | `ceh-every-session`    | 2.11.17 |
-| `ceh-git-workflow`     | 3.0.16  |
+| `ceh-git-workflow`     | 3.0.17  |
 | `ceh-session-learning` | 2.0.14  |
 | `ceh-ui-design`        | 1.0.21  |
 
@@ -57,6 +62,7 @@ nova` and `shadcn add`, in place of hand-installed UI SDK parts and copied base-
 
 - `ceh-git-workflow`: a main-checkout cwd counts as the linked worktree of it that
   `CLAUDE_PROJECT_DIR` names.
+- `ceh-git-workflow` 3.0.17: `CLAUDE_PROJECT_DIR` is documented as a variable the plugin reads.
 - `ceh-every-session` 2.11.17: `bulk-reader` states that it anchors only paths it was sent.
 - `ceh-session-learning` 2.0.14: `transcript-analyst` states that an `other_lens` entry takes no
   `quote`.
