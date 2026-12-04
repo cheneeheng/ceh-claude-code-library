@@ -402,5 +402,41 @@ class WorktreeCwdInsideWorkspaceTests(unittest.TestCase):
         )
 
 
+class WorktreeCwdInMainCheckoutTests(unittest.TestCase):
+    """A worktree session whose cwd moved into the main checkout
+    (fix/20261204-104340-workspace-sync-main-workspace-cwd)."""
+
+    setUp = WorktreeCwdInsideWorkspaceTests.setUp
+
+    def run_main(self, argv, project, payload=None):
+        stdin = io.StringIO(json.dumps(payload or {}))
+        with (
+            patch.object(sync.sys, "argv", ["sync", *argv]),
+            patch.object(sync.sys, "stdin", stdin),
+            patch.object(sync, "detach"),
+            patch.dict(sync.os.environ, {"CLAUDE_PROJECT_DIR": str(project)}),
+        ):
+            sync.main()
+
+    def stop(self, cwd, project):
+        self.run_main(["commit"], project, {"cwd": str(cwd), "hook_event_name": "Stop"})
+        return run_git(self.nested, "status", "--porcelain")
+
+    def test_stop_commits_the_worker_change_when_cwd_is_in_the_main_checkout(self):
+        folder = self.workspace / "product"
+        folder.mkdir()
+        for cwd in (folder, self.workspace.parent):
+            with self.subTest(cwd=cwd.name):
+                (self.nested / f"{cwd.name}.md").write_text("worker edit\n")
+                self.assertEqual(self.stop(cwd, self.nested.parent), "")
+
+    def test_session_end_commits_and_merges_when_cwd_is_in_the_main_checkout(self):
+        self.run_main(["end-worker", str(self.workspace)], self.nested.parent)
+        self.assertEqual((self.workspace / "doc.md").read_text(), "worker edit\n")
+
+    def test_stop_leaves_the_worktree_alone_when_the_project_is_the_main_checkout(self):
+        self.assertEqual(self.stop(self.workspace, self.workspace.parent), "?? doc.md")
+
+
 if __name__ == "__main__":
     unittest.main()

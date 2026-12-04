@@ -15,6 +15,21 @@ The `validate` and `model-audit` workflows move their actions to their current m
 on Node 24, which takes `validate` off Node 20. `setup-uv` publishes no major tag since v8, so it
 names the full version, and a newer one needs a hand edit. It changes no plugin.
 
+`ceh-git-workflow`'s workspace sync hook no longer misses a worktree session whose cwd a `cd` left
+in the main checkout. It took such a session for a main-checkout one, so the worker's workspace
+changes were never committed. A session that entered its worktree mid-session is still missed.
+
+### Plugin versions
+
+| Plugin             | Version |
+| ------------------ | ------- |
+| `ceh-git-workflow` | 3.0.16  |
+
+### Fixed
+
+- `ceh-git-workflow`: a main-checkout cwd counts as the linked worktree of it that
+  `CLAUDE_PROJECT_DIR` names.
+
 ### Changed
 
 - `.github/workflows/validate.yml`: `actions/checkout` v4 to v7, `actions/setup-python` v5 to v7,
