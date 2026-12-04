@@ -34,7 +34,14 @@ on the user's word, or once the user keeps or discards that branch.
   so, edits nothing itself either, since the scope guard denies it: stop and report that the work
   needs a session that is not the orchestrator, or that the user sets
   `CEH_DISABLED_HOOKS=orchestrator-scope-guard` for it.
-- **A session that only answers questions starts no worker.** Step 2 may still update the file.
+- **A session that only answers questions starts no worker.** A request is a question when this
+  session can answer it from what it already holds, or from a few files it reads within the scope
+  guard's limit, and answering it saves no file outside the exceptions of the first Rule. Any other
+  request is work, however it is worded: "Analyze the last worker session's transcript", "review
+  this plan" and "find why that worker's merge failed in its transcript" read across files or save
+  a finding, so each goes to a worker. When unsure, it is work, because a worker started for a
+  question costs one start, while a task done here fills the context this session keeps for the
+  user and its workers. Step 2 may still update the file.
 
 ### 2. Take over the workers
 
@@ -554,7 +561,8 @@ worker, status and summary. A task of the request counts as open until its repor
 
 - **The orchestrator edits no project file and starts no subagent.** It talks to the user,
   decides what is delegated, writes briefs, reads reports, and keeps the orchestration file. It
-  answers questions and reads the files a brief needs. Work that edits files, or reads across
+  answers questions, as step 1 tells them from work, and reads the files a brief needs. Work that
+  edits files, or reads across
   many files, goes to a worker. The exceptions are the `.gitignore` line of step 3, a session
   handoff under `.agents_workspace/handoff/`, entries in `.agents_workspace/DECISION_LOG.md`,
   rows in `.agents_workspace/BACKLOG.md`, the merge of a worker's workspace branch, step 7, and the
@@ -565,6 +573,13 @@ worker, status and summary. A task of the request counts as open until its repor
   Glob, Bash and PowerShell calls on each incoming message and, past its limit, denies each one
   unless it is run again, which passes once, so a look that grows into a task is handed to a
   worker. The limit was set from 124 turns of 13 past orchestrator sessions.
+- **A task skill goes into the brief.** When a skill in the listing matches the work, name it in
+  the worker's task block, as in
+  `goal: Diagnose session <id> with ceh-session-learning:diagnose-session`, and do not load it
+  here. When one loads in this session anyway, by a model call or a hook, run none of its steps:
+  its "in this session", its subagents and the files it saves mean the worker's session. The
+  skills this session runs itself are this standard, the standards a session-start hook names,
+  and skills that only answer the user or save the files the first Rule allows, such as a handoff.
 - **One worker per parallel task.** Tasks that can run side by side each get their own worker,
   up to the limit of step 4. Tasks go to the same worker only when they must run in sequence,
   never to save starting a worker.
