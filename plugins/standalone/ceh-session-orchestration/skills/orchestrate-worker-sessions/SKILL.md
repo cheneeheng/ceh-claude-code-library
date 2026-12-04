@@ -410,7 +410,12 @@ worker, status and summary. A task of the request counts as open until its repor
   instead, and send it once none is, so each worker lands onto the default branch the one before
   moved, with its `done_when` also asking it to bring the branch up to date with the default
   branch first. The landing task, with the user's words quoted verbatim, single-quoted as the
-  schema's Quoting rule needs:
+  schema's Quoting rule needs. When the user answered by choosing an option, `<the user's words>`
+  holds the full text of that option with the answer, as in
+  `2: Push branch <branch>, open a pull request and merge it into main`, never a bare option
+  number, because a number names no action: Claude Code's auto-mode check refused one worker's
+  push when the quote was only "2". That the number caused it is not proven. The answer **land**
+  has no longer text of its own, so quote the user's reply with the line that offered it.
 
   ```yaml
   kind: task

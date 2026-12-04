@@ -48,14 +48,20 @@ heading's text. One live headless run tried both rules: the reader made 3 tool c
 files it was sent, and its first block held 0 single-line anchors on a heading line, which does not
 prove that the rules caused either result.
 
+The landing task of `orchestrate-worker-sessions` now quotes the full text of the option the user
+chose with their answer, never a bare option number. Claude Code's auto-mode check refused one
+worker's push when the quote was only "2", and one later landing that quoted the option's text
+passed, so the cause is supported by one run and not proven.
+
 ### Plugin versions
 
-| Plugin                 | Version |
-| ---------------------- | ------- |
-| `ceh-every-session`    | 2.11.18 |
-| `ceh-git-workflow`     | 3.0.17  |
-| `ceh-session-learning` | 2.0.14  |
-| `ceh-ui-design`        | 1.0.21  |
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-every-session`         | 2.11.18 |
+| `ceh-git-workflow`          | 3.0.17  |
+| `ceh-session-learning`      | 2.0.14  |
+| `ceh-session-orchestration` | 1.0.20  |
+| `ceh-ui-design`             | 1.0.21  |
 
 ### Changed
 
@@ -75,6 +81,8 @@ nova` and `shadcn add`, in place of hand-installed UI SDK parts and copied base-
   anchor is a fault.
 - `ceh-session-learning` 2.0.14: `transcript-analyst` states that an `other_lens` entry takes no
   `quote`.
+- `ceh-session-orchestration` 1.0.20: a landing task quotes the chosen option's text, not its
+  number.
 
 ---
 
