@@ -124,6 +124,7 @@ undo it.
 | `CEH_ARTIFACT_CHECK`      | unset (check on)     | `off` turns the review and retro check off                                                                                                                         |
 | `CEH_DISABLED_HOOKS`      | unset (all hooks on) | Comma-separated hook names to skip: `branch-guard`, `sync-agents-workspace`, `skill-started-guard`, `artifact-render-hook`, `generated-md-guard`                   |
 | `CLAUDE_CONFIG_DIR`       | `~/.claude`          | Claude Code's own variable, not one this plugin adds. Workspace sync reads your `attribution.commit` line from `settings.json` there, after the project's settings |
+| `CLAUDE_PROJECT_DIR`      | set by Claude Code   | Claude Code's own variable, so do not set it. When a `cd` left a worktree session in its main checkout, workspace sync reads the session's worktree from it        |
 | `GIT_SSH_COMMAND`         | unset                | Git's own variable. When unset, the workspace push uses `ssh -o BatchMode=yes`, so an SSH remote that needs a passphrase fails at once instead of waiting          |
 
 ## How it works
