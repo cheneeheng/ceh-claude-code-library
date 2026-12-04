@@ -3,8 +3,8 @@
 Worked markup for the `design-ui` finishing recipes, in the skill's order, plus the full rules of
 each recipe that applies only when its component is present. `SKILL.md` names the section to read
 and when, so read only that section. The core rules (Layout → Density) are fully stated in
-`SKILL.md` and need no markup here. All snippets are JSX on the theme layer: UI SDK parts, shadcn's
-nova files for what UI SDK lacks, and Tailwind utilities on shadcn's tokens.
+`SKILL.md` and need no markup here. All snippets are JSX on the theme layer: shadcn's components on
+the UI SDK base, added with `shadcn add`, and Tailwind utilities on shadcn's tokens.
 
 ## Variants board
 
@@ -101,7 +101,7 @@ below the chrome, width-aligned with the content column so its edges share the c
 </section>
 ```
 
-`Button` is UI SDK's (`@ui-sdk/react/button`).
+`Button` comes from `shadcn add` (`@/components/ui/button`).
 
 ## Humanized table
 
@@ -165,7 +165,7 @@ current-row highlight:
 </Card>
 ```
 
-`Card`, `Table` and `Badge` are shadcn's nova files (UI SDK has none of them), `CheckIcon` is from
+`Card`, `Table` and `Badge` come from `shadcn add`, `CheckIcon` is from
 `lucide-react`. On a page without Tailwind, the same table is a plain `<table>` styled in plain CSS
 on `theme.css`'s variables, per _Humanized tables_ in `SKILL.md`.
 
@@ -330,4 +330,4 @@ pre.mermaid svg {
 </TableCell>
 ```
 
-`Textarea` is UI SDK's (`@ui-sdk/react/textarea`).
+`Textarea` comes from `shadcn add` (`@/components/ui/textarea`).
