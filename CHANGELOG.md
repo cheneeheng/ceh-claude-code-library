@@ -75,6 +75,10 @@ first release with `uv run --script`, the command each skill writes, per its rel
 sentence in their field, and five gain a `compatibility` field. Where a field names uv as the target
 project's tool (`uv run`, `uv sync`), that mention is unchanged.
 
+`tools/setup/setup.py` now reports an installed uv older than 0.4.19 as too old, as it already did
+for Python below 3.10 and Node.js below 20, so the floor the skills name is also checked. It
+changes no plugin.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -101,6 +105,7 @@ project's tool (`uv run`, `uv sync`), that mention is unchanged.
 
 - The 16 plugins above, except `ceh-ui-design`, at the versions shown: every skill with
   `scripts/artifact.py` names uv 0.4.19+ in `compatibility`.
+- `tools/setup/setup.py`: an installed uv older than 0.4.19 is reported as too old.
 
 - `.github/workflows/validate.yml`: `actions/checkout` v4 to v7, `actions/setup-python` v5 to v7,
   `astral-sh/setup-uv` v6 to v10.4.2.

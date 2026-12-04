@@ -94,6 +94,8 @@ TOOLS = {
     },
     "uv": {
         "probe": ["uv", "--version"],
+        # The first uv with `uv run --script`, the command every artifact.py skill writes.
+        "min_version": (0, 4, 19),
         "alternatives": [],
         "words": [r"\buv\b"],
         "install": {
@@ -561,10 +563,10 @@ PLUGINS = {
 # ---- decisions: pure functions, tested in test_setup.py ----
 
 
-def version_of(text: str) -> tuple[int, int] | None:
-    """The first N.N in a probe's output, such as 3.13 from "3.13" or 18.19 from "v18.19.1"."""
-    m = re.search(r"(\d+)\.(\d+)", text)
-    return (int(m.group(1)), int(m.group(2))) if m else None
+def version_of(text: str) -> tuple[int, ...] | None:
+    """The first N.N[.N...] in a probe's output, such as 3.13 from "3.13" or 18.19.1 from "v18.19.1"."""
+    m = re.search(r"\d+(\.\d+)+", text)
+    return tuple(int(x) for x in m.group(0).split(".")) if m else None
 
 
 def closure(picks: list[str]) -> list[str]:
@@ -776,7 +778,7 @@ def probe(tool: str) -> tuple[bool, str]:
         return False, f"not working: {first or 'exit ' + str(code)}"
     floor = TOOLS[tool].get("min_version")
     if floor and (version_of(out) or (0, 0)) < floor:
-        return False, f"{first} is older than {floor[0]}.{floor[1]}"
+        return False, f"{first} is older than {'.'.join(map(str, floor))}"
     return True, first
 
 

@@ -45,7 +45,8 @@ Each step prints a section, and a second run changes nothing already in place.
    [`docs/GETTING_STARTED.md`](../../docs/GETTING_STARTED.md). Enter alone takes the core:
    `ceh-every-session`, plus `ceh-git-workflow` and `ceh-coding-conduct` in a git repo.
 4. **Tools.** Checks `python3`, `bash`, `git`, `gh`, `uv`, Bun and Node.js, only those the picks
-   need, and offers each missing one's install command. Then it reports whether `gh` is logged
+   need, and offers each missing one's install command. A `uv` older than 0.4.19, the first with
+   `uv run --script`, counts as missing. Then it reports whether `gh` is logged
    in and git's name and email are set. It never logs in or sets them for you.
 5. **Plugins.** A picked plugin that is off is enabled at the scope it is installed at, with the
    pick as the yes. Those not installed are installed at `--scope`, after one yes. A plugin whose required tool is still missing is skipped, with a
