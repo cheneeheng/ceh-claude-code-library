@@ -60,11 +60,20 @@ says a task skill, such as `ceh-session-learning:diagnose-session`, is named in 
 and never run in the orchestrator, because in one session the orchestrator loaded that skill
 itself on a request to analyze a worker's transcript.
 
+The `bulk-reader` subagent and `delegate-bulk-reads` now say that a file may be listed under both
+`answer` and `no_match`, since a calling session had faulted such a block though no check does. No
+live run tried the new sentences.
+
+`review-build-plan` now fails a plan reviewer's report that holds more than one fenced `yaml` block,
+even when one of them is right, and asks for the block again once. Before, a report with a faulty
+block and a corrected one had no rule. No live run has tried the new wording.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-every-session`         | 2.11.18 |
+| `ceh-build-plan`            | 2.1.17  |
+| `ceh-every-session`         | 2.11.19 |
 | `ceh-git-workflow`          | 3.0.17  |
 | `ceh-session-learning`      | 2.0.14  |
 | `ceh-session-orchestration` | 1.0.21  |
@@ -86,12 +95,16 @@ nova` and `shadcn add`, in place of hand-installed UI SDK parts and copied base-
 - `ceh-every-session` 2.11.17: `bulk-reader` states that it anchors only paths it was sent.
 - `ceh-every-session` 2.11.18: `bulk-reader` stays inside the files it was sent, and a heading-line
   anchor is a fault.
+- `ceh-every-session` 2.11.19: `bulk-reader` and `delegate-bulk-reads` allow a file under both
+  `answer` and `no_match`.
 - `ceh-session-learning` 2.0.14: `transcript-analyst` states that an `other_lens` entry takes no
   `quote`.
 - `ceh-session-orchestration` 1.0.20: a landing task quotes the chosen option's text, not its
   number.
 - `ceh-session-orchestration` 1.0.21: the orchestrator tells a question from work by what
   answering it needs, and names a task skill in a worker's brief instead of running it.
+- `ceh-build-plan` 2.1.17: `review-build-plan` treats a reviewer report with more than one `yaml`
+  block as failed and asks for the block again once.
 
 ---
 
