@@ -140,7 +140,8 @@ and every deny, full or short, naming the setting that switches the guard off.
 
 **Shared:** one fenced `yaml` block: `answer` (every claim with its `anchor`), `no_match` (each
 path with what was searched), `uncertain` (never left out, `[]` when clean), and `coverage` (lines
-read per file, summed by the caller).
+read per file, summed by the caller). Both also state that the paths sent must equal the paths of
+the `answer` anchors plus the `no_match` paths, and `test_agent_returns.py` checks that wording.
 
 ## Blog voice (Voice block)
 

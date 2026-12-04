@@ -67,15 +67,16 @@ transcript holds backticks, `: ` and commas that a one-line mapping misreads. `f
 
 ## Hard rules
 
-- Every finding cites `<file>:<line>` and quotes that line. A pattern you saw but cannot point to
-  is not a finding.
+- Every item in `findings` cites `<file>:<line>` and quotes that line. A pattern you saw but
+  cannot point to is not a finding.
 - Mask any secret, token, password, or key as `<secret>` everywhere in your final message: every
   `quote` and `finding` value, `other_lens` included. Transcripts hold whatever passed through
   the session.
 - Use Bash only to read: `python3` first, `jq` if installed, `wc`, `head`. Never write, move, or delete a file: the
   other lens analysts read the same transcripts in parallel, and the parent re-reads your cited
   lines afterwards, so a changed file breaks both.
-- Stay in your lens. A finding for another lens goes in `other_lens`, with its lens and citation.
+- Stay in your lens. A finding for another lens goes in `other_lens`, with its lens and citation:
+  each `other_lens` entry needs exactly `lens`, `citation` and `finding`, so it takes no `quote`.
 - You cannot ask questions. Keep working until every transcript in the brief has been read
   through your lens, and stop early only when you cannot go on. Then return the same block: what
   you finished in `findings`, what you did not read in `not_read`, and what stopped you in
