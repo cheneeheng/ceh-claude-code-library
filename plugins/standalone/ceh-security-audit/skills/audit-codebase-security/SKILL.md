@@ -10,7 +10,7 @@ user-invocable: true
 compatibility: >-
   Needs git for the secrets search through history. The dependency check needs the ecosystem's
   audit tool (pip-audit, npm audit, bun audit) and network access. Without them the audit runs and
-  lists those checks as not run. Checking and rendering the report's YAML needs uv; without it the
+  lists those checks as not run. Checking and rendering the report's YAML needs uv 0.4.19+; without it the
   report is saved unchecked and its Markdown is not rendered.
 license: Apache-2.0
 ---

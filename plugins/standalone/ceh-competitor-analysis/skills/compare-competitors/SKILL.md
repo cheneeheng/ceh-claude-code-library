@@ -8,7 +8,7 @@ disable-model-invocation: false
 user-invocable: true
 license: Apache-2.0
 compatibility: >-
-  Checking a competitor report needs uv (https://docs.astral.sh/uv/), which runs
+  Checking a competitor report needs uv 0.4.19+ (https://docs.astral.sh/uv/), which runs
   scripts/artifact.py with pydantic. Without it each report is read unchecked and the reply says so.
 ---
 

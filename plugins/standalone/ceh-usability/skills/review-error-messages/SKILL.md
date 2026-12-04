@@ -7,7 +7,7 @@ description: >-
 disable-model-invocation: false
 user-invocable: false
 compatibility: >-
-  Checking and rendering the report's YAML needs uv; without it the report is saved unchecked and
+  Checking and rendering the report's YAML needs uv 0.4.19+; without it the report is saved unchecked and
   unrendered.
 license: Apache-2.0
 ---

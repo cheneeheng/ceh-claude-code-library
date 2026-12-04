@@ -10,7 +10,7 @@ user-invocable: true
 compatibility: >-
   Needs git to pin the report to a commit. Running the test suite needs the project's own test
   runner; without it the Tests area is written as not run. Checking and rendering EVIDENCE.yaml,
-  and checking the QA, performance, security and usability YAML it reads, needs uv; without it the
+  and checking the QA, performance, security and usability YAML it reads, needs uv 0.4.19+; without it the
   files go unchecked and the Markdown is not rendered.
 license: Apache-2.0
 ---

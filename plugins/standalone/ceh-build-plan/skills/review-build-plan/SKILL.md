@@ -7,7 +7,7 @@ description: >-
   spec".
 argument-hint: "[plan-file]"
 compatibility: >-
-  Needs uv, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
+  Needs uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
   plan/v2 plan and render its Markdown, and to check a VISION or STRATEGY YAML before reading it. Without uv the plan is saved unchecked and unrendered, and those files are
   read unchecked.
 disable-model-invocation: false

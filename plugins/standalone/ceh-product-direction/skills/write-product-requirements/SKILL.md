@@ -8,7 +8,7 @@ description: >-
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  Checking and rendering PRD.yaml needs uv; without it the file is saved unchecked and its
+  Checking and rendering PRD.yaml needs uv 0.4.19+; without it the file is saved unchecked and its
   Markdown is not rendered.
 license: Apache-2.0
 ---

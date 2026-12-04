@@ -12,7 +12,7 @@ compatibility: >-
   database - none of which this skill assumes is installed; a missing prerequisite is itself a
   review finding. Running personas in parallel additionally needs the git CLI for `git worktree
   add`, or a container runtime, to isolate each walker. Checking and rendering the report's YAML
-  needs uv; without it the report is saved unchecked and unrendered.
+  needs uv 0.4.19+; without it the report is saved unchecked and unrendered.
 license: Apache-2.0
 ---
 

@@ -6,7 +6,7 @@ description: >-
   retro's fixes. Writes one plan file. Trigger on "build me X", "add X to the app", "plan this".
 argument-hint: "[what to build | <draft plan path>]"
 compatibility: >-
-  Needs uv, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
+  Needs uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
   plan/v2 plan and render its Markdown, and to check a VISION, STRATEGY, PRD or ARCHITECTURE YAML
   before reading it. Without uv the plan is saved unchecked and unrendered, and those files are read
   unchecked.

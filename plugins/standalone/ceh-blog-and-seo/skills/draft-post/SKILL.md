@@ -8,7 +8,7 @@ argument-hint: "[topic, repo URL or path, or notes file] [blog posts path]"
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  Uses uv, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check a
+  Uses uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check a
   BUSINESS_PLAN or EVIDENCE YAML before reading it, and to check and render the voice profile.
   Without uv they are read or written unchecked, and the profile's Markdown is not rendered.
 license: Apache-2.0

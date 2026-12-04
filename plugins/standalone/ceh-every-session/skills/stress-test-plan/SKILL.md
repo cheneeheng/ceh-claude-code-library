@@ -5,6 +5,9 @@ description: >-
   every open question in rounds, each with a recommended answer. Trigger on "grill me on this plan",
   "poke holes in this". Not for reviewing a build plan (use ceh-build-plan:review-build-plan).
 argument-hint: "[plan-file]"
+compatibility: >-
+  Needs uv 0.4.19+, which runs scripts/artifact.py to check the stress test's YAML and render its
+  Markdown. Without uv the file is saved unchecked and unrendered.
 disable-model-invocation: false
 user-invocable: true
 license: Apache-2.0

@@ -68,18 +68,44 @@ live run tried the new sentences.
 even when one of them is right, and asks for the block again once. Before, a report with a faulty
 block and a corrected one had no rule. No live run has tried the new wording.
 
+Every skill that runs `scripts/artifact.py` now names uv 0.4.19 as its minimum uv version in
+`compatibility`, as `decision-frontmatter-scalars.md` asks. uv 0.4.19, released 2024-10-07, is the
+first release with `uv run --script`, the command each skill writes, per its release notes
+(astral-sh/uv#7739). Forty skills had a uv sentence and gain the version. Nine had none: four gain a
+sentence in their field, and five gain a `compatibility` field. Where a field names uv as the target
+project's tool (`uv run`, `uv sync`), that mention is unchanged.
+
+`tools/setup/setup.py` now reports an installed uv older than 0.4.19 as too old, as it already did
+for Python below 3.10 and Node.js below 20, so the floor the skills name is also checked. It
+changes no plugin.
+
 ### Plugin versions
 
-| Plugin                      | Version |
-| --------------------------- | ------- |
-| `ceh-build-plan`            | 2.1.17  |
-| `ceh-every-session`         | 2.11.19 |
-| `ceh-git-workflow`          | 3.0.17  |
-| `ceh-session-learning`      | 2.0.14  |
-| `ceh-session-orchestration` | 1.0.21  |
-| `ceh-ui-design`             | 1.0.21  |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.18  |
+| `ceh-build-plan`               | 2.1.18  |
+| `ceh-check-build-against-plan` | 1.1.28  |
+| `ceh-codebase-explanation`     | 1.3.28  |
+| `ceh-coding-conduct`           | 2.5.25  |
+| `ceh-competitor-analysis`      | 1.2.23  |
+| `ceh-documentation`            | 1.0.20  |
+| `ceh-every-session`            | 2.11.20 |
+| `ceh-git-workflow`             | 3.0.18  |
+| `ceh-product-direction`        | 2.1.15  |
+| `ceh-python-service`           | 1.1.19  |
+| `ceh-security-audit`           | 1.1.23  |
+| `ceh-session-learning`         | 2.0.15  |
+| `ceh-session-orchestration`    | 1.0.22  |
+| `ceh-testing`                  | 2.0.4   |
+| `ceh-ui-design`                | 1.0.21  |
+| `ceh-usability`                | 2.0.3   |
 
 ### Changed
+
+- The 16 plugins above, except `ceh-ui-design`, at the versions shown: every skill with
+  `scripts/artifact.py` names uv 0.4.19+ in `compatibility`.
+- `tools/setup/setup.py`: an installed uv older than 0.4.19 is reported as too old.
 
 - `.github/workflows/validate.yml`: `actions/checkout` v4 to v7, `actions/setup-python` v5 to v7,
   `astral-sh/setup-uv` v6 to v10.4.2.

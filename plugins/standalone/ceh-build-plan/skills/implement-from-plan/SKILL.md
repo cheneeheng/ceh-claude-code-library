@@ -6,7 +6,7 @@ description: >-
   plan", "build phase 2", "start building the mvp plan".
 argument-hint: "[plan-file] [phase]"
 compatibility: >-
-  Needs uv, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
+  Needs uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
   plan/v2 plan, an ARCHITECTURE YAML or a PRD YAML and render its Markdown. Without uv each is
   saved unchecked and unrendered.
 disable-model-invocation: false

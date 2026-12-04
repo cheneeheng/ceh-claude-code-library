@@ -262,7 +262,20 @@ class VersionTests(unittest.TestCase):
         )
 
     def test_node_output(self):
-        self.assertEqual(setup.version_of("v18.19.1"), (18, 19))
+        self.assertEqual(setup.version_of("v18.19.1"), (18, 19, 1))
+
+    def test_uv_floor_is_0_4_19(self):
+        def probe(version):
+            out = f"uv {version} (a1b2c3d 2024-10-07)"
+            with patch.object(setup, "run", return_value=(0, out)):
+                return setup.probe("uv")
+
+        self.assertEqual(
+            probe("0.4.18"),
+            (False, "uv 0.4.18 (a1b2c3d 2024-10-07) is older than 0.4.19"),
+        )
+        self.assertEqual(probe("0.4.19"), (True, "uv 0.4.19 (a1b2c3d 2024-10-07)"))
+        self.assertEqual(probe("0.10.2"), (True, "uv 0.10.2 (a1b2c3d 2024-10-07)"))
 
 
 if __name__ == "__main__":

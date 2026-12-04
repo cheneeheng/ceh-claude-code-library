@@ -6,7 +6,7 @@ description: >-
   Trigger on "check the build against the plan", "did we build what we planned".
 argument-hint: "[plan-file]"
 compatibility: >-
-  Needs uv, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
+  Needs uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
   plan/v2 plan and a build-review/v1 report and render their Markdown. Without uv both are saved
   unchecked and unrendered.
 disable-model-invocation: false

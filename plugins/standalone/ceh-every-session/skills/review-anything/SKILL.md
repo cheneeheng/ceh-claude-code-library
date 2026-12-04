@@ -8,7 +8,7 @@ argument-hint: "[subject] [criteria]"
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  Uses uv, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check and
+  Uses uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check and
   render the general review. Without uv it is read and written unchecked and unrendered.
 license: Apache-2.0
 ---

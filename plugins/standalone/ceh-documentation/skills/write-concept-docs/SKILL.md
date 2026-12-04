@@ -9,7 +9,7 @@ user-invocable: true
 compatibility: >-
   Reads the target project's files. Uses the git CLI on PATH to mine commit and merge messages for
   design rationale (`git log --grep`, `git log -S`); without git that source is skipped and more
-  rationale lands in open items. Uses uv, which runs scripts/artifact.py with Python 3.10+,
+  rationale lands in open items. Uses uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+,
   pydantic 2 and PyYAML, to check an ARCHITECTURE.yaml before reading it; without uv it is read
   unchecked.
 license: Apache-2.0

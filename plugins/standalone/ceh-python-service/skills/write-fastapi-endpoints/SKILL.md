@@ -10,7 +10,8 @@ compatibility: >-
   Requires Python 3.12+ with `fastapi`, `pydantic`, `structlog`, and an ASGI server (`uvicorn`)
   installed as project dependencies via `uv sync` - none is assumed to be present globally. Running
   the app needs `uv` on PATH and a free local port. Exporting traces additionally needs a reachable
-  OTLP collector endpoint; without one, logging still works and tracing is a no-op.
+  OTLP collector endpoint; without one, logging still works and tracing is a no-op. Needs uv
+  0.4.19+ for scripts/artifact.py; without it ARCHITECTURE.yaml goes unchecked and unrendered.
 license: Apache-2.0
 ---
 

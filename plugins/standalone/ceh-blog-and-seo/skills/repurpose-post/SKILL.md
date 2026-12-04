@@ -5,6 +5,9 @@ description: >-
   or newsletter blurb. Trigger on "make a thread from this", "turn this into a LinkedIn post",
   "write a TL;DR". Not for an unfinished draft (use ceh-blog-and-seo:edit-post).
 argument-hint: "[post file or URL] [thread | linkedin | tldr | newsletter]"
+compatibility: >-
+  Needs uv 0.4.19+, which runs scripts/artifact.py to check the post's YAML and each format file
+  and render their Markdown. Without uv they go unchecked and unrendered.
 disable-model-invocation: false
 user-invocable: true
 license: Apache-2.0

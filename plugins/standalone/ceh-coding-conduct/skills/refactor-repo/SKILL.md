@@ -10,7 +10,9 @@ user-invocable: true
 compatibility: >-
   Requires the git CLI on PATH and a git working tree, for the before/after `git diff --stat`
   totals the report is built on. Applying and verifying a refactor additionally needs whatever
-  runtime, package manager, and test runner the target repo already uses - none is assumed.
+  runtime, package manager, and test runner the target repo already uses - none is assumed. Needs
+  uv 0.4.19+, which runs scripts/artifact.py to check the refactor report's YAML and render its
+  Markdown. Without uv the report is saved unchecked and unrendered.
 license: Apache-2.0
 ---
 

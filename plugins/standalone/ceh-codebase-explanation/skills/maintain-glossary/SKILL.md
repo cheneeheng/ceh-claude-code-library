@@ -8,7 +8,7 @@ argument-hint: "[term ...]"
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  Uses uv, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check
+  Uses uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check
   GLOSSARY.yaml and render GLOSSARY.md. Without uv the YAML is written unchecked and unrendered.
 license: Apache-2.0
 ---
