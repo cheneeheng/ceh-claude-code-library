@@ -53,6 +53,13 @@ chose with their answer, never a bare option number. Claude Code's auto-mode che
 worker's push when the quote was only "2", and one later landing that quoted the option's text
 passed, so the cause is supported by one run and not proven.
 
+`orchestrate-worker-sessions` now tells a question from work by what answering it needs: a
+request this session can answer from what it holds or a few reads, saving no file outside its
+allowed ones, is a question, and any other is work for a worker, however it is worded. A new rule
+says a task skill, such as `ceh-session-learning:diagnose-session`, is named in the worker's brief
+and never run in the orchestrator, because in one session the orchestrator loaded that skill
+itself on a request to analyze a worker's transcript.
+
 The `bulk-reader` subagent and `delegate-bulk-reads` now say that a file may be listed under both
 `answer` and `no_match`, since a calling session had faulted such a block though no check does. No
 live run tried the new sentences.
@@ -69,7 +76,7 @@ block and a corrected one had no rule. No live run has tried the new wording.
 | `ceh-every-session`         | 2.11.19 |
 | `ceh-git-workflow`          | 3.0.17  |
 | `ceh-session-learning`      | 2.0.14  |
-| `ceh-session-orchestration` | 1.0.20  |
+| `ceh-session-orchestration` | 1.0.21  |
 | `ceh-ui-design`             | 1.0.21  |
 
 ### Changed
@@ -94,6 +101,8 @@ nova` and `shadcn add`, in place of hand-installed UI SDK parts and copied base-
   `quote`.
 - `ceh-session-orchestration` 1.0.20: a landing task quotes the chosen option's text, not its
   number.
+- `ceh-session-orchestration` 1.0.21: the orchestrator tells a question from work by what
+  answering it needs, and names a task skill in a worker's brief instead of running it.
 - `ceh-build-plan` 2.1.17: `review-build-plan` treats a reviewer report with more than one `yaml`
   block as failed and asks for the block again once.
 
