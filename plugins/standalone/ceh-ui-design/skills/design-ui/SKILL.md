@@ -389,8 +389,9 @@ to 3 from the code, and name each in the reply as unchecked on screen.
 
 ### Theme layer
 
-The theme layer is shadcn's components on the UI SDK base, added by shadcn's installer: UI SDK
-supplies the behaviour, and the added files are already shaped like shadcn's nova style, styled
+The theme layer is shadcn's components on the UI SDK base, added by shadcn's installer: a component
+with a UI SDK part takes its behaviour from UI SDK, and the added files are already shaped like
+shadcn's nova style, styled
 with Tailwind utilities on shadcn's colour and font tokens. The theme files hold only the tokens,
 so the whole app re-themes from one file.
 
