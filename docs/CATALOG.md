@@ -102,9 +102,9 @@ its prerequisites, hooks, and environment variables.
 
 ### [UI Design (`ceh-ui-design`)](../plugins/standalone/ceh-ui-design/)
 
-| Skill                                                                      | Invoke                     | When                                                                                                                                                                                                                                |
-| -------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Design UI](../plugins/standalone/ceh-ui-design/skills/design-ui/SKILL.md) | `/ceh-ui-design:design-ui` | Any visual design decision for a UI or HTML page: layout, hierarchy, navigation, in-page contents, states, finishing recipes, a variants board, and on React with Vite, UI SDK components on the Meridian or Tidewater shadcn theme |
+| Skill                                                                      | Invoke                     | When                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Design UI](../plugins/standalone/ceh-ui-design/skills/design-ui/SKILL.md) | `/ceh-ui-design:design-ui` | Any visual design decision for a UI or HTML page: layout, hierarchy, navigation, in-page contents, states, finishing recipes, a variants board, and on React with Vite, shadcn's components on the UI SDK base, set up by shadcn's installer, on the Meridian or Tidewater shadcn theme |
 
 ### [Blog and SEO (`ceh-blog-and-seo`)](../plugins/standalone/ceh-blog-and-seo/)
 

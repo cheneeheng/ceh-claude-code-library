@@ -2,8 +2,9 @@
 
 Visual design for any UI: a web app, a dashboard, or a standalone HTML page such as a report. Its
 one skill settles the layout, hierarchy, navigation and states before any markup is written. On a
-React app built with Vite it then builds from [UI SDK](https://ui-sdk.dev/) components, styled the
-shadcn way with Tailwind on one of two bundled themes, so the first pass already looks finished.
+React app built with Vite it then sets the project up with shadcn's installer on the
+[UI SDK](https://ui-sdk.dev/) base and builds from shadcn's components, styled with Tailwind on one
+of two bundled themes, so the first pass already looks finished.
 The design rules work with any framework, and the theme layer covers React on Vite only.
 
 ## Install
@@ -11,13 +12,14 @@ The design rules work with any framework, and the theme layer covers React on Vi
 See [Getting started](../../../docs/GETTING_STARTED.md). The plugin needs nothing else installed.
 It also arrives by itself with `ceh-ag-ui`, `ceh-competitor-analysis` and `ceh-web-frontend`, which
 depend on it. A themed project also needs Node.js or Bun, a package manager (bun by default),
-Tailwind CSS 4 and UI SDK, which the skill installs into the project.
+Tailwind CSS 4 and shadcn's CLI (4.24.0 or later), which the skill installs or runs in the
+project.
 
 ## Skills
 
-| Skill       | Say or type                                                                        | What it does                                                                                              |
-| ----------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `design-ui` | "design the UI", "lay out this page", "polish this UI", `/ceh-ui-design:design-ui` | Makes the design decisions first, then builds the page from UI SDK components on one of two shadcn themes |
+| Skill       | Say or type                                                                        | What it does                                                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `design-ui` | "design the UI", "lay out this page", "polish this UI", `/ceh-ui-design:design-ui` | Makes the design decisions first, then builds the page from shadcn's components on the UI SDK base, on one of two shadcn themes |
 
 ## Agents
 
@@ -42,9 +44,12 @@ What `design-ui` decides and builds:
   you can pick by looking.
 - **Finish:** a command dock, readable tables, lifecycle steppers, and Mermaid diagrams.
 - **Theme:** Meridian or Tidewater, each a `theme.css` of shadcn's colour and font tokens, wired
-  into Tailwind by one shared `global.css`. Components come from UI SDK, shaped like shadcn's nova
-  style. A component UI SDK does not have yet comes from shadcn's own source file, and the skill
-  tells you which ones did. A page with no build, such as a generated report, links `theme.css`
+  into Tailwind by one shared `global.css`. The project is set up with
+  `shadcn init --base ui-sdk --preset nova`, and every component comes from `shadcn add`, shaped
+  like shadcn's nova style. Only a component with a UI SDK part imports from `@ui-sdk/react`:
+  sidebar and badge do, while table (plain table elements) and chart (on Recharts) do not. A component with no registry item (Data Table,
+  Date Picker, Typography) is copied from shadcn's docs, and the skill tells you which ones were.
+  A page with no build, such as a generated report, links `theme.css`
   and reads its variables in plain CSS.
 
 The themes load their fonts from Google Fonts, so a page viewed offline falls back to system fonts.
@@ -52,22 +57,13 @@ UI SDK is in beta, so its API may still change.
 
 ### Packages and bun
 
-Three choices the user made on 2026-12-02, kept here so they are remembered:
-
-- **`@base-ui/react` for one helper only.** Eight shadcn files the skill copies (Attachment, Badge,
-  Breadcrumb, Bubble, Button Group, Item, Marker, Sidebar) import Base UI's helper for their
-  `render` prop. The project installs `@base-ui/react` for that helper alone, so shadcn's files stay
-  unchanged. No Base UI component runs.
-- **The `shadcn` package for `shadcn/tailwind.css`, its installer never run.** Seven copied files
-  (Attachment, Button Group, Code Block, Message Scroller, Questionnaire, Sidebar, Trace) use
-  variants and utilities that only `shadcn/tailwind.css` defines. The project installs `shadcn` as
-  a dev dependency and imports that file, the way shadcn's manual install does, and never runs
-  shadcn's CLI.
+- **shadcn's installer on the UI SDK base.** `shadcn init` installs UI SDK, `cn`, `lucide-react`
+  and the `shadcn` package, writes `components.json`, and adds `shadcn/tailwind.css` to the entry
+  CSS. The skill then puts the chosen theme over shadcn's neutral tokens and removes the Geist
+  font `init` adds. Chosen on 2026-12-04, once shadcn 4.24.0 added the `ui-sdk` base.
 - **bun in place of npm.** Every command the skill gives (`bun create vite`, `bun add`,
-  `bun install`, `bun run`) uses bun. An existing project keeps the package manager its lockfile
+  `bunx shadcn`, `bun run`) uses bun. An existing project keeps the package manager its lockfile
   names.
-
-Both packages are installed only when one of those files is copied.
 
 ### Testing the skill
 

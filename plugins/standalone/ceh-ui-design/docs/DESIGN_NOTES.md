@@ -41,6 +41,40 @@ What UI SDK is, as read on 2026-12-01:
 ui.shadcn.com/docs/components and ui-sdk.dev/docs/react/components, is in the build plan named
 under "Where the theme source lives".
 
+This section is the history of the route up to 2026-12-04. The next section replaced its
+no-installer choice.
+
+## Why shadcn's installer with the ui-sdk base (2026-12-04)
+
+shadcn 4.24.0, published on 2026-12-03, added UI SDK as a base, so the skill now runs shadcn's
+installer. This reverses the user's 2026-12-01 choice of "no shadcn installer and no shadcn
+components", made when shadcn had no UI SDK base. On 2026-12-04 the user answered "1" to "Yes: w50
+writes a plan for the switch, reviewed before any edit to the skill", and "1" to "`bun create
+vite`, then Tailwind and the alias, then `shadcn init`: one route for new and existing projects".
+
+The evidence, as read and run on 2026-12-04:
+
+- The [shadcn@4.24.0 release](https://github.com/shadcn-ui/ui/releases) and `packages/shadcn/CHANGELOG.md`
+  in that repo say: "Add UI SDK as a base option (`ui-sdk`) for `init`, `add` and presets".
+  `bunx shadcn@4.24.0 init --help` lists `-b, --base <base>` with `(base, radix, aria, ui-sdk)`,
+  as does the repo's [CLI reference](https://github.com/shadcn-ui/ui/blob/main/skills/shadcn/cli.md).
+  [ui.shadcn.com/docs/cli](https://ui.shadcn.com/docs/cli) still listed only `base, radix, aria`
+  that day.
+- Of the 66 components on [ui.shadcn.com/docs/components](https://ui.shadcn.com/docs/components),
+  all but four have a `ui-sdk-nova` registry item at
+  `https://ui.shadcn.com/r/styles/ui-sdk-nova/<name>.json`. Data Table, Date Picker, Direction and
+  Typography have none. The fetched items import UI SDK, not Base UI or Radix, and take their
+  render-prop helper from `@ui-sdk/react/primitive`.
+- On a fresh `bun create vite` app, `init` fails until Tailwind and the `@/` alias are in place.
+  After that, `init --base ui-sdk --preset nova`, `shadcn add button sidebar badge card table chart`
+  and `bun run build` all pass with Meridian's `theme.css` and `global.css` over init's tokens, on
+  a new project and on an existing one that keeps a rule of its own (bun 1.3.14, Windows). The
+  probe and setup scripts and their output are in the workspace experiment folder
+  `.agents_workspace/experiment/20261204-101256-<session-id>-design-ui-shadcn-init/`.
+
+Not tested: Linux and macOS, the app in a browser, `shadcn add` beyond those six components, and
+copying Data Table, Date Picker or Typography from their docs pages.
+
 ## Why nova
 
 Nova is the only style supported, so one shape language holds across every UI the skill builds and
@@ -48,9 +82,9 @@ the skill carries one shape table. Its shapes come from shadcn's `registry/style
 as read by the token port: button 32px high and `rounded-lg`, input 32px, a 3px focus ring at
 `ring/50`, card `rounded-xl` with 16px padding and a muted footer, dialog 16px padding and 384px
 wide over a 10% black overlay, menu `rounded-lg`, slider track 4px and thumb 12px, accordion rows
-10px. The button classes were also checked against the base-nova registry item
-`ui.shadcn.com/r/styles/base-nova/button.json` on 2026-12-02. The skill copies shadcn's files from
-base-nova, the style shadcn's manual install page names.
+10px. The button classes were also checked against shadcn's registry item for nova's button on
+2026-12-02. The skill adds shadcn's `ui-sdk-nova`
+files with `shadcn add`.
 
 ## Token mapping
 
@@ -175,37 +209,22 @@ dropped on 2026-12-01 because UI SDK does not support it yet, per the user.
 | Meridian theme       | `references/meridian/theme.css`              | Meridian's brand values on shadcn's token names, light and dark                                |
 | Tidewater theme      | `references/tidewater/theme.css`             | Tidewater's brand values on shadcn's token names, light and dark                               |
 | Global CSS           | `references/global.css`                      | shadcn's token wiring and radius scale, plus `font-heading` on `h1` to `h6` for serif headings |
-| Nova shape table     | `SKILL.md`, Theme layer                      | Styles UI SDK's parts to nova's shapes, since UI SDK ships unstyled                            |
 | Canvas class strings | `ceh-ag-ui` canvas template, `web/src/ui.ts` | base-nova's card, button and input classes, so the canvas copies no shadcn file                |
 
 Later component changes are added here.
 
-## Packages for copied shadcn files, and bun
+## Packages and bun
 
-The user's answers of 2026-12-02, each with its reason:
-
-- **`@base-ui/react` for the helper only.** Eight copied files (Attachment, Badge, Breadcrumb,
-  Bubble, Button Group, Item, Marker, Sidebar) import `@base-ui/react/merge-props` and
-  `@base-ui/react/use-render` for their `render` prop. Installing the package keeps shadcn's files
-  unchanged, against editing the helper out or taking radix-nova with `radix-ui`. The registry
-  items do not list the package (checked: badge, sidebar and attachment list only `cn`), so the
-  skill names the eight files.
-- **The `shadcn` package for `shadcn/tailwind.css`, never its installer.** Seven copied files
-  (Attachment, Button Group, Code Block, Message Scroller, Questionnaire, Sidebar, Trace) use
-  `@custom-variant` and `@utility` rules only that file defines (`data-horizontal:`,
-  `scroll-fade-*`, `shimmer`), against copying them into `global.css` or not offering the seven.
-  The file holds no `@import` (checked: `unpkg.com/shadcn@4.23.1/dist/tailwind.css`), so it needs
-  no `tw-animate-css`.
 - **bun in place of npm.** The user said "Use bun instead of npm please". The skill's commands and
   the canvas use bun. The Mermaid CLI line uses `bunx` too. It is a registered copy shared with
   other plugins, so it changed in all of them at once (2026-12-03).
 
-A worker decision on top: both packages are installed only when a copied file needs them, because
-`shadcn` brings its installer's dependencies (ts-morph, babel, an MCP server, per its `package.json`
-on the npm registry) and a project with none of the fifteen files never reads either package. So
-`global.css` does not import `shadcn/tailwind.css`. The skill also installs every package a copied
-file imports, because the registry's `dependencies` can miss one: Badge and Button Group list only
-`cn` but import `class-variance-authority`.
+`shadcn init` now installs the packages the copied files once needed by hand (UI SDK, `cn`,
+`class-variance-authority`, `lucide-react`, `tw-animate-css` and the `shadcn` package), so the
+Base UI helper install and the hand-installed `shadcn` dev dependency of 2026-12-02 are
+gone (see "Why shadcn's installer with the ui-sdk base"). `global.css` still does not import
+`shadcn/tailwind.css`, because `ceh-ag-ui`'s canvas copies `global.css` without the `shadcn`
+package: the four-line entry CSS imports it instead.
 
 ## Where the theme source lives
 
