@@ -68,8 +68,9 @@ the session id>` and the changed paths in the body. It skips while a merge, an a
   `--settings` are not read.
 - **Session end:** starts a background process and returns at once, because `SessionEnd` hooks get
   1.5 s that a plugin cannot raise. In a worktree, the process commits once more and merges the
-  branch into `<X>`, autostashing uncommitted changes in the main workspace. When Claude Code
-  reports the main checkout at exit, it catches up as below. `DECISION_LOG.md` merges with git's
+  branch into `<X>`, autostashing uncommitted changes in the main workspace. When the hook takes
+  the main checkout at exit, because Claude Code reports it and `CLAUDE_PROJECT_DIR` names no
+  linked worktree of it, it catches up as below. `DECISION_LOG.md` merges with git's
   `union` driver, so two sessions appending both keep their lines. Other files merge normally.
 - **Session start in a main checkout:** merges every `ceh-ws/<X>/` branch left over, for example
   when a session crashed or its background merge was killed, deletes merged branches no worktree

@@ -437,6 +437,12 @@ class WorktreeCwdInMainCheckoutTests(unittest.TestCase):
     def test_stop_leaves_the_worktree_alone_when_the_project_is_the_main_checkout(self):
         self.assertEqual(self.stop(self.workspace, self.workspace.parent), "?? doc.md")
 
+    def test_stop_leaves_the_worktree_alone_when_cwd_is_in_another_repo(self):
+        other = self.workspace.parent.parent / "other"
+        other.mkdir()
+        run_git(other, "init", "-q")
+        self.assertEqual(self.stop(other, self.nested.parent), "?? doc.md")
+
 
 if __name__ == "__main__":
     unittest.main()
