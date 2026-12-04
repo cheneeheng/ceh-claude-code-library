@@ -9,6 +9,17 @@ before this repo live in
 
 ---
 
+## 2026-12-04
+
+The `validate` workflow moves its three actions off Node 20 to their current major versions, all on
+Node 24. `setup-uv` publishes no major tag since v8, so it names the full version, and a newer one
+needs a hand edit. It changes no plugin.
+
+### Changed
+
+- `.github/workflows/validate.yml`: `actions/checkout` v4 to v7, `actions/setup-python` v5 to v7,
+  `astral-sh/setup-uv` v6 to v10.4.2.
+
 ## 2026-12-03
 
 `ceh-ag-ui` closes the text gaps a UI-design test found. `build-ag-ui`'s step 4 checks now run on

@@ -13,12 +13,13 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       # uv runs scripts/artifact.py, the plan/v2 check the artifact hook fixtures exercise.
-      - uses: astral-sh/setup-uv@v6
+      # setup-uv publishes no major tag since v8, so this one names the full version.
+      - uses: astral-sh/setup-uv@v10.4.2
       # shellcheck is preinstalled on GitHub-hosted ubuntu runners.
       - name: Validate plugins, skills, references, and scripts
         run: python tools/validate-plugins/validate.py
