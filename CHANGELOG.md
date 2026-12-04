@@ -11,14 +11,15 @@ before this repo live in
 
 ## 2026-12-04
 
-The `validate` workflow moves its three actions off Node 20 to their current major versions, all on
-Node 24. `setup-uv` publishes no major tag since v8, so it names the full version, and a newer one
-needs a hand edit. It changes no plugin.
+The `validate` and `model-audit` workflows move their actions to their current major versions, all
+on Node 24, which takes `validate` off Node 20. `setup-uv` publishes no major tag since v8, so it
+names the full version, and a newer one needs a hand edit. It changes no plugin.
 
 ### Changed
 
 - `.github/workflows/validate.yml`: `actions/checkout` v4 to v7, `actions/setup-python` v5 to v7,
   `astral-sh/setup-uv` v6 to v10.4.2.
+- `.github/workflows/model-audit.yml`: `actions/checkout` v6 to v7, `actions/setup-python` v5 to v7.
 
 ## 2026-12-03
 
