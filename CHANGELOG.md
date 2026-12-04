@@ -44,7 +44,9 @@ subagent now says an `other_lens` entry takes only the three keys `diagnose-sess
 The `bulk-reader` subagent is now told to read and search no file it was not sent, and to report an
 answer that is not in them under `uncertain`. A single-line anchor on a Markdown heading is now a
 fault in its definition and in `delegate-bulk-reads`' checks, unless the claim begins with the
-heading's text. No live run has tried either rule.
+heading's text. One live headless run tried both rules: the reader made 3 tool calls, 0 outside the
+files it was sent, and its first block held 0 single-line anchors on a heading line, which does not
+prove that the rules caused either result.
 
 ### Plugin versions
 
