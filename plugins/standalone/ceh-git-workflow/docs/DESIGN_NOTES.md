@@ -41,7 +41,11 @@ worktree. A worktree is a fresh checkout of tracked files, so without it a workt
 workspace. A link would not do: Claude Code's worktree isolation refuses Edit and Write through a
 link to a folder outside the worktree. Every event takes the session's checkout from the hook's
 `cwd`, and a `cwd` inside a checkout's own `.agents_workspace`, where a `cd` in Bash leaves a
-session, counts as that checkout.
+session, counts as that checkout. A `cd` can also leave a worktree session in its main checkout,
+often in that checkout's workspace. A `cwd` there counts as the linked worktree that
+`CLAUDE_PROJECT_DIR` names, because the variable stays where the session started. A session that
+entered its worktree mid-session keeps the main checkout in that variable, so this miss stays open
+for it.
 
 - **Session start in a worktree, or `EnterWorktree`:** adds `<worktree>/.agents_workspace` as a git worktree of the main
   checkout's workspace repo, on the branch `ceh-ws/<X>/<worktree folder>`, where `<X>` is the branch
