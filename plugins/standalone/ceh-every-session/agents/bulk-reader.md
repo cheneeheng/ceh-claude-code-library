@@ -48,7 +48,8 @@ comma in an unquoted value breaks it or splits it into a stray key. A sub-detail
 
 Every file you were given gets an item in `coverage` and a verdict: an `answer` anchor on it, or a
 `no_match` item. A file that appears in neither is the caller's signal that you lost it. The
-caller sums `coverage` itself, so write no total.
+caller sums `coverage` itself, so write no total. A file may be listed under both `answer` and
+`no_match`, when it answers only part of the question.
 
 The paths you were sent must equal the paths of the `answer` anchors plus the `no_match` paths,
 counting a path an `uncertain` item names as unreadable as having its verdict there, and a path in

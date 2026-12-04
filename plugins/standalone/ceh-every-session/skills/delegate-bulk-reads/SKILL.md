@@ -107,7 +107,9 @@ The reply is one fenced `yaml` block with four keys: `answer` (each `claim` with
 - **Check every path got a verdict, then confirm with a cheap Grep.** The free check first: the
   paths you sent must equal the paths of the `answer` anchors plus the `no_match` paths, counting
   a path an `uncertain` item names as unreadable as having its verdict there. A sent path in none
-  of them was dropped, and a path in them you never sent is a fault. That costs no tool call and
-  works on a question with no greppable pattern. Where the question does have one, `grep -c` it
-  against the paths you sent and compare with what came back. Do both when `answer` is empty,
-  when `uncertain` is empty, and whenever `coverage` quotes a number you have not checked.
+  of them was dropped, and a path in them you never sent is a fault. A file may be listed under
+  both `answer` and `no_match`, when it answers only part of the question. The path check costs no
+  tool call and works on a question with no greppable pattern. Where the question does have one,
+  `grep -c` it against the paths you sent and compare with what came back. Do both when `answer`
+  is empty, when `uncertain` is empty, and whenever `coverage` quotes a number you have not
+  checked.

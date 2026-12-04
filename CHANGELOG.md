@@ -53,11 +53,15 @@ chose with their answer, never a bare option number. Claude Code's auto-mode che
 worker's push when the quote was only "2", and one later landing that quoted the option's text
 passed, so the cause is supported by one run and not proven.
 
+The `bulk-reader` subagent and `delegate-bulk-reads` now say that a file may be listed under both
+`answer` and `no_match`, since a calling session had faulted such a block though no check does. No
+live run tried the new sentences.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-every-session`         | 2.11.18 |
+| `ceh-every-session`         | 2.11.19 |
 | `ceh-git-workflow`          | 3.0.17  |
 | `ceh-session-learning`      | 2.0.14  |
 | `ceh-session-orchestration` | 1.0.20  |
@@ -79,6 +83,8 @@ nova` and `shadcn add`, in place of hand-installed UI SDK parts and copied base-
 - `ceh-every-session` 2.11.17: `bulk-reader` states that it anchors only paths it was sent.
 - `ceh-every-session` 2.11.18: `bulk-reader` stays inside the files it was sent, and a heading-line
   anchor is a fault.
+- `ceh-every-session` 2.11.19: `bulk-reader` and `delegate-bulk-reads` allow a file under both
+  `answer` and `no_match`.
 - `ceh-session-learning` 2.0.14: `transcript-analyst` states that an `other_lens` entry takes no
   `quote`.
 - `ceh-session-orchestration` 1.0.20: a landing task quotes the chosen option's text, not its
