@@ -32,15 +32,18 @@ copied from its docs page. This reverses the 2026-12-01 choice to never run shad
 made before the base existed.
 
 The `bulk-reader` subagent now states the path rule its returned block is checked against, which
-only the caller's skill held: it anchors no path it was not sent.
+only the caller's skill held: it anchors no path it was not sent. The `transcript-analyst`
+subagent now says an `other_lens` entry takes only the three keys `diagnose-session` checks, so no
+`quote`.
 
 ### Plugin versions
 
-| Plugin              | Version |
-| ------------------- | ------- |
-| `ceh-every-session` | 2.11.17 |
-| `ceh-git-workflow`  | 3.0.16  |
-| `ceh-ui-design`     | 1.0.21  |
+| Plugin                 | Version |
+| ---------------------- | ------- |
+| `ceh-every-session`    | 2.11.17 |
+| `ceh-git-workflow`     | 3.0.16  |
+| `ceh-session-learning` | 2.0.14  |
+| `ceh-ui-design`        | 1.0.21  |
 
 ### Changed
 
@@ -55,6 +58,8 @@ nova` and `shadcn add`, in place of hand-installed UI SDK parts and copied base-
 - `ceh-git-workflow`: a main-checkout cwd counts as the linked worktree of it that
   `CLAUDE_PROJECT_DIR` names.
 - `ceh-every-session` 2.11.17: `bulk-reader` states that it anchors only paths it was sent.
+- `ceh-session-learning` 2.0.14: `transcript-analyst` states that an `other_lens` entry takes no
+  `quote`.
 
 ---
 

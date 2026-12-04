@@ -20,6 +20,17 @@ class AgentReturnRules(unittest.TestCase):
         self.assertIn("a path in them you never sent is a fault", skill)
         self.assertIn("a path in them you were never sent is a fault", agent)
 
+    def test_transcript_analyst_states_the_other_lens_keys_its_block_is_checked_against(
+        self,
+    ):
+        agent = text("ceh-session-learning/agents/transcript-analyst.md").replace(
+            "`", ""
+        )
+        skill = text("ceh-session-learning/skills/diagnose-session/SKILL.md")
+        rule = "each other_lens entry needs exactly lens, citation and finding"
+        self.assertIn(rule, skill)
+        self.assertIn(rule, agent)
+
 
 if __name__ == "__main__":
     unittest.main()
