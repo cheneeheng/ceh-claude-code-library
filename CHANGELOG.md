@@ -11,28 +11,45 @@ before this repo live in
 
 ## 2026-12-04
 
+The `validate` and `model-audit` workflows move their actions to their current major versions, all
+on Node 24, which takes `validate` off Node 20. `setup-uv` publishes no major tag since v8, so it
+names the full version, and a newer one needs a hand edit. It changes no plugin.
+
+`ceh-git-workflow`'s workspace sync hook no longer misses a worktree session whose cwd a `cd` left
+in the main checkout. It took such a session for a main-checkout one, so the worker's workspace
+changes were never committed. A session that entered its worktree mid-session is still missed.
+
 `design-ui` now sets a React on Vite project up with shadcn's installer on the UI SDK base, which
 shadcn 4.24.0 added on 2026-12-03: `bun create vite`, Tailwind and the `@/` alias, then
 `shadcn init --base ui-sdk --preset nova`, and every component from `shadcn add`. The added files
-already wrap UI SDK and carry nova's shapes, so the hand install of UI SDK, the nova shape table,
-the copied-file procedure with its import rewrites, the Base UI helper install and the Sidebar swap
-rules are gone. Meridian and Tidewater install unchanged over the installer's tokens through a
-four-line entry CSS. A calling skill with its own template, such as `ceh-ag-ui`'s canvas, still
-copies only `theme.css` and `global.css`. The reply's "Not in UI SDK:" line becomes "Not in
-shadcn's registry:", naming Data Table, Date Picker or Typography when one is copied from its docs
-page. This reverses the 2026-12-01 choice to never run shadcn's installer, made before the base
-existed.
+already carry nova's shapes, and those with a UI SDK part import it, so the hand install of UI SDK,
+the nova shape table, the copied-file procedure with its import rewrites, the Base UI helper
+install and the Sidebar swap rules are gone. Meridian and Tidewater install unchanged over the
+installer's tokens through a four-line entry CSS. A calling skill with its own template, such as
+`ceh-ag-ui`'s canvas, still copies only `theme.css` and `global.css`. The reply's "Not in UI SDK:"
+line becomes "Not in shadcn's registry:", naming Data Table, Date Picker or Typography when one is
+copied from its docs page. This reverses the 2026-12-01 choice to never run shadcn's installer,
+made before the base existed.
 
 ### Plugin versions
 
-| Plugin          | Version |
-| --------------- | ------- |
-| `ceh-ui-design` | 1.0.21  |
+| Plugin             | Version |
+| ------------------ | ------- |
+| `ceh-git-workflow` | 3.0.16  |
+| `ceh-ui-design`    | 1.0.21  |
 
 ### Changed
 
+- `.github/workflows/validate.yml`: `actions/checkout` v4 to v7, `actions/setup-python` v5 to v7,
+  `astral-sh/setup-uv` v6 to v10.4.2.
+- `.github/workflows/model-audit.yml`: `actions/checkout` v6 to v7, `actions/setup-python` v5 to v7.
 - `ceh-ui-design` 1.0.21: `design-ui` sets projects up with `shadcn init --base ui-sdk --preset
 nova` and `shadcn add`, in place of hand-installed UI SDK parts and copied base-nova files.
+
+### Fixed
+
+- `ceh-git-workflow`: a main-checkout cwd counts as the linked worktree of it that
+  `CLAUDE_PROJECT_DIR` names.
 
 ---
 

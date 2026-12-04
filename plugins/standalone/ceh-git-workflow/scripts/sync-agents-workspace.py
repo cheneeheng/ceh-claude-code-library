@@ -38,7 +38,9 @@ agent-<agent_id>, and return before any git call otherwise. There, a step anothe
 may hold the index for is retried.
 
 Reads cwd from the hook payload (end-worker: from argv), never os.getcwd(), and does nothing
-without it. A cwd inside a checkout's own .agents_workspace counts as that checkout. Every commit ends with the user's attribution.commit line, see attribution(). Fails open: anything unexpected exits 0. Checkpoint lookup and commit failures print
+without it. A cwd inside a checkout's own .agents_workspace counts as that checkout, and a main
+checkout cwd counts as the linked worktree of it that CLAUDE_PROJECT_DIR names. Every commit ends
+with the user's attribution.commit line, see attribution(). Fails open: anything unexpected exits 0. Checkpoint lookup and commit failures print
 one systemMessage per session and reason, because a convenience hook must never stop a session.
 """
 
@@ -709,6 +711,14 @@ def main():
         found = checkouts(found[0].parent)
     if not found:
         return
+    # The cwd follows `cd`, so a worktree session can report its own main checkout.
+    # CLAUDE_PROJECT_DIR stays where the session started. less-code: a session that entered its
+    # worktree mid-session keeps the main checkout there and is still missed.
+    project = os.environ.get("CLAUDE_PROJECT_DIR")
+    if not found[1] and project and os.path.isdir(project):
+        started = checkouts(project)
+        if started and started[1] and same(started[1], found[0]):
+            found = started
     top, main_checkout = found
     if event == "end":
         detach(main_checkout or top, "end-worker", cwd)
