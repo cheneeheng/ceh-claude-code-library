@@ -81,6 +81,10 @@ The reply is one fenced `yaml` block with four keys: `answer` (each `claim` with
   reply with no block, send the worker one SendMessage naming the fault and asking for the block
   alone, since it still holds what it read. On a second failure, read the reply as text, apply
   the same checks by hand, and say so in the reply. Act on nothing until the block passes.
+- **Check no anchor rests on a heading.** A single-line anchor on a Markdown heading line is a
+  fault unless the claim begins with that heading's text, `#` marks aside: the reader parked a
+  claim it had no line for. Grep the sent `.md` files for `^#{1,6} ` with line numbers and compare
+  them with the single-line anchors. Handle the fault as a shape fault above.
 - **Read the anchored lines before acting on them.** Before an edit, a refactor, or a claim
   reported to the user, `Read(path, offset=..., limit=...)` the region. These files were never
   seen here, so judging whether the summary "looks right" is not a check. An anchor can point at a

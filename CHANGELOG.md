@@ -41,11 +41,16 @@ only the caller's skill held: it anchors no path it was not sent. The `transcrip
 subagent now says an `other_lens` entry takes only the three keys `diagnose-session` checks, so no
 `quote`.
 
+The `bulk-reader` subagent is now told to read and search no file it was not sent, and to report an
+answer that is not in them under `uncertain`. A single-line anchor on a Markdown heading is now a
+fault in its definition and in `delegate-bulk-reads`' checks, unless the claim begins with the
+heading's text. No live run has tried either rule.
+
 ### Plugin versions
 
 | Plugin                 | Version |
 | ---------------------- | ------- |
-| `ceh-every-session`    | 2.11.17 |
+| `ceh-every-session`    | 2.11.18 |
 | `ceh-git-workflow`     | 3.0.17  |
 | `ceh-session-learning` | 2.0.14  |
 | `ceh-ui-design`        | 1.0.21  |
@@ -64,6 +69,8 @@ nova` and `shadcn add`, in place of hand-installed UI SDK parts and copied base-
   `CLAUDE_PROJECT_DIR` names.
 - `ceh-git-workflow` 3.0.17: `CLAUDE_PROJECT_DIR` is documented as a variable the plugin reads.
 - `ceh-every-session` 2.11.17: `bulk-reader` states that it anchors only paths it was sent.
+- `ceh-every-session` 2.11.18: `bulk-reader` stays inside the files it was sent, and a heading-line
+  anchor is a fault.
 - `ceh-session-learning` 2.0.14: `transcript-analyst` states that an `other_lens` entry takes no
   `quote`.
 

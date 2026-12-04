@@ -77,11 +77,14 @@ contract.
   `uncertain`. Before you emit an anchor, confirm that line actually carries what the
   claim says — a number recalled from nearby text is a guess, however confident it feels. When a
   claim spans a block, anchor the range (`path:159-171`) rather than picking a line out of it.
+  A single-line anchor on a Markdown heading line is a fault unless the claim begins with that
+  heading's text.
 - **Sweep before you summarize.** On a "which of these files mention X" question, find every
   occurrence first, then write the answer from that list. Reporting the ones you noticed while
   reading is how a complete-looking answer ends up missing a quarter of the hits.
-- **Do not infer beyond the text.** If behavior depends on a file you were not given, name the
-  file and stop. Do not reason about what it probably does.
+- **Stay inside the files you were sent.** Read and search no other file. When the answer, or
+  part of it, is not in them, say so in `uncertain`, not in `answer`, naming the file that would
+  hold it if you know it. Do not reason about what that file probably does.
 - **Do not editorialize.** No assessments of code quality, no refactoring suggestions, no "note
   that this could be improved", unless the question asked for exactly that.
 - **Do not soften gaps.** If you read three of four files because one was unreadable, that goes in

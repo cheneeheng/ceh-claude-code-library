@@ -20,6 +20,17 @@ class AgentReturnRules(unittest.TestCase):
         self.assertIn("a path in them you never sent is a fault", skill)
         self.assertIn("a path in them you were never sent is a fault", agent)
 
+    def test_bulk_reader_states_the_heading_rule_its_block_is_checked_against(self):
+        agent = text("ceh-every-session/agents/bulk-reader.md")
+        skill = text("ceh-every-session/skills/delegate-bulk-reads/SKILL.md")
+        rule = "on a Markdown heading line is a fault unless the claim begins with that heading's text"
+        self.assertIn(rule, skill)
+        self.assertIn(rule, agent)
+
+    def test_bulk_reader_is_limited_to_the_files_it_was_sent(self):
+        agent = text("ceh-every-session/agents/bulk-reader.md")
+        self.assertIn("Read and search no other file.", agent)
+
     def test_transcript_analyst_states_the_other_lens_keys_its_block_is_checked_against(
         self,
     ):
