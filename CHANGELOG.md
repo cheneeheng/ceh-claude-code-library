@@ -9,6 +9,30 @@ before this repo live in
 
 ---
 
+## 2026-12-05
+
+A new orchestrator session now opens its take-over with the previous orchestrator's last reply, so
+the user picks up the thread they left. The orchestration file gains an optional
+`orchestrator_session_id`, the session that last took the file over or created it.
+`orchestrate-worker-sessions` step 2 reads it before writing its own id, and when it names another
+session, the new `scripts/last-reply.py` prints that session's last assistant text from its
+transcript. The script skips subagent records and the `<synthetic>` records Claude Code writes
+itself, such as a usage-limit notice. The session-start hook now names the session's id, the
+fallback when `${CLAUDE_SESSION_ID}` is not substituted. Checked against real transcripts and a
+fixture, not yet in a live take-over.
+
+### Plugin versions
+
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-session-orchestration` | 1.0.23  |
+
+### Added
+
+- `ceh-session-orchestration`: `orchestrator_session_id` in the orchestration file,
+  `scripts/last-reply.py`, and the take-over step that relays the previous orchestrator's last
+  reply.
+
 ## 2026-12-04
 
 The `validate` and `model-audit` workflows move their actions to their current major versions, all

@@ -112,6 +112,8 @@ class Held(_Strict):
 class Instance(_Strict):
     schema_: Literal["orchestration-instance/v2"] = Field(alias="schema")
     workers_started: int = Field(ge=0)
+    # The orchestrator session that last took the file over; not rendered, only step 2 reads it.
+    orchestrator_session_id: Optional[Line] = None
     workers: list[Worker]
     held: list[Held] = []
 

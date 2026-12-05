@@ -180,6 +180,10 @@ workers it took over. A worker that is gone is marked lost, and it offers to sen
 unfinished task to a fresh worker. A worker leaves the file once it is removed or reported lost,
 so the file holds only workers that still exist.
 
+The file also records which orchestrator session took it over last. When that was another
+session and its transcript is on this machine, the new orchestrator opens its take-over list with
+that session's last reply, so you pick up where you left off.
+
 ### Reusing a worker
 
 A follow-up in the same area, such as a change you ask for before answering a report, goes to the

@@ -222,5 +222,6 @@ emit(
     "ignore this and follow your start prompt. This orchestrator runs at most "
     f"{max_workers} workers at once (CEH_ORCHESTRATION_MAX_WORKERS). A worker runs on model "
     f"{model} and at effort {effort} unless the model rule or the user says otherwise "
-    "(CEH_ORCHESTRATION_DEFAULT_MODEL, CEH_ORCHESTRATION_DEFAULT_EFFORT).",
+    "(CEH_ORCHESTRATION_DEFAULT_MODEL, CEH_ORCHESTRATION_DEFAULT_EFFORT)."
+    + (f" This session's id is {my_id}." if my_id else ""),
 )

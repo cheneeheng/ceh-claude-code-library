@@ -1,5 +1,6 @@
 schema: orchestration-instance/v2
 workers_started: <n>
+orchestrator_session_id: "<session id>"
 workers:
   - name: <hub>-w<n>
     session_id: "<worker id>"
