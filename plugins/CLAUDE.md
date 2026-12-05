@@ -34,7 +34,8 @@ The allowed scaffold and script bundles are `ceh-ag-ui` (`build-ag-ui`, `build-a
 `assets/`), `ceh-product-direction` (`develop-business-plan`'s HTML generator in `scripts/`, with its
 page shell and `brand.css` in `assets/`), `ceh-competitor-analysis` (`analyze-competitor`'s
 `scripts/render-page.py`, which builds the report page from its YAML into `assets/report-page.html`),
-and each skill carrying a YAML format's
+`ceh-session-orchestration` (`orchestrate-worker-sessions`'s `scripts/last-reply.py`, which
+prints the previous orchestrator's last reply from its transcript), and each skill carrying a YAML format's
 `<schema>-model.py` (its `scripts/artifact.py`, which checks and renders that format). Outside
 `plugins/`, the repo-local skills `model-audit`, `evaluate-plugin` and `find-unstructured-outputs`
 carry the scripts they run.

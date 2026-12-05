@@ -33,6 +33,10 @@ Each required unless marked optional, and no other key allowed:
 - `schema`: `orchestration-instance/v2`.
 - `workers_started`: how many workers this file has ever started, 0 or more. It never goes down,
   so a worker name is never reused after its worker leaves the file.
+- `orchestrator_session_id` (optional): the full session id of the orchestrator session that
+  last took the file over or created it, double-quoted. The next orchestrator reads it to find
+  the previous one's transcript, then writes its own. Absent in a file written before this key.
+  The Markdown does not show it.
 - `workers`: a list, `[]` when none. Each worker has:
   - `name`: `<hub>-w<n>`. `<hub>` is the basename of the orchestrator's own folder, from
     `git rev-parse --show-toplevel`, or the current folder outside git, lowercased, each run of
