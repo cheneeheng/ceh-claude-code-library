@@ -17,22 +17,11 @@ It also says the limit of three bullets binds a one-topic reply, which has no bo
 gaps showed in an orchestrator reply that opened a worker-start note with five bold-lead-in
 bullets.
 
-A new prompt-based Stop hook now checks every final reply for the two bullet rules. The reply goes
-to Claude Code's background model, and a break sends it back once for a rewrite. The written rule
-alone was broken in 1534 of 4220 past replies. A user-judged sample of 20 found every flag a
-real break. A script check missed bold-led numbered items, so the hook is a prompt. In a live run
-from the plugin directory it sent the real reply back and let a corrected one through.
-
 ### Plugin versions
 
 | Plugin              | Version |
 | ------------------- | ------- |
 | `ceh-every-session` | 2.11.21 |
-
-### Added
-
-- `ceh-every-session`: the reply-shape check, a prompt-based Stop hook for bold bullet lead-ins
-  and more than three bullets in a row.
 
 ### Changed
 
