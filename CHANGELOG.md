@@ -9,6 +9,26 @@ before this repo live in
 
 ---
 
+## 2026-12-07
+
+A new orchestrator now relays the previous orchestrator's last 3 assistant messages when it takes
+over, not only the last one, because the very last message may only be a note on the
+orchestration's state. `scripts/last-reply.py` prints them oldest first, separated by `---` lines,
+and the new `CEH_ORCHESTRATION_LAST_REPLIES` sets the count. A value that is not a whole number of
+at least 1 gives 3. A test of the script now runs in CI with the validator's tests. The default of
+3 is a first guess, to be checked around 2027-01-07.
+
+### Plugin versions
+
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-session-orchestration` | 1.0.24  |
+
+### Changed
+
+- `ceh-session-orchestration`: the take-over relays the previous orchestrator's last 3 messages,
+  set by `CEH_ORCHESTRATION_LAST_REPLIES`.
+
 ## 2026-12-05
 
 A new orchestrator session now opens its take-over with the previous orchestrator's last reply, so
