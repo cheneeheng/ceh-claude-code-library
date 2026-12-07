@@ -60,8 +60,9 @@ lowercased. With no such file, skip this step.
      the next bullet: absent means no earlier orchestrator was recorded, and this session's own
      id means compaction or a resume, so this session has its own history.
    - Otherwise run `python3 "${CLAUDE_SKILL_DIR}/scripts/last-reply.py" <that id>`, which prints
-     the last reply of that earlier orchestrator from its transcript. Keep the output for item 6.
-     On exit 1 (no transcript with that id on this machine), exit 2 (no reply in it) or any
+     the last replies of that earlier orchestrator from its transcript, oldest first, separated
+     by `---` lines: 3 by default, or as many as `CEH_ORCHESTRATION_LAST_REPLIES` sets, because
+     the very last one may only be a note on the orchestration's state. Keep the output for item 6. On exit 1 (no transcript with that id on this machine), exit 2 (no reply in it) or any
      other failure, keep one line saying so for item 6 instead.
    - Set `orchestrator_session_id` to this session's id, in the first write this step makes, or
      in a write of its own when it makes none, so the next orchestrator finds this one.
@@ -90,8 +91,8 @@ lowercased. With no such file, skip this step.
    `reports_to` until a follow-up is about to be sent to it, when it gets the handover first,
    unless step 5's **A late follow-up** applies, which sends none.
 
-6. First, when item 2 ran the script, give the user the earlier orchestrator's last reply,
-   quoted as printed, under one line naming its session id, or the one line saying it could not
+6. First, when item 2 ran the script, give the user the earlier orchestrator's last replies,
+   quoted as printed, in the printed order, under one line naming its session id, or the one line saying it could not
    be read, because the user returns for the thread they left. Then tell the user, in one short list, each worker that did not report to this session's current
    name, marked handed over or not yet, and each worker set `lost`, handled as step 7 says. When
    this is the same session under a new name, say it was renamed. When any task is `reported`,
