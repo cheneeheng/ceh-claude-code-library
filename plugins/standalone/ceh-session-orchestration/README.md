@@ -59,6 +59,7 @@ undo it.
 | `CEH_ARTIFACT_CHECK`               | unset (check on)     | `off` turns the file check and the generated-file guard off                                                                                                                                                                                           |
 | `CEH_DISABLED_HOOKS`               | unset (all hooks on) | Comma-separated hook names to skip: `load-orchestrator`, `orchestrator-scope-guard`, `artifact-render-hook`, `generated-md-guard`. `load-orchestrator` keeps the session from becoming an orchestrator. A headless `claude -p` run skips it by itself |
 | `CEH_ORCHESTRATION_MAX_WORKERS`    | `5`                  | The most workers one orchestrator runs at once. A value that is not a whole number of at least 1 gives 5, and the startup line says so                                                                                                                |
+| `CEH_ORCHESTRATION_LAST_REPLIES`   | `3`                  | How many of the previous orchestrator's last replies a new orchestrator shows when it takes over. A value that is not a whole number of at least 1 gives 3                                                                                            |
 | `CEH_ORCHESTRATION_WORKER`         | unset                | Set by the orchestrator on each worker it starts, to the name of its own folder. Any value makes the session a worker, which does not load the orchestrator standard. Not for you to set                                                              |
 
 ## How it works
@@ -182,7 +183,9 @@ so the file holds only workers that still exist.
 
 The file also records which orchestrator session took it over last. When that was another
 session and its transcript is on this machine, the new orchestrator opens its take-over list with
-that session's last reply, so you pick up where you left off.
+that session's last replies, 3 unless `CEH_ORCHESTRATION_LAST_REPLIES` sets another number, so
+you pick up where you left off. More than one, because the very last reply may only be a note on
+the orchestration's state.
 
 ### Reusing a worker
 

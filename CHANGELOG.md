@@ -11,6 +11,13 @@ before this repo live in
 
 ## 2026-12-07
 
+A new orchestrator now relays the previous orchestrator's last 3 assistant messages when it takes
+over, not only the last one, because the very last message may only be a note on the
+orchestration's state. `scripts/last-reply.py` prints them oldest first, separated by `---` lines,
+and the new `CEH_ORCHESTRATION_LAST_REPLIES` sets the count. A value that is not a whole number of
+at least 1 gives 3. A test of the script now runs in CI with the validator's tests. The default of
+3 is a first guess, to be checked around 2027-01-07.
+
 The CEH Every Session output style now says that the details of one action, such as what a
 started worker will do, count as one topic, so a status note on that action needs no summary list.
 It also says the limit of three bullets binds a one-topic reply, which has no bold Topic. Both
@@ -24,9 +31,10 @@ change.
 
 ### Plugin versions
 
-| Plugin              | Version |
-| ------------------- | ------- |
-| `ceh-every-session` | 2.11.21 |
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-every-session`         | 2.11.21 |
+| `ceh-session-orchestration` | 1.0.24  |
 
 ### Added
 
@@ -39,6 +47,8 @@ change.
   one-topic reply.
 - `ceh-every-session`: the no-bold-lead-in rule and the three-bullet limit stand as their own
   bullets, with a wrong and a right example line.
+- `ceh-session-orchestration`: the take-over relays the previous orchestrator's last 3 messages,
+  set by `CEH_ORCHESTRATION_LAST_REPLIES`.
 
 ## 2026-12-05
 
