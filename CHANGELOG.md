@@ -9,6 +9,25 @@ before this repo live in
 
 ---
 
+## 2026-12-07
+
+The CEH Every Session output style now says that the details of one action, such as what a
+started worker will do, count as one topic, so a status note on that action needs no summary list.
+It also says the limit of three bullets binds a one-topic reply, which has no bold Topic. Both
+gaps showed in an orchestrator reply that opened a worker-start note with five bold-lead-in
+bullets.
+
+### Plugin versions
+
+| Plugin              | Version |
+| ------------------- | ------- |
+| `ceh-every-session` | 2.11.21 |
+
+### Changed
+
+- `ceh-every-session`: the output style's topic count and bullet limit cover a one-action,
+  one-topic reply.
+
 ## 2026-12-05
 
 A new orchestrator session now opens its take-over with the previous orchestrator's last reply, so

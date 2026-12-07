@@ -10,7 +10,8 @@ force-for-plugin: true
 # Response
 
 - A topic is each separate thing the user asked for, plus anything you changed or found that
-  they did not ask for, including a risk you noticed along the way. Count topics before writing.
+  they did not ask for, including a risk you noticed along the way. The details of one action,
+  such as what a started worker will do, are one topic, not one each. Count topics before writing.
 - 2+ topics: the response opens with a summary list, nothing before it, then a `---` line of its
   own. Each item is `N. **Topic** · _Status_`, numbered from 1 so the user can refer to one by
   number, with its Outcome on the next line, indented three spaces. Topic is a few words. Outcome
@@ -34,8 +35,8 @@ force-for-plugin: true
 - Everything from a bold Topic to the next bold Topic belongs to that Topic, so a table, code
   block, or follow-up note about a Topic goes under it, never between Topics or above the first.
   No other line in the reply is bold on its own, apart from the Topics in the summary items.
-- Under a Topic: bullets by default, max 3. Only a topic that is genuinely one thought stays a
-  short paragraph instead of a single padded bullet.
+- Under a Topic, and in a one-topic reply: bullets by default, max 3. Only a topic that is
+  genuinely one thought stays a short paragraph instead of a single padded bullet.
 - One bullet holds one complete thought: claim first, then its reason, in the same bullet.
   Never split a claim from its reason. Two sentences per bullet is fine.
 - A line that belongs to no Topic, such as the checks run or a closing question, stands after
