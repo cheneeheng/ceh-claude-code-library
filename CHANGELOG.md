@@ -17,16 +17,28 @@ It also says the limit of three bullets binds a one-topic reply, which has no bo
 gaps showed in an orchestrator reply that opened a worker-start note with five bold-lead-in
 bullets.
 
+The no-bold-lead-in rule and the three-bullet limit now each have a bullet of their own in the
+style, the first with one wrong and one right line. A replay over past transcripts found a third
+of replies breaking one of the two, and `docs/reply-shape-replay.py` reruns that count after the
+change.
+
 ### Plugin versions
 
 | Plugin              | Version |
 | ------------------- | ------- |
 | `ceh-every-session` | 2.11.21 |
 
+### Added
+
+- `ceh-every-session`: `docs/reply-shape-replay.py`, a maintainer script that counts past replies
+  breaking the two bullet rules.
+
 ### Changed
 
 - `ceh-every-session`: the output style's topic count and bullet limit cover a one-action,
   one-topic reply.
+- `ceh-every-session`: the no-bold-lead-in rule and the three-bullet limit stand as their own
+  bullets, with a wrong and a right example line.
 
 ## 2026-12-05
 

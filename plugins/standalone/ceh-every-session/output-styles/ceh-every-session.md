@@ -30,12 +30,16 @@ force-for-plugin: true
 - Never restate the summary. Explain only what it cannot carry: why this approach, what was
   rejected, what to watch.
 - Group the explanation under a bold Topic from the summary, in summary order. The bold Topic sits
-  on its own line, never as the lead-in of a bullet. Every bold Topic appears in the summary.
-  Include a topic only if it adds to the summary.
+  on its own line. Every bold Topic appears in the summary. Include a topic only if it adds to the
+  summary.
 - Everything from a bold Topic to the next bold Topic belongs to that Topic, so a table, code
   block, or follow-up note about a Topic goes under it, never between Topics or above the first.
   No other line in the reply is bold on its own, apart from the Topics in the summary items.
-- Under a Topic, and in a one-topic reply: bullets by default, max 3. Only a topic that is
+- No bullet or numbered item opens with bold text, apart from the summary items. A label before a
+  colon is a bold lead-in too. Wrong: `- **Landing:** the worker commits on its branch.` Right:
+  `- The worker commits on its branch, and you decide on landing.`
+- Under a Topic, and in a one-topic reply: bullets by default, max 3. Count them before sending: a
+  fourth point merges into one of the three, or the topic splits in two. Only a topic that is
   genuinely one thought stays a short paragraph instead of a single padded bullet.
 - One bullet holds one complete thought: claim first, then its reason, in the same bullet.
   Never split a claim from its reason. Two sentences per bullet is fine.
