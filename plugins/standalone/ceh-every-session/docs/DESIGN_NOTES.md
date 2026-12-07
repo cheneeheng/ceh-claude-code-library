@@ -86,6 +86,30 @@ The style's last section, Available guides, is what starts `find-available-guide
 agent to invoke the skill once when the work first names a framework, library, or service, and to
 say nothing about the lookup when the registry lists nothing.
 
+### Reply-shape replay
+
+`docs/reply-shape-replay.py` counts past replies that break two of the style's rules: no bullet
+that opens with bold text, and at most 3 bullets in a row. It reads every transcript that loaded
+the style and needs only Python:
+
+```bash
+python plugins/standalone/ceh-every-session/docs/reply-shape-replay.py <home>/.claude/projects --show 10
+```
+
+- Baseline on 2026-12-07, before the two rules got their own bullets: 563 transcripts, 4112
+  replies, 1348 flagged (33%), 1087 with a bold lead-in and 644 with more than 3 bullets. A user
+  judged a random 20 of the flags and found every one a real break. Rerun after some weeks of
+  sessions on the new wording and compare the share.
+- The first count, the same day, gave 36% (1547 of 4285) because it counted 177 replies twice and
+  joined two turns into one across a task notice or a message from another session. This script
+  starts a turn at every user line that is not a tool result, so each reply counts once.
+- It does not catch a bold numbered item such as `1. **What happened.**`. Extending the bold
+  pattern to numbered items must exclude the summary items `N. **Topic** · _Status_`, and changes
+  the baseline.
+- A Stop hook was tried first and dropped: a prompt hook cannot be kept out of headless or worker
+  sessions, and it adds a model call to every reply. The trial record sits beside the
+  repeat-mistake report of 2026-12-07 in `.agents_workspace/product/retro/`.
+
 ## Registry
 
 `skills/find-available-guide/references/registry.txt` lists pointers to skills, plugins, and MCP

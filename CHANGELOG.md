@@ -18,14 +18,35 @@ and the new `CEH_ORCHESTRATION_LAST_REPLIES` sets the count. A value that is not
 at least 1 gives 3. A test of the script now runs in CI with the validator's tests. The default of
 3 is a first guess, to be checked around 2027-01-07.
 
+The CEH Every Session output style now says that the details of one action, such as what a
+started worker will do, count as one topic, so a status note on that action needs no summary list.
+It also says the limit of three bullets binds a one-topic reply, which has no bold Topic. Both
+gaps showed in an orchestrator reply that opened a worker-start note with five bold-lead-in
+bullets.
+
+The no-bold-lead-in rule and the three-bullet limit now each have a bullet of their own in the
+style, the first with one wrong and one right line. A replay over past transcripts found a third
+of replies breaking one of the two, and `docs/reply-shape-replay.py` reruns that count after the
+change.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
+| `ceh-every-session`         | 2.11.21 |
 | `ceh-session-orchestration` | 1.0.24  |
+
+### Added
+
+- `ceh-every-session`: `docs/reply-shape-replay.py`, a maintainer script that counts past replies
+  breaking the two bullet rules.
 
 ### Changed
 
+- `ceh-every-session`: the output style's topic count and bullet limit cover a one-action,
+  one-topic reply.
+- `ceh-every-session`: the no-bold-lead-in rule and the three-bullet limit stand as their own
+  bullets, with a wrong and a right example line.
 - `ceh-session-orchestration`: the take-over relays the previous orchestrator's last 3 messages,
   set by `CEH_ORCHESTRATION_LAST_REPLIES`.
 
