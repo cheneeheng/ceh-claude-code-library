@@ -97,6 +97,16 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "You check one assistant reply against two format rules. The Stop hook input is: $ARGUMENTS\n\nIf stop_hook_active is true, answer {\"ok\": true}. Otherwise judge only last_assistant_message.\n\n1. Bold text never leads a bullet or a numbered item, apart from summary items of the form `N. **Topic** · _Status_`. A bold Topic sits on its own line.\n2. At most 3 bullets in a row, under a bold Topic or anywhere else in the reply.\n\nAnswer with JSON only: {\"ok\": true} when the reply keeps both rules, else {\"ok\": false, \"reason\": \"<each broken rule's number and the line that breaks it>\"}."
+          }
+        ]
+      }
     ]
   }
 }

@@ -56,8 +56,8 @@ See [Getting started](../../../docs/GETTING_STARTED.md). Some parts need more in
 
 ## Hooks
 
-Four guards run by themselves while the plugin is enabled. A guard never blocks work because of its
-own error. [Settings](#settings) tunes or turns them off.
+Five guards run by themselves while the plugin is enabled. A guard never blocks work because of its
+own error. [Settings](#settings) tunes or turns off all but the reply-shape check.
 
 | Guard                                                 | What it does for you                                                          | Default                                |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------- |
@@ -65,6 +65,7 @@ own error. [Settings](#settings) tunes or turns them off.
 | [Bulk-read guards](#bulk-read-guards)                 | Send whole-file reads of large files to `bulk-reader`                         | Off until you set a line threshold     |
 | [Question guard](#question-guard)                     | Turns a question dialog into a decision block at the end of the reply         | On                                     |
 | [Handoff render and guard](#handoff-render-and-guard) | Checks each saved handoff and keeps its readable Markdown copy in step        | On                                     |
+| [Reply-shape check](#reply-shape-check)               | Sends a reply back once when it breaks the output style's bullet rules        | On                                     |
 
 ### Usage-limit guard
 
@@ -116,6 +117,21 @@ hook checks the YAML on every write and renders the Markdown, or reports the err
 agent. The other stops a hand edit to that generated Markdown and names the YAML to edit instead.
 The same pair covers the other files this plugin's skills save or check, such as reviews, audits
 and plans.
+
+### Reply-shape check
+
+When Claude ends a turn, a prompt-based Stop hook gives the final reply to Claude Code's background
+model. That model checks two rules of the [reply format](#reply-format): no bold text leading a
+bullet or numbered item, and at most 3 bullets in a row. On a break, Claude gets the reason and
+rewrites the reply once. The second check always passes, so a reply is never sent back twice.
+
+- Every reply waits a few seconds for the check, and each check is one background-model call, in
+  every session with the plugin enabled, `claude -p` runs and background workers included. A
+  subagent's reply ends on `SubagentStop`, which the hook does not use.
+- Claude Code labels a block "stop hook problem", and the first reply stays above the rewrite.
+- The hook is a prompt, not a script, so `CEH_DISABLED_HOOKS` cannot turn it off. The prompt in
+  `hooks/hooks.json` carries its own copy of the two rules, so it changes when the output style
+  changes them.
 
 ## Settings
 
