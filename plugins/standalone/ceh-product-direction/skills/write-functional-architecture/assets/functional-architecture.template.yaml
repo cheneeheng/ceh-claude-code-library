@@ -1,0 +1,49 @@
+schema: functional-architecture/v1
+status: <draft | adopted>
+updated: YYYY-MM-DD
+summary: |
+  <what the product does>
+system:
+  how_to_read: |
+    <how to read the diagram>
+  diagram: |
+    <Mermaid flowchart source>
+  not_drawn:
+    - id: <F01>
+      reason: <why it is not drawn>
+features:
+  - id: <F01>
+    name: <name>
+    summary: |
+      <what it is for>
+    mirrors: <F01>
+    takes_in: |
+      <what it takes in>
+    does: |
+      <what it does>
+    passes_on: |
+      <what it passes on>
+    user_steps_in: |
+      <where the user steps in>
+    cases:
+      - when: <the case>
+        then: |
+          <what happens>
+states:
+  - item: <item the product keeps>
+    note: |
+      <note>
+    rows:
+      - state: <state>
+        how: |
+          <how it gets there>
+        next: |
+          <what happens next>
+questions:
+  - kind: <kind>
+    asks: |
+      <what is asked>
+    no_answer: |
+      <what no answer means>
+    features:
+      - <F01>

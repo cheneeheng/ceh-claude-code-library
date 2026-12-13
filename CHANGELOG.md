@@ -59,13 +59,19 @@ stay identical, so the same edit went into those copies. The title, verdict, wal
 finding lines of a generated usability review change punctuation with it, so a saved review's
 Markdown reads as stale until it is rendered again. Its YAML stays valid.
 
+A product with a PRD now gets a second document before any technical design. A list of
+requirements hides what lies between the features, such as a state nothing leads out of or an
+answer nothing reads, and `write-functional-architecture` writes that down as
+`FUNCTIONAL_ARCHITECTURE.yaml`. The format rests on one product so far and is `v1` until it has
+been tried on a second repo.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
 | `ceh-blog-and-seo`          | 2.0.19  |
 | `ceh-every-session`         | 2.11.22 |
-| `ceh-product-direction`     | 2.1.16  |
+| `ceh-product-direction`     | 2.2.0   |
 | `ceh-session-orchestration` | 1.0.28  |
 | `ceh-testing`               | 2.0.6   |
 | `ceh-ui-design`             | 1.0.22  |
@@ -73,6 +79,12 @@ Markdown reads as stale until it is rendered again. Its YAML stays valid.
 
 ### Added
 
+- `ceh-product-direction`: `write-functional-architecture` writes `FUNCTIONAL_ARCHITECTURE.yaml`
+  after the PRD: one diagram of the whole system, one section per feature, the states of each
+  item the product keeps and the questions it asks its user. It drafts the whole file, walks it
+  for gaps, and stops only at a feature with an open choice. The `functional-architecture/v1`
+  format is checked and rendered like the PRD, and `write-product-requirements` suggests the
+  skill when a feature depends on another.
 - Docs site: `docs/REVIEW_AND_AUDIT_SKILLS.md` has its own page under Guides.
 
 ### Changed

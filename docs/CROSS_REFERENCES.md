@@ -384,6 +384,7 @@ the initial backend directory tree. Add it here as a copy if `ceh-scaffolding` i
 | `plugins/standalone/ceh-codebase-explanation/scripts/generated-md-guard.py`                                                       | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/scripts/artifact.py`                                   | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-product-direction/skills/write-product-requirements/scripts/artifact.py`                                  | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/scripts/artifact.py`                               | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/scripts/artifact.py`                                             | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-product-direction/scripts/artifact.py`                                                                    | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-product-direction/scripts/artifact-render-hook.py`                                                        | whole file                                                  | none                                                                             |
@@ -641,20 +642,23 @@ when a copy differs from the canonical file.
 
 **Canonical:** whole files, `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/prd-schema.md`, `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/prd-model.py`, `plugins/standalone/ceh-product-direction/skills/write-product-requirements/assets/prd.template.yaml`
 
-| Copy                                                                                       | Section    | Diverges |
-| ------------------------------------------------------------------------------------------ | ---------- | -------- |
-| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/prd-schema.md`       | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/prd-model.py`        | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/write-build-plan/assets/prd.template.yaml`       | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/prd-schema.md`    | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/prd-model.py`     | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/assets/prd.template.yaml`    | whole file | none     |
-| `plugins/standalone/ceh-every-session/skills/whats-next/references/prd-schema.md`          | whole file | none     |
-| `plugins/standalone/ceh-every-session/skills/whats-next/references/prd-model.py`           | whole file | none     |
-| `plugins/standalone/ceh-every-session/skills/whats-next/assets/prd.template.yaml`          | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/prd-schema.md` | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/prd-model.py`  | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/write-technical-design/assets/prd.template.yaml` | whole file | none     |
+| Copy                                                                                                     | Section    | Diverges |
+| -------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/prd-schema.md`                     | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/prd-model.py`                      | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-build-plan/assets/prd.template.yaml`                     | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/prd-schema.md`                  | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/prd-model.py`                   | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/assets/prd.template.yaml`                  | whole file | none     |
+| `plugins/standalone/ceh-every-session/skills/whats-next/references/prd-schema.md`                        | whole file | none     |
+| `plugins/standalone/ceh-every-session/skills/whats-next/references/prd-model.py`                         | whole file | none     |
+| `plugins/standalone/ceh-every-session/skills/whats-next/assets/prd.template.yaml`                        | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/prd-schema.md`               | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/prd-model.py`                | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/assets/prd.template.yaml`               | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/prd-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/prd-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/assets/prd.template.yaml` | whole file | none     |
 
 **Shared:** the `prd/v1` format with its template. `write-product-requirements` owns the file.
 `write-build-plan` reads the feature it plans and links the plan back, and `implement-from-plan`
@@ -953,11 +957,12 @@ the body, failing at all three in a visible tool call is a hook candidate.
 
 **Canonical:** `plugins/standalone/ceh-ui-design/skills/design-ui/SKILL.md` — § Finishing recipes, Diagrams (the four bullets from "Chain subgraphs" to "pass the CLI")
 
-| Copy                                                                                                                                | Section                 | Diverges                                                                             |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------ |
-| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/business-plan-schema.md` (and its eight copies) | § Diagrams              | the page-only rules live in the page shell's code                                    |
-| `plugins/standalone/ceh-documentation/skills/write-api-reference/references/docs-standard.md` (and its three copies)                | § 5, after the list     | none                                                                                 |
-| `plugins/standalone/ceh-codebase-explanation/skills/document-architecture/SKILL.md`                                                 | § Rules, after the list | its render rule points to the last bullet and adds "say so when no renderer can run" |
+| Copy                                                                                                                                | Section                                | Diverges                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/business-plan-schema.md` (and its eight copies) | § Diagrams                             | the page-only rules live in the page shell's code                                    |
+| `plugins/standalone/ceh-documentation/skills/write-api-reference/references/docs-standard.md` (and its three copies)                | § 5, after the list                    | none                                                                                 |
+| `plugins/standalone/ceh-codebase-explanation/skills/document-architecture/SKILL.md`                                                 | § Rules, after the list                | its render rule points to the last bullet and adds "say so when no renderer can run" |
+| `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/SKILL.md`                                            | § Rules, The diagram, last two bullets | the gantt and xychart rules are left out, the skill draws only a flowchart           |
 
 **Shared:** the four rules that hold wherever a Mermaid diagram renders: chain subgraphs with `~~~`
 and `direction LR`, gantt `tickInterval`, `xychart-beta` height in front matter, and validate with
