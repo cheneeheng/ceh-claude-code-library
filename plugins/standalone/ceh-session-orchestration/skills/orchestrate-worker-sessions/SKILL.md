@@ -552,9 +552,16 @@ worker, status and summary. A task of the request counts as open until its repor
   removal removes only that session. The first session's, which created the worktree, removes
   the worktree and the branch, and is the one the refusals above stop, for any session's
   commits. Only that order, on stopped sessions, was tried live.
-  Delete the worker from the file once every one of its sessions' `claude rm` has succeeded, and
-  with it every `held` entry naming it, telling the user which ones were dropped. Until then
-  keep it `closed`, with `session_id` set to a session still listed.
+  Once every one of its sessions' `claude rm` has succeeded, clear the workspace leftovers, since
+  `claude rm` removes the workspace worktree's folder but leaves its record and its branch. With
+  the names of **The worker's workspace branch** above, and skipping where that item skips, run
+  `git -C "<ws>" worktree prune`, then `git -C "<ws>" branch -d "<b>"`. When `-d` refuses the
+  branch as not fully merged, leave it and tell the user it stays, with
+  `git -C "<ws>" branch -D "<b>"`, which deletes its unmerged commits: run that only on their
+  word.
+  Then delete the worker from the file, and with it every `held` entry naming it, telling the user
+  which ones were dropped. Until every `claude rm` has succeeded, keep it `closed`, with
+  `session_id` set to a session still listed.
 - A worker set `lost`, at load or mid-session: tell the user its repository, worktree and
   branch. When its newest task is `sent`, offer a re-brief and wait for the answer, and on yes
   start a fresh worker as step 4 says with the same task block as its `t1`, the same `repo`, and
