@@ -52,7 +52,8 @@ function rewriteLinks(md, src) {
         if (/^([a-z]+:|#)/i.test(url)) return whole;
         const [file, hash = ""] = url.split("#");
         const target = path.posix.join(path.posix.dirname(src), file).replace(/\/$/, "");
-        const slug = slugOf.get(target);
+        // The home page carries only part of the README, so a link to a README section goes to GitHub.
+        const slug = target === "README.md" && hash ? undefined : slugOf.get(target);
         // Starlight serves the index page at the site root, not at /index/.
         if (slug) return `](${BASE}/${slug === "index" ? "" : slug + "/"}${hash && "#" + hash})`;
         if (!existsSync(path.join(ROOT, target))) console.warn(`broken link in ${src}: ${url}`);
