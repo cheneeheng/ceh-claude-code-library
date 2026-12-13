@@ -554,6 +554,7 @@ PLUGINS = {
             "python3": ["hooks"],
             "uv": ["hooks", "orchestrate-worker-sessions"],
             "git": ["orchestrate-worker-sessions"],
+            "gh": ["orchestrate-worker-sessions"],
         },
         "min_claude": {"2.1.236": ["orchestrate-worker-sessions"]},
     },

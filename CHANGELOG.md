@@ -23,11 +23,25 @@ The orchestrator's scope guard now also stops a denied edit from being finished 
 on. Until the next message, the guard now denies a file of the same name outside the repository,
 and no retry passes. A copy under a new name, or one written by a shell command, still gets through.
 
+The orchestrator now runs the push, the pull request and the merge of a worker's branch itself,
+once the user says land. Workers ran them before, from a task that quoted the user, and Claude
+Code's permission check sometimes refused, most likely because it does not count another session's
+message as the user's approval. The worker now prepares the branch and the pull request text first,
+and records the pull request afterwards. A failed step stops the landing until the user says land
+again. Whether the permission check accepts a bare "land" is not tested yet.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-session-orchestration` | 1.0.26  |
+| `ceh-session-orchestration` | 1.0.27  |
+
+### Changed
+
+- `ceh-session-orchestration`: the orchestrator pushes, opens the pull request, waits for CI and
+  merges a worker's branch on the user's word, and the worker's start prompt forbids all three.
+- `ceh-session-orchestration`: landing a branch on a GitHub remote needs `gh`, signed in, and the
+  setup script now checks for it.
 
 ### Fixed
 

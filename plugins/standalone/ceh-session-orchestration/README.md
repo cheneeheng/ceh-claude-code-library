@@ -2,8 +2,8 @@
 
 Talk to one Claude Code session and let it run the others. With this plugin, the session you
 start becomes an orchestrator: it starts a full worker session for each piece of work, in its own
-git worktree, sends it a task, takes its report back, and, when you say land, has the worker land
-its own branch and then removes it. A repository on a machine has one long-running orchestrator,
+git worktree, sends it a task, takes its report back, and, when you say land, merges the worker's
+branch into the default branch and then removes the worker. A repository on a machine has one long-running orchestrator,
 and every worker, task, report and held task is written to one checked file for that machine, so
 the orchestrator still knows its workers after compaction or in a new session.
 
@@ -11,8 +11,8 @@ the orchestrator still knows its workers after compaction or in a new session.
 
 See [Getting started](../../../docs/GETTING_STARTED.md). No other plugin depends on this one, and
 it depends on none. It needs Claude Code v2.1.236+ for cross-session messaging, git for the worker worktrees, `python3` on
-`PATH` for the hooks, and `uv` to check and render the orchestration file. The merge check after
-a land needs `gh` when the repository merges by squash or rebase. Without uv the agent is told once per session that the file went unchecked.
+`PATH` for the hooks, and `uv` to check and render the orchestration file. Landing
+a branch on a GitHub remote needs `gh`, signed in, and without it land is not offered there. Without uv the agent is told once per session that the file went unchecked.
 The role label needs a Claude Code build with mods, and without one no label shows.
 
 Every session you start where the plugin is enabled becomes an orchestrator, so enable it in the
@@ -74,15 +74,9 @@ undo it.
    summary, files changed, checks run, and anything only you can answer.
 3. The orchestrator relays the report, and when the worker's branch has new commits it asks
    whether to land it. You answer by item number:
-   - **land**: the orchestrator sends the same worker a landing task that quotes your words, and
-     the worker lands its branch with the repository's own landing procedure. Once a merge check
-     confirms the branch is in the default branch, the orchestrator fast-forwards that branch in
-     your checkout of the repository, stops the worker, removes it with `claude rm`, clears the
-     workspace worktree record and branch that removal leaves, and deletes the worker from the
-     file, with no second question. When your checkout is on another branch, or the
-     fast-forward fails, it leaves the checkout as it is and tells you why and to pull.
-     Land needs a remote, and is offered only on the last task of a chain. A workspace branch that
-     is not merged is kept, and deleting it takes your word.
+   - **land**: the orchestrator pushes the branch, opens a pull request and merges it once CI is
+     green. [Landing a branch](#landing-a-branch) goes through it step by step. Land needs a
+     remote, and is offered only on the last task of a chain.
    - **keep the branch** (**accept** when there is no branch): the worker is stopped with
      `claude stop` and marked closed, its branch left for later. Saying land later resumes it, or, more than 55 minutes
      after it last spoke, starts a new session in its worktree, as Reusing a worker says.
@@ -91,6 +85,35 @@ undo it.
      when it is not in yet. It does the same after every stop of a worker.
    - **reject**: you say whether a follow-up goes to the worker or it closes.
    - **reply**, for a blocked report: your answer goes to the same worker as its next task.
+
+### Landing a branch
+
+The orchestrator runs the push, the pull request and the merge itself, because Claude Code's
+permission check takes only words you typed in the session that runs a command as approval. After
+you say land:
+
+1. The worker brings its branch up to date with the default branch, finishes the repository's own
+   landing steps, such as a changelog entry, and writes the pull request text.
+2. The orchestrator pushes the branch, opens the pull request, waits for CI in the background, so
+   you can keep talking, and merges. When a check outside the required ones fails or is still
+   running, it asks you before merging.
+3. Once a merge check confirms the branch is in, it fast-forwards the default branch in your
+   checkout of the repository. When your checkout is on another branch, or the fast-forward fails,
+   it leaves the checkout as it is and tells you why and to pull.
+4. The worker adds the pull request to the record of the plan or fix record it worked from, when
+   there is one.
+5. The orchestrator stops the worker, removes it with `claude rm`, clears the workspace worktree
+   record and branch that removal leaves, and deletes the worker from the file, with no second
+   question. A workspace branch that is not merged is kept, and deleting it takes your word.
+
+Your word covers one landing. When a step fails, such as red CI or a refused merge, the orchestrator
+stops, tells you what is already public, and pushes or merges nothing again until you say so. When
+the permission check refuses a command, it asks you to type one sentence that names the push, the
+pull request and the merge, and then tries that command again. A new orchestrator session that
+takes over a landing asks for your word again.
+
+A remote that is not on GitHub gets no pull request: the orchestrator merges the branch in the
+worker's folder and pushes the default branch. The offer says which of the two it will do.
 
 ### Which model and effort a worker runs on
 
@@ -118,8 +141,8 @@ parallel, up to `CEH_ORCHESTRATION_MAX_WORKERS`. Tasks that must run in order, b
 another's result or both edit the same files, go to one worker, one task after another, each with
 its own report. At the limit, the orchestrator writes the tasks it holds to the file, so a new
 session still has them, and starts each as a worker closes. In a folder that is no git repository
-it runs one worker there at a time, since those workers share one folder. Two workers that finish
-together land one after the other.
+it runs one worker there at a time, since those workers share one folder. The branches of two
+workers that finish together are landed one after the other.
 
 Each reply that relays a report lists every report still awaiting your answer, oldest first, so
 reports from several workers never scatter across the session. A report leaves the list once you
@@ -161,11 +184,11 @@ It edits no project file and starts no subagent: anything that edits files goes 
 own files are the exceptions: the orchestration file, handoffs, the decision log, the backlog
 (`.agents_workspace/BACKLOG.md`), its `.gitignore` line, the merge of a stopped worker's
 workspace branch into the main workspace branch, which it never pushes, the delete of that merged
-branch once the worker is removed, and the fast-forward of
-the default branch in your checkout after a landing. It runs no task skill itself: a skill that
+branch once the worker is removed, the landing of a worker's branch on your word, and the
+fast-forward of the default branch in your checkout after it. It runs no task skill itself: a skill that
 does a task, such as `ceh-session-learning:diagnose-session`, is named in a worker's brief. It
-never lands a code branch itself, since a worker lands its own on your word, and it never deletes a worktree with uncommitted changes,
-which it leaves to you. A headless `claude -p` run, such as a scheduled job, never becomes the
+never pushes or merges a code branch without your word typed in its own session, and it never
+deletes a worktree with uncommitted changes, which it leaves to you. A headless `claude -p` run, such as a scheduled job, never becomes the
 orchestrator, so it does its work as an ordinary session. The `orchestrator-scope-guard` hook
 enforces this section: it denies the orchestrator's own edits in the repository and its subagent
 calls. Until the next message, it also denies a file of the same name written outside the
@@ -208,8 +231,9 @@ takes the worktree and branch with it.
 ## Not this plugin
 
 - Delegating to subagents inside one session: Claude Code's own `Agent` tool.
-- The landing procedure itself: the worker follows its repository's own, such as
-  `ceh-git-workflow:pull-request`.
+- A repository's own steps before a landing, such as its changelog, version and pull request text:
+  the worker follows the repository's procedure, such as `ceh-git-workflow:pull-request`, up to the
+  push.
 
 ## Where its files live
 
