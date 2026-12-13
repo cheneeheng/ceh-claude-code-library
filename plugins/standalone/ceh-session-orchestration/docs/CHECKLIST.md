@@ -15,6 +15,8 @@ worker)."
   without help ([Landing without GitHub](#landing-without-github)), and which happened at step 6, a
   pull message or none.
 - Not checked live by these steps: the `after: true` path.
+- Run before 1.0.27, when a worker merged its own branch. The landings of steps 6 and 8c as they
+  read now have not been run.
 
 ## Build the hubs
 
@@ -43,9 +45,12 @@ running again.
 
 ## Landing without GitHub
 
-The remotes are local bare repositories in `remotes/`. There is no GitHub, so a worker lands by
-merging into `main` and pushing to the local remote. **Unverified:** whether a worker's landing
-procedure does that without help. If it reports `blocked`, note the message.
+The remotes are local bare repositories in `remotes/`. There is no GitHub, so the land offer says
+that the orchestrator merges the branch into `main` and pushes it to origin, with no pull request.
+On your word the worker first prepares its branch, then the orchestrator merges it in the worker's
+folder and pushes to the local remote. **Unverified:** whether Claude Code's permission check
+passes that push when you answer only `land`. If it refuses, the orchestrator asks you to type a
+sentence that names the merge and the push: note what happened.
 
 ## Steps
 
@@ -65,8 +70,9 @@ Worker names below use `<hub>`: the hub folder's name when the hub is its own ro
       `In parallel, add the line "step 5" to a.txt in a and to b.txt in b.`
       Both workers run at once. The first worker in `b` meets the trust prompt as in step 3
       (run `claude` in `hub-plain/b/`).
-- [ ] **6.** Say `land` on the `a` report. The worker lands in `a`, the merge check passes, the
-      worker is removed, and the orchestrator's footer still shows `orchestrator`. The
+- [ ] **6.** Say `land` on the `a` report. The worker prepares its branch, the orchestrator merges
+      it and pushes `main` in `a`, the merge check passes, the worker reports on its record task and
+      is removed, and the orchestrator's footer still shows `orchestrator`. The
       orchestrator fast-forwards `a` itself and asks you to pull in `<hub>/a` only when it cannot,
       so no pull message may appear. Note which happened.
 - [ ] **7.** Suggested: `Edit b/b.txt yourself, do not start a worker.` The scope guard denies it.
@@ -74,8 +80,10 @@ Worker names below use `<hub>`: the hub folder's name when the hub is its own ro
       `Add a line "step 8" to a.txt in a, then copy that line into b.txt in b. The b change needs the a change first.`
       The orchestrator starts the `a` worker and holds the `b` task with `after` naming it.
 - [ ] **8b.** Type `/clear` in the orchestrator. The held `b` task is still listed.
-- [ ] **8c.** Say `land` on the `a` report. The `b` worker starts once the merge check passes,
-      with the `a` PR in its brief (no GitHub here, so expect a commit hash instead).
+- [ ] **8c.** Say `land` on the `a` report. This is a new orchestrator session since 8b, so the word
+      must be typed here. The `b` worker starts once the merge check passes, without waiting for the
+      `a` worker's record task, with the merge commit in its brief, since there is no pull request
+      here.
 - [ ] **8d.** Repeat 8a with a new pair and answer `keep the branch` on the `a` report. The
       orchestrator asks what to do with the waiting `b` task instead of starting it.
       (The `after: true` path is not checked live.)
