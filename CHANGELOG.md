@@ -59,6 +59,18 @@ stay identical, so the same edit went into those copies. The title, verdict, wal
 finding lines of a generated usability review change punctuation with it, so a saved review's
 Markdown reads as stale until it is rendered again. Its YAML stays valid.
 
+The hook scripts no longer fill the temp folder with small marker files. Each one counts denials or
+remembers a warning already given, named by session, and nothing removed the files of ended
+sessions. A hook that writes such a file now removes the ones of its kind older than a day, as the
+artifact hook already did for its claim files. A session open for more than a day may hear a
+once-per-session warning again. The orchestrator locks stay, because an old lock may belong to a
+session that still runs.
+
+The artifact hook now finds a repeat-mistake report by its name whatever shape its session id has.
+It expected a lowercase UUID, which every session id seen so far is, but the Claude Code docs do not
+promise that, and they show cloud session ids as `session_...` and `cse_...`. A report with such a
+name and no `schema:` line was skipped in silence.
+
 The two hooks every artifact plugin carries, the YAML check and the generated-Markdown guard, now
 start without a shell. With twelve of these plugins installed, one `.yaml` write or `.md` edit
 starts twelve copies of the hook, and on Windows each one first started Git Bash, which measured
@@ -73,21 +85,21 @@ broken plan as before.
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
-| `ceh-blog-and-seo`             | 2.0.20  |
-| `ceh-build-plan`               | 2.1.19  |
-| `ceh-check-build-against-plan` | 1.1.29  |
-| `ceh-codebase-explanation`     | 1.3.29  |
-| `ceh-coding-conduct`           | 2.5.26  |
-| `ceh-competitor-analysis`      | 1.2.24  |
-| `ceh-every-session`            | 2.11.23 |
-| `ceh-git-workflow`             | 3.0.19  |
-| `ceh-product-direction`        | 2.1.17  |
-| `ceh-security-audit`           | 1.1.24  |
-| `ceh-session-learning`         | 2.0.16  |
-| `ceh-session-orchestration`    | 1.0.29  |
-| `ceh-testing`                  | 2.0.7   |
+| `ceh-blog-and-seo`             | 2.0.21  |
+| `ceh-build-plan`               | 2.1.20  |
+| `ceh-check-build-against-plan` | 1.1.30  |
+| `ceh-codebase-explanation`     | 1.3.30  |
+| `ceh-coding-conduct`           | 2.5.27  |
+| `ceh-competitor-analysis`      | 1.2.25  |
+| `ceh-every-session`            | 2.11.24 |
+| `ceh-git-workflow`             | 3.0.20  |
+| `ceh-product-direction`        | 2.1.18  |
+| `ceh-security-audit`           | 1.1.25  |
+| `ceh-session-learning`         | 2.0.17  |
+| `ceh-session-orchestration`    | 1.0.30  |
+| `ceh-testing`                  | 2.0.8   |
 | `ceh-ui-design`                | 1.0.22  |
-| `ceh-usability`                | 2.0.5   |
+| `ceh-usability`                | 2.0.6   |
 
 ### Added
 
@@ -140,6 +152,15 @@ broken plan as before.
   already denied in it, until the next message.
 - `ceh-every-session`: `bulk-read-bash-guard.py` checks every command of a multi-line script, and
   `Get-Content` with its aliases in the PowerShell tool.
+- Every plugin with `artifact-render-hook.py`: the hook removes its day-old warn-once markers.
+- Every plugin with `artifact-render-hook.py`: a repeat-mistake report is found by its name when the
+  session id in it is not a lowercase UUID.
+- `ceh-git-workflow`, `ceh-every-session`: `branch-guard.py`, `bulk-read-guard.py` and
+  `bulk-read-bash-guard.py` remove day-old denial counters.
+- `ceh-every-session`: `usage-limit-watch.py` removes its day-old temp files.
+- `ceh-git-workflow`: `sync-agents-workspace.py` removes its day-old warning markers.
+- `ceh-session-orchestration`: the scope guard removes the day-old counts and denials of ended
+  sessions.
 
 ## 2026-12-07
 

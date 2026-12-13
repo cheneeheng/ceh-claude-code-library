@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 FALLBACK_MIN_LINES = 350
@@ -98,6 +99,14 @@ def denial_number(payload):
         state.write_text(str(n), encoding="utf-8")
     except OSError:
         pass
+    # Ended sessions leave their counters behind: remove every guard's day-old ones.
+    stale = time.time() - 86400
+    for old in state.parent.glob("ceh-denials-*"):
+        try:
+            if old.stat().st_mtime < stale:
+                old.unlink()
+        except OSError:
+            pass
     return n
 
 

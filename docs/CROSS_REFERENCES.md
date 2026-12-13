@@ -130,6 +130,21 @@ Every hook script carries the check, and `checks/hooks.py` in `tools/validate-pl
 directory), the full deny text for denials 1 to 3, then one line carrying "denial N this session",
 and every deny, full or short, naming the setting that switches the guard off.
 
+## Day-old temp file sweep
+
+**Canonical:** `plugins/standalone/ceh-build-plan/scripts/artifact-render-hook.py` — the loop over `ceh-artifact-c*-*` in `claim()`
+
+| Copy                                                                               | Section                                 | Diverges                                                  |
+| ---------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------- |
+| `plugins/standalone/ceh-git-workflow/scripts/branch-guard.py`                      | `denial_number()`, and its copies above | sweeps `ceh-denials-*`                                    |
+| `plugins/standalone/ceh-git-workflow/scripts/sync-agents-workspace.py`             | `warn_once()`                           | sweeps `ceh-checkpoint-warning-*`                         |
+| `plugins/standalone/ceh-every-session/scripts/usage-limit-watch.py`                | `write_state()`                         | sweeps `ceh-usage-*`                                      |
+| `plugins/standalone/ceh-session-orchestration/scripts/orchestrator-scope-guard.py` | the `UserPromptSubmit` reset            | sweeps `calls-*` and `denied-*`, never the `*.json` locks |
+
+**Shared:** a hook that writes a file per session in the temp folder removes the files of that kind
+untouched for a day, and ignores one it cannot remove. Each hook is a standalone script with no
+shared module, so the loop is duplicated. `sweep_fixtures` in `checks/hooks.py` covers each kind.
+
 ## Bulk-reader answer format (answer / no_match / uncertain / coverage)
 
 **Canonical:** `plugins/standalone/ceh-every-session/agents/bulk-reader.md` — § Output to parent session
