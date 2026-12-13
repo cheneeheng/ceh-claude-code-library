@@ -105,13 +105,13 @@ Ask these of every state, every question and every feature:
 
 ### The tests
 
-| Test     | Ask                                                                                             | Fails when                                                               |
-| -------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Covers   | Does every feature in the PRD's `features` have exactly one section, and no section another id? | One is missing, doubled or unknown                                       |
-| Agrees   | Does each section say what the feature's requirements say?                                      | A sentence contradicts a requirement                                     |
-| No build | Does the file name a component, library, file, field or code?                                   | It does. A saved value appears only when the user sees it, in code style |
-| Ways out | Does each state have a way in and a way out, or is it a wanted end?                             | A state is a dead end nobody chose                                       |
-| Read     | Does a feature read every answer in the questions table, no answer included?                    | An answer is read by nothing                                             |
+| Test     | Ask                                                                                                      | Fails when                                                               |
+| -------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Covers   | Does every feature in the PRD's `features` have exactly one section, and no section an id the PRD lacks? | One is missing, doubled or unknown                                       |
+| Agrees   | Does each section say what the feature's requirements say?                                               | A sentence contradicts a requirement                                     |
+| No build | Does the file name a component, library, file, field or code?                                            | It does. A saved value appears only when the user sees it, in code style |
+| Ways out | Does each state have a way in and a way out, or is it a wanted end?                                      | A state is a dead end nobody chose                                       |
+| Read     | Does a feature read every answer in the questions table, no answer included?                             | An answer is read by nothing                                             |
 
 ### What always holds
 

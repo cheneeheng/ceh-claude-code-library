@@ -9,14 +9,14 @@ system:
   diagram: |
     <Mermaid flowchart source>
   not_drawn:
-    - id: <F01>
-      reason: <why it is not drawn>
+    - id: <F00>
+      reason: <why it is not in the diagram>
 features:
-  - id: <F01>
-    name: <name>
+  - id: <F00>
+    name: <name as in the PRD>
     summary: |
-      <what it is for>
-    mirrors: <F01>
+      <one or two sentences>
+    mirrors: <F00>
     takes_in: |
       <what it takes in>
     does: |
@@ -30,9 +30,9 @@ features:
         then: |
           <what happens>
 states:
-  - item: <item the product keeps>
+  - item: <an item the product keeps>
     note: |
-      <note>
+      <optional>
     rows:
       - state: <state>
         how: |
@@ -46,4 +46,4 @@ questions:
     no_answer: |
       <what no answer means>
     features:
-      - <F01>
+      - <F00>
