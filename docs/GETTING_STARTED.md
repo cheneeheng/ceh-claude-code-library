@@ -169,6 +169,12 @@ Without `python3` the guards do nothing instead of blocking you, and installing 
 installs `python3` for you. Without `uv`, the commands in
 [Set up with the script](#set-up-with-the-script) install it.
 
+The hooks that check a saved YAML file and guard its generated Markdown start `python3` directly,
+without a shell. That needs Claude Code 2.1.139 or later. On Windows it also needs a real
+`python3.exe` on the `PATH` Claude Code sees, because an alias or script that only your shell knows
+cannot be started this way. `where python3` shows whether there is one. When `python3` cannot
+start, the edit goes ahead and Claude Code shows a `hook failed` notice.
+
 ```
 claude plugin install ceh-every-session@ceh-claude-code-library --scope local
 ```
