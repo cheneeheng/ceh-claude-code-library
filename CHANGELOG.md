@@ -18,16 +18,23 @@ deleted the branch by hand. `orchestrate-worker-sessions` step 7 now does both o
 `claude rm` has succeeded. The delete is `git branch -d`, so an unmerged workspace branch is kept
 and deleting it stays the user's choice.
 
+The orchestrator's scope guard now also stops a denied edit from being finished elsewhere. On
+2026-11-28 an orchestrator whose retro was denied wrote the same file to its scratchpad and carried
+on. Until the next message, the guard now denies a file of the same name outside the repository,
+and no retry passes. A copy under a new name, or one written by a shell command, still gets through.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-session-orchestration` | 1.0.25  |
+| `ceh-session-orchestration` | 1.0.26  |
 
 ### Fixed
 
 - `ceh-session-orchestration`: step 7 prunes the workspace worktree and deletes the merged
   workspace branch of a removed worker.
+- `ceh-session-orchestration`: the scope guard denies a file outside the repository that it
+  already denied in it, until the next message.
 
 ## 2026-12-07
 

@@ -2072,7 +2072,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         guard_case("backlog", "Edit", at(".agents_workspace/BACKLOG.md"), me, out=""),
         guard_case("gitignore", "Write", at(".gitignore"), me, out=""),
         guard_case("outside", "Write", lambda root: {"file_path": str(orc / "scratch" / "prompt.txt")}, me, out=""),
-        guard_case("sibling", "Write", lambda root: {"file_path": str(orc / "guard-sibling-x" / "a.md")}, me, out=""),
+        guard_case("sibling", "Write", lambda root: {"file_path": str(orc / "guard-sibling-x" / "only-sibling.md")}, me, out=""),
         # Allow: input the guard cannot read fails open.
         guard_case("no-path", "Write", {"content": "x"}, me, out=""),
         guard_case("list-input", "Write", ["x"], me, out=""),
@@ -2151,6 +2151,15 @@ def hook_fixtures(tmp: Path) -> list[dict]:
 
         return check
 
+    copy_denial = "already denied retro.yaml in the repository"
+
+    def retro_copy(root: Path) -> dict:
+        return {"file_path": str(orc / "scratch" / "retro.yaml")}
+
+    def deny_retro(root: Path, sid: str) -> None:
+        retro = at(".agents_workspace/product/retro/retro.yaml")(root)
+        run_guard(root, sid, {"tool_name": "Write", "tool_input": retro})
+
     def count_case(
         name: str,
         tool: str | None,
@@ -2202,6 +2211,20 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         count_case("subagent", "Bash", ls, 10, extra={"agent_id": "a1"}, out=""),
         # The edit branch keeps its own lock test, so the session-id scan never widens an edit's denial.
         count_case("nested-edit", "Write", lambda root: {"file_path": str(root / ".agents_workspace" / "a.md")}, then=nest, extra=nested_cwd, out=""),
+        # Session 2cdd014c, lines 269 and 277: a denied retro is not written to the scratchpad instead.
+        count_case("copy", "Write", retro_copy, then=deny_retro, out=copy_denial),
+        count_case("copy-edit", "Edit", retro_copy, then=deny_retro, out=copy_denial),
+        # No retry passes, unlike a counted call.
+        count_case("copy-twice", "Write", retro_copy, then=deny_retro, repeat=2, out=copy_denial),
+        # A worker's prompt file, and a file of that name with no denial before it, are written.
+        count_case("copy-prompt", "Write", lambda root: {"file_path": str(orc / "scratch" / "prompt.txt")}, then=deny_retro, out=""),
+        count_case("copy-first", "Write", retro_copy, out=""),
+        # An allowed edit in the repository records no name.
+        count_case("copy-allowed", "Write", lambda root: {"file_path": str(orc / "scratch" / "BACKLOG.md")},
+                   then=lambda root, sid: run_guard(root, sid, {"tool_name": "Edit", "tool_input": at(".agents_workspace/BACKLOG.md")(root)}), out=""),
+        # The next message clears the denied names.
+        count_case("copy-reset", "Write", retro_copy,
+                   then=lambda root, sid: (deny_retro(root, sid), run_guard(root, sid, {"hook_event_name": "UserPromptSubmit"})), out=""),
     ]  # fmt: skip
 
     return [
