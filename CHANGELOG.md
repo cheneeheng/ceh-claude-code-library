@@ -51,6 +51,10 @@ keeps it so.
 | `ceh-testing`               | 2.0.5   |
 | `ceh-ui-design`             | 1.0.22  |
 
+### Added
+
+- Docs site: `docs/REVIEW_AND_AUDIT_SKILLS.md` has its own page under Guides.
+
 ### Changed
 
 - `ceh-session-orchestration`: the orchestrator pushes, opens the pull request, waits for CI and
