@@ -7,15 +7,15 @@ gate: <N>/5
 verdict: <Done | Not yet | Cannot judge>
 ---
 
-# First-Run Review — <target>
+# First-Run Review: <target>
 
-**Verdict:** <Done | Not yet | Cannot judge> — <what flips or settles it>
+**Verdict:** <Done | Not yet | Cannot judge>. <what flips or settles it>
 **Goal:** <goal>
 **Milestones & budget:** M1 ≤ <n> actions; M2 ≤ <n>; M3 ≤ <n>
 **Audience baseline:** <baseline>
 **Frozen set:** <frozen set>
-**Walkers:** <personas run> (<skipped: why>) — run <in parallel | serially | in isolated copies>
-**Method:** cold persona-constrained subagents — proxy for a user test, not a user test
+**Walkers:** <personas run> (<skipped: why>), run <in parallel | serially | in isolated copies>
+**Method:** cold persona-constrained subagents, proxy for a user test, not a user test
 **Gate:** <N>/5
 
 ## Results
@@ -28,7 +28,7 @@ verdict: <Done | Not yet | Cannot judge>
 
 ## Findings
 
-### <ID> — <Blocker | Detour | Friction | Polish> — <title>
+### <ID>: <Blocker | Detour | Friction | Polish>: <title>
 
 - **Where:** <file:line, screen, or command>
 - **Persona:** <persona>
@@ -36,7 +36,7 @@ verdict: <Done | Not yet | Cannot judge>
 - **Missing knowledge:** <fact>
 - **Fix:** <fix>
 
-## Hypotheses (no walker stalled — unranked)
+## Hypotheses (no walker stalled, unranked)
 
 - <hypothesis>
 

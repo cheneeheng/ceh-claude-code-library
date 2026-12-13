@@ -19,7 +19,7 @@ license: Apache-2.0
 # Simulate a newcomer's first run
 
 The question is not "is this documented". It is **"can someone who knows nothing reach a first
-success using only what we actually gave them"** — and the only honest way to answer it is to hand
+success using only what we actually gave them"**, and the only honest way to answer it is to hand
 the artifacts to a reader with no context and watch where they stop.
 
 You cannot run this review on yourself. You already know the answers, and every gap you would hit
@@ -30,13 +30,13 @@ by putting the walk in cold subagents and constraining what they are allowed to 
 
 ### 1. Write the success goal, the milestones, and the budget
 
-**The goal.** One sentence, observable, in the user's words. Not "the app is installed" — **"they
+**The goal.** One sentence, observable, in the user's words. Not "the app is installed": **"they
 can see their own data on a page they navigated to themselves"**.
 
 If you cannot state the goal, stop: the review has no pass condition and every finding will be
 arguable.
 
-**The milestones.** Break the goal into two to four ordered, observable checkpoints — the first is
+**The milestones.** Break the goal into two to four ordered, observable checkpoints: the first is
 usually the cheapest thing that proves the product is real ("the command runs and prints its
 version"), the last is the goal itself. A walk that dies at milestone 2 of 3 tells you where the
 cliff is; a bare `reached goal: no` does not.
@@ -44,7 +44,7 @@ cliff is; a bare `reached goal: no` does not.
 **The budget.** Give each milestone a maximum number of walker **actions** before dispatching.
 Declared up front it is a prediction; declared afterwards it is a rationalization, so write it
 first. If you have no basis for a number, **count the steps the documentation itself prescribes and
-use that as the budget** — a walker needing materially more actions than the doc's own step count
+use that as the budget**: a walker needing materially more actions than the doc's own step count
 means the doc omits steps that reality requires, and that gap is the finding.
 
 |                  | Example                                                                  |
@@ -64,7 +64,7 @@ load-bearing: without it "assume no prior knowledge" collapses into a walker tha
 
 > Baseline: someone who can use a browser and has an email account. No developer knowledge.
 
-Everything **inside** the baseline is free — the walker may use it without counting it as an external
+Everything **inside** the baseline is free: the walker may use it without counting it as an external
 lookup. Everything **outside** it must be on the surface or it is a stall. The baseline is the
 audience _the product claims_, not the audience it wishes it had: if the README says "for data
 scientists", you may not quietly widen it to "anyone" to manufacture findings, and you may not
@@ -104,27 +104,27 @@ things:
 3. The entry point (a path, a URL, a command).
 4. Its persona constraint, verbatim.
 5. The frozen artifact set, as an explicit allowlist of paths/URLs.
-6. Whether it may run state-changing setup commands — see the isolation rule below.
+6. Whether it may run state-changing setup commands, see the isolation rule below.
 
 And one hard rule, which the agent restates back: **stop at the first point you cannot proceed
 without information that is not in the frozen set, and report exactly where.** Do not infer the
 missing step from how tools like this usually work. Do not fix anything.
 
-**Isolation rule — this decides whether the walk is parallel.** Read-only walks run all five walkers
+**Isolation rule: this decides whether the walk is parallel.** Read-only walks run all five walkers
 at once; they cannot interfere. But a walk whose first step is `uv sync`, `npm install`, or `docker
 compose up` **mutates the checkout every other walker is reading**, and five of those at once
 produce five corrupted transcripts and a dirty working tree.
 
-| Walk touches                                                                   | Run                                                                                                                                                        |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Reading files, pages, `--help` only                                            | All personas in parallel                                                                                                                                   |
-| Any command that writes to the working tree, a lockfile, a database, or a port | One persona at a time, **or** give each walker its own copy of the target (`git worktree add`, a scratch clone, a container) — and say which in the report |
+| Walk touches                                                                   | Run                                                                                                                                                       |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reading files, pages, `--help` only                                            | All personas in parallel                                                                                                                                  |
+| Any command that writes to the working tree, a lockfile, a database, or a port | One persona at a time, **or** give each walker its own copy of the target (`git worktree add`, a scratch clone, a container), and say which in the report |
 
 Deciding this is your job, not the walker's: it only knows what you told it it may run.
 
 Browser caveat: **subagents lose the Chrome tools** (background subagents keep a reduced tool set).
 For a live web UI, run the walk yourself in the main session, holding one persona at a time and
-narrating the stall points into the same format — or hand the walker screenshots and page text
+narrating the stall points into the same format, or hand the walker screenshots and page text
 instead of a URL.
 
 #### The personas
@@ -145,11 +145,11 @@ Anything you noticed but no walker stalled on is **not a finding**. It goes in a
 `Hypotheses` list, unranked, and never counts against the gate. Three measurements make the ranking
 reproducible:
 
-- **Actions per milestone** — discrete steps taken, counted against the budget declared in step 1.
-- **External lookups** — times a walker needed something outside the frozen set _and_ outside the
+- **Actions per milestone**: discrete steps taken, counted against the budget declared in step 1.
+- **External lookups**: times a walker needed something outside the frozen set _and_ outside the
   audience baseline. Any count above zero is a Detour by definition, and the missing information
   names its own fix.
-- **Machine wait** — real seconds spent waiting on the product (install, build, first response).
+- **Machine wait**: real seconds spent waiting on the product (install, build, first response).
 
 Each walker ends with one fenced `yaml` block. Read it by key and copy, never reword: `persona`,
 `furthest` and `lookups` go to the walker's `results` row, `stop_reason` takes `stopped_because`,
@@ -158,7 +158,7 @@ Each walker ends with one fenced `yaml` block. Read it by key and copy, never re
 `missing` become a finding's `where`, `expected`, `got` and `missing_knowledge`.
 
 A run that ends because the walker exhausted its turns (`stopped_because: ran out of turns`) is
-**not a result**. It is an instrument failure, and it is never a Blocker — only a stall the walker
+**not a result**. It is an instrument failure, and it is never a Blocker: only a stall the walker
 actually reported is a finding. Resume the stopped walker first, so it carries on from where it
 stopped. When it cannot be resumed, re-dispatch over a **narrower goal** (one milestone per walker,
 chained), since the agent's turn ceiling is fixed in its frontmatter and a caller cannot raise it
@@ -168,19 +168,19 @@ exactly its five keys is an instrument failure too: resume the walker once with 
 for the block alone, then re-dispatch as for turn exhaustion. Merge nothing from it until it
 parses.
 
-#### The budget — how long "too long" is
+#### The budget: how long "too long" is
 
 Without an upper bound, a README that takes forty steps passes as long as nobody stalls outright.
 But **length is itself a usability failure**, and the most common one after an outright blocker.
 The budget from step 1 is what makes it measurable.
 
-**Walker wall-clock is meaningless — do not record it.** How long the agent took is a fact about
+**Walker wall-clock is meaningless: do not record it.** How long the agent took is a fact about
 model throughput, not about your product. Two numbers are meaningful and both go in the report:
 
 1. **Actions against budget**, per milestone. This is the evidence. It is reproducible, it is a
    property of the design, and it does not move when the model changes.
 2. **Machine wait**, measured for real. The seconds a human genuinely spends staring at `Installing
-dependencies…` are the product's property, not the walker's — record them with `time` and put
+dependencies…` are the product's property, not the walker's. Record them with `time` and put
    them in the report unchanged.
 
 Then translate actions into human minutes with a **fixed, stated cost model**, so the number is
@@ -200,13 +200,13 @@ reproducible and arguable rather than invented:
 action count is the evidence; the minutes are a translation for whoever has to care about the
 number. Never write it as an observation, and never write "users take N minutes".
 
-Overrun feeds the existing severities — it does not add a new axis:
+Overrun feeds the existing severities: it does not add a new axis:
 
-| Overrun                                        | Severity                                                     |
-| ---------------------------------------------- | ------------------------------------------------------------ |
-| Within budget                                  | not a finding                                                |
-| Over budget, milestone still reached           | **Detour** — name the steps that were not in the doc's count |
-| Over 2× budget, or a milestone missed entirely | **Blocker**                                                  |
+| Overrun                                        | Severity                                                    |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| Within budget                                  | not a finding                                               |
+| Over budget, milestone still reached           | **Detour**: name the steps that were not in the doc's count |
+| Over 2× budget, or a milestone missed entirely | **Blocker**                                                 |
 
 If you set a budget you cannot defend, say so and mark criterion 5 N/A rather than tuning the
 budget after the walk to make it pass. A budget revised upward to fit the result measures nothing.
@@ -224,7 +224,7 @@ edit is waste, and re-running a persona that already passed tells you nothing. A
 report and ask again.
 
 The gate is the review's done condition, not a reason to loop unasked: a user may stop at any round
-or accept a lower score, and the verdict records it. Report the gate honestly at every round — a
+or accept a lower score, and the verdict records it. Report the gate honestly at every round: a
 3/5 that is stated is worth more than a 5/5 that was argued into place.
 
 **Report other defects, do not fix them.** A security hole or a logic bug found on the way is
@@ -233,23 +233,23 @@ diff to hold only this skill's edits.
 
 ## Rules
 
-### Honest limits — state these in the report
+### Honest limits: state these in the report
 
 An LLM playing a novice is a proxy, not a user test. It **reliably** catches undefined jargon,
 missing prerequisites, steps that reference things that do not exist yet, dead ends, silent
 failures, and unlabeled destructive actions. It **cannot** measure motor precision, reading fluency,
-patience, or emotional response. Never write "validated with users" — write "walked cold by N
+patience, or emotional response. Never write "validated with users". Write "walked cold by N
 persona-constrained agents".
 
 ### The gate
 
-| #   | Criterion                                                                                                                         |
-| --- | --------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Every persona that was run reached the goal — on a completed walk, not one that ran out of turns                                  |
-| 2   | Zero open Blockers                                                                                                                |
-| 3   | No step required knowledge outside the frozen set _or_ the declared audience baseline — every walker's external-lookup count is 0 |
-| 4   | Every destructive or irreversible step states its consequence _before_ the action and names an undo                               |
-| 5   | Every persona reached every milestone within its declared action budget — or each overrun is a recorded finding                   |
+| #   | Criterion                                                                                                                        |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Every persona that was run reached the goal, on a completed walk, not one that ran out of turns                                  |
+| 2   | Zero open Blockers                                                                                                               |
+| 3   | No step required knowledge outside the frozen set _or_ the declared audience baseline: every walker's external-lookup count is 0 |
+| 4   | Every destructive or irreversible step states its consequence _before_ the action and names an undo                              |
+| 5   | Every persona reached every milestone within its declared action budget, or each overrun is a recorded finding                   |
 
 A criterion that cannot be measured on this target is marked **N/A with a reason** and the gate is
 reported out of the remaining count (`4/4, 1 N/A`). Never quietly score an unmeasured criterion as
@@ -261,7 +261,7 @@ Write `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-first-run/
 the time from one `date +%Y%m%d-%H%M%S` call when the folder is first made. A later run on the
 same target first looks for the newest folder in `.agents_workspace/product/review/ux/` matching
 `^\d{8}-\d{6}-<target>-first-run$` and adds a round to its report. Create missing parents. Keep raw
-walker transcripts in that folder — a finding without its transcript is an opinion. An older
+walker transcripts in that folder: a finding without its transcript is an opinion. An older
 report in `.agents_workspace/product/audit/ux/<target>/run-<NNN>/` or `ux-audits/` is read, never
 edited. The report fills `assets/first-run-review.template.yaml`, per the `first-run-review/v1`
 section of `references/first-run-review-schema.md`, with each round's `commit` from
@@ -288,7 +288,7 @@ This skill fixes one Blocker per yes, then re-runs the personas that stalled on 
 
 ## Stop conditions
 
-- **The frozen set cannot be established** — nobody can say what a newcomer actually receives → ask;
+- **The frozen set cannot be established**: nobody can say what a newcomer actually receives → ask;
   guessing invalidates every finding downstream. With no user present, stop, report why, and fix
   nothing.
 - **The target needs credentials, payment, or a live account** to reach the goal → report the walk
@@ -298,7 +298,7 @@ This skill fixes one Blocker per yes, then re-runs the personas that stalled on 
 
 ## Hands off to
 
-- They got in — is the interface itself usable? `ceh-usability:review-interface`.
+- They got in: is the interface itself usable? `ceh-usability:review-interface`.
 - The stall was an error message: `ceh-usability:review-error-messages`.
 - The stall was wording: `ceh-usability:write-plain-language`.
 - The stall was a missing or incorrect doc: `ceh-documentation:write-guides-and-runbooks`, or
