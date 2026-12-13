@@ -591,7 +591,9 @@ worker, status and summary. A task of the request counts as open until its repor
   fast-forward of the default branch after a landing, step 7.
   A user's request for subagents, such as reviews on another model, goes into the worker's
   brief, since a worker may start them. The plugin's scope guard denies the orchestrator's own
-  edits in the repository and its subagent calls. It also counts the orchestrator's Read, Grep,
+  edits in the repository and its subagent calls. A denied edit means the work is a worker's, so
+  stop it there: the same file written outside the repository, such as in the scratchpad, is the
+  same work, and the guard denies that too until the next message. It also counts the orchestrator's Read, Grep,
   Glob, Bash and PowerShell calls on each incoming message and, past its limit, denies each one
   unless it is run again, which passes once, so a look that grows into a task is handed to a
   worker. The limit was set from 124 turns of 13 past orchestrator sessions.

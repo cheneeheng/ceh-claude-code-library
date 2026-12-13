@@ -5,12 +5,16 @@ PreToolUse matches Edit|Write|MultiEdit|NotebookEdit|Agent|Read|Grep|Glob|Bash|P
 session is the orchestrator only when the lock file `load-orchestrator.py` writes names it, by
 CLAUDE_PID or by session id. Then it denies an Agent call, and a file edit inside the repository
 other than the orchestration file, a handoff, the decision log, the backlog and `.gitignore`.
+Until the next incoming message, it also denies an edit outside the repository to a file of the
+same name as one it denied, because an orchestrator wrote its denied retro to the scratchpad and
+carried on.
 
 It also counts the orchestrator's Read, Grep, Glob, Bash and PowerShell calls on each incoming
 message, recognising it as well by any lock whose sessionId matches, since its cwd may sit in a
 nested repository such as `.agents_workspace`. Past LIMIT it denies each counted call, and the
 same call run again passes once. UserPromptSubmit, which fires on typed prompts, messages from
-other sessions and subagent reports, starts the count again. Every other session is left alone.
+other sessions and subagent reports, starts the count again and clears the denied names. Every
+other session is left alone.
 
 Fails open: anything unexpected allows the call, because a guard that blocked ordinary sessions
 on a bad temp file would cost more than it saves.
@@ -30,6 +34,14 @@ REASON = (
     "another model, goes into the worker's brief. To do the work in this session anyway, the user "
     "sets CEH_DISABLED_HOOKS=orchestrator-scope-guard. With no user present, start no worker: "
     "stop and report this."
+)
+COPY_REASON = (
+    "This session is the orchestrator, and the scope guard already denied {name} in the repository "
+    "on this message. Writing it outside the repository is the same work in another place, so it "
+    "is denied too. Stop this work and start a worker for it, as orchestrate-worker-sessions step "
+    "4 says. A worker's prompt file takes a name of its own. With no user present, start no "
+    "worker: stop and report this. The user can turn this guard off with "
+    "CEH_DISABLED_HOOKS=orchestrator-scope-guard."
 )
 
 # Set from 124 turns of 13 past orchestrator sessions: every turn that did a worker's task
@@ -168,9 +180,17 @@ def main() -> None:
         def at(*parts: str) -> str:
             return os.path.normcase(os.path.join(root, *parts))
 
+        # less-code: matched by file name, so a copy under a new name passes. Compare the content
+        # too if a session shows that.
+        name = os.path.basename(target)
+        digest = hashlib.sha256(name.encode()).hexdigest()[:16]
+        marker = folder / f"denied-{sid}-file-{digest}"
+        if not inside(target, root):
+            if sid and marker.exists():
+                deny(COPY_REASON.format(name=Path(path).name))
+            return
         if (
-            not inside(target, root)
-            or inside(target, at(".agents_workspace", "orchestration"))
+            inside(target, at(".agents_workspace", "orchestration"))
             or inside(target, at(".agents_workspace", "handoff"))
             or target
             in (
@@ -180,6 +200,11 @@ def main() -> None:
             )
         ):
             return
+        deny(REASON)
+        # After the denial, so a temp folder that cannot be written never turns it into an allow.
+        if sid:
+            marker.touch()
+        return
     deny(REASON)
 
 
