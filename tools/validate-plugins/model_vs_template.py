@@ -67,7 +67,11 @@ def compare(tmpl, schema: dict, defs: dict, path: str, errors: list[str]) -> Non
 
 def main(root: Path) -> int:
     failed = False
-    for model_path in sorted(root.glob("plugins/**/references/*-model.py")):
+    models = [
+        *root.glob("plugins/**/references/*-model.py"),
+        *root.glob(".claude/skills/*/references/*-model.py"),
+    ]
+    for model_path in sorted(models):
         name = model_path.name[: -len("-model.py")]
         template = model_path.parent.parent / "assets" / f"{name}.template.yaml"
         if not template.is_file():

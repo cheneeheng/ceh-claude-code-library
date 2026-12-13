@@ -12,18 +12,18 @@ outputs:
     output: <what is written>
     written_at: <path:line>
     reader: <who reads it, or person>
-    read_at: <path:line, or null when the reader is a person>
+    read_at: <path:line | null>
     verdict: <already | should | prose | unclear>
     note: <optional one line>
     fields:
-      - <a field the reader uses, should rows only>
-    interpreted_at: <path:line where the reader interprets prose, should rows only>
+      - <field, should rows only>
+    interpreted_at: <path:line, should rows only>
     shape: <none | grammar, should rows only>
     evidence:
-      - <a recorded failure or sample variance, should rows only>
-    verified: <true when this session opened the reader, should rows only>
-    settle: <what would settle it, unclear rows only>
+      - <evidence, should rows only>
+    verified: <true | false, should rows only>
+    settle: <check, unclear rows only>
 notes:
-  - <what was seen outside the subject>
+  - <note>
 not_covered:
   - <what was not judged, and why>

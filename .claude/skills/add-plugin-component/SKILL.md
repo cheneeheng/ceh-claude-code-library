@@ -1,10 +1,9 @@
 ---
 name: add-plugin-component
 description: >-
-  Load this skill when adding or changing anything under plugins/ in this repo (a skill, agent,
-  hook, script, or new ceh-* plugin): templates, frontmatter rules, and the registration chores CI
-  checks. Trigger on "add a skill", "create a plugin", or validate.py failing. Overrides plugin-dev
-  and skill-creator.
+  Load this skill when adding or changing anything under plugins/ (a skill, agent, hook, script, or
+  new ceh-* plugin): templates, frontmatter rules, and the registration chores CI checks. Trigger on
+  "add a skill", "create a plugin", or validate.py failing. Overrides plugin-dev and skill-creator.
 argument-hint: "[skill-or-agent-name]"
 disable-model-invocation: false
 user-invocable: true
@@ -66,12 +65,12 @@ Creating any component, including one migrated from agent-skills, starts by load
 authoring skill. Where that skill's advice conflicts with this repo, this skill wins — see
 [the override table](#when-plugin-dev-or-skill-creator-skills-are-also-loaded).
 
-| Creating   | First                                                                                                                                                                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Skill      | Invoke the Skill tool with skill="skill-creator:skill-creator". Never `plugin-dev:skill-development`. Skip its eval loop (test runs, benchmark, viewer, description optimization) unless the user asks for it |
-| Agent      | Invoke the Skill tool with skill="plugin-dev:agent-development"                                                                                                                                               |
-| Hook       | Invoke the Skill tool with skill="plugin-dev:hook-development"                                                                                                                                                |
-| MCP server | Invoke the Skill tool with skill="plugin-dev:mcp-integration"                                                                                                                                                 |
+| Creating   | First                                                                                                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skill      | Load `skill-creator:skill-creator`. Never `plugin-dev:skill-development`. Skip its eval loop (test runs, benchmark, viewer, description optimization) unless the user asks for it |
+| Agent      | Load `plugin-dev:agent-development`                                                                                                                                               |
+| Hook       | Load `plugin-dev:hook-development`                                                                                                                                                |
+| MCP server | Load `plugin-dev:mcp-integration`                                                                                                                                                 |
 
 **Skill** — copy `${CLAUDE_SKILL_DIR}/assets/SKILL.template.md` to
 `plugins/standalone/ceh-<plugin>/skills/<name>/SKILL.md`, `name` matching the directory. Fill every
@@ -224,6 +223,9 @@ Same gate CI runs via `.github/workflows/validate.yml`. It checks:
 - `dependencies` resolve and the graph is acyclic
 - every `Invoke the Skill tool with skill="..."` call is resolvable, declared, and invocable
 - bundled `*.sh` / `*.py` scripts parse
+
+Where they apply, the same checks cover the repo-local skills in `.claude/skills/`. The README in
+`tools/validate-plugins/` lists which, and the differences.
 
 `validate.py` does not parse YAML strictly. For a YAML syntax check, also run
 `claude plugin validate plugins/standalone/ceh-<plugin>`.

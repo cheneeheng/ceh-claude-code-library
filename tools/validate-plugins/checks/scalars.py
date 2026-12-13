@@ -15,11 +15,11 @@ from __future__ import annotations
 import re
 import sys
 
-from common import doc_files, fail, main, rel
+from common import doc_files, fail, main, rel, repo_skill_files
 
 
 def check() -> None:
-    for path in doc_files():
+    for path in doc_files() + repo_skill_files():
         text = path.read_text(encoding="utf-8")
         if not text.startswith("---"):
             continue

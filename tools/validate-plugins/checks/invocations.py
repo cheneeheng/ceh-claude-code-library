@@ -1,5 +1,6 @@
 """invocations: every `Invoke the Skill tool with skill="X"` resolves, is in-plugin or in a declared
-dependency, and does not set `disable-model-invocation: true`."""
+dependency, and does not set `disable-model-invocation: true`. A repo-local skill has no plugin.json
+to declare a dependency in, so it may call only another repo-local skill."""
 
 from __future__ import annotations
 
@@ -16,12 +17,33 @@ from common import (
     plugin_deps,
     plugin_dirs,
     rel,
+    repo_skill_files,
 )
 
 INVOKE_PAT = re.compile(r'Invoke the Skill tool with skill="([^"]+)"')
 
 
+def check_repo_skills() -> None:
+    skills = {p.parent.name: parse_frontmatter(p) or {} for p in repo_skill_files()}
+    for doc in repo_skill_files():
+        for ref in dict.fromkeys(INVOKE_PAT.findall(doc.read_text(encoding="utf-8"))):
+            if "<" in ref or ref == "...":
+                continue  # the syntax add-plugin-component teaches, not a call
+            if ref not in skills:
+                fail(
+                    rel(doc),
+                    f"invocation target '{ref}' is not a repo-local skill - "
+                    "write a plugin's skill as a bare name",
+                )
+            elif skills[ref].get("disable-model-invocation", "").lower() == "true":
+                fail(
+                    rel(doc),
+                    f"invokes '{ref}', which sets disable-model-invocation: true",
+                )
+
+
 def check() -> None:
+    check_repo_skills()
     comps = known_components()
     deps = plugin_deps()
     skill_fm: dict[str, dict[str, str]] = {}
