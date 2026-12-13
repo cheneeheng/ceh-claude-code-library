@@ -93,7 +93,10 @@ sections into the template's order and headings rather than copying the old file
 mix heading case and section names, and the templates exist to end that.
 
 **Hook or script** — hook wiring goes in `plugins/standalone/ceh-<plugin>/hooks/hooks.json`, scripts in
-`plugins/standalone/ceh-<plugin>/scripts/`, referenced as `${CLAUDE_PLUGIN_ROOT}/scripts/<file>`. Keep
+`plugins/standalone/ceh-<plugin>/scripts/`, referenced as `${CLAUDE_PLUGIN_ROOT}/scripts/<file>`. Wire a
+command that runs a script in the exec form, `"command": "python3"` with the flags and the script
+path in `"args"`, so it starts without a shell: a shell start costs more than the script, and a
+copied hook pays it once per installed plugin. Keep
 `*.sh` LF-only: a CRLF checkout breaks bash with `$'\r'`.
 
 **MCP server** — config goes in `plugins/standalone/ceh-<plugin>/.mcp.json` with `${CLAUDE_PLUGIN_ROOT}`

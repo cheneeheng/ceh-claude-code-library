@@ -71,25 +71,35 @@ It expected a lowercase UUID, which every session id seen so far is, but the Cla
 promise that, and they show cloud session ids as `session_...` and `cse_...`. A report with such a
 name and no `schema:` line was skipped in silence.
 
+The two hooks every artifact plugin carries, the YAML check and the generated-Markdown guard, now
+start without a shell. With twelve of these plugins installed, one `.yaml` write or `.md` edit
+starts twelve copies of the hook, and on Windows each one first started Git Bash, which measured
+slower than the Python script it then ran. The 14 `hooks.json` files now use the exec form,
+`python3` with the flags and script path in `args`, which needs Claude Code 2.1.139 or later and,
+on Windows, a real `python3.exe` on `PATH`. The copies and what they check are unchanged. A live
+check on Windows with Claude Code 2.1.346 showed both hooks of `ceh-build-plan` running as
+`python3.exe` directly under `claude.exe`, with the guard denying an edit and the check reporting a
+broken plan as before.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
-| `ceh-blog-and-seo`             | 2.0.20  |
-| `ceh-build-plan`               | 2.1.19  |
-| `ceh-check-build-against-plan` | 1.1.29  |
-| `ceh-codebase-explanation`     | 1.3.29  |
-| `ceh-coding-conduct`           | 2.5.26  |
-| `ceh-competitor-analysis`      | 1.2.24  |
-| `ceh-every-session`            | 2.11.23 |
-| `ceh-git-workflow`             | 3.0.19  |
-| `ceh-product-direction`        | 2.1.17  |
-| `ceh-security-audit`           | 1.1.24  |
-| `ceh-session-learning`         | 2.0.16  |
-| `ceh-session-orchestration`    | 1.0.29  |
-| `ceh-testing`                  | 2.0.7   |
+| `ceh-blog-and-seo`             | 2.0.21  |
+| `ceh-build-plan`               | 2.1.20  |
+| `ceh-check-build-against-plan` | 1.1.30  |
+| `ceh-codebase-explanation`     | 1.3.30  |
+| `ceh-coding-conduct`           | 2.5.27  |
+| `ceh-competitor-analysis`      | 1.2.25  |
+| `ceh-every-session`            | 2.11.24 |
+| `ceh-git-workflow`             | 3.0.20  |
+| `ceh-product-direction`        | 2.1.18  |
+| `ceh-security-audit`           | 1.1.25  |
+| `ceh-session-learning`         | 2.0.17  |
+| `ceh-session-orchestration`    | 1.0.30  |
+| `ceh-testing`                  | 2.0.8   |
 | `ceh-ui-design`                | 1.0.22  |
-| `ceh-usability`                | 2.0.5   |
+| `ceh-usability`                | 2.0.6   |
 
 ### Added
 
@@ -115,6 +125,12 @@ name and no `schema:` line was skipped in silence.
   the new punctuation, and a first-run result with no stall shows `None` instead of a dash. Render a
   saved review again to clear its stale report.
 - `ceh-product-direction`: the same punctuation edit in its copies of `business-plan-schema.md`.
+- The 14 plugins that carry `artifact-render-hook.py` and `generated-md-guard.py`: both hooks are
+  wired in the exec form and start without a shell. On Windows without Git Bash, a missing
+  `python3` no longer can block an `.md` edit: the guard does nothing, as on every other machine.
+- `docs/GETTING_STARTED.md`: the artifact hooks need Claude Code 2.1.139 and, on Windows, a real
+  `python3.exe`, with `where python3` as the check.
+- `add-plugin-component`: a hook command that runs a script is wired in the exec form.
 
 ### Fixed
 
