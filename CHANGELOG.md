@@ -9,6 +9,26 @@ before this repo live in
 
 ---
 
+## 2026-12-13
+
+The orchestrator now clears what `claude rm` leaves behind in a worker's workspace. `claude rm`
+removes the worktree folders but not the workspace worktree's record or its
+`ceh-ws/<branch>/<worker>` branch, which stayed listed until someone ran `git worktree prune` and
+deleted the branch by hand. `orchestrate-worker-sessions` step 7 now does both once every
+`claude rm` has succeeded. The delete is `git branch -d`, so an unmerged workspace branch is kept
+and deleting it stays the user's choice.
+
+### Plugin versions
+
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-session-orchestration` | 1.0.25  |
+
+### Fixed
+
+- `ceh-session-orchestration`: step 7 prunes the workspace worktree and deletes the merged
+  workspace branch of a removed worker.
+
 ## 2026-12-07
 
 A new orchestrator now relays the previous orchestrator's last 3 assistant messages when it takes
