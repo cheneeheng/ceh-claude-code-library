@@ -1684,7 +1684,25 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     stamped_label = (
         "20261112-103000-7c9e6679-7425-40de-944b-e07fc1f90ae7-cockpit-repeat-mistake"
     )
+    # The id shapes the Claude Code docs show besides a lowercase UUID, then names that are no report.
+    other_ids = [
+        f"20261112-103000-{sid}-repeat-mistake"
+        for sid in (
+            "5B3F2C1A-8D4E-4F6B-9A7C-2E1D0F9B8A6C",
+            "session_01HJKLMNOPQRSTUVWXYZ",
+            "cse_01HJKLMNOPQRSTUVWXYZ",
+            "abc123",
+        )
+    ]
+    other_labels = [
+        f"20261112-103000-{label}-repeat-mistake"
+        for label in ("session_01HJKLMNOPQRSTUVWXYZ-cockpit", "cockpit")
+    ]
     rm_files = {
+        **{
+            f"none/product/retro/{name}.yaml": "key: value\n"
+            for name in (*other_ids, *other_labels)
+        },
         f"none/product/retro/{stamped}.yaml": "key: value\n",
         f"none/product/retro/{stamped_label}.yaml": "key: value\n",
         f"ok/product/retro/{day}.yaml": good_rm,
@@ -1740,6 +1758,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {"script": rh_es, "stdin": write_rel(rm / "none", f".agents_workspace/product/retro/{day}.yaml"), "env": no_uv, "out": "uv is not installed"},
         {"script": rh_es, "stdin": write_rel(rm / "none", f"product/retro/{stamped}.yaml"), "env": no_uv, "out": "uv is not installed"},
         {"script": rh_es, "stdin": write_rel(rm / "none", f"product/retro/{stamped_label}.yaml"), "env": no_uv, "out": ""},
+        *[{"script": rh_es, "stdin": write_rel(rm / "none", f"product/retro/{n}.yaml"), "env": no_uv, "out": "uv is not installed"} for n in other_ids],
+        *[{"script": rh_es, "stdin": write_rel(rm / "none", f"product/retro/{n}.yaml"), "env": no_uv, "out": ""} for n in other_labels],
         {"script": rh_es, "stdin": write_rel(rm / "none", "product/retro/notes.yaml"), "env": no_uv, "out": ""},
         {"script": rh_es, "stdin": write_rel(rm / "none", "product/retro/2026-11-12-cockpit-repeat-mistake.yaml"), "env": no_uv, "out": ""},
         {"script": rh_es, "stdin": write_rel(rm / "none", f"{day}.yaml"), "env": no_uv, "out": ""},

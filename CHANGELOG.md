@@ -66,6 +66,11 @@ artifact hook already did for its claim files. A session open for more than a da
 once-per-session warning again. The orchestrator locks stay, because an old lock may belong to a
 session that still runs.
 
+The artifact hook now finds a repeat-mistake report by its name whatever shape its session id has.
+It expected a lowercase UUID, which every session id seen so far is, but the Claude Code docs do not
+promise that, and they show cloud session ids as `session_...` and `cse_...`. A report with such a
+name and no `schema:` line was skipped in silence.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -132,6 +137,8 @@ session that still runs.
 - `ceh-every-session`: `bulk-read-bash-guard.py` checks every command of a multi-line script, and
   `Get-Content` with its aliases in the PowerShell tool.
 - Every plugin with `artifact-render-hook.py`: the hook removes its day-old warn-once markers.
+- Every plugin with `artifact-render-hook.py`: a repeat-mistake report is found by its name when the
+  session id in it is not a lowercase UUID.
 - `ceh-git-workflow`, `ceh-every-session`: `branch-guard.py`, `bulk-read-guard.py` and
   `bulk-read-bash-guard.py` remove day-old denial counters.
 - `ceh-every-session`: `usage-limit-watch.py` removes its day-old temp files.
