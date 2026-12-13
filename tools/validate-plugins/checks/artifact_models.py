@@ -1,6 +1,7 @@
 """artifact-models: each YAML format's `<name>-model.py` sits beside its `<name>-schema.md`, with
 `../assets/<name>.template.yaml`, and a plugin carrying a model ships `artifact.py` and the two
-artifact hooks (the `copies` check keeps their copies identical), unless it is one of `READERS`. With uv, each template's keys
+artifact hooks (the `copies` check keeps their copies identical), unless it is one of `READERS`. A repo-local
+skill's model needs the same two files and no plugin scripts. With uv, each template's keys
 must also be exactly its model's, through `model_vs_template.py`, and each `.agents_workspace/product/plan/*.yaml`
 must pass `artifact.py check`, so its generated Markdown is not stale."""
 
@@ -14,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 
-from common import REPO, fail, main, plugin_dirs, rel
+from common import REPO, fail, main, plugin_dirs, rel, repo_skill_dirs
 
 MODEL_SUFFIX = "-model.py"
 # The scripts every plugin carrying a model ships, which must not drift between plugins.
@@ -105,7 +106,8 @@ def _compares_union_rows(uv: str, script: pathlib.Path) -> None:
 
 def check() -> None:
     _survives_refused_read()
-    for d in plugin_dirs():
+    repo_dirs = repo_skill_dirs()
+    for d in plugin_dirs() + repo_dirs:
         models = sorted(d.glob("**/references/*" + MODEL_SUFFIX))
         for model in models:
             name = model.name[: -len(MODEL_SUFFIX)]
@@ -113,6 +115,8 @@ def check() -> None:
                 fail(rel(model), f"no {name}-schema.md beside it")
             if not (model.parent.parent / "assets" / f"{name}.template.yaml").is_file():
                 fail(rel(model), f"no ../assets/{name}.template.yaml")
+        if d in repo_dirs:
+            continue
         for script in SHARED_SCRIPTS:
             path = d / "scripts" / script
             if models and d.name not in READERS and not path.is_file():

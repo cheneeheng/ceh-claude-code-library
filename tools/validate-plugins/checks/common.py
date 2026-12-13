@@ -105,8 +105,9 @@ def main(check: Callable[[], None]) -> int:
 
 
 @functools.lru_cache(maxsize=None)
-def _unignored_plugin_dirs(repo: Path) -> frozenset[str] | None:
-    """`plugins/<group>/<plugin>` of every file git tracks or would track, or None without git."""
+def _unignored_dirs(repo: Path) -> frozenset[str] | None:
+    """`plugins/<group>/<plugin>` and `.claude/skills/<skill>` of every file git tracks or would
+    track, or None without git."""
     try:
         out = subprocess.run(
             [
@@ -118,6 +119,7 @@ def _unignored_plugin_dirs(repo: Path) -> frozenset[str] | None:
                 "--exclude-standard",
                 "--",
                 "plugins",
+                ".claude/skills",
             ],
             capture_output=True,
             text=True,
@@ -128,17 +130,33 @@ def _unignored_plugin_dirs(repo: Path) -> frozenset[str] | None:
     return frozenset("/".join(line.split("/")[:3]) for line in out.splitlines())
 
 
-def plugin_dirs() -> list[Path]:
-    """Every plugin folder, skipping one whose files git all ignores, such as the `__pycache__` a
-    branch switch leaves behind (fix/20261126-122800-validator-plugin-folders)."""
-    dirs = sorted(p for p in REPO.glob("plugins/*/ceh-*") if p.is_dir())
-    kept = _unignored_plugin_dirs(REPO)
+def _unignored(pattern: str) -> list[Path]:
+    """The folders matching `pattern`, skipping one whose files git all ignores, such as the
+    `__pycache__` a branch switch leaves behind (fix/20261126-122800-validator-plugin-folders)."""
+    dirs = sorted(p for p in REPO.glob(pattern) if p.is_dir())
+    kept = _unignored_dirs(REPO)
     if kept is None:  # less-code: without git every folder counts, as before
         return dirs
     return [p for p in dirs if p.relative_to(REPO).as_posix() in kept]
 
 
+def plugin_dirs() -> list[Path]:
+    """Every plugin folder."""
+    return _unignored("plugins/*/ceh-*")
+
+
+def repo_skill_dirs() -> list[Path]:
+    """Every repo-local skill folder. A check that walks folders starts from these, never from
+    `.claude/`, which holds worktrees, full copies of the repo, in the main checkout."""
+    return _unignored(".claude/skills/*")
+
+
+def repo_skill_files() -> list[Path]:
+    return [p for d in repo_skill_dirs() if (p := d / "SKILL.md").is_file()]
+
+
 def skill_files() -> list[Path]:
+    """Every plugin skill. The repo-local ones are `repo_skill_files()`."""
     return [p for d in plugin_dirs() for p in sorted((d / "skills").glob("*/SKILL.md"))]
 
 
@@ -147,7 +165,7 @@ def agent_files() -> list[Path]:
 
 
 def doc_files() -> list[Path]:
-    """Every skill and agent file."""
+    """Every plugin skill and agent file."""
     return skill_files() + agent_files()
 
 

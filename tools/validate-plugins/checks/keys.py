@@ -1,16 +1,26 @@
-"""keys: skill/agent names are lowercase-hyphenated (<= 64 chars); every frontmatter key is one
-Claude Code documents; no plugin-agent key Claude Code ignores; no TEMPLATE-GUIDANCE comment left
-over from a template."""
+"""keys: skill (plugin and repo-local) and agent names are lowercase-hyphenated (<= 64 chars); every
+frontmatter key is one Claude Code documents; no plugin-agent key Claude Code ignores; no
+TEMPLATE-GUIDANCE comment left over from a template."""
 
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
-from common import NAME, agent_files, fail, main, parse_frontmatter, rel, skill_files
+from common import (
+    NAME,
+    agent_files,
+    fail,
+    main,
+    parse_frontmatter,
+    rel,
+    repo_skill_files,
+    skill_files,
+)
 
 MAX_NAME_LEN = 64
-TEMPLATE_MARKER = "TEMPLATE-GUIDANCE"
+# The comment itself, so a skill may name the marker in its text.
+TEMPLATE_MARKER = "<!-- TEMPLATE-GUIDANCE"
 
 # Claude Code silently ignores unknown frontmatter keys, so a typo reads as working config.
 # Sources: https://code.claude.com/docs/en/skills#frontmatter-reference
@@ -85,7 +95,7 @@ def check_doc(path: Path, allowed_keys: set[str]) -> None:
 
 
 def check() -> None:
-    for path in skill_files():
+    for path in skill_files() + repo_skill_files():
         check_doc(path, SKILL_KEYS)
     for path in agent_files():
         check_doc(path, AGENT_KEYS)

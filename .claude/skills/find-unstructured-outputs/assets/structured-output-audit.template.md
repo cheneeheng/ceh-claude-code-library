@@ -34,7 +34,7 @@ code_ref: <short commit sha>
 - Fields the reader uses: <field>, <field>
 - Interprets prose at: `<path:line>`
 - Shape today: <none defined | a line grammar>
-- Evidence: <a recorded failure or sample variance, or none found>
+- Evidence: <evidence | none found>
 
 ## Unclear
 
@@ -48,7 +48,7 @@ code_ref: <short commit sha>
 
 ## Notes
 
-- <what was seen outside the subject>
+- <note>
 
 ## Not covered
 

@@ -1,5 +1,5 @@
 """scripts: *.sh pass `bash -n` (+ shellcheck if available); *.py pass py_compile, in a plugin's
-`scripts/` and in each skill's `scripts/`.
+`scripts/` and in each plugin or repo-local skill's `scripts/`.
 
 `bash` and `shellcheck` are used when present and skipped otherwise, so a missing tool never causes
 a false failure. CI runs both: GitHub-hosted Ubuntu runners ship them.
@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 
-from common import REPO, check_bash, fail, main, plugin_dirs, rel
+from common import REPO, check_bash, fail, main, plugin_dirs, rel, repo_skill_dirs
 
 
 def check() -> None:
@@ -22,7 +22,7 @@ def check() -> None:
         # cwd=REPO + POSIX-relative paths so Git Bash on Windows resolves them.
         return subprocess.run(cmd, capture_output=True, text=True, cwd=REPO)
 
-    for d in plugin_dirs():
+    for d in plugin_dirs() + repo_skill_dirs():
         # A skill's own scripts/ too, since bundled scripts live in the skill that runs them.
         for script in sorted(
             [*(d / "scripts").glob("*"), *d.glob("skills/*/scripts/*")]

@@ -1,6 +1,8 @@
 """templates: every output template declares its versioned schema, is cited by its plugin, and has
 a cited schema file beside it; a skill whose Output section names a saved file cites a template,
 and a skill citing a template does not disallow Edit or Write.
+A repo-local skill folder is held to the same, except for a starter template, one that opens a
+TEMPLATE-GUIDANCE comment: it starts a file this repo ships, not one a skill saves.
 That copies match is the `copies` check's job."""
 
 from __future__ import annotations
@@ -8,7 +10,16 @@ from __future__ import annotations
 import re
 import sys
 
-from common import fail, main, plugin_dirs, rel, skill_files
+from common import (
+    fail,
+    main,
+    plugin_dirs,
+    rel,
+    repo_skill_dirs,
+    repo_skill_files,
+    skill_files,
+)
+from keys import TEMPLATE_MARKER
 
 # `schema: <name>/v<N>` is the template's first frontmatter key, or a YAML template's first key.
 SCHEMA_PAT = re.compile(r"^schema: ([a-z0-9]+(?:-[a-z0-9]+)*)/v([1-9]\d*)$")
@@ -42,7 +53,8 @@ def output_section(text: str) -> str:
 
 
 def check() -> None:
-    for d in plugin_dirs():
+    repo_dirs = repo_skill_dirs()
+    for d in plugin_dirs() + repo_dirs:
         templates = sorted(t for s in SUFFIXES for t in d.rglob("*" + s))
         cited = "\n".join(
             p.read_text(encoding="utf-8")
@@ -54,6 +66,8 @@ def check() -> None:
             suffix = next(s for s in SUFFIXES if t.name.endswith(s))
             stem = t.name[: -len(suffix)]
             body = t.read_text(encoding="utf-8")
+            if d in repo_dirs and TEMPLATE_MARKER in body:
+                continue
             for bad in LONG_PLACEHOLDER_PAT.findall(body) + YAML_COMMENT_PAT.findall(
                 body
             ):
@@ -81,7 +95,7 @@ def check() -> None:
                     "no skill, agent, or other reference file in its plugin cites it",
                 )
 
-    for skill in skill_files():
+    for skill in skill_files() + repo_skill_files():
         text = skill.read_text(encoding="utf-8")
         saved = SAVED_FILE_PAT.search(output_section(text))
         if saved and not any(s in text for s in SUFFIXES):

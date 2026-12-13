@@ -1,7 +1,9 @@
 import contextlib
+import importlib
 import io
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -125,6 +127,266 @@ class PluginDirsTests(unittest.TestCase):
             (cache / "a.cpython-313.pyc").write_bytes(b"")
             with patch.object(common, "REPO", repo):
                 self.assertEqual(common.plugin_dirs(), [new])
+
+
+FRONTMATTER = """---
+name: demo
+description: >-
+  Load this skill when testing.
+disable-model-invocation: false
+user-invocable: true
+license: Apache-2.0
+---
+"""
+# Everything a repo-local skill may say that a plain text search would misread.
+CLEAN_BODY = """
+Delete the `TEMPLATE-GUIDANCE` comment. A plugin script is `${CLAUDE_PLUGIN_ROOT}/scripts/...` or
+`${CLAUDE_PLUGIN_ROOT}/scripts/<file>`. The syntax is
+`Invoke the Skill tool with skill="ceh-<plugin>:<skill>"`, checked on every
+`Invoke the Skill tool with skill="..."` call.
+Invoke the Skill tool with skill="demo". Suggest `ceh-demo:other`. Copy `assets/S.template.md`
+and run `${CLAUDE_SKILL_DIR}/scripts/run.py`.
+"""
+CALL = 'Invoke the Skill tool with skill="{}"\n'
+GUIDANCE = "<!-- TEMPLATE-GUIDANCE: delete this. -->\n"
+
+
+class RepoSkillsTests(unittest.TestCase):
+    """The rules scoped to `.claude/skills/**` hold on the repo-local skills."""
+
+    CHECKS = (
+        "skills",
+        "keys",
+        "scalars",
+        "references",
+        "skill_refs",
+        "templates",
+        "copies",
+        "scripts",
+        "invocations",
+        "artifact_models",
+    )
+
+    def problems(self, module: str, files: dict[str, str]) -> list[str]:
+        """Run one check on a temporary repo: a clean plugin, and `files` under .claude/skills/."""
+        mod = importlib.import_module(module)
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            plugin = "plugins/standalone/ceh-demo"
+            for name, text in {
+                "docs/CROSS_REFERENCES.md": "# Cross references\n",
+                f"{plugin}/.claude-plugin/plugin.json": '{"name": "ceh-demo"}',
+                f"{plugin}/skills/other/SKILL.md": FRONTMATTER.replace("demo", "other"),
+                **{f".claude/skills/{k}": v for k, v in files.items()},
+            }.items():
+                path = repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(patch.object(common, "REPO", repo))
+                for attr, value in (
+                    ("REPO", repo),
+                    ("REGISTRY", repo / "docs/CROSS_REFERENCES.md"),
+                ):
+                    if hasattr(mod, attr):
+                        stack.enter_context(patch.object(mod, attr, value))
+                if module == "artifact_models":  # the uv half has its own test below
+                    stack.enter_context(
+                        patch.object(mod.shutil, "which", return_value=None)
+                    )
+                    stack.enter_context(patch.dict(os.environ, {"CI": ""}))
+                stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+                found = common.run_check(mod.check)
+        common.errors.clear()
+        return found
+
+    def test_clean_skill_passes_every_check(self):
+        files = {
+            "demo/SKILL.md": FRONTMATTER + CLEAN_BODY,
+            "demo/assets/S.template.md": "---\nname: <name>\n---\n" + GUIDANCE,
+            "demo/scripts/run.py": "print(1)\n",
+        }
+        for module in self.CHECKS:
+            with self.subTest(check=module):
+                self.assertEqual(self.problems(module, files), [])
+
+    def test_placeholder_skill_dir_path_is_not_resolved(self):
+        # Windows drops trailing dots, so `<skill>/...` exists there and not on Linux. Under a
+        # missing folder the path exists on neither, so this fails everywhere without the skip.
+        text = "Cite `${CLAUDE_SKILL_DIR}/...` or `${CLAUDE_SKILL_DIR}/gone/...`."
+        files = {"demo/SKILL.md": FRONTMATTER + text}
+        self.assertEqual(self.problems("references", files), [])
+
+    def test_each_rule_fails_on_a_broken_skill(self):
+        ok = FRONTMATTER
+        template = "---\nschema: out/v1\n---\n"
+        cases = (
+            ("skills", {"demo/notes.md": "x"}, "has no SKILL.md"),
+            (
+                "skills",
+                {"demo/SKILL.md": ok.replace("license: Apache-2.0\n", "")},
+                "must state 'license'",
+            ),
+            (
+                "skills",
+                {
+                    "demo/SKILL.md": ok.replace(
+                        "Load this skill when testing.", "x" * 301
+                    )
+                },
+                "description is 301 chars",
+            ),
+            (
+                "keys",
+                {"demo/SKILL.md": ok.replace("license:", "licence:")},
+                "frontmatter 'licence'",
+            ),
+            ("keys", {"demo/SKILL.md": ok + GUIDANCE}, "still present"),
+            (
+                "scalars",
+                {"demo/SKILL.md": ok.replace(">-\n  Load", "Load")},
+                "must use the folded block scalar",
+            ),
+            (
+                "references",
+                {"demo/SKILL.md": ok + "Read `assets/gone.md`."},
+                "'assets/gone.md' not found",
+            ),
+            (
+                "references",
+                {"demo/SKILL.md": ok + "Run `${CLAUDE_SKILL_DIR}/scripts/gone.py`."},
+                "'scripts/gone.py' not found",
+            ),
+            (
+                "references",
+                {"demo/SKILL.md": ok + "Run `${CLAUDE_PLUGIN_ROOT}/scripts/run.py`."},
+                "not substituted",
+            ),
+            (
+                "references",
+                {
+                    "demo/SKILL.md": ok,
+                    "demo/references/a.md": "See `../assets/gone.md`.",
+                },
+                "'../assets/gone.md' not found",
+            ),
+            (
+                "skill_refs",
+                {"demo/SKILL.md": ok + "Suggest `ceh-demo:gone`."},
+                "'ceh-demo:gone' does not resolve",
+            ),
+            (
+                "templates",
+                {
+                    "demo/SKILL.md": ok + "`out.template.md`, `out-schema.md`",
+                    "demo/references/out-schema.md": "`out.template.md`",
+                    "demo/assets/out.template.md": template + f"<{'x' * 31}>\n",
+                },
+                "belongs in its schema file",
+            ),
+            (
+                "templates",
+                {
+                    "demo/SKILL.md": ok
+                    + "\n## Output\n\nSave `.agents_workspace/product/x.md`.\n"
+                },
+                "cites no template",
+            ),
+            (
+                "copies",
+                {
+                    "demo/SKILL.md": ok,
+                    "demo/references/a.md": "`${CLAUDE_PLUGIN_ROOT}/scripts/x.py`",
+                },
+                "points only inside its skill",
+            ),
+            (
+                "copies",
+                {
+                    "demo/SKILL.md": ok,
+                    "demo/scripts/run.py": "print(1)\n",
+                    "demo2/SKILL.md": ok.replace("demo", "demo2"),
+                    "demo2/scripts/run.py": "print(1)\n",
+                },
+                "register the copy",
+            ),
+            (
+                "scripts",
+                {"demo/SKILL.md": ok, "demo/scripts/run.py": "def (\n"},
+                "py_compile error",
+            ),
+            (
+                "invocations",
+                {"demo/SKILL.md": ok + CALL.format("ceh-demo:other")},
+                "'ceh-demo:other' is not a repo-local skill",
+            ),
+            (
+                "invocations",
+                {"demo/SKILL.md": ok + CALL.format("Demo_2")},
+                "'Demo_2' is not a repo-local skill",
+            ),
+            (
+                "invocations",
+                {
+                    "demo/SKILL.md": ok + CALL.format("manual"),
+                    "manual/SKILL.md": ok.replace("demo", "manual").replace(
+                        "invocation: false", "invocation: true"
+                    ),
+                },
+                "sets disable-model-invocation: true",
+            ),
+            (
+                "artifact_models",
+                {"demo/SKILL.md": ok, "demo/references/out-model.py": "MODEL = None\n"},
+                "no out-schema.md beside it",
+            ),
+        )
+        for module, files, want in cases:
+            with self.subTest(check=module, want=want):
+                found = self.problems(module, files)
+                self.assertEqual(len([e for e in found if want in e]), 1, found)
+
+    def test_template_is_compared_with_its_model(self):
+        uv = shutil.which("uv")
+        if not uv:
+            self.skipTest("uv unavailable")
+        with tempfile.TemporaryDirectory() as tmp:
+            skill = Path(tmp) / ".claude/skills/demo"
+            (skill / "references").mkdir(parents=True)
+            (skill / "assets").mkdir()
+            (skill / "references/out-model.py").write_text(
+                "from pydantic import BaseModel\n"
+                "class Out(BaseModel):\n    title: str\nMODEL = Out\n",
+                encoding="utf-8",
+            )
+            (skill / "assets/out.template.yaml").write_text(
+                "titel: <title>\n", encoding="utf-8"
+            )
+            r = subprocess.run(
+                [uv, "run", "--quiet", "--script", ROOT / "model_vs_template.py", tmp],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=120,
+            )
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn(".claude/skills/demo/assets/out.template.yaml", r.stdout)
+
+    def test_folder_holding_only_ignored_files_is_not_a_skill(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            (repo / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
+            new = repo / ".claude/skills/new"
+            new.mkdir(parents=True)
+            (new / "notes.md").write_text("x\n", encoding="utf-8")
+            cache = repo / ".claude/skills/gone/scripts/__pycache__"
+            cache.mkdir(parents=True)
+            (cache / "a.cpython-313.pyc").write_bytes(b"")
+            with patch.object(common, "REPO", repo):
+                found = common.run_check(importlib.import_module("skills").check)
+        common.errors.clear()
+        self.assertEqual(found, [".claude/skills/new: skill directory has no SKILL.md"])
 
 
 class ProcessTests(unittest.TestCase):

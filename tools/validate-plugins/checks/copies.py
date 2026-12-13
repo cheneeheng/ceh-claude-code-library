@@ -19,7 +19,16 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from common import REPO, agent_files, fail, main, plugin_dirs, rel, skill_files
+from common import (
+    REPO,
+    agent_files,
+    fail,
+    main,
+    plugin_dirs,
+    rel,
+    repo_skill_dirs,
+    skill_files,
+)
 
 REGISTRY = REPO / "docs" / "CROSS_REFERENCES.md"
 WHERE = "docs/CROSS_REFERENCES.md"
@@ -88,12 +97,19 @@ def registered_pairs() -> list[tuple[str, Path, Path]]:
     return pairs
 
 
+def _skill_dirs() -> list[Path]:
+    """Every skill folder, the plugins' and the repo-local ones."""
+    dirs = [p for d in plugin_dirs() for p in sorted((d / "skills").glob("*"))]
+    return [p for p in dirs if p.is_dir()] + repo_skill_dirs()
+
+
 def _layout() -> None:
     for d in plugin_dirs():
         for sub in ("assets", "references"):
             if (d / sub).is_dir():
                 fail(rel(d / sub), "bundled files live in the skill that uses them")
-        for ref in sorted(d.glob("skills/*/references/**/*.md")):
+    for skill in _skill_dirs():
+        for ref in sorted(skill.glob("references/**/*.md")):
             if PLUGIN_ROOT.search(ref.read_text(encoding="utf-8")):
                 fail(rel(ref), "a skill's reference file points only inside its skill")
     for doc in skill_files() + agent_files():
@@ -127,12 +143,11 @@ def check() -> None:
             fail(rel(copy), f"differs from {rel(canonical)} ({heading})")
 
     groups: dict[str, list[Path]] = defaultdict(list)
-    for d in plugin_dirs():
-        for skill in sorted(p for p in (d / "skills").glob("*") if p.is_dir()):
-            for sub in BUNDLED:
-                for f in sorted((skill / sub).rglob("*")):
-                    if f.is_file() and "__pycache__" not in f.parts:
-                        groups[f.relative_to(skill).as_posix()].append(f)
+    for skill in _skill_dirs():
+        for sub in BUNDLED:
+            for f in sorted((skill / sub).rglob("*")):
+                if f.is_file() and "__pycache__" not in f.parts:
+                    groups[f.relative_to(skill).as_posix()].append(f)
     for paths in groups.values():
         for i, a in enumerate(paths):
             for b in paths[i + 1 :]:
