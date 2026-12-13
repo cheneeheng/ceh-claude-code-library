@@ -17,6 +17,8 @@ source, anywhere under `plugins/standalone/` outside its allowlist, because ever
 lives in `.agents_workspace/product/` and is named by its `.yaml`. The `copies` check rejects a whole-file copy registered in `docs/CROSS_REFERENCES.md` that
 differs from its canonical file, an identical copy left unregistered, a plugin root holding
 `assets/` or `references/`, and a citation of either through `${CLAUDE_PLUGIN_ROOT}`.
+Apart from `artifact-paths`, the same checks cover the repo-local skills, as
+`tools/validate-plugins/README.md` describes.
 
 The two migrated catalog skills keep their bundled files for this reason.
 `ceh-ui-design:design-ui` carries two theme files, `global.css` and `examples.md` under
