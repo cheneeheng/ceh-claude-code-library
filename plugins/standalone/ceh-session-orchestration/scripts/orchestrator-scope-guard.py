@@ -25,6 +25,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 REASON = (
@@ -75,8 +76,7 @@ def count(folder: Path, sid: str, tool: str, tool_input: dict) -> str | None:
     folder.mkdir(parents=True, exist_ok=True)
     # less-code: on Windows an append seeks to the end, then writes, so two parallel calls may
     # land on one byte and both see the same count: two denials, never none. A lock file around
-    # the append is the upgrade path. Files of ended sessions stay in the temp folder, a few
-    # bytes each, for the OS to clean, and the loader may delete them when it takes the lock.
+    # the append is the upgrade path.
     with open(folder / f"calls-{sid}", "ab", buffering=0) as f:
         f.write(b"x")
         n = f.tell()
@@ -129,6 +129,14 @@ def main() -> None:
     if payload.get("hook_event_name") == "UserPromptSubmit":
         for path in (folder / f"calls-{sid}", *folder.glob(f"denied-{sid}-*")):
             path.unlink(missing_ok=True)
+        # Ended sessions send no more prompts: remove their day-old files. The *.json locks stay.
+        stale = time.time() - 86400
+        for old in (*folder.glob("calls-*"), *folder.glob("denied-*")):
+            try:
+                if old.stat().st_mtime < stale:
+                    old.unlink()
+            except OSError:
+                pass
         return
 
     cwd = Path(payload.get("cwd") or os.getcwd()).resolve()

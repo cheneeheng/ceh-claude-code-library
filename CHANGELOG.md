@@ -59,17 +59,32 @@ stay identical, so the same edit went into those copies. The title, verdict, wal
 finding lines of a generated usability review change punctuation with it, so a saved review's
 Markdown reads as stale until it is rendered again. Its YAML stays valid.
 
+The hook scripts no longer fill the temp folder with small marker files. Each one counts denials or
+remembers a warning already given, named by session, and nothing removed the files of ended
+sessions. A hook that writes such a file now removes the ones of its kind older than a day, as the
+artifact hook already did for its claim files. A session open for more than a day may hear a
+once-per-session warning again. The orchestrator locks stay, because an old lock may belong to a
+session that still runs.
+
 ### Plugin versions
 
-| Plugin                      | Version |
-| --------------------------- | ------- |
-| `ceh-blog-and-seo`          | 2.0.19  |
-| `ceh-every-session`         | 2.11.22 |
-| `ceh-product-direction`     | 2.1.16  |
-| `ceh-session-orchestration` | 1.0.28  |
-| `ceh-testing`               | 2.0.6   |
-| `ceh-ui-design`             | 1.0.22  |
-| `ceh-usability`             | 2.0.4   |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.20  |
+| `ceh-build-plan`               | 2.1.19  |
+| `ceh-check-build-against-plan` | 1.1.29  |
+| `ceh-codebase-explanation`     | 1.3.29  |
+| `ceh-coding-conduct`           | 2.5.26  |
+| `ceh-competitor-analysis`      | 1.2.24  |
+| `ceh-every-session`            | 2.11.23 |
+| `ceh-git-workflow`             | 3.0.19  |
+| `ceh-product-direction`        | 2.1.17  |
+| `ceh-security-audit`           | 1.1.24  |
+| `ceh-session-learning`         | 2.0.16  |
+| `ceh-session-orchestration`    | 1.0.29  |
+| `ceh-testing`                  | 2.0.7   |
+| `ceh-ui-design`                | 1.0.22  |
+| `ceh-usability`                | 2.0.5   |
 
 ### Added
 
@@ -116,6 +131,13 @@ Markdown reads as stale until it is rendered again. Its YAML stays valid.
   already denied in it, until the next message.
 - `ceh-every-session`: `bulk-read-bash-guard.py` checks every command of a multi-line script, and
   `Get-Content` with its aliases in the PowerShell tool.
+- Every plugin with `artifact-render-hook.py`: the hook removes its day-old warn-once markers.
+- `ceh-git-workflow`, `ceh-every-session`: `branch-guard.py`, `bulk-read-guard.py` and
+  `bulk-read-bash-guard.py` remove day-old denial counters.
+- `ceh-every-session`: `usage-limit-watch.py` removes its day-old temp files.
+- `ceh-git-workflow`: `sync-agents-workspace.py` removes its day-old warning markers.
+- `ceh-session-orchestration`: the scope guard removes the day-old counts and denials of ended
+  sessions.
 
 ## 2026-12-07
 

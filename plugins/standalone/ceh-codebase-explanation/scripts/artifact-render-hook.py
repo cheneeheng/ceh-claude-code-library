@@ -107,7 +107,8 @@ def claim(session: str, tool_use_id: str, fmt: str) -> bool:
         return True
     tmp = Path(tempfile.gettempdir())
     stale = time.time() - 86400
-    for old in tmp.glob("ceh-artifact-claim-*"):
+    # Both kinds this hook writes: the claims, and the warn_once markers.
+    for old in tmp.glob("ceh-artifact-c*-*"):
         try:
             if old.stat().st_mtime < stale:
                 old.unlink()
