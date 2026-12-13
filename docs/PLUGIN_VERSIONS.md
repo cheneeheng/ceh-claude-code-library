@@ -16,10 +16,10 @@ a removed plugin loses its row.
 | ------------------------------ | ------- | ------------ |
 | `ceh-ag-ui`                    | 1.1.10  | `2026-12-03` |
 | `ceh-blog-and-seo`             | 2.0.19  | `2026-12-13` |
-| `ceh-build-plan`               | 2.1.18  | `2026-12-04` |
+| `ceh-build-plan`               | 2.1.19  | `2026-12-13` |
 | `ceh-product-direction`        | 2.2.0   | `2026-12-13` |
 | `ceh-check-build-against-plan` | 1.1.28  | `2026-12-04` |
-| `ceh-codebase-explanation`     | 1.3.28  | `2026-12-04` |
+| `ceh-codebase-explanation`     | 1.3.29  | `2026-12-13` |
 | `ceh-coding-conduct`           | 2.5.25  | `2026-12-04` |
 | `ceh-competitor-analysis`      | 1.2.23  | `2026-12-04` |
 | `ceh-documentation`            | 1.0.20  | `2026-12-04` |

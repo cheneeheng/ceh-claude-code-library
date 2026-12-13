@@ -70,6 +70,8 @@ been tried on a second repo.
 | Plugin                      | Version |
 | --------------------------- | ------- |
 | `ceh-blog-and-seo`          | 2.0.19  |
+| `ceh-build-plan`            | 2.1.19  |
+| `ceh-codebase-explanation`  | 1.3.29  |
 | `ceh-every-session`         | 2.11.22 |
 | `ceh-product-direction`     | 2.2.0   |
 | `ceh-session-orchestration` | 1.0.28  |
@@ -89,6 +91,16 @@ been tried on a second repo.
 
 ### Changed
 
+- `ceh-build-plan`: `write-technical-design` says where its line to the functional architecture
+  runs: how the features connect, in the user's words, is that document's, and the technical
+  design fixes how each state is stored and named.
+- `ceh-codebase-explanation`: `document-architecture` points to
+  `ceh-product-direction:write-functional-architecture` for how features connect before they
+  are built. Its description loses the trigger "high-level overview", which the new skill would
+  collide with, and the clause on a changed shape.
+- `docs/STRATEGY.md`, `docs/GETTING_STARTED.md` and `docs/PLUGIN_DEPENDENCIES.md` name the
+  functional architecture: Shape writes it, no Build skill reads it yet, and its references to
+  other plugins are suggestions, so no dependency is added.
 - `ceh-session-orchestration`: the orchestrator pushes, opens the pull request, waits for CI and
   merges a worker's branch on the user's word, and the worker's start prompt forbids all three.
 - `ceh-session-orchestration`: landing a branch on a GitHub remote needs `gh`, signed in, and the
