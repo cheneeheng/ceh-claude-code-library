@@ -9,6 +9,7 @@ on:
       - "docs/GETTING_STARTED.md"
       - "docs/TESTING_WORKFLOW.md"
       - "docs/RETRO_WORKFLOW.md"
+      - "docs/REVIEW_AND_AUDIT_SKILLS.md"
       - "docs/CATALOG.md"
       - "docs/ENVIRONMENT_VARIABLES.md"
       - "docs/PLUGIN_DEPENDENCIES.md"
@@ -37,7 +38,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: docs/starlight/package-lock.json
-      - run: npm ci && npm run build
+      - run: npm ci && npm test && npm run build
         working-directory: docs/starlight
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

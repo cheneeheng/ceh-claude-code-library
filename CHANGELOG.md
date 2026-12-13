@@ -46,12 +46,34 @@ the plugin: `CEH_BULK_READER_MIN_LINES`, which switches the guards on, and `CEH_
 The old names, `BULK_READER_MIN_LINES` and `BULK_READER_ALLOW`, still work until 2027-03-31, and the
 new name wins when both are set.
 
+An audit of the docs site found its pages match main, but some of the text they publish was out of
+date. Those docs and plugin READMEs are corrected. Two links on the site led nowhere, because the
+home page carries only part of the README while `sync-docs.mjs` sent every README link there. A link
+to a README section now goes to the README on GitHub, and a test that runs before each deploy
+keeps it so.
+
+`ceh-blog-and-seo` and `ceh-usability` no longer contain an em dash. Each one became a period, comma
+or colon, with the wording unchanged, because the blog skills tell the author to cut the em dash as
+an AI-writing tell. Files these plugins share with `ceh-product-direction` and `ceh-testing` must
+stay identical, so the same edit went into those copies. The title, verdict, walkers, method and
+finding lines of a generated usability review change punctuation with it, so a saved review's
+Markdown reads as stale until it is rendered again. Its YAML stays valid.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
+| `ceh-blog-and-seo`          | 2.0.19  |
 | `ceh-every-session`         | 2.11.22 |
-| `ceh-session-orchestration` | 1.0.27  |
+| `ceh-product-direction`     | 2.1.16  |
+| `ceh-session-orchestration` | 1.0.28  |
+| `ceh-testing`               | 2.0.6   |
+| `ceh-ui-design`             | 1.0.22  |
+| `ceh-usability`             | 2.0.4   |
+
+### Added
+
+- Docs site: `docs/REVIEW_AND_AUDIT_SKILLS.md` has its own page under Guides.
 
 ### Changed
 
@@ -66,9 +88,28 @@ new name wins when both are set.
   because a repo-local skill can declare no dependency.
 - `ceh-every-session`: `BULK_READER_MIN_LINES` and `BULK_READER_ALLOW` are renamed to
   `CEH_BULK_READER_MIN_LINES` and `CEH_BULK_READER_ALLOW`.
+- `ceh-ui-design` and `ceh-session-orchestration` READMEs: the steps for rerunning their tests are
+  gone from the published pages. `docs/TESTING.md` and `docs/CHECKLIST.md` in each plugin hold them.
+- `ceh-blog-and-seo`, `ceh-usability`: every em dash is now a period, comma or colon.
+- `ceh-usability`, `ceh-testing`: the generated first-run, interface and error-messages reviews use
+  the new punctuation, and a first-run result with no stall shows `None` instead of a dash. Render a
+  saved review again to clear its stale report.
+- `ceh-product-direction`: the same punctuation edit in its copies of `business-plan-schema.md`.
 
 ### Fixed
 
+- Docs site: links to a README section open the README on GitHub instead of a missing anchor on the
+  home page, checked by `npm test` in `docs/starlight`.
+- Docs site: the token file says it is now the only copy of the `brand.css` tokens `ceh-ui-design`
+  removed.
+- `docs/ENVIRONMENT_VARIABLES.md`: current names for four report formats, two formats it left out,
+  and the variables of Claude Code and the system that `ceh-session-orchestration` reads, which
+  that plugin's README now lists too.
+- `docs/GETTING_STARTED.md`: the build check writes a file, and the vision step names its plugin.
+- `docs/CATALOG.md`: the two `ceh-every-session` agents are invoked by mention, not by a slash
+  command.
+- `docs/PLUGIN_DEPENDENCIES.md` no longer says the repo has tags, `docs/RETRO_WORKFLOW.md` no
+  longer points at files a reader cannot open, and the `ceh-testing` README says test-suite review.
 - `ceh-session-orchestration`: step 7 prunes the workspace worktree and deletes the merged
   workspace branch of a removed worker.
 - `ceh-session-orchestration`: the scope guard denies a file outside the repository that it

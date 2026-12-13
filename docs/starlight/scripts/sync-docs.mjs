@@ -15,6 +15,7 @@ const PAGES = [
   ["docs/GETTING_STARTED.md", "get-started", "Get started"],
   ["docs/TESTING_WORKFLOW.md", "guides/testing-workflow", "Testing workflow", "Writing or running tests? How the testing skills and agents route."],
   ["docs/RETRO_WORKFLOW.md", "guides/retro-workflow", "Retro workflow", "Running a retro? Which of the three retro skills to start, and where its report goes."],
+  ["docs/REVIEW_AND_AUDIT_SKILLS.md", "guides/review-and-audit-skills", "Review and audit skills", "Checking work? Every review and audit skill, and how the two differ."],
   ["docs/CATALOG.md", "reference/catalog", "Catalog", "Looking for one skill or agent? Every one, grouped by plugin."],
   ["docs/ENVIRONMENT_VARIABLES.md", "reference/environment-variables", "Environment variables", "Configuring a plugin? Every variable a plugin reads."],
   ["docs/PLUGIN_DEPENDENCIES.md", "reference/plugin-dependencies", "Plugin dependencies", "Wondering what installs with what? The dependency graph."],
@@ -52,7 +53,8 @@ function rewriteLinks(md, src) {
         if (/^([a-z]+:|#)/i.test(url)) return whole;
         const [file, hash = ""] = url.split("#");
         const target = path.posix.join(path.posix.dirname(src), file).replace(/\/$/, "");
-        const slug = slugOf.get(target);
+        // The home page carries only part of the README, so a link to a README section goes to GitHub.
+        const slug = target === "README.md" && hash ? undefined : slugOf.get(target);
         // Starlight serves the index page at the site root, not at /index/.
         if (slug) return `](${BASE}/${slug === "index" ? "" : slug + "/"}${hash && "#" + hash})`;
         if (!existsSync(path.join(ROOT, target))) console.warn(`broken link in ${src}: ${url}`);

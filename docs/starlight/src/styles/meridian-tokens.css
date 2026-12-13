@@ -1,9 +1,10 @@
-/* Meridian tokens, vendored from the ceh-ui-design plugin (v1.0.6):
-   skills/design-ui/references/meridian/brand.css, sections 2 and 3 verbatim (light tokens, dark
-   tokens, color-scheme). Left out on purpose: the font @import (loaded by <link> in
-   astro.config.mjs), the legacy alias layer, and the reset and bare-element styles, which would
-   fight Starlight's own. To restyle, re-copy those sections from the plugin; theme.css maps them
-   onto Starlight. */
+/* Meridian tokens (light tokens, dark tokens, color-scheme), copied from the brand.css that
+   ceh-ui-design shipped until 2026-12-02 (removed in commit 9fd54558), so this file is now their
+   only copy. The plugin's current Meridian, skills/design-ui/references/meridian/theme.css, names
+   its tokens the shadcn way and is not a drop-in replacement. Left out on purpose: the font
+   @import (loaded by <link> in astro.config.mjs) and the reset and bare-element styles, which
+   would fight Starlight's own. To restyle, edit the tokens here; theme.css maps them onto
+   Starlight. */
 
 :root {
   /* — Type families ----------------------------------------------------- */

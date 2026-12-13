@@ -31,7 +31,14 @@ export default defineConfig({
       sidebar: [
         { label: "Start here", items: [{ slug: "get-started" }] },
         { label: "Plugins", items: [{ label: "Overview", slug: "plugins" }, ...stages] },
-        { label: "Guides", items: [{ slug: "guides/testing-workflow" }, { slug: "guides/retro-workflow" }] },
+        {
+          label: "Guides",
+          items: [
+            { slug: "guides/testing-workflow" },
+            { slug: "guides/retro-workflow" },
+            { slug: "guides/review-and-audit-skills" },
+          ],
+        },
         {
           label: "Reference",
           items: [

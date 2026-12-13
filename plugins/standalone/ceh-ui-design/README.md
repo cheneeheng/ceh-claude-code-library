@@ -60,14 +60,10 @@ UI SDK is in beta, so its API may still change.
 - **shadcn's installer on the UI SDK base.** `shadcn init` installs UI SDK, `cn`, `lucide-react`
   and the `shadcn` package, writes `components.json`, and adds `shadcn/tailwind.css` to the entry
   CSS. The skill then puts the chosen theme over shadcn's neutral tokens and removes the Geist
-  font `init` adds. Chosen on 2026-12-04, once shadcn 4.24.0 added the `ui-sdk` base.
+  font `init` adds.
 - **bun in place of npm.** Every command the skill gives (`bun create vite`, `bun add`,
   `bunx shadcn`, `bun run`) uses bun. An existing project keeps the package manager its lockfile
   names.
-
-### Testing the skill
-
-To rerun the four `design-ui` tests, follow [docs/TESTING.md](docs/TESTING.md).
 
 ## Not this plugin
 

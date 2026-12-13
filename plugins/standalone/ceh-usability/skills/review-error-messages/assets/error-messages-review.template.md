@@ -8,9 +8,9 @@ harvested: <n>
 already_complete: <n>
 ---
 
-# Error messages review — <target>
+# Error messages review: <target>
 
-**Verdict:** <Done | Not yet | Cannot judge> — <what flips or settles it>
+**Verdict:** <Done | Not yet | Cannot judge>. <what flips or settles it>
 **Messages harvested:** <n>
 **Complete before rewriting:** <n> of <n>
 

@@ -1094,7 +1094,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     usability_fixtures = [
         *report_fixtures(ux, "UX_REVIEW", good_fr, no_commit(good_fr), "commit", "**Gate:** 4/5", "first-run"),
         *report_fixtures(ux, "UX_REVIEW", good_ia, no_commit(good_ia), "commit", "**Gate:** 4/4, 1 N/A", "interface"),
-        *report_fixtures(ux, "ERROR_MESSAGES", good_em, good_em.replace("already_complete: 1", "already_complete: 3"), "already_complete", "# Error messages review — wordy"),
+        *report_fixtures(ux, "ERROR_MESSAGES", good_em, good_em.replace("already_complete: 1", "already_complete: 3"), "already_complete", "# Error messages review: wordy"),
         {"script": f"{ux}/artifact-render-hook.py", "stdin": write_at(old_ia), "out": ""},
         {"script": f"{ux}/artifact-render-hook.py", "stdin": write_at(tmp / "report-first-run" / "bad" / "UX_REVIEW.yaml"), "env": no_uv, "out": "uv is not installed"},
         {"script": f"{ux}/artifact-render-hook.py", "stdin": write("broken.yaml"), "env": no_uv, "out": ""},
