@@ -75,7 +75,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     def pwsh(cmd: str) -> dict:
         return {"tool_name": "PowerShell", "tool_input": {"command": cmd}}
 
-    bulk = {"BULK_READER_MIN_LINES": "350"}
+    bulk = {"CEH_BULK_READER_MIN_LINES": "350"}
+    old_bulk = {"BULK_READER_MIN_LINES": "350"}  # the old names, read until 2027-03-31
     main_repo = Path(repos["main"]).parent
     (main_repo / ".gitignore").write_text("ignored.txt\n", encoding="utf-8")
     ignored_p = (main_repo / "ignored.txt").as_posix()
@@ -2265,14 +2266,27 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {"script": "bulk-read-guard.py", "stdin": read(big_p), "env": bulk, "repeat": 4, "out": "denial 4"},
         # The agent the guard sends work to reads whole files, and a pattern with a drive letter stays whole.
         {"script": "bulk-read-guard.py", "stdin": {**read(big_p), "agent_type": "ceh-every-session:bulk-reader"}, "env": bulk, "out": ""},
-        {"script": "bulk-read-guard.py", "stdin": read(big_p), "env": {**bulk, "BULK_READER_ALLOW": os.pathsep.join(["*.nope", big_p])}, "out": ""},
+        {"script": "bulk-read-guard.py", "stdin": read(big_p), "env": {**bulk, "CEH_BULK_READER_ALLOW": os.pathsep.join(["*.nope", big_p])}, "out": ""},
+        # Both guards: an old name still works and the deny text names it, and the new name wins.
+        *(
+            {"script": script, "stdin": stdin, "env": env, "out": out}
+            for script, stdin in (("bulk-read-guard.py", read(big_p)), ("bulk-read-bash-guard.py", bash(f"cat {big_p}")))
+            for env, out in (
+                (old_bulk, "unset BULK_READER_MIN_LINES"),
+                (bulk, "unset CEH_BULK_READER_MIN_LINES"),
+                ({**old_bulk, "CEH_BULK_READER_MIN_LINES": "999999"}, ""),
+                ({**old_bulk, "CEH_BULK_READER_MIN_LINES": ""}, ""),
+                ({**bulk, "BULK_READER_ALLOW": "*.txt"}, ""),
+                ({**bulk, "BULK_READER_ALLOW": "*.txt", "CEH_BULK_READER_ALLOW": "*.nope"}, "Blocked:"),
+            )
+        ),
         # bulk-read-bash-guard: dumps are denied, narrowed commands pass.
         {"script": "bulk-read-bash-guard.py", "stdin": bash(f"cat {big_p}"), "env": bulk, "out": "Blocked:"},
         {"script": "bulk-read-bash-guard.py", "stdin": bash(f"cat {big_p} | grep x"), "env": bulk, "out": ""},
         {"script": "bulk-read-bash-guard.py", "stdin": bash(f"head -n 5 {big_p}"), "env": bulk, "out": ""},
         {"script": "bulk-read-bash-guard.py", "stdin": bash(f"tail -n +2 {big_p}"), "env": bulk, "out": "Blocked:"},
         {"script": "bulk-read-bash-guard.py", "stdin": bash(f"cat {big_p}"), "env": bulk, "repeat": 4, "out": "denial 4"},
-        {"script": "bulk-read-bash-guard.py", "stdin": bash(f"cat {big_p}"), "env": {**bulk, "BULK_READER_ALLOW": os.pathsep.join(["*.nope", big_p])}, "out": ""},
+        {"script": "bulk-read-bash-guard.py", "stdin": bash(f"cat {big_p}"), "env": {**bulk, "CEH_BULK_READER_ALLOW": os.pathsep.join(["*.nope", big_p])}, "out": ""},
         # Each line of a script is a command, but not a line of a quote, a heredoc, a group or a continued pipe.
         {"script": "bulk-read-bash-guard.py", "stdin": bash(f"echo hi\ncat {big_p}"), "env": bulk, "out": "Blocked:"},
         {"script": "bulk-read-bash-guard.py", "stdin": bash(f"# don't\ncat {big_p}\n# can't"), "env": bulk, "out": "Blocked:"},

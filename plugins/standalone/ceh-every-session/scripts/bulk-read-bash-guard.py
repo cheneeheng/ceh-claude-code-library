@@ -6,7 +6,7 @@ nothing if `cat bigfile` still works. Covers the Bash and PowerShell tools, and
 every command of a multi-line script. A line inside a bracket group, such as a
 function body, is left alone, since the group's output may go elsewhere.
 
-Opt-in: does nothing unless BULK_READER_MIN_LINES is set.
+Opt-in: does nothing unless CEH_BULK_READER_MIN_LINES is set.
 
 Passes through:
   - piped commands (`cat f | grep x`) — the pipe is doing the narrowing
@@ -33,6 +33,13 @@ import tempfile
 from pathlib import Path
 
 FALLBACK_MIN_LINES = 350
+
+# The settings, by the name the user set: the old one, without CEH_, is read until 2027-03-31.
+MIN_LINES_VAR, ALLOW_VAR = (
+    old if f"CEH_{old}" not in os.environ and old in os.environ else f"CEH_{old}"
+    for old in ("BULK_READER_MIN_LINES", "BULK_READER_ALLOW")
+)
+
 DUMP_COMMANDS = {"cat", "less", "more", "bat", "batcat"}
 WINDOW_COMMANDS = {"head", "tail"}
 # Get-Content and its aliases. `type` in Bash is a builtin that prints no file.
@@ -85,7 +92,7 @@ ALWAYS_ALLOW = (
 
 def min_lines():
     """Threshold, or None when enforcement is off."""
-    raw = os.environ.get("BULK_READER_MIN_LINES", "").strip()
+    raw = os.environ.get(MIN_LINES_VAR, "").strip()
     if not raw:
         return None
     try:
@@ -96,7 +103,7 @@ def min_lines():
 
 def is_allowed(path):
     patterns = list(ALWAYS_ALLOW)
-    extra = os.environ.get("BULK_READER_ALLOW", "").strip()
+    extra = os.environ.get(ALLOW_VAR, "").strip()
     if extra:
         patterns.extend(p for p in extra.split(os.pathsep) if p)
     base = os.path.basename(path)
@@ -317,7 +324,7 @@ def main():
                 deny(
                     f"Blocked again (denial {n} this session): {subject}. Narrow the "
                     f"command, or delegate to `bulk-reader`. The user can unset "
-                    f"BULK_READER_MIN_LINES to switch this guard off."
+                    f"{MIN_LINES_VAR} to switch this guard off."
                 )
             deny(
                 f"Blocked: {subject} (threshold {threshold}) and this "
@@ -331,7 +338,7 @@ def main():
                 f"2. An understanding of the file: invoke the Skill tool with "
                 f'skill="ceh-every-session:delegate-bulk-reads", then delegate to the '
                 f"`bulk-reader` subagent with your question and this path.\n\n"
-                f"The user can unset BULK_READER_MIN_LINES to switch this guard off."
+                f"The user can unset {MIN_LINES_VAR} to switch this guard off."
             )
     sys.exit(0)
 

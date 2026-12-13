@@ -207,12 +207,13 @@ line to stderr and exits 1 (visible warning, nothing blocked).
 
 ### Bulk-read guards
 
-Unlike every other hook here they are **inert unless `BULK_READER_MIN_LINES` is set**: this plugin
+Unlike every other hook here they are **inert unless `CEH_BULK_READER_MIN_LINES` is set**: this plugin
 loads in most sessions, and denying reads by default is not a decision to make on a user's behalf.
 The `bulk-reader` agent itself is let through, since the guard sends work to it.
-`BULK_READER_ALLOW` patterns come on top of the built-in exclusions for lockfiles, minified assets,
+`CEH_BULK_READER_ALLOW` patterns come on top of the built-in exclusions for lockfiles, minified assets,
 images and archives, separated by the OS path separator so a pattern with a drive letter stays
-whole on Windows.
+whole on Windows. Both variables lacked the `CEH_` prefix until 2026-12-13, and the guards read the
+old names until 2027-03-31.
 
 Targeted reads always pass: `Read` with `offset`/`limit`, piped or redirected bash
 (`cat f | grep x`), and `head`/`tail` that genuinely print a small window. The bash guard resolves

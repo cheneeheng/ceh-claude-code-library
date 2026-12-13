@@ -39,8 +39,12 @@ ships to users who do not have it. No plugin version changes.
 
 The opt-in bulk-read guard for shell commands now sees every line of a script and the PowerShell
 tool. Before, `cat` of a large file passed from a script's second line, and `Get-Content` always
-passed. A line inside quotes, a heredoc or a bracket group is left alone. The guard stays off until
-`BULK_READER_MIN_LINES` is set.
+passed. A line inside quotes, a heredoc or a bracket group is left alone.
+
+The two settings of the bulk-read guards now carry the `CEH_` prefix like every other variable of
+the plugin: `CEH_BULK_READER_MIN_LINES`, which switches the guards on, and `CEH_BULK_READER_ALLOW`.
+The old names, `BULK_READER_MIN_LINES` and `BULK_READER_ALLOW`, still work until 2027-03-31, and the
+new name wins when both are set.
 
 ### Plugin versions
 
@@ -60,6 +64,8 @@ passed. A line inside quotes, a heredoc or a bracket group is left alone. The gu
   skill may name the marker in its text.
 - `add-plugin-component`: names the plugin skills it loads instead of calling them explicitly,
   because a repo-local skill can declare no dependency.
+- `ceh-every-session`: `BULK_READER_MIN_LINES` and `BULK_READER_ALLOW` are renamed to
+  `CEH_BULK_READER_MIN_LINES` and `CEH_BULK_READER_ALLOW`.
 
 ### Fixed
 
