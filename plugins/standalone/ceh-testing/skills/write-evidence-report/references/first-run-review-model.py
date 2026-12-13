@@ -25,7 +25,7 @@ Line = Annotated[
 # write-evidence-report runs `git log <commit>..HEAD` on it, so a name such as HEAD is refused.
 Commit = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{7,40}$")]
 Count = Annotated[int, Field(ge=0)]
-METHOD = "cold persona-constrained subagents — proxy for a user test, not a user test"
+METHOD = "cold persona-constrained subagents, proxy for a user test, not a user test"
 
 
 class _Strict(BaseModel):
@@ -195,14 +195,14 @@ def render(doc: FirstRunReview, source: str) -> str:
         "",
         "<!-- prettier-ignore-start -->",
         "",
-        f"# First-Run Review — {doc.target}",
+        f"# First-Run Review: {doc.target}",
         "",
-        f"**Verdict:** {doc.verdict} — {doc.verdict_detail}",
+        f"**Verdict:** {doc.verdict}. {doc.verdict_detail}",
         f"**Goal:** {doc.goal}",
         f"**Milestones & budget:** {budgets}",
         f"**Audience baseline:** {doc.audience}",
         f"**Frozen set:** {doc.frozen_set}",
-        f"**Walkers:** {_walkers(doc.walkers)} — run {doc.walkers.mode}",
+        f"**Walkers:** {_walkers(doc.walkers)}, run {doc.walkers.mode}",
         f"**Method:** {METHOD}",
         f"**Gate:** {doc.gate.text()}",
         "",
@@ -216,7 +216,7 @@ def render(doc: FirstRunReview, source: str) -> str:
         ]
         out += [
             f"| {_cell(r.persona)} | {_cell(r.furthest)} | {_cell(r.stop_reason)} | {r.actions}/{r.budget}"
-            f" | {r.lookups} | {r.wait_s}s | {_cell(r.first_stall or '—')} |"
+            f" | {r.lookups} | {r.wait_s}s | {_cell(r.first_stall or 'None')} |"
             for r in doc.results
         ]
     else:
@@ -231,7 +231,7 @@ def render(doc: FirstRunReview, source: str) -> str:
     for f in doc.findings:
         out += [
             "",
-            f"### {f.id} — {f.severity} — {f.title}",
+            f"### {f.id}: {f.severity}: {f.title}",
             "",
             _bullet(f"**Where:** {f.where}"),
             _bullet(f"**Persona:** {f.persona}"),
@@ -241,7 +241,7 @@ def render(doc: FirstRunReview, source: str) -> str:
         ]
     if not doc.findings:
         out += ["", "None"]
-    out += ["", "## Hypotheses (no walker stalled — unranked)", ""]
+    out += ["", "## Hypotheses (no walker stalled, unranked)", ""]
     out += [_bullet(h) for h in doc.hypotheses] or ["None"]
     out += ["", "## Not covered", ""]
     out += [_bullet(n) for n in doc.not_covered] or ["None"]

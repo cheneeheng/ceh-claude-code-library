@@ -40,7 +40,7 @@ reader takes its `.md`.
 ## Sections
 
 - **Five questions:** one row per screen or command, answering the five questions from the walks.
-- **Findings:** one `### <ID> — <severity> — <title>` per finding. Severity is `Blocker`, `Detour`,
+- **Findings:** one `### <ID>: <severity>: <title>` per finding. Severity is `Blocker`, `Detour`,
   `Friction`, or `Polish`. **Where** is the screen, command, or `file:line`. **Persona** is who
   stalled. **Expected / got** is what they thought would happen, and what happened. **Fix** is the
   concrete change.

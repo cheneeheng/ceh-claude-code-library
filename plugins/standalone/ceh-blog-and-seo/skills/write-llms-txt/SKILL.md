@@ -13,7 +13,7 @@ license: Apache-2.0
 
 `llms.txt` is a **curated reading list for an agent working under a context budget**, not a
 sitemap. A sitemap enumerates every URL for a crawler with unlimited patience; `llms.txt` answers
-"you have room for five pages — read these". Every link earns its place by displacing another.
+"you have room for five pages, read these". Every link earns its place by displacing another.
 
 The spec is [llmstxt.org](https://llmstxt.org/). It is small, and the parts that get it wrong are
 the ordering rules and the curation, not the markdown.
@@ -22,7 +22,7 @@ and the links are ordered by what a newcomer needs first.
 
 ## Procedure
 
-1. Write the structure. It is positional — each region is defined by what precedes it, so content
+1. Write the structure. It is positional: each region is defined by what precedes it, so content
    in the wrong place is read as a different region rather than rejected:
 
    ```markdown
@@ -44,7 +44,7 @@ and the links are ordered by what a newcomer needs first.
 
    - **H1 is the only required element.** Everything else is optional, but a file with no blockquote
      wastes the one line an agent reads first.
-   - **The blockquote is a summary, not a tagline.** It is the same job as the README first screen —
+   - **The blockquote is a summary, not a tagline.** It is the same job as the README first screen:
      category noun, who it is for, the differentiator (see `ceh-blog-and-seo:write-project-listing-text`).
    - **Prose sits between the blockquote and the first H2, and may not contain headings.** A heading
      there silently starts the file-list region early and swallows the prose.
@@ -59,30 +59,30 @@ and the links are ordered by what a newcomer needs first.
    makes the file work.
    - **Link the page that answers a question, not the page that lists pages.** A link to `/docs`
      costs the agent a fetch and returns another index. Link the quickstart directly.
-   - **Order sections by what a newcomer needs first** — quickstart, then core concepts, then
+   - **Order sections by what a newcomer needs first**: quickstart, then core concepts, then
      reference. Agents read top-down and stop when the budget runs out.
    - **The note after the colon states what the reader will learn**, not what the page is called
      again. `[Auth](url): API keys, OAuth flow, and token lifetimes` beats
      `[Auth](url): Authentication docs`.
    - **Demote rather than delete.** Anything you would not spend the budget on goes under
-     `## Optional` — changelogs, contribution guides, legal pages.
+     `## Optional`: changelogs, contribution guides, legal pages.
 3. Point every link at clean markdown, not HTML. Two accepted conventions: append `.md` to the
    path (`/guide.html.md`) or replace the extension (`/guide.md`). Pick one and use it for every
    link. Linking to HTML is not a spec violation, but it hands the agent a nav bar, a cookie
-   banner, and a footer to pay for. If the site cannot serve markdown, link the HTML and say so —
-   do not link `.md` URLs that 404.
+   banner, and a footer to pay for. If the site cannot serve markdown, link the HTML and say so.
+   Do not link `.md` URLs that 404.
 4. Decide on `llms-full.txt`. It is a de-facto convention, **not in the spec**: the entire
    documentation set concatenated into one markdown file, for agents that would rather take one
    large fetch than many small ones. Ship it only when a build step generates it. A
    hand-maintained `llms-full.txt` goes stale within a release and is worse than absent.
 5. Keep it current:
-   - Generate or review `llms.txt` whenever a public page or docs section is added or removed —
+   - Generate or review `llms.txt` whenever a public page or docs section is added or removed,
      the same moment `sitemap.xml` changes. A stale entry pointing at a 404 costs an agent a fetch
      and teaches it to distrust the file.
    - Prefer generating it from the same source that builds the nav or sitemap. Hand-maintenance is
      acceptable only for a site small enough to hold in one screen.
    - Serve it at the path root it covers. Agents resolve the most specific applicable file, so
-     `/docs/llms.txt` wins over `/llms.txt` for `/docs/*`. The spec names no media type — whatever
+     `/docs/llms.txt` wins over `/llms.txt` for `/docs/*`. The spec names no media type: whatever
      the host serves markdown as is fine.
 
 ## Rules
@@ -94,7 +94,7 @@ and the links are ordered by what a newcomer needs first.
 - **Keep page content on its own page.** `llms.txt` links; it does not host. That is what
   `llms-full.txt` is for.
 - **Do not treat it as a substitute for the HTML head surface.** `llms.txt` has no bearing on
-  search indexing or link previews — those still need `ceh-blog-and-seo:make-page-crawlable`.
+  search indexing or link previews. Those still need `ceh-blog-and-seo:make-page-crawlable`.
 
 ## Output
 

@@ -25,7 +25,7 @@ Line = Annotated[
 # write-evidence-report runs `git log <commit>..HEAD` on it, so a name such as HEAD is refused.
 Commit = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{7,40}$")]
 Count = Annotated[int, Field(ge=0)]
-METHOD = "cold persona-constrained agents — proxy for a user test, not a user test"
+METHOD = "cold persona-constrained agents, proxy for a user test, not a user test"
 
 
 class _Strict(BaseModel):
@@ -189,9 +189,9 @@ def render(doc: InterfaceReview, source: str) -> str:
         "",
         "<!-- prettier-ignore-start -->",
         "",
-        f"# Interface Review — {doc.target} ({doc.surface})",
+        f"# Interface Review: {doc.target} ({doc.surface})",
         "",
-        f"**Verdict:** {doc.verdict} — {doc.verdict_detail}",
+        f"**Verdict:** {doc.verdict}. {doc.verdict_detail}",
         f"**Goal(s) walked:** {goals}",
         f"**Audience baseline:** {doc.audience}",
         f"**Allowlist:** {doc.allowlist}",
@@ -229,7 +229,7 @@ def render(doc: InterfaceReview, source: str) -> str:
     for f in doc.findings:
         out += [
             "",
-            f"### {f.id} — {f.severity} — {f.title}",
+            f"### {f.id}: {f.severity}: {f.title}",
             "",
             _bullet(f"**Where:** {f.where}"),
             _bullet(f"**Persona:** {f.persona}"),
@@ -238,7 +238,7 @@ def render(doc: InterfaceReview, source: str) -> str:
         ]
     if not doc.findings:
         out += ["", "None"]
-    out += ["", "## Hypotheses (no walker stalled — unranked)", ""]
+    out += ["", "## Hypotheses (no walker stalled, unranked)", ""]
     out += [_bullet(h) for h in doc.hypotheses] or ["None"]
     out += ["", "## Delegated", ""]
     out += [_bullet(f"{d.skill}: {d.what}") for d in doc.delegated] or ["None"]
