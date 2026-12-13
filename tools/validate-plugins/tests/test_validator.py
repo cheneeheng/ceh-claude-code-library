@@ -210,6 +210,13 @@ class RepoSkillsTests(unittest.TestCase):
             with self.subTest(check=module):
                 self.assertEqual(self.problems(module, files), [])
 
+    def test_placeholder_skill_dir_path_is_not_resolved(self):
+        # Windows drops trailing dots, so `<skill>/...` exists there and not on Linux. Under a
+        # missing folder the path exists on neither, so this fails everywhere without the skip.
+        text = "Cite `${CLAUDE_SKILL_DIR}/...` or `${CLAUDE_SKILL_DIR}/gone/...`."
+        files = {"demo/SKILL.md": FRONTMATTER + text}
+        self.assertEqual(self.problems("references", files), [])
+
     def test_each_rule_fails_on_a_broken_skill(self):
         ok = FRONTMATTER
         template = "---\nschema: out/v1\n---\n"

@@ -54,7 +54,8 @@ def check() -> None:
             elif not (plugin_root / rec).exists():
                 fail(where, f"plugin-root reference '{rec}' not found")
         for rec in dict.fromkeys(skill_dir_pat.findall(text)):
-            if not (base_dir / rec).resolve().exists():
+            # `...` is a placeholder. Windows drops trailing dots, so it resolves there only.
+            if "..." not in rec and not (base_dir / rec).resolve().exists():
                 fail(where, f"skill-dir reference '{rec}' not found")
     # A reference file cites its template, or a sibling folder's file, relative to itself.
     up_pat = re.compile(r"\.\./(?:references|assets)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+")
