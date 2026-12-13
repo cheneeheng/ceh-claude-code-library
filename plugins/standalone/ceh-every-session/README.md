@@ -93,14 +93,18 @@ The two guards stop a whole-file read of a file at or above a line threshold, an
 at `bulk-reader` instead. They do nothing until you set the threshold in `~/.claude/settings.json`:
 
 ```json
-{ "env": { "BULK_READER_MIN_LINES": "350" } }
+{ "env": { "CEH_BULK_READER_MIN_LINES": "350" } }
 ```
 
 - `350` is a reasonable start. Below roughly 200, handing the read over costs more than it saves.
 - A read of part of a file always passes, and so do lockfiles, minified assets, images and
-  archives, on top of any patterns you set in `BULK_READER_ALLOW`.
+  archives, on top of any patterns you set in `CEH_BULK_READER_ALLOW`.
+- The old names without `CEH_`, `BULK_READER_MIN_LINES` and `BULK_READER_ALLOW`, still work until
+  2027-03-31. When both are set, the new name wins.
 - The guards make the handover happen, but nothing checks that the summary was right. That is why
   the session checks the cited lines before acting on them.
+- They cover the Read tool and the common dump commands in Bash and PowerShell, such as `cat` and
+  `Get-Content`, on any line of a script.
 - They are a nudge, not a sandbox: other commands can still read a file.
 
 ### Question guard
@@ -128,8 +132,8 @@ undo it.
 | `CEH_DISABLED_HOOKS`        | unset (all hooks on) | Comma-separated hook names to skip: `usage-limit-watch`, `bulk-read-guard`, `bulk-read-bash-guard`, `ask-user-question-guard`, `artifact-render-hook`, `generated-md-guard`                                |
 | `CEH_USAGE_LIMIT_THRESHOLD` | `90`                 | The usage percentage at which the usage-limit guard fires                                                                                                                                                  |
 | `CEH_USAGE_STALE_MINUTES`   | `15`                 | A usage reading older than this is treated as unknown                                                                                                                                                      |
-| `BULK_READER_MIN_LINES`     | unset (guards off)   | The line count from which a whole-file read is sent to `bulk-reader`. `999999` suspends the guards for a session                                                                                           |
-| `BULK_READER_ALLOW`         | unset                | File patterns the bulk-read guards never stop, such as `*.lock:*/migrations/*`, separated by `;` on Windows                                                                                                |
+| `CEH_BULK_READER_MIN_LINES` | unset (guards off)   | The line count from which a whole-file read is sent to `bulk-reader`. `999999` suspends the guards for a session                                                                                           |
+| `CEH_BULK_READER_ALLOW`     | unset                | File patterns the bulk-read guards never stop, such as `*.lock:*/migrations/*`, separated by `;` on Windows                                                                                                |
 | `CEH_ARTIFACT_CHECK`        | unset (check on)     | `off` turns the handoff render and guard off                                                                                                                                                               |
 | `CEH_USER_RULES_DIR`        | `~/.claude/rules/`   | Where `record-project-decisions` writes a decision that binds all your projects. Set it to keep those rules in a git-tracked folder. The skill then adds one import line per rule to `~/.claude/CLAUDE.md` |
 

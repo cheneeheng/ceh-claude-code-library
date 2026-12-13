@@ -153,7 +153,7 @@ The mod's tests run with `claude plugin test plugins/standalone/ceh-every-sessio
 | Guard                    | Event                                         | Script(s)                                          |
 | ------------------------ | --------------------------------------------- | -------------------------------------------------- |
 | Usage-limit guard        | `PostToolUse` (every tool)                    | `usage-limit-watch.py`                             |
-| Bulk-read guards         | `PreToolUse` (`Read`, `Bash`)                 | `bulk-read-guard.py`, `bulk-read-bash-guard.py`    |
+| Bulk-read guards         | `PreToolUse` (`Read`, `Bash`, `PowerShell`)   | `bulk-read-guard.py`, `bulk-read-bash-guard.py`    |
 | Question guard           | `PreToolUse` (`AskUserQuestion`)              | `ask-user-question-guard.py`                       |
 | Handoff render and guard | `PostToolUse`, `PreToolUse` (`Edit`, `Write`) | `artifact-render-hook.py`, `generated-md-guard.py` |
 
@@ -207,18 +207,26 @@ line to stderr and exits 1 (visible warning, nothing blocked).
 
 ### Bulk-read guards
 
-Unlike every other hook here they are **inert unless `BULK_READER_MIN_LINES` is set**: this plugin
+Unlike every other hook here they are **inert unless `CEH_BULK_READER_MIN_LINES` is set**: this plugin
 loads in most sessions, and denying reads by default is not a decision to make on a user's behalf.
 The `bulk-reader` agent itself is let through, since the guard sends work to it.
-`BULK_READER_ALLOW` patterns come on top of the built-in exclusions for lockfiles, minified assets,
+`CEH_BULK_READER_ALLOW` patterns come on top of the built-in exclusions for lockfiles, minified assets,
 images and archives, separated by the OS path separator so a pattern with a drive letter stays
-whole on Windows.
+whole on Windows. Both variables lacked the `CEH_` prefix until 2026-12-13, and the guards read the
+old names until 2027-03-31.
 
 Targeted reads always pass: `Read` with `offset`/`limit`, piped or redirected bash
 (`cat f | grep x`), and `head`/`tail` that genuinely print a small window. The bash guard resolves
 that window against the real file rather than reading the bare integer, so `tail -n +1` (an offset
 — it prints the whole file) is blocked while `tail -n +400` on a 500-line file is not, and `-c`
 is measured in bytes. Several files in one command are summed: `cat a b c` costs their total.
+
+The bash guard also covers the PowerShell tool, where it knows `Get-Content`, its aliases `gc`,
+`cat` and `type`, and its `-TotalCount` and `-Tail` windows. It keeps its name, because
+`CEH_DISABLED_HOOKS` takes that name. Every line of a script is checked as its own command, except
+a line inside a quoted string, a heredoc or a here-string, which is text, and a line inside a
+bracket group such as `x=$(...)` or a function body, whose output may go elsewhere.
+
 Each guard sends its full deny text for its first three denials in a session, then one line with
 the denial's number, because repeating an identical block pushes the model into loops.
 Both guards need `python3` on PATH (stdlib only) and fail open — unparseable input, a binary file,

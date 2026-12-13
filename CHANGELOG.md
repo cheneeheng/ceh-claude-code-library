@@ -37,6 +37,15 @@ audit found them. Ten check groups now read the repo-local skills too, and
 only the user can start, such as `model-audit`, needs no row in `whats-next`, because that skill
 ships to users who do not have it. No plugin version changes.
 
+The opt-in bulk-read guard for shell commands now sees every line of a script and the PowerShell
+tool. Before, `cat` of a large file passed from a script's second line, and `Get-Content` always
+passed. A line inside quotes, a heredoc or a bracket group is left alone.
+
+The two settings of the bulk-read guards now carry the `CEH_` prefix like every other variable of
+the plugin: `CEH_BULK_READER_MIN_LINES`, which switches the guards on, and `CEH_BULK_READER_ALLOW`.
+The old names, `BULK_READER_MIN_LINES` and `BULK_READER_ALLOW`, still work until 2027-03-31, and the
+new name wins when both are set.
+
 An audit of the docs site found its pages match main, but some of the text they publish was out of
 date. Those docs and plugin READMEs are corrected. Two links on the site led nowhere, because the
 home page carries only part of the README while `sync-docs.mjs` sent every README link there. A link
@@ -55,6 +64,7 @@ Markdown reads as stale until it is rendered again. Its YAML stays valid.
 | Plugin                      | Version |
 | --------------------------- | ------- |
 | `ceh-blog-and-seo`          | 2.0.19  |
+| `ceh-every-session`         | 2.11.22 |
 | `ceh-product-direction`     | 2.1.16  |
 | `ceh-session-orchestration` | 1.0.28  |
 | `ceh-testing`               | 2.0.6   |
@@ -76,6 +86,8 @@ Markdown reads as stale until it is rendered again. Its YAML stays valid.
   skill may name the marker in its text.
 - `add-plugin-component`: names the plugin skills it loads instead of calling them explicitly,
   because a repo-local skill can declare no dependency.
+- `ceh-every-session`: `BULK_READER_MIN_LINES` and `BULK_READER_ALLOW` are renamed to
+  `CEH_BULK_READER_MIN_LINES` and `CEH_BULK_READER_ALLOW`.
 - `ceh-ui-design` and `ceh-session-orchestration` READMEs: the steps for rerunning their tests are
   gone from the published pages. `docs/TESTING.md` and `docs/CHECKLIST.md` in each plugin hold them.
 - `ceh-blog-and-seo`, `ceh-usability`: every em dash is now a period, comma or colon.
@@ -102,6 +114,8 @@ Markdown reads as stale until it is rendered again. Its YAML stays valid.
   workspace branch of a removed worker.
 - `ceh-session-orchestration`: the scope guard denies a file outside the repository that it
   already denied in it, until the next message.
+- `ceh-every-session`: `bulk-read-bash-guard.py` checks every command of a multi-line script, and
+  `Get-Content` with its aliases in the PowerShell tool.
 
 ## 2026-12-07
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PreToolUse hook: deny whole-file Reads of large files, steer to delegate-bulk-reads.
 
-Opt-in: does nothing unless BULK_READER_MIN_LINES is set. Denying reads is too
+Opt-in: does nothing unless CEH_BULK_READER_MIN_LINES is set. Denying reads is too
 aggressive a default for a plugin that loads in most sessions.
 
 Targeted reads (offset/limit) always pass — knowing which region you need was
@@ -16,6 +16,12 @@ import tempfile
 from pathlib import Path
 
 FALLBACK_MIN_LINES = 350
+
+# The settings, by the name the user set: the old one, without CEH_, is read until 2027-03-31.
+MIN_LINES_VAR, ALLOW_VAR = (
+    old if f"CEH_{old}" not in os.environ and old in os.environ else f"CEH_{old}"
+    for old in ("BULK_READER_MIN_LINES", "BULK_READER_ALLOW")
+)
 
 # Reading these whole is usually the point, or delegation would mangle them.
 ALWAYS_ALLOW = (
@@ -40,7 +46,7 @@ ALWAYS_ALLOW = (
 
 def min_lines():
     """Threshold, or None when enforcement is off."""
-    raw = os.environ.get("BULK_READER_MIN_LINES", "").strip()
+    raw = os.environ.get(MIN_LINES_VAR, "").strip()
     if not raw:
         return None
     try:
@@ -51,7 +57,7 @@ def min_lines():
 
 def allowlist():
     patterns = list(ALWAYS_ALLOW)
-    extra = os.environ.get("BULK_READER_ALLOW", "").strip()
+    extra = os.environ.get(ALLOW_VAR, "").strip()
     if extra:
         patterns.extend(p for p in extra.split(os.pathsep) if p)
     return patterns
@@ -151,7 +157,7 @@ def main():
         deny(
             f"Blocked again (denial {n} this session): {path} is {lines} lines. Read a "
             f"region with offset/limit, or delegate to `bulk-reader`. The user can unset "
-            f"BULK_READER_MIN_LINES to switch this guard off."
+            f"{MIN_LINES_VAR} to switch this guard off."
         )
     deny(
         f"Blocked: {path} is {lines} lines (threshold {threshold}). "
@@ -165,8 +171,8 @@ def main():
         f"subagent with your question and this path. It returns a line-anchored answer "
         f"without the contents entering this context.\n\n"
         f"Do not chunk the whole file into many offset reads; that costs more than one "
-        f"delegation. The user can raise BULK_READER_MIN_LINES if this threshold is wrong "
-        f"for this repo, or unset it to switch this guard off."
+        f"delegation. If this threshold is wrong for this repo, the user can raise it, or "
+        f"unset {MIN_LINES_VAR} to switch this guard off."
     )
 
 

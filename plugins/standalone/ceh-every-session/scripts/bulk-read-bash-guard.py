@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: catch bash commands that dump large files into context.
+"""PreToolUse hook: catch shell commands that dump large files into context.
 
 Closes the obvious hole in bulk-read-guard.py — denying the Read tool does
-nothing if `cat bigfile` still works.
+nothing if `cat bigfile` still works. Covers the Bash and PowerShell tools, and
+every command of a multi-line script. A line inside a bracket group, such as a
+function body, is left alone, since the group's output may go elsewhere.
 
-Opt-in: does nothing unless BULK_READER_MIN_LINES is set.
+Opt-in: does nothing unless CEH_BULK_READER_MIN_LINES is set.
 
 Passes through:
   - piped commands (`cat f | grep x`) — the pipe is doing the narrowing
@@ -31,9 +33,36 @@ import tempfile
 from pathlib import Path
 
 FALLBACK_MIN_LINES = 350
+
+# The settings, by the name the user set: the old one, without CEH_, is read until 2027-03-31.
+MIN_LINES_VAR, ALLOW_VAR = (
+    old if f"CEH_{old}" not in os.environ and old in os.environ else f"CEH_{old}"
+    for old in ("BULK_READER_MIN_LINES", "BULK_READER_ALLOW")
+)
+
 DUMP_COMMANDS = {"cat", "less", "more", "bat", "batcat"}
 WINDOW_COMMANDS = {"head", "tail"}
-SEGMENT_SPLIT = re.compile(r"&&|\|\||;")
+# Get-Content and its aliases. `type` in Bash is a builtin that prints no file.
+POWERSHELL_DUMPS = {"get-content", "gc", "cat", "type"}
+# -TotalCount and -Tail with their aliases, down to the shortest unambiguous prefix.
+POWERSHELL_WINDOW = re.compile(r"-(to|he|fir|ta|la)[a-z]*", re.IGNORECASE)
+
+# Where one command ends. A newline in a quote, a comment, a bracket group or before
+# a `|` does not end one, so the alternatives ahead of the separators consume those.
+BASH_TOKEN = re.compile(
+    r"""'[^']*'|"(?:\\.|[^"\\])*"|\\.|(?<!\S)\#[^\n]*"""
+    r"""|(?P<bracket>[(){}])|(?P<end>&&|\|\||;|\n(?!\s*\|))""",
+    re.DOTALL,
+)
+POWERSHELL_TOKEN = re.compile(
+    r"""@'\n.*?\n'@|@"\n.*?\n"@|'[^']*'|"(?:`.|[^"`])*"|`.|(?<!\S)\#[^\n]*"""
+    r"""|(?P<bracket>[(){}])|(?P<end>&&|\|\||;|\n(?!\s*\|))""",
+    re.DOTALL,
+)
+# `<<EOF` up to its closing line. The rest of the opening line is still a command.
+HEREDOC = re.compile(
+    r"(?<!<)<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n.*?^\t*\2$", re.DOTALL | re.MULTILINE
+)
 
 # A stdout redirect sends the dump to a file instead of to context. `2>` does
 # not, so match a bare `>` or an explicit `1>` and nothing else.
@@ -63,7 +92,7 @@ ALWAYS_ALLOW = (
 
 def min_lines():
     """Threshold, or None when enforcement is off."""
-    raw = os.environ.get("BULK_READER_MIN_LINES", "").strip()
+    raw = os.environ.get(MIN_LINES_VAR, "").strip()
     if not raw:
         return None
     try:
@@ -74,7 +103,7 @@ def min_lines():
 
 def is_allowed(path):
     patterns = list(ALWAYS_ALLOW)
-    extra = os.environ.get("BULK_READER_ALLOW", "").strip()
+    extra = os.environ.get(ALLOW_VAR, "").strip()
     if extra:
         patterns.extend(p for p in extra.split(os.pathsep) if p)
     base = os.path.basename(path)
@@ -148,19 +177,56 @@ def emitted_lines(cmd, tokens, path, total):
     return n
 
 
-def offending_file(segment, threshold):
+def split_commands(script, powershell):
+    """The script's commands. A newline inside a bracket group does not end one."""
+    script = script.replace("\r\n", "\n")
+    if not powershell:
+        script = HEREDOC.sub(r"<<\3", script)
+    commands, start, depth = [], 0, 0
+    for m in (POWERSHELL_TOKEN if powershell else BASH_TOKEN).finditer(script):
+        if m["bracket"]:
+            depth = max(depth + (1 if m["bracket"] in "({" else -1), 0)
+        elif m["end"] and not (m["end"] == "\n" and depth):
+            commands.append(script[start : m.start()].strip())
+            start = m.end()
+    return [*commands, script[start:].strip()]
+
+
+def powershell_tokens(segment):
+    """Words of a PowerShell command: a backslash is plain text, `a,b` is two
+    files, and `-Path:f` is `-Path f`."""
+    lexer = shlex.shlex(segment, posix=True, punctuation_chars=False)
+    lexer.whitespace_split, lexer.commenters, lexer.escape = True, "", ""
+    tokens = []
+    for tok in lexer:
+        tokens.extend(tok.split(":", 1) if tok.startswith("-") else tok.split(","))
+    return tokens
+
+
+def powershell_window(tokens):
+    """Lines a -TotalCount or -Tail lets through per file, or None without one."""
+    for tok, value in zip(tokens, tokens[1:]):
+        if POWERSHELL_WINDOW.fullmatch(tok):
+            return int(value) if value.isdecimal() else 0  # `$n`: unknown, so allow
+    return None
+
+
+def offending_file(segment, threshold, powershell=False):
     if "|" in segment or "<" in segment or STDOUT_REDIRECT.search(segment):
         return None  # narrowed or redirected — not a context dump
 
     try:
-        tokens = shlex.split(segment)
+        tokens = powershell_tokens(segment) if powershell else shlex.split(segment)
     except ValueError:
         return None
     if not tokens:
         return None
 
     cmd = os.path.basename(tokens[0])
-    if cmd not in WINDOW_COMMANDS and cmd not in DUMP_COMMANDS:
+    window = None
+    if powershell and cmd.lower() in POWERSHELL_DUMPS:
+        window = powershell_window(tokens)
+    elif cmd not in WINDOW_COMMANDS and cmd not in DUMP_COMMANDS:
         return None
 
     counted, total = [], 0
@@ -182,7 +248,8 @@ def offending_file(segment, threshold):
                     return [path], int(shown)
                 continue
             counted.append(path)
-            total += lines  # `cat a b c` costs the sum, not the largest
+            # `cat a b c` costs the sum, not the largest
+            total += lines if window is None else min(lines, window)
             if total >= threshold:
                 return counted, total
     return None
@@ -235,15 +302,16 @@ def main():
     except (json.JSONDecodeError, ValueError):
         sys.exit(0)
 
-    if payload.get("tool_name") != "Bash":
+    if payload.get("tool_name") not in ("Bash", "PowerShell"):
         sys.exit(0)
+    powershell = payload["tool_name"] == "PowerShell"
 
     command = (payload.get("tool_input") or {}).get("command", "")
     if not command:
         sys.exit(0)
 
-    for segment in SEGMENT_SPLIT.split(command):
-        hit = offending_file(segment.strip(), threshold)
+    for segment in split_commands(command, powershell):
+        hit = offending_file(segment, threshold, powershell)
         if hit:
             paths, lines = hit
             subject = (
@@ -256,19 +324,21 @@ def main():
                 deny(
                     f"Blocked again (denial {n} this session): {subject}. Narrow the "
                     f"command, or delegate to `bulk-reader`. The user can unset "
-                    f"BULK_READER_MIN_LINES to switch this guard off."
+                    f"{MIN_LINES_VAR} to switch this guard off."
                 )
             deny(
                 f"Blocked: {subject} (threshold {threshold}) and this "
                 f"command would dump that into context. Decide which you need:\n\n"
-                f"1. A specific part: narrow it here. Pipe through grep/sed/awk, or use "
-                f"head/tail with a small -n; piped and redirected commands pass through. "
+                f"1. A specific part: narrow it here. Pipe through "
+                f"{'Select-String' if powershell else 'grep/sed/awk'}, or use "
+                f"{'Get-Content with a small -TotalCount or -Tail' if powershell else 'head/tail with a small -n'}; "
+                f"piped and redirected commands pass through. "
                 f"This is the right branch if you are about to edit, debug, or review this "
                 f"file, since a summary cannot give you the exact text an edit needs.\n\n"
                 f"2. An understanding of the file: invoke the Skill tool with "
                 f'skill="ceh-every-session:delegate-bulk-reads", then delegate to the '
                 f"`bulk-reader` subagent with your question and this path.\n\n"
-                f"The user can unset BULK_READER_MIN_LINES to switch this guard off."
+                f"The user can unset {MIN_LINES_VAR} to switch this guard off."
             )
     sys.exit(0)
 
