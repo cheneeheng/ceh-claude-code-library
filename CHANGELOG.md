@@ -30,6 +30,13 @@ message as the user's approval. The worker now prepares the branch and the pull 
 and records the pull request afterwards. A failed step stops the landing until the user says land
 again. Whether the permission check accepts a bare "land" is not tested yet.
 
+`validate.py` now enforces the rules scoped to `.claude/skills/**` on the repo-local skills there.
+Its checks read only the plugins before, so rule breaks in `evaluate-plugin` had passed CI until an
+audit found them. Ten check groups now read the repo-local skills too, and
+`tools/validate-plugins/README.md` lists them and how four of them differ there. A repo-local skill
+only the user can start, such as `model-audit`, needs no row in `whats-next`, because that skill
+ships to users who do not have it. No plugin version changes.
+
 ### Plugin versions
 
 | Plugin                      | Version |
@@ -42,6 +49,11 @@ again. Whether the permission check accepts a bare "land" is not tested yet.
   merges a worker's branch on the user's word, and the worker's start prompt forbids all three.
 - `ceh-session-orchestration`: landing a branch on a GitHub remote needs `gh`, signed in, and the
   setup script now checks for it.
+- `validate.py`: ten check groups also read the repo-local skills in `.claude/skills/`.
+- `validate.py`: the leftover-template check looks for the `<!-- TEMPLATE-GUIDANCE` comment, so a
+  skill may name the marker in its text.
+- `add-plugin-component`: names the plugin skills it loads instead of calling them explicitly,
+  because a repo-local skill can declare no dependency.
 
 ### Fixed
 
