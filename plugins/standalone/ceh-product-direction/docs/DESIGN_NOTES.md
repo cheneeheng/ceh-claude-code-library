@@ -82,6 +82,23 @@ old one becomes a replaced feature: it moves to the file's `replaced` list with 
 the reason and the plans that built it. The feature list then always describes the product as
 it is now, and the history stays in the same file, marked as history.
 
+## How the functional architecture is written
+
+`write-functional-architecture` came from one session on one product, where writing down how the
+features connect found gaps the requirements list had hidden. The `functional-architecture/v1`
+format is modelled on that one document, so it is a first version to try on a second repo. A
+required key that changes then bumps it to `v2`.
+
+What the first document held that `v1` does not: a feature section with a bullet between the
+four fixed ones, in an order of its own, a section headed for two features at once, and a state
+table followed by more text and a second table. In `v1` each of these has a plain place: a case
+bullet after the four, one section per feature, and the item's `note`.
+
+The skill is an interview under the vision's exception, by the user's decision: it drafts the
+whole file first, then stops only at a feature with an open choice, one feature at a time. It
+never edits `PRD.yaml` itself. It calls `write-product-requirements` for that, so the two files
+cannot disagree. No Build skill reads the file yet: that waits for the second repo.
+
 ## How the business plan works
 
 `develop-business-plan` is a thin entry point: it finds `BUSINESS_PLAN.yaml`, works out which moment
