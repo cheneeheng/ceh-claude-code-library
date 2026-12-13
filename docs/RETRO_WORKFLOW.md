@@ -101,6 +101,5 @@ data), and `prevent-repeat-mistake` masks secrets as `<secret>`.
    checks each report and lists every draft still
    `awaiting approval` before taking a new mistake, so a draft is not lost between sessions.
 
-`2026-10-22-session-de93dc4b.md` and `2026-10-22-repeat-mistake.md`, in this repo's own retros
-folder, are a real pair: the session diagnosis found a skill description that did not fire,
-and the repeat-mistake report rewrote it at rung 5.
+This repo ran the scenario on 2026-10-22: the session diagnosis found a skill description that did
+not fire, and the repeat-mistake report rewrote it at rung 5.
