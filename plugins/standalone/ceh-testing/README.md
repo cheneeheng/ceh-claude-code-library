@@ -65,7 +65,7 @@ setting switches it off in every plugin that ships it.
 ### Report check
 
 The check covers the files this plugin's skills save: the evidence report, the QA report, the
-performance reports, the test-suite audit, and the fix record. It also checks a security audit,
+performance reports, the test-suite review, and the fix record. It also checks a security audit,
 `UX_REVIEW.yaml` and `ERROR_MESSAGES.yaml`, so with `ceh-security-audit` or `ceh-usability`
 installed an error in one is reported by both plugins. A file with errors keeps its old Markdown
 until the errors are fixed.

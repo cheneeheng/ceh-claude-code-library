@@ -220,7 +220,7 @@ file to the same sub-path under `.agents_workspace/product/`, or names its locat
   `.agents_workspace/product/business/BUSINESS_PLAN.yaml`.
 - Learn from a competitor's repo or product: install `ceh-competitor-analysis`, start with
   `/ceh-competitor-analysis:analyze-competitor`. Writes reports in `.agents_workspace/`.
-- Write down the repo's direction: the same plugin, start with
+- Write down the repo's direction: `ceh-product-direction` again, start with
   `/ceh-product-direction:write-vision-and-strategy`. Writes
   `.agents_workspace/product/VISION.yaml` and `.agents_workspace/product/STRATEGY.yaml`.
 - Break the product into features: the same plugin, start with
@@ -247,7 +247,9 @@ file to the same sub-path under `.agents_workspace/product/`, or names its locat
 **Prove**
 
 - Check the code is what the plan said: install `ceh-check-build-against-plan`, start with
-  `/ceh-check-build-against-plan:check-build-against-plan`. Reports in the session.
+  `/ceh-check-build-against-plan:check-build-against-plan`. Writes
+  `.agents_workspace/product/review/build/<YYYYMMDD-HHMMSS>-<plan-slug>.yaml` and the `.md`
+  generated from it.
 - Test it and roll up the evidence: `ceh-testing` (a stack plugin already brings it), start with
   `/ceh-testing:explore-app-for-bugs`, then `/ceh-testing:write-evidence-report`. Writes
   `.agents_workspace/product/EVIDENCE.yaml` and the `EVIDENCE.md` generated from it. It needs

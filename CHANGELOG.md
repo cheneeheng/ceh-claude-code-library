@@ -37,11 +37,19 @@ audit found them. Ten check groups now read the repo-local skills too, and
 only the user can start, such as `model-audit`, needs no row in `whats-next`, because that skill
 ships to users who do not have it. No plugin version changes.
 
+An audit of the docs site found its pages match main, but some of the text they publish was out of
+date. Those docs and plugin READMEs are corrected. Two links on the site led nowhere, because the
+home page carries only part of the README while `sync-docs.mjs` sent every README link there. A link
+to a README section now goes to the README on GitHub, and a test that runs before each deploy
+keeps it so.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-session-orchestration` | 1.0.27  |
+| `ceh-session-orchestration` | 1.0.28  |
+| `ceh-testing`               | 2.0.5   |
+| `ceh-ui-design`             | 1.0.22  |
 
 ### Changed
 
@@ -54,9 +62,23 @@ ships to users who do not have it. No plugin version changes.
   skill may name the marker in its text.
 - `add-plugin-component`: names the plugin skills it loads instead of calling them explicitly,
   because a repo-local skill can declare no dependency.
+- `ceh-ui-design` and `ceh-session-orchestration` READMEs: the steps for rerunning their tests are
+  gone from the published pages. `docs/TESTING.md` and `docs/CHECKLIST.md` in each plugin hold them.
 
 ### Fixed
 
+- Docs site: links to a README section open the README on GitHub instead of a missing anchor on the
+  home page, checked by `npm test` in `docs/starlight`.
+- Docs site: the token file says it is now the only copy of the `brand.css` tokens `ceh-ui-design`
+  removed.
+- `docs/ENVIRONMENT_VARIABLES.md`: current names for four report formats, two formats it left out,
+  and the variables of Claude Code and the system that `ceh-session-orchestration` reads, which
+  that plugin's README now lists too.
+- `docs/GETTING_STARTED.md`: the build check writes a file, and the vision step names its plugin.
+- `docs/CATALOG.md`: the two `ceh-every-session` agents are invoked by mention, not by a slash
+  command.
+- `docs/PLUGIN_DEPENDENCIES.md` no longer says the repo has tags, `docs/RETRO_WORKFLOW.md` no
+  longer points at files a reader cannot open, and the `ceh-testing` README says test-suite review.
 - `ceh-session-orchestration`: step 7 prunes the workspace worktree and deletes the merged
   workspace branch of a removed worker.
 - `ceh-session-orchestration`: the scope guard denies a file outside the repository that it

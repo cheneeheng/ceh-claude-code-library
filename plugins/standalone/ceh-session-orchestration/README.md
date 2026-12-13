@@ -61,6 +61,9 @@ undo it.
 | `CEH_ORCHESTRATION_MAX_WORKERS`    | `5`                  | The most workers one orchestrator runs at once. A value that is not a whole number of at least 1 gives 5, and the startup line says so                                                                                                                |
 | `CEH_ORCHESTRATION_LAST_REPLIES`   | `3`                  | How many of the previous orchestrator's last replies a new orchestrator shows when it takes over. A value that is not a whole number of at least 1 gives 3                                                                                            |
 | `CEH_ORCHESTRATION_WORKER`         | unset                | Set by the orchestrator on each worker it starts, to the name of its own folder. Any value makes the session a worker, which does not load the orchestrator standard. Not for you to set                                                              |
+| `CLAUDE_CODE_SESSION_ATTENDED`     | set by Claude Code   | `0` marks a run nobody attends, such as a headless `claude -p`, which never becomes the orchestrator. Not for you to set                                                                                                                              |
+| `CLAUDE_PID`                       | set by Claude Code   | The process id the loader and the scope guard use to recognise the orchestrator session. Not for you to set                                                                                                                                           |
+| `TMPDIR`, `TEMP`, `TMP`            | set by the system    | The temp folder where the role label finds which session is the orchestrator, the first one set. Not for you to set                                                                                                                                   |
 
 ## How it works
 
@@ -174,9 +177,6 @@ the second.
   never the hub's.
 - The orchestrator's scope guard covers the nested repositories too, so their edits always go to a
   worker.
-
-To rerun the live check of a hub, follow [docs/CHECKLIST.md](docs/CHECKLIST.md), which uses
-[docs/build_hub.py](docs/build_hub.py).
 
 ### What the orchestrator does not do
 

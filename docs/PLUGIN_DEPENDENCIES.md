@@ -10,7 +10,7 @@ forces it. The rules for an edge are in
   entry, with no documented precedence when both are set, so this repo keeps one source of truth
   and `marketplace.json` mirrors only version and description.
 - **Bare strings, no version ranges.** Ranges resolve against per-plugin `{name}--v{version}` tags,
-  and this repo tags only repo-wide snapshots.
+  and this repo has no tags.
 - **Installed and enabled automatically and transitively.** There is no optional dependency, and
   `defaultEnabled: false` does not keep a dependency out. The only way to not install a plugin is to
   leave it out of every `dependencies` list on the path.
