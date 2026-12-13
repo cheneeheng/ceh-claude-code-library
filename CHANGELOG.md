@@ -64,8 +64,10 @@ start without a shell. With twelve of these plugins installed, one `.yaml` write
 starts twelve copies of the hook, and on Windows each one first started Git Bash, which measured
 slower than the Python script it then ran. The 14 `hooks.json` files now use the exec form,
 `python3` with the flags and script path in `args`, which needs Claude Code 2.1.139 or later and,
-on Windows, a real `python3.exe` on `PATH`. The copies and what they check are unchanged. Whether
-Claude Code on Windows starts them this way is not yet shown by a live session.
+on Windows, a real `python3.exe` on `PATH`. The copies and what they check are unchanged. A live
+check on Windows with Claude Code 2.1.346 showed both hooks of `ceh-build-plan` running as
+`python3.exe` directly under `claude.exe`, with the guard denying an edit and the check reporting a
+broken plan as before.
 
 ### Plugin versions
 
