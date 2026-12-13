@@ -43,13 +43,23 @@ home page carries only part of the README while `sync-docs.mjs` sent every READM
 to a README section now goes to the README on GitHub, and a test that runs before each deploy
 keeps it so.
 
+`ceh-blog-and-seo` and `ceh-usability` no longer contain an em dash. Each one became a period, comma
+or colon, with the wording unchanged, because the blog skills tell the author to cut the em dash as
+an AI-writing tell. Files these plugins share with `ceh-product-direction` and `ceh-testing` must
+stay identical, so the same edit went into those copies. The title, verdict, walkers, method and
+finding lines of a generated usability review change punctuation with it, so a saved review's
+Markdown reads as stale until it is rendered again. Its YAML stays valid.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
+| `ceh-blog-and-seo`          | 2.0.19  |
+| `ceh-product-direction`     | 2.1.16  |
 | `ceh-session-orchestration` | 1.0.28  |
-| `ceh-testing`               | 2.0.5   |
+| `ceh-testing`               | 2.0.6   |
 | `ceh-ui-design`             | 1.0.22  |
+| `ceh-usability`             | 2.0.4   |
 
 ### Added
 
@@ -68,6 +78,11 @@ keeps it so.
   because a repo-local skill can declare no dependency.
 - `ceh-ui-design` and `ceh-session-orchestration` READMEs: the steps for rerunning their tests are
   gone from the published pages. `docs/TESTING.md` and `docs/CHECKLIST.md` in each plugin hold them.
+- `ceh-blog-and-seo`, `ceh-usability`: every em dash is now a period, comma or colon.
+- `ceh-usability`, `ceh-testing`: the generated first-run, interface and error-messages reviews use
+  the new punctuation, and a first-run result with no stall shows `None` instead of a dash. Render a
+  saved review again to clear its stale report.
+- `ceh-product-direction`: the same punctuation edit in its copies of `business-plan-schema.md`.
 
 ### Fixed
 

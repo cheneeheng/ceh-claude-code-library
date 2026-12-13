@@ -43,7 +43,7 @@ reader takes its `.md`.
   used against the budget, external lookups, machine wait in seconds, and the ID of its first
   stall. Then the estimated newcomer time to goal, from the cost model, not measured, plus the
   machine wait.
-- **Findings:** one `### <ID> — <severity> — <one-line title>` per finding. Severity is `Blocker`,
+- **Findings:** one `### <ID>: <severity>: <one-line title>` per finding. Severity is `Blocker`,
   `Detour`, `Friction`, or `Polish`. **Where** is the `file:line`, screen, or command. **Persona**
   is who stalled. **Expected / got** is what they thought would happen, and what happened.
   **Missing knowledge** is the fact they needed and did not have. **Fix** is the concrete change.

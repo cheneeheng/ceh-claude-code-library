@@ -32,7 +32,7 @@ went unchecked, and read it anyway. A `.md` with no YAML beside it is read as it
 
 Identify: **the thesis** (the single central claim); **the key takeaway**; **the audience**; **the tone**; **length** (enough content to thread, or short-form?).
 
-**Series awareness**: if the post is an episode in a series, the adaptation is the reader's entry point into the whole serial, so use that. The thread's closing link or the newsletter blurb can point at the series ("part 3 of the [X] build — start at part 1: [link]"), and the post's open thread (what's unresolved, what comes next) is natural enticement material: it promises a next episode without manufacturing a cliffhanger. Don't spoil an earlier episode's payoff in the adaptation.
+**Series awareness**: if the post is an episode in a series, the adaptation is the reader's entry point into the whole serial, so use that. The thread's closing link or the newsletter blurb can point at the series ("part 3 of the [X] build, start at part 1: [link]"), and the post's open thread (what's unresolved, what comes next) is natural enticement material: it promises a next episode without manufacturing a cliffhanger. Don't spoil an earlier episode's payoff in the adaptation.
 
 ### 2. Ask what is open
 
@@ -43,10 +43,10 @@ answers. If nothing is open, skip this step.
 **Format(s)**: if the user specified them, proceed with those. Otherwise add this question:
 
 > _Which format(s) would you like? Pick any combination._
-> _A. **Twitter/X thread** — opening tweet + numbered thread (up to ~12 tweets) + link close_
-> _B. **LinkedIn post** — 150–300 words in the post's own voice, ends on its open thread_
-> _C. **TL;DR** — 2–3 sentences: what happened or the claim, what was found, what's still open_
-> _D. **Newsletter blurb** — 3–5 sentences teasing the post, ends with `[Read more →]`_
+> _A. **Twitter/X thread**: opening tweet + numbered thread (up to ~12 tweets) + link close_
+> _B. **LinkedIn post**: 150–300 words in the post's own voice, ends on its open thread_
+> _C. **TL;DR**: 2–3 sentences: what happened or the claim, what was found, what's still open_
+> _D. **Newsletter blurb**: 3–5 sentences teasing the post, ends with `[Read more →]`_
 > _E. Other: say what_
 
 With no human to answer (a headless run), produce all four, since each is cheap and dropping one
@@ -66,15 +66,15 @@ Produce every requested format, each labelled with a `##` heading, in order: Thr
 **Format 1: Twitter/X thread**
 
 ```
-[Opening tweet]     — the post's opening moment or thought, standalone
-[Tweet 2]           — the setup
-[Tweets 3–N]        — one beat per tweet, numbered ("2/")
-[Closing tweet]     — the open thread, then the link
+[Opening tweet]:    the post's opening moment or thought, standalone
+[Tweet 2]:          the setup
+[Tweets 3–N]:       one beat per tweet, numbered ("2/")
+[Closing tweet]:    the open thread, then the link
 ```
 
-- **Opening tweet**: must work standalone — no "A thread on…" filler. Open where the post opens: inside a moment or a thought, in the author's words. Not a teaser line engineered to stop the scroll.
-- **Numbered tweets** ("2/" style from tweet 2): each must make sense on its own — rewrite anything that only makes sense via the previous tweet. No same-sentence-split continuations. Full sentences in the post's register, not staccato one-liners.
-- **Length**: ≤ 280 characters each — count carefully on long ones.
+- **Opening tweet**: must work standalone, no "A thread on…" filler. Open where the post opens: inside a moment or a thought, in the author's words. Not a teaser line engineered to stop the scroll.
+- **Numbered tweets** ("2/" style from tweet 2): each must make sense on its own. Rewrite anything that only makes sense via the previous tweet. No same-sentence-split continuations. Full sentences in the post's register, not staccato one-liners.
+- **Length**: ≤ 280 characters each. Count carefully on long ones.
 - **Count**: as many as the post's beats support, usually 5–12, with no filler. If the post only supports 4 good tweets, make 4.
 - **Closing tweet**: the post's open thread in a sentence, then `[link]`. No follow invite, no reply-bait question, not "That's it!"
 - **Hashtags**: 0–1 total, only if genuinely relevant.
@@ -82,24 +82,24 @@ Produce every requested format, each labelled with a `##` heading, in order: Thr
 **Format 2: LinkedIn post**
 
 ```
-[Lead]              — the post's opening moment or thought
-[Body]              — the story or argument, compressed (2–4 short paragraphs)
-[Close]             — the open thread, then [link]
+[Lead]:             the post's opening moment or thought
+[Body]:             the story or argument, compressed (2–4 short paragraphs)
+[Close]:            the open thread, then [link]
 ```
 
-- **150–300 words** — one idea developed properly, readable in full.
-- **Lead inside the moment, not with backstory or a pitch** — the first two lines show above "see more", so they carry the post's opening, not "I've been thinking about X lately" and not a lesson stated upfront.
+- **150–300 words**: one idea developed properly, readable in full.
+- **Lead inside the moment, not with backstory or a pitch**: the first two lines show above "see more", so they carry the post's opening, not "I've been thinking about X lately" and not a lesson stated upfront.
 - **Match the original post's tone**: technical stays technical, personal stays personal, so the writer's voice survives the adaptation.
 - **Connected paragraphs**: 2–4 sentences each, blank line between. No one-line-per-paragraph broetry.
 - **0–2 hashtags**, only genuinely descriptive ones. In doubt: zero.
-- **End on the open thread** — what's unresolved or what comes next, then `[link]`. No engagement question.
+- **End on the open thread**: what's unresolved or what comes next, then `[link]`. No engagement question.
 
 **Format 3: TL;DR**
 
 ```
-[Sentence 1]    — the thesis / core argument
-[Sentence 2]    — the key insight or supporting evidence
-[Sentence 3]    — the open thread (what's still unresolved or next)
+[Sentence 1]:   the thesis / core argument
+[Sentence 2]:   the key insight or supporting evidence
+[Sentence 3]:   the open thread (what's still unresolved or next)
 ```
 
 - **2–3 sentences**, no more. A fourth means one of the three is doing too much.
@@ -111,13 +111,13 @@ Produce every requested format, each labelled with a `##` heading, in order: Thr
 **Format 4: Newsletter blurb**
 
 ```
-[Tension or hook]       — a question, problem, or tension the post resolves
-[Brief context]         — enough setup to care
-[Payoff hint]           — gesture at the insight without giving it away
-[Link placeholder]      — [Read more →]
+[Tension or hook]:      a question, problem, or tension the post resolves
+[Brief context]:        enough setup to care
+[Payoff hint]:          gesture at the insight without giving it away
+[Link placeholder]:     [Read more →]
 ```
 
-- **3–5 sentences** — enough to create intrigue, not enough to replace the click.
+- **3–5 sentences**: enough to create intrigue, not enough to replace the click.
 - **Tension, not summary**: pose the question the post answers or name the problem it solves. The reader should finish wanting the answer.
 - **Don't give away the key insight**: if the thesis is "X is the wrong approach", raise the problem X solves and don't reveal that X is wrong. That's the click.
 - **End with `[Read more →]`.**

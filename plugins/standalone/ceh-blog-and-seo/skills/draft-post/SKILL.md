@@ -44,7 +44,7 @@ Then:
   add one timestamp question to the batch. It prevents continuity bugs (wrong versions, events out
   of order).
 - **Check continuity facts** (series) against earlier episodes: versions, dates, what the reader already
-  knows. Don't re-tell a story a previous episode owns — call back in a sentence and link.
+  knows. Don't re-tell a story a previous episode owns: call back in a sentence and link.
 - **Leave a thread** (series): plan what this episode leaves open. Closure instead if the series is
   finished.
 - **Capture the voice once**: if the blog has three or more posts, the target repo's `CLAUDE.md`
@@ -73,7 +73,7 @@ Read everything provided before doing anything else, then follow the matching ro
 **A repo or code artefact** (GitHub URL, local path, pasted README or file contents): read it
 before asking anything.
 
-- **GitHub URL**: fetch the README with `WebFetch` (`https://raw.githubusercontent.com/{owner}/{repo}/main/README.md`, `master` if `main` fails), or with `gh repo view {owner}/{repo}` when `gh` is available — the only route that works for a private repo. Browse key files if needed (`package.json`, `pyproject.toml`, main entry point).
+- **GitHub URL**: fetch the README with `WebFetch` (`https://raw.githubusercontent.com/{owner}/{repo}/main/README.md`, `master` if `main` fails), or with `gh repo view {owner}/{repo}` when `gh` is available, the only route that works for a private repo. Browse key files if needed (`package.json`, `pyproject.toml`, main entry point).
 - **Local path**: `Glob` the top two levels, `Read` the README (or `.rst`/`.txt`), then key manifests and entry points for stack and structure.
 - **Pasted content**: read it directly.
 
@@ -100,9 +100,9 @@ state** (finished tool, experiment, WIP?). A repo usually supports several post 
 only the angles that fit, as one question in the batch:
 
 > _Which angle should the post take?_
-> _A. **Launch/showcase** — what it is, why you built it, how to use it_
-> _B. **Tutorial/How-To** — walk readers through building something similar_
-> _C. **Lessons Learned** — what you discovered, what surprised you, what you'd do differently_
+> _A. **Launch/showcase**: what it is, why you built it, how to use it_
+> _B. **Tutorial/How-To**: walk readers through building something similar_
+> _C. **Lessons Learned**: what you discovered, what surprised you, what you'd do differently_
 > _D. Other: say what_
 
 If the repo can support multiple posts (complex system, long build journey, multiple use patterns),
@@ -115,7 +115,7 @@ post covers what), then one post at a time.
 
 - **Rich material**: multiple specifics, a clear arc or argument. Draft immediately.
 - **Workable but sparse**: angle clear, some detail thin. Draft, and flag the gaps in the refinement offer rather than asking upfront.
-- **Genuinely incomplete**: a topic with no substance — no story, steps, or argument. The one case warranting a batch before drafting, built around the question that unlocks the most (e.g. "What was the moment this actually became a problem?"). Then draft without further questions.
+- **Genuinely incomplete**: a topic with no substance: no story, steps, or argument. The one case warranting a batch before drafting, built around the question that unlocks the most (e.g. "What was the moment this actually became a problem?"). Then draft without further questions.
 
 **Only a topic, idea, or experience** (verbal prompt, nothing written): infer **topic**, **post
 type**, **audience**, **goal** (credibility, lesson, traffic, entertainment, announcement), and
@@ -131,16 +131,16 @@ the format of `${CLAUDE_SKILL_DIR}/references/ask-the-author.md`.
 
 ### 4. Draft the post
 
-Produce a complete draft — not an outline, not a bullet summary.
+Produce a complete draft, not an outline, not a bullet summary.
 
 - **Title**: sharp, specific, honest. No clickbait, no vague "My Thoughts on X". Aim for: _specific claim + implicit promise to reader_.
-- **Opening**: inside a moment or a thought within the first 2 sentences — not background, not a product pitch.
-- **Body**: match structure to post type (below). Use the user's own words and specifics — quotable interview lines go in nearly verbatim, and real details are not paraphrased into abstractions.
+- **Opening**: inside a moment or a thought within the first 2 sentences, not background, not a product pitch.
+- **Body**: match structure to post type (below). Use the user's own words and specifics: quotable interview lines go in nearly verbatim, and real details are not paraphrased into abstractions.
 - **Closing**: the open thread (see Voice). No "I hope this was helpful", no manufactured takeaway, lesson, or CTA.
-- **Length**: what the content needs, not the length of the source material — don't pad, don't cut substance.
+- **Length**: what the content needs, not the length of the source material: don't pad, don't cut substance.
   - Opinion / Personal Story / Thought Leadership: 400–800 words. Tight is better.
   - Lessons Learned / Launch: 600–1,000 words.
-  - How-To / Tutorial: 800–1,800 words, driven by steps and code samples — no ceiling if genuinely required.
+  - How-To / Tutorial: 800–1,800 words, driven by steps and code samples, no ceiling if genuinely required.
 
 **Post types:**
 
@@ -159,7 +159,7 @@ Produce a complete draft — not an outline, not a bullet summary.
 
 ```
 Hook: The moment it went wrong (or right)
-Setup: Context — what were you trying to do?
+Setup: Context, what were you trying to do?
 The Story: What happened, in order
 The Turn: When/where things changed
 The Insight: What you actually learned (be specific)
@@ -172,8 +172,8 @@ The Open Thread: What's unresolved, what you'll watch for, what comes next
 Hook: The moment this became a problem for you / what it cost you
 Overview: What we're doing and why this approach
 Steps: Numbered, concrete, with real examples
-Pitfalls: What they cost you — narrated as your experience, not warnings issued to the reader
-The Open Thread: Where this leaves you — what's still rough, what you're watching for
+Pitfalls: What they cost you, narrated as your experience, not warnings issued to the reader
+The Open Thread: Where this leaves you, what's still rough, what you're watching for
 ```
 
 **Opinion / Take:**
@@ -182,37 +182,37 @@ The Open Thread: Where this leaves you — what's still rough, what you're watch
 Hook: State the controversial or non-obvious thesis upfront
 Argument 1: [strongest point]
 Argument 2: [second point]
-Counter-argument: What the other side would say — and why you're still right
-The Open Thread: Where you actually land — a reserved verdict is valid; what would change your mind
+Counter-argument: What the other side would say, and why you're still right
+The Open Thread: Where you actually land. A reserved verdict is valid; what would change your mind
 ```
 
 **Project / Launch:**
 
 ```
 Hook: The moment that led to building it (a scene or a thought), with what it does and who it's for inside the first paragraph
-The Origin: Why you built this — what was missing, what frustrated you, why existing tools didn't cut it
-How It Works: The interesting parts only — architecture, key decisions, not a feature list
-What Was Hard: Be honest — one real technical or design challenge
+The Origin: Why you built this: what was missing, what frustrated you, why existing tools didn't cut it
+How It Works: The interesting parts only: architecture, key decisions, not a feature list
+What Was Hard: Be honest, one real technical or design challenge
 The Open Thread: What's unresolved, what you're watching for, what comes next
 ```
 
 **Thought Leadership:**
 
 ```
-Hook: State the non-obvious claim or question upfront — don't bury the thesis
+Hook: State the non-obvious claim or question upfront, don't bury the thesis
 Argument: Build through specific examples, not abstract assertions (name real products, companies, events)
-Counter-argument: The strongest objection — acknowledge it directly, then explain why the thesis holds
+Counter-argument: The strongest objection. Acknowledge it directly, then explain why the thesis holds
 Implication: What changes if this view holds? (concrete, not vague)
-The Open Thread: What's still unresolved in your own thinking — what you'll watch for next
+The Open Thread: What's still unresolved in your own thinking, what you'll watch for next
 ```
 
 **Personal Story:**
 
 ```
-Hook: The specific moment this post is really about — one concrete scene, not a summary
+Hook: The specific moment this post is really about: one concrete scene, not a summary
 Setup: Enough context to understand what was at stake (brief)
 Arc: What happened, what changed, what the turning point was
-The Insight: What you actually learned — specific, not "I learned resilience"
+The Insight: What you actually learned: specific, not "I learned resilience"
 The Open Thread: What's unresolved, what you'll watch for, what comes next
 ```
 
@@ -224,30 +224,30 @@ own question, with the fix as an option. Always close with one general question,
 draft read overall? A. Ready to use B. Needs the changes answered above C. Other: say what"_. These
 are things you'd fix even if they're happy. Watch for and raise:
 
-- **Opening too slow**: first paragraph is setup, not a moment — offer an alternative opening.
-- **Missing the specific**: draft generalizes where the material or interview has real numbers, names, or moments — insert them.
+- **Opening too slow**: first paragraph is setup, not a moment. Offer an alternative opening.
+- **Missing the specific**: draft generalizes where the material or interview has real numbers, names, or moments. Insert them.
 - **Wrong angle**: post reads for practitioners but the audience is beginners (or vice versa).
-- **Conclusion fizzles or lectures**: ending restates the intro, trails off, or lands on a tidy takeaway or CTA — replace with the genuinely open thread or a reserved verdict.
-- **Influencer tells**: any banned tell present — rewrite quieter, per Voice.
-- **Continuity slip**: a version, date, or fact contradicts an earlier episode — fix against the previous posts.
-- **Paraphrased voice**: a quotable line got smoothed into generic prose — restore the user's phrasing.
-- **Generic title**: could describe dozens of posts — push for a specific claim or hook.
-- **Tone mismatch**: source casual, draft formal (or vice versa) — ask if they want the voice adjusted.
+- **Conclusion fizzles or lectures**: ending restates the intro, trails off, or lands on a tidy takeaway or CTA. Replace with the genuinely open thread or a reserved verdict.
+- **Influencer tells**: any banned tell present. Rewrite quieter, per Voice.
+- **Continuity slip**: a version, date, or fact contradicts an earlier episode. Fix against the previous posts.
+- **Paraphrased voice**: a quotable line got smoothed into generic prose. Restore the user's phrasing.
+- **Generic title**: could describe dozens of posts. Push for a specific claim or hook.
+- **Tone mismatch**: source casual, draft formal (or vice versa). Ask if they want the voice adjusted.
 - **Gaps flagged earlier**: surface thin spots as concrete questions: _"The pitfalls section would be stronger with a real example. A. I'll paste one B. Leave the pitfalls as drafted C. Other: say what"_
 
-If the user wants a different angle or structure, **re-draft** — a revision that fights the original structure reads like a revision.
+If the user wants a different angle or structure, **re-draft**: a revision that fights the original structure reads like a revision.
 
 ## Rules
 
 ### Voice
 
-Personal voice, not influencer style — the reader overhears the reasoning, not a lecture. If the
+Personal voice, not influencer style: the reader overhears the reasoning, not a lecture. If the
 target repo's `CLAUDE.md` defines a blog voice, it overrides every structure template above.
 
 **Prefer:** first person, grounded in what actually happened and was thought; connected
-paragraphs that carry the narrative — reflective, not prescriptive; doubt and self-report kept in
+paragraphs that carry the narrative, reflective, not prescriptive; doubt and self-report kept in
 ("I shipped it anyway, because I was tired of this bug"); quieter is better; open inside a moment
-or a thought — an annoyance, a realization, a scene — never a product pitch or background.
+or a thought: an annoyance, a realization, a scene, never a product pitch or background.
 
 **Banned tells:** punchy standalone one-liner paragraphs; aphoristic closers ("The boring choice
 is the correct one"); imperative lessons aimed at the reader ("Don't design your own. Surface
@@ -256,18 +256,18 @@ theirs."); "If you're building X, then Y" prescriptions; bold pseudo-headers as 
 into a lecture; CTA endings.
 
 **Never invent scenes, feelings, or chronology.** Every beat comes from the material (changelogs,
-specs, commits) or the author's own words — quote those nearly verbatim; the phrasing _is_ the
+specs, commits) or the author's own words. Quote those nearly verbatim; the phrasing _is_ the
 voice. If a human beat is missing, flag the gap instead of fabricating it.
 
-**Endings — the open thread:** the honest current state — what's unresolved, what you'll watch
+**Endings, the open thread:** the honest current state, what's unresolved, what you'll watch
 for, what comes next. A reserved verdict ("I'm keeping it, for now") is valid. Only a finished
-series' final post ends with closure — no manufactured cliffhangers. Never a tidy takeaway,
+series' final post ends with closure, no manufactured cliffhangers. Never a tidy takeaway,
 lesson, or CTA.
 
 **Series:** when the blog is a series, each post is an episode the reader follows in order (see
 step 1).
 
-**Tutorials** keep full utility — real code, steps, pitfalls — but pitfalls are narrated as what
+**Tutorials** keep full utility: real code, steps, pitfalls, but pitfalls are narrated as what
 they cost the author, not warnings issued to the reader.
 
 ### Working principles
@@ -276,11 +276,11 @@ they cost the author, not warnings issued to the reader.
 
 ### Edge cases
 
-- **Wall of notes with multiple threads**: pick the strongest one — don't weave. Tell the user, then draft immediately without asking permission: _"Your notes cover a few directions. I've written about [angle X] because [reason]. If you'd rather have [angle Y], I'll re-draft."_
+- **Wall of notes with multiple threads**: pick the strongest one, don't weave. Tell the user, then draft immediately without asking permission: _"Your notes cover a few directions. I've written about [angle X] because [reason]. If you'd rather have [angle Y], I'll re-draft."_
 - **Conflicting signals** (half story, half tutorial): pick the dominant signal and note the tension: _"Your notes mix story and tutorial. I've written this as a [type], which fits most of the material. If you want the other framing, I can re-draft."_
 - **How-To with abstract steps**: if real commands, config, or code are missing, draft with what's there and flag it in the refinement offer (_"drop in actual commands and I'll weave them in"_). Don't ask upfront if the rest is strong enough.
 - **No clear topic yet**: ask what they've been working on, thinking about, or frustrated by lately, as a question with options for the likely areas. The topic is in there.
-- **Multiple posts wanted**: one at a time — complete the first interview and draft before starting the next.
+- **Multiple posts wanted**: one at a time. Complete the first interview and draft before starting the next.
 - **Expert writing for beginners**: push them to explain jargon, add examples, and not skip "obvious" steps.
 - **Listicle or generic SEO post**: write it well anyway, but flag a more compelling angle if one is hiding underneath.
 - **No human to answer** (a headless run, or called by another agent): draft from the material you have and never invent a personal moment, quote, or number. Put a bracketed placeholder where each missing specific belongs (`[the moment you noticed X]`), mark the post as a draft, and end with the interview questions you would have asked, as the numbered batch with options. With only a bare topic and no material, stop and report that the post needs the author's story.
@@ -291,7 +291,7 @@ they cost the author, not warnings issued to the reader.
 
 **Before drafting** (if noting thread selection or flagging a gap): one short paragraph, then the draft immediately.
 
-**Final draft**: complete post, ready to copy-paste — title; body (subheadings only if length warrants); one-line meta description `> **Meta:** [description]` — ~150 chars, specific angle, readable without the title.
+**Final draft**: complete post, ready to copy-paste: title; body (subheadings only if length warrants); one-line meta description `> **Meta:** [description]`, ~150 chars, specific angle, readable without the title.
 
 **Where it goes:** the post is always YAML with its Markdown rendered beside it, filling `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.yaml`, per the `blog-draft/v2` section of `${CLAUDE_SKILL_DIR}/references/blog-draft-schema.md`, with `status: draft` (its `title` and `description` replace the title line and the `> **Meta:**` line). Inside a blog repo (a posts directory was found), save it there as a new `.yaml` named in the existing posts' filename pattern, so the rendered `.md` sits where the other posts do, its front matter the format's keys. Otherwise save it to `.agents_workspace/product/blog/<YYYY-MM-DD>-<slug>.yaml`, the slug from the title in kebab case. Then run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the `.md` in the layout of `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.md`, and fix the YAML for each error it lists. Never edit the generated `.md`: a later revision goes through the YAML. On exit 2 or 3, or without uv, say in the reply that the draft went unchecked and unrendered. Show the post in chat too, so an interview's post outlives the session.
 

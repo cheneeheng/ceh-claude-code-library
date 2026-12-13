@@ -5,7 +5,7 @@ the person installing the plugin. The site does not publish this file.
 
 ## Hand-offs are not dependencies
 
-`ceh-web-frontend:make-ui-accessible` owns the mechanical floor — keyboard reachability, contrast,
+`ceh-web-frontend:make-ui-accessible` owns the mechanical floor: keyboard reachability, contrast,
 ARIA, focus. This plugin owns the comprehension layer and delegates the floor rather than
 re-deriving it. `ceh-ui-design:design-ui` owns build-time visual decisions. Both hand-offs are
 conditional, so neither `ceh-web-frontend` nor `ceh-ui-design` is a dependency.
