@@ -101,6 +101,8 @@ at `bulk-reader` instead. They do nothing until you set the threshold in `~/.cla
   archives, on top of any patterns you set in `BULK_READER_ALLOW`.
 - The guards make the handover happen, but nothing checks that the summary was right. That is why
   the session checks the cited lines before acting on them.
+- They cover the Read tool and the common dump commands in Bash and PowerShell, such as `cat` and
+  `Get-Content`, on any line of a script.
 - They are a nudge, not a sandbox: other commands can still read a file.
 
 ### Question guard

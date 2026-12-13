@@ -72,6 +72,9 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     def bash(cmd: str) -> dict:
         return {"tool_name": "Bash", "tool_input": {"command": cmd}}
 
+    def pwsh(cmd: str) -> dict:
+        return {"tool_name": "PowerShell", "tool_input": {"command": cmd}}
+
     bulk = {"BULK_READER_MIN_LINES": "350"}
     main_repo = Path(repos["main"]).parent
     (main_repo / ".gitignore").write_text("ignored.txt\n", encoding="utf-8")
@@ -2270,6 +2273,24 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {"script": "bulk-read-bash-guard.py", "stdin": bash(f"tail -n +2 {big_p}"), "env": bulk, "out": "Blocked:"},
         {"script": "bulk-read-bash-guard.py", "stdin": bash(f"cat {big_p}"), "env": bulk, "repeat": 4, "out": "denial 4"},
         {"script": "bulk-read-bash-guard.py", "stdin": bash(f"cat {big_p}"), "env": {**bulk, "BULK_READER_ALLOW": os.pathsep.join(["*.nope", big_p])}, "out": ""},
+        # Each line of a script is a command, but not a line of a quote, a heredoc, a group or a continued pipe.
+        {"script": "bulk-read-bash-guard.py", "stdin": bash(f"echo hi\ncat {big_p}"), "env": bulk, "out": "Blocked:"},
+        {"script": "bulk-read-bash-guard.py", "stdin": bash(f"# don't\ncat {big_p}\n# can't"), "env": bulk, "out": "Blocked:"},
+        {"script": "bulk-read-bash-guard.py", "stdin": bash(f"cat <<'EOF' > x\nhi\nEOF\ncat {big_p}"), "env": bulk, "out": "Blocked:"},
+        {"script": "bulk-read-bash-guard.py", "stdin": bash(f"git commit -m 'fix\ncat {big_p}\n'"), "env": bulk, "out": ""},
+        {"script": "bulk-read-bash-guard.py", "stdin": bash(f"cat <<'EOF' > x\ncat {big_p}\nEOF"), "env": bulk, "out": ""},
+        {"script": "bulk-read-bash-guard.py", "stdin": bash(f"x=$(\ncat {big_p}\n)"), "env": bulk, "out": ""},
+        {"script": "bulk-read-bash-guard.py", "stdin": bash(f"cat {big_p} \\\n  | grep x"), "env": bulk, "out": ""},
+        # PowerShell's own dump commands, in any case, with a backslash path on Windows.
+        {"script": "bulk-read-bash-guard.py", "stdin": pwsh(f"Get-Content {Path(big_p)}"), "env": bulk, "out": "Blocked:"},
+        {"script": "bulk-read-bash-guard.py", "stdin": pwsh(f"cd .\ngc -Raw -Path:'{Path(big_p)}'"), "env": bulk, "out": "Blocked:"},
+        {"script": "bulk-read-bash-guard.py", "stdin": pwsh(f"type {small_p},{big_p}"), "env": bulk, "out": "Blocked:"},
+        {"script": "bulk-read-bash-guard.py", "stdin": pwsh(f"Get-Content {big_p} -Tail 360"), "env": bulk, "out": "is 360 lines"},
+        {"script": "bulk-read-bash-guard.py", "stdin": pwsh(f"Get-Content {big_p} -TotalCount 5"), "env": bulk, "out": ""},
+        {"script": "bulk-read-bash-guard.py", "stdin": pwsh(f"Get-Content {big_p} -First $n"), "env": bulk, "out": ""},
+        {"script": "bulk-read-bash-guard.py", "stdin": pwsh(f"Get-Content {big_p}\n  | Select-String x"), "env": bulk, "out": ""},
+        {"script": "bulk-read-bash-guard.py", "stdin": pwsh(f"$t = @'\ndon't\nGet-Content {big_p}\n'@"), "env": bulk, "out": ""},
+        {"script": "bulk-read-bash-guard.py", "stdin": bash(f"type {big_p}"), "env": bulk, "out": ""},
         # usage-limit-watch: quiet unless configured, warn with no sensor, block over threshold.
         {"script": "usage-limit-watch.py", "stdin": any_tool, "env": home("home-empty"), "out": ""},
         {"script": "usage-limit-watch.py", "stdin": any_tool, "env": {**home("home-empty"), "CEH_USAGE_LIMIT_THRESHOLD": "90"}, "code": 1, "err": "INACTIVE"},

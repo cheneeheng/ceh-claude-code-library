@@ -37,10 +37,16 @@ audit found them. Ten check groups now read the repo-local skills too, and
 only the user can start, such as `model-audit`, needs no row in `whats-next`, because that skill
 ships to users who do not have it. No plugin version changes.
 
+The opt-in bulk-read guard for shell commands now sees every line of a script and the PowerShell
+tool. Before, `cat` of a large file passed from a script's second line, and `Get-Content` always
+passed. A line inside quotes, a heredoc or a bracket group is left alone. The guard stays off until
+`BULK_READER_MIN_LINES` is set.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
+| `ceh-every-session`         | 2.11.22 |
 | `ceh-session-orchestration` | 1.0.27  |
 
 ### Changed
@@ -61,6 +67,8 @@ ships to users who do not have it. No plugin version changes.
   workspace branch of a removed worker.
 - `ceh-session-orchestration`: the scope guard denies a file outside the repository that it
   already denied in it, until the next message.
+- `ceh-every-session`: `bulk-read-bash-guard.py` checks every command of a multi-line script, and
+  `Get-Content` with its aliases in the PowerShell tool.
 
 ## 2026-12-07
 
