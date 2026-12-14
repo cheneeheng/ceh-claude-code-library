@@ -33,6 +33,8 @@ decisions about this repo.
 stack testing skills route between each other, with the trigger phrases and sequence for each moment.
 [`docs/RETRO_WORKFLOW.md`](docs/RETRO_WORKFLOW.md) — which retro skill to start, where each issue
 it finds is routed, and where its report is saved.
+[`docs/REVIEW_AND_AUDIT_SKILLS.md`](docs/REVIEW_AND_AUDIT_SKILLS.md) — which skills and agents
+review or audit work, how the two styles differ, and where each report is saved.
 
 **Versions:** each plugin keeps its own semantic version, and the repo has no releases.
 [`CHANGELOG.md`](CHANGELOG.md) groups changes by the date each PR was opened, and
