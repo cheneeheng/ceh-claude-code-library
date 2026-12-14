@@ -1915,6 +1915,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         lock: dict | None = None,
         cwd: str = "",
         env: dict | None = None,
+        source: str = "startup",
         **checks,
     ) -> dict:
         root = orc / name
@@ -1933,13 +1934,14 @@ def hook_fixtures(tmp: Path) -> list[dict]:
 
         return {
             "script": "load-orchestrator.py",
-            "stdin": {"cwd": str(root / cwd), "session_id": "me"},
+            "stdin": {"cwd": str(root / cwd), "session_id": "me", "source": source},
             "env": {
                 "PATH": str(claude_stub) + os.pathsep + os.environ.get("PATH", ""),
                 "CLAUDE_PID": "",
                 # The runner passes the developer's environment through, and a headless run's
                 # CLAUDE_CODE_SESSION_ATTENDED=0 would make every case exit silently.
                 "CLAUDE_CODE_SESSION_ATTENDED": "",
+                "CLAUDE_CODE_ENTRYPOINT": "",
                 # Blank, so a developer who sets them does not change the default cases.
                 "CEH_ORCHESTRATION_DEFAULT_MODEL": "",
                 "CEH_ORCHESTRATION_DEFAULT_EFFORT": "",
@@ -1961,6 +1963,21 @@ def hook_fixtures(tmp: Path) -> list[dict]:
 
     other = {"pid": 101, "startedAt": 1000, "sessionId": "other", "name": "orch"}
     other_live = dict(other)
+    # The environment Claude Code gives a background session's hooks, attached or not, and a
+    # headless `claude -p` run's, seen on 2.1.346. The job folder is inherited by a `claude -p`
+    # started from a background session, so it tells the two apart no better than ATTENDED.
+    background = {"CLAUDE_CODE_SESSION_ATTENDED": "0", "CLAUDE_CODE_ENTRYPOINT": "cli", "CLAUDE_JOB_DIR": "x", "CLAUDE_PID": "500"}  # fmt: skip
+    headless = {**background, "CLAUDE_CODE_ENTRYPOINT": "sdk-cli"}
+    moved = {"pid": 500, "startedAt": 3000, "sessionId": "me", "name": "orch-2"}
+
+    def fork_wired() -> str | None:
+        hooks = REPO / "plugins/standalone/ceh-session-orchestration/hooks/hooks.json"
+        groups = json.loads(hooks.read_text(encoding="utf-8"))["hooks"]["SessionStart"]
+        matchers = [g["matcher"] for g in groups if "load-orchestrator.py" in str(g)]
+        if not any(re.fullmatch(m, "fork") for m in matchers):
+            return f"the loader does not run on a fork, its matchers are {matchers}"
+        return held_by("moved", 500)()
+
     worktree_case = orc_case(
         "worktree", [other_live], other, cwd=".claude/worktrees/w1", out=loads
     )
@@ -1976,6 +1993,19 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         # A headless `claude -p` run is marked CLAUDE_CODE_SESSION_ATTENDED=0: no standard, no lock.
         orc_case("headless", env={"CLAUDE_CODE_SESSION_ATTENDED": "0"}, out="", after=lambda: "headless run wrote a lock" if orc_lock(orc / "headless").exists() else None),
         orc_case("attended", env={"CLAUDE_CODE_SESSION_ATTENDED": "1"}, out=loads),
+        # Session 3dd0f958 moved to the background as the fork fb5f016c: the old session is no
+        # longer listed, and the role follows to the new one.
+        orc_case("moved", [moved], other, env=background, source="fork", out=loads, after=fork_wired),
+        # Later starts of the moved session: the lock names it, by session id or, after /clear, by pid.
+        orc_case("moved-compact", [moved], moved, env=background, source="compact", out=loads),
+        orc_case("moved-clear", [moved], {**moved, "sessionId": "before-clear"}, env=background, source="clear", out=loads),
+        # A /fork copy, whose original still runs, is refused, with no advice to /clear, which would do nothing there.
+        orc_case("fork-copy", [other_live, moved], other, env=background, source="fork", out="is already the orchestrator", absent="run /clear", after=held_by("fork-copy", 101)),
+        # A background session that never was the orchestrator stays out.
+        orc_case("background", [moved], other, env=background, out="", after=held_by("background", 101)),
+        # A headless run stays out, even forked, or resuming the session the lock names.
+        orc_case("headless-fork", [moved], other, env=headless, source="fork", out="", after=held_by("headless-fork", 101)),
+        orc_case("headless-resume", [moved], moved, env=headless, source="resume", out=""),
         # Another live orchestrator blocks: the user is told who, and the model not to load it.
         orc_case("blocked", [other_live], other, out="orch (pid 101) is already the orchestrator of this repository", absent=loads),
         orc_case("blocked-context", [other_live], other, out="do not invoke ceh-session-orchestration:orchestrate-worker-sessions", absent=loads),
@@ -2071,6 +2101,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
             "env": {
                 "CLAUDE_PID": "",
                 "CLAUDE_CODE_SESSION_ATTENDED": "",
+                "CLAUDE_CODE_ENTRYPOINT": "",
                 **(env or {}),
             },
             "before": before,
@@ -2124,6 +2155,10 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         guard_case("disabled", "Write", plan_write, me, env={"CEH_DISABLED_HOOKS": "x, orchestrator-scope-guard"}, out=""),
         guard_case("loader-off", "Write", plan_write, me, env={"CEH_DISABLED_HOOKS": "load-orchestrator"}, out=""),
         guard_case("headless", "Write", plan_write, me, env={"CLAUDE_CODE_SESSION_ATTENDED": "0"}, out=""),
+        guard_case("headless-nested", "Write", plan_write, me, env=headless, out=""),
+        # An orchestrator moved to the background is guarded, another background session is not.
+        guard_case("moved", "Write", plan_write, me, env=background, out=deny),
+        guard_case("background", "Write", plan_write, not_me, env=background, out=""),
     ]  # fmt: skip
 
     # The guard's tool-call counter. Its files are named by session id alone, and the cases of
