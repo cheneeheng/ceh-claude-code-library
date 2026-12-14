@@ -119,7 +119,12 @@ def main() -> None:
         return
     if os.environ.get("CEH_ORCHESTRATION_WORKER"):
         return
-    if os.environ.get("CLAUDE_CODE_SESSION_ATTENDED") == "0":
+    # A background session is unattended too and may hold the lock: load-orchestrator.py says how
+    # the two variables tell it from a headless run.
+    if (
+        os.environ.get("CLAUDE_CODE_SESSION_ATTENDED") == "0"
+        and os.environ.get("CLAUDE_CODE_ENTRYPOINT") != "cli"
+    ):
         return
 
     payload = json.load(sys.stdin)

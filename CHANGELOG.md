@@ -17,13 +17,21 @@ answer nothing reads, and `write-functional-architecture` writes that down as
 `FUNCTIONAL_ARCHITECTURE.yaml`. The format rests on one product so far and is `v1` until it has
 been tried on a second repo.
 
+An orchestrator moved to the background now stays the orchestrator, once it has a message. Claude
+Code gives the moved conversation a new session id and reports it as a fork, which the loader did
+not run on, so the footer label and the scope guard switched off without a word. Both hooks also
+took a background session for a headless run, because Claude Code marks the two alike. Moved before
+its first message, there is no conversation to fork: Claude Code starts an empty background session,
+which does not get the role.
+
 ### Plugin versions
 
-| Plugin                     | Version |
-| -------------------------- | ------- |
-| `ceh-build-plan`           | 2.1.21  |
-| `ceh-codebase-explanation` | 1.3.31  |
-| `ceh-product-direction`    | 2.2.0   |
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-build-plan`            | 2.1.21  |
+| `ceh-codebase-explanation`  | 1.3.31  |
+| `ceh-product-direction`     | 2.2.0   |
+| `ceh-session-orchestration` | 1.0.31  |
 
 ### Added
 
@@ -46,6 +54,13 @@ been tried on a second repo.
 - `docs/STRATEGY.md`, `docs/GETTING_STARTED.md` and `docs/PLUGIN_DEPENDENCIES.md` name the
   functional architecture: Shape writes it, no Build skill reads it yet, and its references to
   other plugins are suggestions, so no dependency is added.
+
+### Fixed
+
+- `ceh-session-orchestration`: the loader also runs when a session is forked, and the loader and the
+  scope guard tell a background session from a headless run by `CLAUDE_CODE_ENTRYPOINT`. A
+  headless `claude -p` run, and a `/fork` copy of an orchestrator that still runs, do not become
+  the orchestrator.
 
 ## 2026-12-13
 

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """SessionStart hook: make the session an orchestrator by loading its standard.
 
-Wired on startup|resume|clear|compact, so the standard is loaded again after compaction.
-SessionStart never fires inside a subagent, so a subagent is never made an orchestrator. A
-headless run, which has no user to accept a worker's report, is skipped too.
+Wired on startup|resume|clear|compact|fork, so the standard is loaded again after compaction, and
+an orchestrator moved to the background takes its role along once the session has a message: Claude
+Code then starts it as a fork with a new session id. Moved before that, it starts as an empty
+session, which gets no role. SessionStart never fires inside a subagent, so a subagent is never made
+an orchestrator. A headless run, which has no user to accept a worker's report, is skipped too.
 
 One orchestrator per repository: the session this hook makes an orchestrator writes a lock file
 naming it, and while that session runs, the hook loads no standard in another session there and
@@ -30,9 +32,12 @@ if Path(__file__).stem in os.environ.get("CEH_DISABLED_HOOKS", "").replace(
 # A worker session: the orchestrator starts every worker with this variable set.
 if os.environ.get("CEH_ORCHESTRATION_WORKER"):
     sys.exit(0)
-# A headless `claude -p` run: Claude Code sets CLAUDE_CODE_SESSION_ATTENDED=0 (observed on
-# 2.1.332, not documented). Missing or any other value counts as attended.
-if os.environ.get("CLAUDE_CODE_SESSION_ATTENDED") == "0":
+# Claude Code sets CLAUDE_CODE_SESSION_ATTENDED=0 in a headless `claude -p` run and in a background
+# session, attached or not, and CLAUDE_CODE_ENTRYPOINT tells them apart: sdk-cli and cli (observed
+# on 2.1.346, not documented). CLAUDE_JOB_DIR does not: a `claude -p` started from a background
+# session inherits it. Missing or any other ATTENDED value counts as attended.
+background = os.environ.get("CLAUDE_CODE_SESSION_ATTENDED") == "0"
+if background and os.environ.get("CLAUDE_CODE_ENTRYPOINT") != "cli":
     sys.exit(0)
 
 SKILL = "ceh-session-orchestration:orchestrate-worker-sessions"
@@ -115,6 +120,23 @@ lock = (
 notes = []
 
 try:
+    held = json.loads(lock.read_text(encoding="utf-8"))
+except (OSError, ValueError):
+    held = None
+if not isinstance(held, dict):
+    held = {}
+
+# A background session takes the role only as an orchestrator moved there, which starts as a fork,
+# and keeps it while the lock names it, by pid after /clear.
+if (
+    background
+    and stdin.get("source") != "fork"
+    and not (my_id and held.get("sessionId") == my_id)
+    and not (my_pid and str(held.get("pid")) == my_pid)
+):
+    sys.exit(0)
+
+try:
     sessions = list_sessions()
 except RuntimeError as e:
     sessions = []
@@ -122,11 +144,7 @@ except RuntimeError as e:
         f"The check for another orchestrator in this repository could not run: {e}."
     )
 
-try:
-    held = json.loads(lock.read_text(encoding="utf-8"))
-except (OSError, ValueError):
-    held = None
-if isinstance(held, dict) and isinstance(held.get("startedAt"), int):
+if isinstance(held.get("startedAt"), int):
     # Live: the lock's process still runs. A pid reused by a later process started after the
     # lock was written, so its startedAt is newer. A lock written with no pid (no CLAUDE_PID, and
     # the session not listed yet) is matched by its session id.
@@ -147,8 +165,14 @@ if isinstance(held, dict) and isinstance(held.get("startedAt"), int):
         emit(
             f"ceh-session-orchestration: {live.get('name') or 'another session'} "
             f"(pid {live['pid']}) is already the orchestrator of this repository, so this "
-            "session did not load the orchestrator standard. To make this session the "
-            "orchestrator, close that one, then run /clear here.",
+            "session did not load the orchestrator standard."
+            # In a background session /clear does nothing, see above.
+            + (
+                ""
+                if background
+                else " To make this session the orchestrator, close that one, then run /clear "
+                "here."
+            ),
             "This session is not an orchestrator, because another session orchestrates this "
             f"repository: do not invoke {SKILL}.",
         )
