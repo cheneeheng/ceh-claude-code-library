@@ -17,10 +17,12 @@ answer nothing reads, and `write-functional-architecture` writes that down as
 `FUNCTIONAL_ARCHITECTURE.yaml`. The format rests on one product so far and is `v1` until it has
 been tried on a second repo.
 
-An orchestrator moved to the background now stays the orchestrator. Claude Code gives the moved
-conversation a new session id and reports it as a fork, which the loader did not run on, so the
-footer label and the scope guard switched off without a word. Both hooks also took a background
-session for a headless run, because Claude Code marks the two alike.
+An orchestrator moved to the background now stays the orchestrator, once it has a message. Claude
+Code gives the moved conversation a new session id and reports it as a fork, which the loader did
+not run on, so the footer label and the scope guard switched off without a word. Both hooks also
+took a background session for a headless run, because Claude Code marks the two alike. Moved before
+its first message, there is no conversation to fork: Claude Code starts an empty background session,
+which does not get the role.
 
 ### Plugin versions
 
