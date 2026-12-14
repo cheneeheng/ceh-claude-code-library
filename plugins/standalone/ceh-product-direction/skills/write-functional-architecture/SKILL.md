@@ -1,0 +1,159 @@
+---
+name: write-functional-architecture
+description: >-
+  Load this skill when working out how a product's features connect, after the PRD:
+  FUNCTIONAL_ARCHITECTURE.yaml. Trigger on "write the functional architecture", "how do the
+  features connect", "what states can X have". Not for built components (use
+  ceh-codebase-explanation:document-architecture).
+disable-model-invocation: false
+user-invocable: true
+compatibility: >-
+  Checking and rendering FUNCTIONAL_ARCHITECTURE.yaml needs uv 0.4.19+; without it the file is
+  saved unchecked and its Markdown is not rendered.
+license: Apache-2.0
+---
+
+# Write the functional architecture
+
+Write `FUNCTIONAL_ARCHITECTURE.yaml`: how the product's features work together and what each
+item the product keeps can become, with no component, library or code. A list of requirements
+hides what lies between the features: a state nothing leads out of, an answer nothing reads, a
+change the user never hears of. Done means the file passes the tests below and its check, and is
+`adopted`, or `draft` with its open questions listed.
+
+## Procedure
+
+1. **Find what exists.** Look for `PRD.yaml` in `.agents_workspace/product/` and any path the
+   repo's `CLAUDE.md` names. With none, stop, per Stop conditions. Run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>` on it (format in
+   `${CLAUDE_SKILL_DIR}/references/prd-schema.md`) and stop on exit 1 with its errors, because a
+   document drafted from a broken PRD carries the error. On a stale `.md` alone, read the YAML
+   instead. On exit 2 or 3, or without uv, say in the reply that the file went unchecked, and go
+   on. An existing `FUNCTIONAL_ARCHITECTURE.yaml` is checked the same way and revised in place:
+   change only what the request, a PRD change or a finding needs.
+2. **Read** the PRD, the README and `CLAUDE.md`. Read no business plan: its dated tests would
+   become the features' behaviour.
+3. **Draft the whole file now,** with `status: draft`, because a draft on disk survives an
+   interrupted session and the owner corrects a concrete document faster than they answer
+   questions about an empty one.
+   - One section per feature in the PRD's `features` list, in the order the data flows, not by
+     number. A feature that is the twin of another sets `mirrors` and lists only what differs.
+   - One state table per item the product keeps: every state, how the item gets there, and what
+     happens next.
+   - One row in `questions` per kind of question the product asks its user, with what no answer
+     means.
+   - The diagram, per The diagram below.
+   - Mark every statement no source backs with `[assumed]`.
+4. **Walk the draft for gaps,** with the questions under The gap check. Each gap becomes an open
+   choice with a recommended answer, never a silent fix, because closing a gap is often a new
+   requirement, and which requirements a product gets is the owner's to say.
+5. **Look at the diagram.** Run `artifact.py render` on the file, then render the diagram from
+   the Markdown with `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md` and look at
+   the image. When the Mermaid CLI cannot run, say in the reply that the diagram was not
+   rendered.
+6. **Walk the features with the owner,** in the order the data flows. Stop only at a feature
+   with an open choice or an `[assumed]`: explain it in plain words with one example, then ask
+   its questions, each with a recommended answer. Name the features with nothing open in one
+   line and do not stop at them. The questions come one feature at a time, not in one batch,
+   because an answer can change a requirement, and with it what the features after it take in.
+7. **When an answer changes, adds or drops a requirement,** invoke the Skill tool with
+   skill="ceh-product-direction:write-product-requirements" in the same step, with the change
+   and the owner's answer, then bring this file in line with the PRD it wrote. The two files
+   never disagree at the end of a step.
+8. **Run the tests below,** and rewrite what fails.
+9. **Ask once more, for everything left:** every `[assumed]` still in the state tables, and
+   whether the owner confirms the file. On their yes, set `status: adopted`. Otherwise it stays
+   `draft`, because an assumption must not bind later sessions.
+10. **Render.** After the last edit, run `artifact.py render` on the file, per Output.
+11. **Offer a review** of the PRD and this file together by a reader who has not seen the
+    session, with `ceh-every-session:review-anything`, and say that it costs a model run. Most
+    of what such a review finds is a sentence here that an earlier PRD change left behind.
+
+## Rules
+
+### The gap check
+
+Ask these of every state, every question and every feature:
+
+- Does each state have a way in and a way out, or is it a wanted end?
+- Does something read each answer the user can give: an option, their own words, and no answer?
+- Does the user learn of each change the product makes by itself?
+- Does each retry end, and does the user hear of it when it does?
+- What happens when the user changes or deletes an item by hand?
+- What happens when an outside service refuses?
+- Does a mirrored feature still work when the one it mirrors changes?
+
+### The diagram
+
+- One Mermaid `flowchart`, never split. A feature map is read as one path from the user through
+  the features and back, and a split cuts that path. A diagram of built components is another
+  matter, and `ceh-codebase-explanation:document-architecture` splits one past a dozen edges.
+- The user's actions have one colour and the product's steps another. A box shows what is kept
+  where.
+- A feature that is a step of another is drawn inside it, as a subgraph.
+- Number the steps of the one path that goes to the user and back.
+- Labels are plain words that say what passes, such as "saves a clean copy".
+- Name every feature by its id in the diagram, or list it in `not_drawn` with the reason.
+- Look at the rendered image after each change. An arrow that runs behind a box reads as
+  connected to it, and a longer arrow (`--->`) moves it.
+- Chain subgraphs with invisible links (`A ~~~ B`) and give each `direction LR`, or Mermaid lays
+  them out in an arbitrary order.
+- Validate every diagram with the Mermaid CLI,
+  `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md`, then look at the rendered
+  result, because overflowing labels and a diagram scaled down to unreadable text both pass the
+  CLI.
+
+### The tests
+
+| Test     | Ask                                                                                                      | Fails when                                                               |
+| -------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Covers   | Does every feature in the PRD's `features` have exactly one section, and no section an id the PRD lacks? | One is missing, doubled or unknown                                       |
+| Agrees   | Does each section say what the feature's requirements say?                                               | A sentence contradicts a requirement                                     |
+| No build | Does the file name a component, library, file, field or code?                                            | It does. A saved value appears only when the user sees it, in code style |
+| Ways out | Does each state have a way in and a way out, or is it a wanted end?                                      | A state is a dead end nobody chose                                       |
+| Read     | Does a feature read every answer in the questions table, no answer included?                             | An answer is read by nothing                                             |
+
+### What always holds
+
+- The PRD says what each feature must do and how it is checked, and
+  `ceh-product-direction:write-product-requirements` owns it: this skill changes no requirement
+  itself.
+- States and paths are in the user's words. The exact fields, values and routes are
+  `ceh-build-plan:write-technical-design`'s.
+- Name a feature by its id and an item by its name, never by a section number, because the
+  renderer numbers the sections and the numbers move. A feature the PRD retired is named by its
+  name, since it has no section.
+- Write `Nowhere.` or `Nothing.` where that is the answer, so a reader can tell it from a gap.
+- Write the YAML only. `FUNCTIONAL_ARCHITECTURE.md` is rendered from it.
+- The file carries no pricing, unit economics, contacts, a home path, or any test, stage or date
+  from a business plan.
+
+## Output
+
+`FUNCTIONAL_ARCHITECTURE.yaml` follows
+`${CLAUDE_SKILL_DIR}/assets/functional-architecture.template.yaml`, per
+`${CLAUDE_SKILL_DIR}/references/functional-architecture-schema.md`, and goes in
+`.agents_workspace/product/`, beside `PRD.yaml`. `FUNCTIONAL_ARCHITECTURE.md` is rendered beside
+it and never edited by hand.
+
+After the last edit, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>` and fix the YAML for each
+error it lists. On exit 2 or 3, or without uv, say in the reply that the file went unchecked and
+unrendered.
+
+Close the reply with the file's path and status, the features in flow order, each gap found, each
+change made to the PRD, the result of each test, and the open questions.
+
+## Stop conditions
+
+- **No `PRD.yaml`:** stop and name `ceh-product-direction:write-product-requirements`. The
+  sections are drafted from the PRD's features, and two tests compare the file with it.
+- **No human to answer** (a headless run, or called by another agent): ask nothing. Write the
+  whole file with `status: draft`, change nothing in `PRD.yaml`, and report each change it would
+  need instead. End with the questions you would have asked, in flow order, each with the
+  assumption you used.
+
+## Hands off to
+
+- To settle the technical design the features share, before the first plan, suggest
+  `ceh-build-plan:write-technical-design`.

@@ -1,9 +1,9 @@
 ---
 name: document-architecture
 description: >-
-  Load this skill when creating or updating ARCHITECTURE.yaml (Mermaid diagrams plus a Key Decisions
-  log), or when a change to the system's shape must be brought back into it. Trigger on "write the
-  architecture doc", "diagram the system", "record this decision", "high-level overview".
+  Load this skill when creating or updating ARCHITECTURE.yaml: diagrams of the built system and a
+  Key Decisions log. Trigger on "write the architecture doc", "diagram the system", "record this
+  decision". Not for how features connect (use ceh-product-direction:write-functional-architecture).
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
@@ -47,6 +47,8 @@ Key Decisions entries, so a reader gets the reasoning without opening every plan
   one exception is a diagram marked `planned: true`, which only
   `ceh-build-plan:write-technical-design` writes, for a design settled before the build. Never
   add the mark here, and remove it when you redraw that diagram from the code.
+- How a product's features connect before they are built is
+  `ceh-product-direction:write-functional-architecture`'s document, never a diagram here.
 - **Leave `technical_design` as written.** The section records the choices several features
   share, and this skill draws what the code is, so write no entry there, change none, and append no `key_decisions` entry on a topic an
   entry covers. A new file drops the template's `technical_design` key. When

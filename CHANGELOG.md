@@ -9,6 +9,44 @@ before this repo live in
 
 ---
 
+## 2026-12-14
+
+A product with a PRD now gets a second document before any technical design. A list of
+requirements hides what lies between the features, such as a state nothing leads out of or an
+answer nothing reads, and `write-functional-architecture` writes that down as
+`FUNCTIONAL_ARCHITECTURE.yaml`. The format rests on one product so far and is `v1` until it has
+been tried on a second repo.
+
+### Plugin versions
+
+| Plugin                     | Version |
+| -------------------------- | ------- |
+| `ceh-build-plan`           | 2.1.21  |
+| `ceh-codebase-explanation` | 1.3.31  |
+| `ceh-product-direction`    | 2.2.0   |
+
+### Added
+
+- `ceh-product-direction`: `write-functional-architecture` writes `FUNCTIONAL_ARCHITECTURE.yaml`
+  after the PRD: one diagram of the whole system, one section per feature, the states of each
+  item the product keeps and the questions it asks its user. It drafts the whole file, walks it
+  for gaps, and stops only at a feature with an open choice. The `functional-architecture/v1`
+  format is checked and rendered like the PRD, and `write-product-requirements` suggests the
+  skill when a feature depends on another.
+
+### Changed
+
+- `ceh-build-plan`: `write-technical-design` says where its line to the functional architecture
+  runs: how the features connect, in the user's words, is that document's, and the technical
+  design fixes how each state is stored and named.
+- `ceh-codebase-explanation`: `document-architecture` points to
+  `ceh-product-direction:write-functional-architecture` for how features connect before they
+  are built. Its description loses the trigger "high-level overview", which the new skill would
+  collide with, and the clause on a changed shape.
+- `docs/STRATEGY.md`, `docs/GETTING_STARTED.md` and `docs/PLUGIN_DEPENDENCIES.md` name the
+  functional architecture: Shape writes it, no Build skill reads it yet, and its references to
+  other plugins are suggestions, so no dependency is added.
+
 ## 2026-12-13
 
 The orchestrator now clears what `claude rm` leaves behind in a worker's workspace. `claude rm`

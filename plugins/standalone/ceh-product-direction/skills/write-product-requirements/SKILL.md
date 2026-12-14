@@ -130,6 +130,10 @@ open questions.
 
 ## Hands off to
 
+- When a feature depends on another, to write how the features work together and what each item
+  can become, suggest `ceh-product-direction:write-functional-architecture`. Suggest it too when
+  `FUNCTIONAL_ARCHITECTURE.yaml` exists and this run changed a requirement, because the file
+  then disagrees with the PRD.
 - To settle the technical design the features share, before the first plan, suggest
   `ceh-build-plan:write-technical-design`.
 - To plan the first `todo` feature, suggest `ceh-build-plan:write-build-plan`.

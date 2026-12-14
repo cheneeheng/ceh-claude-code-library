@@ -1,6 +1,6 @@
 # ceh-product-direction
 
-Decide what to build and whether it is worth it. The plugin has three entry points:
+Decide what to build and whether it is worth it. The plugin has four entry points:
 
 - `write-vision-and-strategy` writes down a repo's direction so later decisions can be settled
   from it: `VISION.yaml`, why the repo exists and which principles decide, and `STRATEGY.yaml`, how
@@ -8,6 +8,9 @@ Decide what to build and whether it is worth it. The plugin has three entry poin
 - `write-product-requirements` breaks the product into features: `PRD.yaml`, each feature with
   its user, its requirements, its acceptance criteria and its status, so the next build plan is
   picked from a list.
+- `write-functional-architecture` writes how those features work together:
+  `FUNCTIONAL_ARCHITECTURE.yaml`, with one diagram of the whole system, what each feature takes
+  in and passes on, and the states of everything the product keeps, with no component or code.
 - `develop-business-plan` turns a product idea, or an existing app plan, into a validated business
   plan with a clear product-market fit (PMF). It drafts from what already exists, then questions
   the plan's weakest assumption until an 8-point readiness gate passes.
@@ -22,21 +25,22 @@ and the HTML is skipped.
 
 ## Skills
 
-| Skill                        | Say or type                                                                                                            | What it does                                                                                              |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `write-vision-and-strategy`  | "write the vision doc", "create a strategy doc", `/ceh-product-direction:write-vision-and-strategy`                    | Drafts `VISION.yaml` and `STRATEGY.yaml` from what the repo shows, then confirms them with its owner      |
-| `write-product-requirements` | "write the PRD", "break the product into features", `/ceh-product-direction:write-product-requirements`                | Drafts `PRD.yaml`, the product's features with requirements and acceptance criteria, then confirms it     |
-| `develop-business-plan`      | "write a business plan", "validate my product idea", "run a premortem", `/ceh-product-direction:develop-business-plan` | The entry point for a business plan: finds the plan, works out the moment, and calls the right specialist |
-| `find-product-market-fit`    | Called by `develop-business-plan`                                                                                      | Drafts the plan, then asks and revises until the PMF readiness gate passes                                |
-| `review-business-plan`       | Called by `develop-business-plan`                                                                                      | Report-only board review: scores seven lenses and names the one finding that most changes the plan        |
-| `sharpen-strategy`           | Called by `develop-business-plan`                                                                                      | Where to play, how to win, what to refuse, checked against nine tests                                     |
-| `stress-test-unit-economics` | Called by `develop-business-plan`                                                                                      | Per-unit model with the arithmetic shown, the cash low point, and the one input that kills the business   |
-| `plan-go-to-market`          | Called by `develop-business-plan`                                                                                      | The first ten customers, one channel, its arithmetic, and a pass-or-fail channel test                     |
-| `run-premortem`              | Called by `develop-business-plan`                                                                                      | Writes how the business failed, with a warning signal, kill criterion and loss cap per top risk           |
-| `set-operating-plan`         | Called by `develop-business-plan`                                                                                      | A 90-day plan: at most three objectives, owned key results, weekly inputs, a stop-doing list              |
-| `write-investor-materials`   | Called by `develop-business-plan`                                                                                      | A deck outline and outreach notes from a validated plan, every claim citing its plan section              |
+| Skill                           | Say or type                                                                                                                | What it does                                                                                                 |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `write-vision-and-strategy`     | "write the vision doc", "create a strategy doc", `/ceh-product-direction:write-vision-and-strategy`                        | Drafts `VISION.yaml` and `STRATEGY.yaml` from what the repo shows, then confirms them with its owner         |
+| `write-product-requirements`    | "write the PRD", "break the product into features", `/ceh-product-direction:write-product-requirements`                    | Drafts `PRD.yaml`, the product's features with requirements and acceptance criteria, then confirms it        |
+| `write-functional-architecture` | "write the functional architecture", "how do the features connect", `/ceh-product-direction:write-functional-architecture` | Drafts `FUNCTIONAL_ARCHITECTURE.yaml` from the PRD, walks it for gaps, then asks only where a choice is open |
+| `develop-business-plan`         | "write a business plan", "validate my product idea", "run a premortem", `/ceh-product-direction:develop-business-plan`     | The entry point for a business plan: finds the plan, works out the moment, and calls the right specialist    |
+| `find-product-market-fit`       | Called by `develop-business-plan`                                                                                          | Drafts the plan, then asks and revises until the PMF readiness gate passes                                   |
+| `review-business-plan`          | Called by `develop-business-plan`                                                                                          | Report-only board review: scores seven lenses and names the one finding that most changes the plan           |
+| `sharpen-strategy`              | Called by `develop-business-plan`                                                                                          | Where to play, how to win, what to refuse, checked against nine tests                                        |
+| `stress-test-unit-economics`    | Called by `develop-business-plan`                                                                                          | Per-unit model with the arithmetic shown, the cash low point, and the one input that kills the business      |
+| `plan-go-to-market`             | Called by `develop-business-plan`                                                                                          | The first ten customers, one channel, its arithmetic, and a pass-or-fail channel test                        |
+| `run-premortem`                 | Called by `develop-business-plan`                                                                                          | Writes how the business failed, with a warning signal, kill criterion and loss cap per top risk              |
+| `set-operating-plan`            | Called by `develop-business-plan`                                                                                          | A 90-day plan: at most three objectives, owned key results, weekly inputs, a stop-doing list                 |
+| `write-investor-materials`      | Called by `develop-business-plan`                                                                                          | A deck outline and outreach notes from a validated plan, every claim citing its plan section                 |
 
-You invoke the first three. The other eight have no slash command: `develop-business-plan` calls
+You invoke the first four. The other eight have no slash command: `develop-business-plan` calls
 the right one and then names the one to run next. When the gate drops below 8/8, it sets the plan
 back to `status: draft`.
 
@@ -48,10 +52,10 @@ This plugin has no agents.
 
 Two hooks run by themselves while the plugin is enabled. [Settings](#settings) turns them off.
 
-| Hook                 | What it does for you                                                                                                                                                                                                                                                                                                                               |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Artifact check       | Checks each write to `BUSINESS_PLAN.yaml`, `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml`, `ARCHITECTURE.yaml`, the business plan review, `INVESTOR_DECK.yaml` and `INVESTOR_OUTREACH.yaml`, and renders its Markdown. Errors go back to the agent to fix, and the Markdown stays as it was. An adopted file that still holds `[assumed]` is an error. |
-| Generated-file guard | Stops a hand edit to a Markdown file that is generated from a YAML file, and names the YAML to edit instead, so the edit is not lost at the next render.                                                                                                                                                                                           |
+| Hook                 | What it does for you                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Artifact check       | Checks each write to `BUSINESS_PLAN.yaml`, `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml`, `FUNCTIONAL_ARCHITECTURE.yaml`, `ARCHITECTURE.yaml`, the business plan review, `INVESTOR_DECK.yaml` and `INVESTOR_OUTREACH.yaml`, and renders its Markdown. Errors go back to the agent to fix, and the Markdown stays as it was. An adopted file that still holds `[assumed]` is an error. |
+| Generated-file guard | Stops a hand edit to a Markdown file that is generated from a YAML file, and names the YAML to edit instead, so the edit is not lost at the next render.                                                                                                                                                                                                                           |
 
 ## Settings
 
@@ -76,6 +80,25 @@ before they ask anything. They then ask the owner only what the repo cannot show
 that is never reused, a status (`todo`, `planned` or `built`) and the build plans that deliver it.
 When a built feature's behaviour changes, the new behaviour gets a new id and the old one moves to
 the file's `replaced` list.
+
+### The functional architecture
+
+`write-functional-architecture` needs a `PRD.yaml` and stops without one. It drafts the whole
+`FUNCTIONAL_ARCHITECTURE.yaml` first, in the order the data flows through the features:
+
+- One diagram of the whole system, with your actions in one colour and the product's steps in
+  another.
+- One section per feature: what it takes in, what it does, what it passes on, and where you step
+  in.
+- One table per item the product keeps, with every state, how the item gets there, and what
+  happens next.
+- One table of the questions the product asks you, with what no answer means.
+
+It then looks for gaps, such as a state nothing leads out of or an answer nothing reads, and asks
+you only about the features where a choice is open, one feature at a time. When your answer
+changes a requirement, `write-product-requirements` changes `PRD.yaml` in the same step, so the
+two files agree. The file holds no component, library or code: that is the technical design,
+which `ceh-build-plan` writes.
 
 ### The business plan
 
@@ -122,7 +145,7 @@ stay in it. Product changes found while validating go into a new `ceh-build-plan
 ## Where its files live
 
 This plugin saves and reads product files in `.agents_workspace/product/`: `VISION.yaml`,
-`STRATEGY.yaml` and `PRD.yaml` at its top, or wherever the repo already keeps the vision and
+`STRATEGY.yaml`, `PRD.yaml` and `FUNCTIONAL_ARCHITECTURE.yaml` at its top, or wherever the repo already keeps the vision and
 strategy, each with its `.md` rendered beside it. The business plan, its HTML page and the
 investor materials go in `.agents_workspace/product/business/`, local and not committed. A
 business plan review goes in `.agents_workspace/product/review/business-plan/`. A project with a

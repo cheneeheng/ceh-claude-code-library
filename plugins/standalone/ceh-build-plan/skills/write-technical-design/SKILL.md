@@ -92,7 +92,9 @@ given here, so every plan cites one spelling:
 Add a topic of your own when the product needs one these do not cover. A decision one feature
 alone needs stays for that feature's build plan. The PRD says what a feature must do and how to
 tell it is done. The technical design fixes the exact data, routes and states the features
-share.
+share. How the features connect and what states an item has, in the user's words, is
+`ceh-product-direction:write-functional-architecture`'s. This file fixes how each is stored and
+named.
 
 ### The tests
 

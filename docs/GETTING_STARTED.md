@@ -233,6 +233,10 @@ file to the same sub-path under `.agents_workspace/product/`, or names its locat
   `/ceh-product-direction:write-product-requirements`. Writes
   `.agents_workspace/product/PRD.yaml`: each feature with its requirements, its acceptance
   criteria and its status.
+- Write how the features work together: the same plugin, start with
+  `/ceh-product-direction:write-functional-architecture`. Writes
+  `.agents_workspace/product/FUNCTIONAL_ARCHITECTURE.yaml`: one diagram of the whole system, what
+  each feature takes in and passes on, and the states of everything the product keeps.
 
 **Build**
 
