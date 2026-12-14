@@ -112,10 +112,22 @@ def worst_window(limits, now):
     return name, win, int(float(win["used_percentage"]))
 
 
+def write_state(path, text):
+    """Write one of this hook's temp files and remove the day-old ones ended sessions left."""
+    path.write_text(text, encoding="utf-8")
+    stale = time.time() - 86400
+    for old in path.parent.glob("ceh-usage-*"):
+        try:
+            if old.stat().st_mtime < stale:
+                old.unlink()
+        except OSError:
+            pass
+
+
 def warn_once(marker, message):
     """Visible warning (exit 1) the first time only - never blocks a tool call."""
     if not marker.exists():
-        marker.write_text("1", encoding="utf-8")
+        write_state(marker, "1")
         print(message, file=sys.stderr)
         sys.exit(1)
 
@@ -180,7 +192,7 @@ def main() -> None:
             pass
     if pct < last_fired + 5:
         return
-    state.write_text(str(pct), encoding="utf-8")
+    write_state(state, str(pct))
 
     label = name.replace("_", " ")
     head = (

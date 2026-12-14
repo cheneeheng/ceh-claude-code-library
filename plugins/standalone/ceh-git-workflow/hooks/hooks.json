@@ -29,13 +29,23 @@
           {
             "type": "command",
             "if": "Edit(*.yaml)",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/artifact-render-hook.py\"",
+            "command": "python3",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/artifact-render-hook.py"
+            ],
             "timeout": 120
           },
           {
             "type": "command",
             "if": "Write(*.yaml)",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/artifact-render-hook.py\"",
+            "command": "python3",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/artifact-render-hook.py"
+            ],
             "timeout": 120
           }
         ]
@@ -45,7 +55,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/artifact-render-hook.py\"",
+            "command": "python3",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/artifact-render-hook.py"
+            ],
             "timeout": 120
           }
         ]
@@ -132,13 +147,23 @@
           {
             "type": "command",
             "if": "Edit(*.md)",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/generated-md-guard.py\"",
+            "command": "python3",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/generated-md-guard.py"
+            ],
             "timeout": 10
           },
           {
             "type": "command",
             "if": "Write(*.md)",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/generated-md-guard.py\"",
+            "command": "python3",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/generated-md-guard.py"
+            ],
             "timeout": 10
           }
         ]
@@ -148,7 +173,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/generated-md-guard.py\"",
+            "command": "python3",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/generated-md-guard.py"
+            ],
             "timeout": 10
           }
         ]

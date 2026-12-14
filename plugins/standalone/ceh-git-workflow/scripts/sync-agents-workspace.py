@@ -240,6 +240,14 @@ def warn_once(session, reason, text):
         marker.touch(exist_ok=False)
     except FileExistsError:
         return
+    # Ended sessions leave their markers behind: remove the day-old ones.
+    stale = time.time() - 86400
+    for old in marker.parent.glob("ceh-checkpoint-warning-*"):
+        try:
+            if old.stat().st_mtime < stale:
+                old.unlink()
+        except OSError:
+            pass
     print(json.dumps({"systemMessage": text}))
 
 

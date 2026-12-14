@@ -28,9 +28,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "scripts" / "artifact.py"
 SCHEMA = re.compile(r"""^schema:\s*["']?([a-z0-9]+(?:-[a-z0-9]+)*)/v\d+""", re.M)
-# The session id is matched as a UUID, so a label after it is not taken for part of the id.
+# The docs promise no shape for a session id: a UUID, or one word with a digit, as a cloud
+# session's `session_01...`. So a label, after the id or in its place, is not taken for the id.
 REPEAT = re.compile(
-    r"^(\d{4}-\d{2}-\d{2}|\d{8}-\d{6}-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})"
+    r"^(\d{4}-\d{2}-\d{2}"
+    r"|\d{8}-\d{6}-((?i:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})|\w*\d\w*))"
     r"-repeat-mistake\.yaml$"
 )
 # The session id, kept for the handler below, which runs after main() has failed.
@@ -107,7 +109,8 @@ def claim(session: str, tool_use_id: str, fmt: str) -> bool:
         return True
     tmp = Path(tempfile.gettempdir())
     stale = time.time() - 86400
-    for old in tmp.glob("ceh-artifact-claim-*"):
+    # Both kinds this hook writes: the claims, and the warn_once markers.
+    for old in tmp.glob("ceh-artifact-c*-*"):
         try:
             if old.stat().st_mtime < stale:
                 old.unlink()

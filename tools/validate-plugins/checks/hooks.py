@@ -1694,7 +1694,25 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     stamped_label = (
         "20261112-103000-7c9e6679-7425-40de-944b-e07fc1f90ae7-cockpit-repeat-mistake"
     )
+    # The id shapes the Claude Code docs show besides a lowercase UUID, then names that are no report.
+    other_ids = [
+        f"20261112-103000-{sid}-repeat-mistake"
+        for sid in (
+            "5B3F2C1A-8D4E-4F6B-9A7C-2E1D0F9B8A6C",
+            "session_01HJKLMNOPQRSTUVWXYZ",
+            "cse_01HJKLMNOPQRSTUVWXYZ",
+            "abc123",
+        )
+    ]
+    other_labels = [
+        f"20261112-103000-{label}-repeat-mistake"
+        for label in ("session_01HJKLMNOPQRSTUVWXYZ-cockpit", "cockpit")
+    ]
     rm_files = {
+        **{
+            f"none/product/retro/{name}.yaml": "key: value\n"
+            for name in (*other_ids, *other_labels)
+        },
         f"none/product/retro/{stamped}.yaml": "key: value\n",
         f"none/product/retro/{stamped_label}.yaml": "key: value\n",
         f"ok/product/retro/{day}.yaml": good_rm,
@@ -1750,6 +1768,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {"script": rh_es, "stdin": write_rel(rm / "none", f".agents_workspace/product/retro/{day}.yaml"), "env": no_uv, "out": "uv is not installed"},
         {"script": rh_es, "stdin": write_rel(rm / "none", f"product/retro/{stamped}.yaml"), "env": no_uv, "out": "uv is not installed"},
         {"script": rh_es, "stdin": write_rel(rm / "none", f"product/retro/{stamped_label}.yaml"), "env": no_uv, "out": ""},
+        *[{"script": rh_es, "stdin": write_rel(rm / "none", f"product/retro/{n}.yaml"), "env": no_uv, "out": "uv is not installed"} for n in other_ids],
+        *[{"script": rh_es, "stdin": write_rel(rm / "none", f"product/retro/{n}.yaml"), "env": no_uv, "out": ""} for n in other_labels],
         {"script": rh_es, "stdin": write_rel(rm / "none", "product/retro/notes.yaml"), "env": no_uv, "out": ""},
         {"script": rh_es, "stdin": write_rel(rm / "none", "product/retro/2026-11-12-cockpit-repeat-mistake.yaml"), "env": no_uv, "out": ""},
         {"script": rh_es, "stdin": write_rel(rm / "none", f"{day}.yaml"), "env": no_uv, "out": ""},
@@ -2242,6 +2262,49 @@ def hook_fixtures(tmp: Path) -> list[dict]:
                    then=lambda root, sid: (deny_retro(root, sid), run_guard(root, sid, {"hook_event_name": "UserPromptSubmit"})), out=""),
     ]  # fmt: skip
 
+    # A hook that writes a marker in the temp folder removes the day-old ones of its kind.
+    def swept(case: dict, *old: str, keep: tuple[str, ...] = ()) -> dict:
+        state = tmp / "state"
+        fresh = [f"{name}-fresh" for name in old]
+        stamp = time.time() - 2 * 86400
+
+        def before() -> None:
+            if "before" in case:
+                case["before"]()
+            for name in (*old, *keep, *fresh):
+                (state / name).parent.mkdir(exist_ok=True)
+                (state / name).write_text("1", encoding="utf-8")
+                if name not in fresh:
+                    os.utime(state / name, (stamp, stamp))
+
+        def after() -> str | None:
+            problem = case["after"]() if "after" in case else None
+            left = [name for name in old if (state / name).exists()]
+            lost = [name for name in (*keep, *fresh) if not (state / name).exists()]
+            for name in (*old, *keep, *fresh):
+                (state / name).unlink(missing_ok=True)
+            if left or lost:
+                return f"day-old markers left {left}, files wrongly removed {lost}"
+            return problem
+
+        return {**case, "before": before, "after": after}
+
+    claimed = tmp / "claimed.yaml"
+    claimed.write_text("schema: plan/v2\n", encoding="utf-8")
+    sweep_fixtures = [
+        swept({"script": "branch-guard.py", "stdin": edit(repos["main"]), "out": "On the default branch"}, "ceh-denials-branch-guard-old"),
+        swept({"script": "bulk-read-guard.py", "stdin": read(big_p), "env": bulk, "out": "is 400 lines"}, "ceh-denials-bulk-read-guard-old"),
+        swept({"script": "bulk-read-bash-guard.py", "stdin": bash(f"cat {big_p}"), "env": bulk, "out": "is 400 lines"}, "ceh-denials-bulk-read-bash-guard-old"),
+        swept({"script": "ceh-build-plan/artifact-render-hook.py", "stdin": {**read(claimed.as_posix()), "tool_use_id": "toolu_sweep"}},
+              "ceh-artifact-claim-old", "ceh-artifact-check-old"),
+        # Both writers of usage-limit-watch: a warn-once marker, and the last band it fired at.
+        *[swept({"script": "usage-limit-watch.py", "stdin": any_tool, **case}, "ceh-usage-nosensor-old", "ceh-usage-stale-old", "ceh-usage-limit-old")
+          for case in ({"env": home("home-export-empty"), "code": 1}, {"env": home("home-95"), "code": 2})],
+        # The lock of another repository stays, however old: its session may still run.
+        swept({"script": "orchestrator-scope-guard.py", "stdin": {"hook_event_name": "UserPromptSubmit"}, "env": {"CLAUDE_CODE_SESSION_ATTENDED": ""}, "out": ""},
+              "ceh-session-orchestration/calls-old", "ceh-session-orchestration/denied-old-x", keep=("ceh-session-orchestration/old.json",)),
+    ]  # fmt: skip
+
     return [
         # artifact-render-hook: block an invalid plan YAML, render a valid one, skip other files,
         # and warn once when uv is missing. generated-md-guard: deny an edit to a generated .md,
@@ -2448,7 +2511,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         stop(committed=False, dirty=False),
         stop(committed=False, busy="MERGE_HEAD"),
         stop(committed=False, busy="MERGE_AUTOSTASH"),
-        stop(committed=False, refuse=True, out="git workspace commit failed"),
+        swept(stop(committed=False, refuse=True, out="git workspace commit failed"), "ceh-checkpoint-warning-old"),
         signed_stop("DECISION_LOG.md\n\nSigned T", stop_setup()),
         signed_stop("DECISION_LOG.md", hide_line),
         {**sync("merge", wt), "stdin": {"cwd": str(wt), "tool_input": {"command": "git status"}}, "before": clear_pending, "out": ""},
@@ -2472,6 +2535,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {"script": "inject-less-code-reminder.sh", "stdin": {}, "env": {"CEH_DISABLED_HOOKS": "inject-less-code-reminder"}, "out": ""},
         *orchestrator_fixtures,
         *guard_fixtures,
+        *sweep_fixtures,
     ]  # fmt: skip
 
 

@@ -9,6 +9,44 @@ before this repo live in
 
 ---
 
+## 2026-12-14
+
+A product with a PRD now gets a second document before any technical design. A list of
+requirements hides what lies between the features, such as a state nothing leads out of or an
+answer nothing reads, and `write-functional-architecture` writes that down as
+`FUNCTIONAL_ARCHITECTURE.yaml`. The format rests on one product so far and is `v1` until it has
+been tried on a second repo.
+
+### Plugin versions
+
+| Plugin                     | Version |
+| -------------------------- | ------- |
+| `ceh-build-plan`           | 2.1.21  |
+| `ceh-codebase-explanation` | 1.3.31  |
+| `ceh-product-direction`    | 2.2.0   |
+
+### Added
+
+- `ceh-product-direction`: `write-functional-architecture` writes `FUNCTIONAL_ARCHITECTURE.yaml`
+  after the PRD: one diagram of the whole system, one section per feature, the states of each
+  item the product keeps and the questions it asks its user. It drafts the whole file, walks it
+  for gaps, and stops only at a feature with an open choice. The `functional-architecture/v1`
+  format is checked and rendered like the PRD, and `write-product-requirements` suggests the
+  skill when a feature depends on another.
+
+### Changed
+
+- `ceh-build-plan`: `write-technical-design` says where its line to the functional architecture
+  runs: how the features connect, in the user's words, is that document's, and the technical
+  design fixes how each state is stored and named.
+- `ceh-codebase-explanation`: `document-architecture` points to
+  `ceh-product-direction:write-functional-architecture` for how features connect before they
+  are built. Its description loses the trigger "high-level overview", which the new skill would
+  collide with, and the clause on a changed shape.
+- `docs/STRATEGY.md`, `docs/GETTING_STARTED.md` and `docs/PLUGIN_DEPENDENCIES.md` name the
+  functional architecture: Shape writes it, no Build skill reads it yet, and its references to
+  other plugins are suggestions, so no dependency is added.
+
 ## 2026-12-13
 
 The orchestrator now clears what `claude rm` leaves behind in a worker's workspace. `claude rm`
@@ -59,48 +97,54 @@ stay identical, so the same edit went into those copies. The title, verdict, wal
 finding lines of a generated usability review change punctuation with it, so a saved review's
 Markdown reads as stale until it is rendered again. Its YAML stays valid.
 
-A product with a PRD now gets a second document before any technical design. A list of
-requirements hides what lies between the features, such as a state nothing leads out of or an
-answer nothing reads, and `write-functional-architecture` writes that down as
-`FUNCTIONAL_ARCHITECTURE.yaml`. The format rests on one product so far and is `v1` until it has
-been tried on a second repo.
+The hook scripts no longer fill the temp folder with small marker files. Each one counts denials or
+remembers a warning already given, named by session, and nothing removed the files of ended
+sessions. A hook that writes such a file now removes the ones of its kind older than a day, as the
+artifact hook already did for its claim files. A session open for more than a day may hear a
+once-per-session warning again. The orchestrator locks stay, because an old lock may belong to a
+session that still runs.
+
+The artifact hook now finds a repeat-mistake report by its name whatever shape its session id has.
+It expected a lowercase UUID, which every session id seen so far is, but the Claude Code docs do not
+promise that, and they show cloud session ids as `session_...` and `cse_...`. A report with such a
+name and no `schema:` line was skipped in silence.
+
+The two hooks every artifact plugin carries, the YAML check and the generated-Markdown guard, now
+start without a shell. With twelve of these plugins installed, one `.yaml` write or `.md` edit
+starts twelve copies of the hook, and on Windows each one first started Git Bash, which measured
+slower than the Python script it then ran. The 14 `hooks.json` files now use the exec form,
+`python3` with the flags and script path in `args`, which needs Claude Code 2.1.139 or later and,
+on Windows, a real `python3.exe` on `PATH`. The copies and what they check are unchanged. A live
+check on Windows with Claude Code 2.1.346 showed both hooks of `ceh-build-plan` running as
+`python3.exe` directly under `claude.exe`, with the guard denying an edit and the check reporting a
+broken plan as before.
 
 ### Plugin versions
 
-| Plugin                      | Version |
-| --------------------------- | ------- |
-| `ceh-blog-and-seo`          | 2.0.19  |
-| `ceh-build-plan`            | 2.1.19  |
-| `ceh-codebase-explanation`  | 1.3.29  |
-| `ceh-every-session`         | 2.11.22 |
-| `ceh-product-direction`     | 2.2.0   |
-| `ceh-session-orchestration` | 1.0.28  |
-| `ceh-testing`               | 2.0.6   |
-| `ceh-ui-design`             | 1.0.22  |
-| `ceh-usability`             | 2.0.4   |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.21  |
+| `ceh-build-plan`               | 2.1.20  |
+| `ceh-check-build-against-plan` | 1.1.30  |
+| `ceh-codebase-explanation`     | 1.3.30  |
+| `ceh-coding-conduct`           | 2.5.27  |
+| `ceh-competitor-analysis`      | 1.2.25  |
+| `ceh-every-session`            | 2.11.24 |
+| `ceh-git-workflow`             | 3.0.20  |
+| `ceh-product-direction`        | 2.1.18  |
+| `ceh-security-audit`           | 1.1.25  |
+| `ceh-session-learning`         | 2.0.17  |
+| `ceh-session-orchestration`    | 1.0.30  |
+| `ceh-testing`                  | 2.0.8   |
+| `ceh-ui-design`                | 1.0.22  |
+| `ceh-usability`                | 2.0.6   |
 
 ### Added
 
-- `ceh-product-direction`: `write-functional-architecture` writes `FUNCTIONAL_ARCHITECTURE.yaml`
-  after the PRD: one diagram of the whole system, one section per feature, the states of each
-  item the product keeps and the questions it asks its user. It drafts the whole file, walks it
-  for gaps, and stops only at a feature with an open choice. The `functional-architecture/v1`
-  format is checked and rendered like the PRD, and `write-product-requirements` suggests the
-  skill when a feature depends on another.
 - Docs site: `docs/REVIEW_AND_AUDIT_SKILLS.md` has its own page under Guides.
 
 ### Changed
 
-- `ceh-build-plan`: `write-technical-design` says where its line to the functional architecture
-  runs: how the features connect, in the user's words, is that document's, and the technical
-  design fixes how each state is stored and named.
-- `ceh-codebase-explanation`: `document-architecture` points to
-  `ceh-product-direction:write-functional-architecture` for how features connect before they
-  are built. Its description loses the trigger "high-level overview", which the new skill would
-  collide with, and the clause on a changed shape.
-- `docs/STRATEGY.md`, `docs/GETTING_STARTED.md` and `docs/PLUGIN_DEPENDENCIES.md` name the
-  functional architecture: Shape writes it, no Build skill reads it yet, and its references to
-  other plugins are suggestions, so no dependency is added.
 - `ceh-session-orchestration`: the orchestrator pushes, opens the pull request, waits for CI and
   merges a worker's branch on the user's word, and the worker's start prompt forbids all three.
 - `ceh-session-orchestration`: landing a branch on a GitHub remote needs `gh`, signed in, and the
@@ -119,6 +163,12 @@ been tried on a second repo.
   the new punctuation, and a first-run result with no stall shows `None` instead of a dash. Render a
   saved review again to clear its stale report.
 - `ceh-product-direction`: the same punctuation edit in its copies of `business-plan-schema.md`.
+- The 14 plugins that carry `artifact-render-hook.py` and `generated-md-guard.py`: both hooks are
+  wired in the exec form and start without a shell. On Windows without Git Bash, a missing
+  `python3` no longer can block an `.md` edit: the guard does nothing, as on every other machine.
+- `docs/GETTING_STARTED.md`: the artifact hooks need Claude Code 2.1.139 and, on Windows, a real
+  `python3.exe`, with `where python3` as the check.
+- `add-plugin-component`: a hook command that runs a script is wired in the exec form.
 
 ### Fixed
 
@@ -140,6 +190,15 @@ been tried on a second repo.
   already denied in it, until the next message.
 - `ceh-every-session`: `bulk-read-bash-guard.py` checks every command of a multi-line script, and
   `Get-Content` with its aliases in the PowerShell tool.
+- Every plugin with `artifact-render-hook.py`: the hook removes its day-old warn-once markers.
+- Every plugin with `artifact-render-hook.py`: a repeat-mistake report is found by its name when the
+  session id in it is not a lowercase UUID.
+- `ceh-git-workflow`, `ceh-every-session`: `branch-guard.py`, `bulk-read-guard.py` and
+  `bulk-read-bash-guard.py` remove day-old denial counters.
+- `ceh-every-session`: `usage-limit-watch.py` removes its day-old temp files.
+- `ceh-git-workflow`: `sync-agents-workspace.py` removes its day-old warning markers.
+- `ceh-session-orchestration`: the scope guard removes the day-old counts and denials of ended
+  sessions.
 
 ## 2026-12-07
 
