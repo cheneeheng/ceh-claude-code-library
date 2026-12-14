@@ -24,6 +24,9 @@ took a background session for a headless run, because Claude Code marks the two 
 its first message, there is no conversation to fork: Claude Code starts an empty background session,
 which does not get the role.
 
+The root README's Guides line now links the review and audit guide. It named the testing and retro
+workflows only, so a reader of the README had no route to the third.
+
 ### Plugin versions
 
 | Plugin                      | Version |
@@ -54,6 +57,7 @@ which does not get the role.
 - `docs/STRATEGY.md`, `docs/GETTING_STARTED.md` and `docs/PLUGIN_DEPENDENCIES.md` name the
   functional architecture: Shape writes it, no Build skill reads it yet, and its references to
   other plugins are suggestions, so no dependency is added.
+- `README.md`: the Guides line links `docs/REVIEW_AND_AUDIT_SKILLS.md`.
 
 ### Fixed
 
