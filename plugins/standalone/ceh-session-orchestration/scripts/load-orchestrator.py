@@ -2,9 +2,10 @@
 """SessionStart hook: make the session an orchestrator by loading its standard.
 
 Wired on startup|resume|clear|compact|fork, so the standard is loaded again after compaction, and
-an orchestrator moved to the background, which Claude Code starts as a fork with a new session id,
-takes its role along. SessionStart never fires inside a subagent, so a subagent is never made an
-orchestrator. A headless run, which has no user to accept a worker's report, is skipped too.
+an orchestrator moved to the background takes its role along once the session has a message: Claude
+Code then starts it as a fork with a new session id. Moved before that, it starts as an empty
+session, which gets no role. SessionStart never fires inside a subagent, so a subagent is never made
+an orchestrator. A headless run, which has no user to accept a worker's report, is skipped too.
 
 One orchestrator per repository: the session this hook makes an orchestrator writes a lock file
 naming it, and while that session runs, the hook loads no standard in another session there and
