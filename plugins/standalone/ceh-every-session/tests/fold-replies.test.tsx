@@ -207,6 +207,14 @@ test('a summary item with text between its topic and the middle dot still folds,
   await ui.unmount()
 })
 
+test('a summary item with text before its bold topic still folds, keeping its number and the first bold text as topic', async $ => {
+  const reply = REPLY.replace('1. **Alpha** · _done_', '1. Worker w98: **Alpha** and **more** · _done_')
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(reply) })
+  expect(await ui.find({ text: /alpha detail/ })).toBeUndefined()
+  expect((await ui.find({ key: 'reply-1#0' }))?.text).toMatch(/▸ 1 Alpha/)
+  await ui.unmount()
+})
+
 test('a numbered list with bold text and a middle dot but no emphasised status is drawn whole', async ($, on) => {
   engineDraws(on)
   const ui = await $.ui.mount({ surface: 'terminal', ...message('1. **Install** the CLI · takes a minute\n2. **Run** it\n\n**Install**\n\n- detail') })
