@@ -2,7 +2,7 @@
 name: record-project-decisions
 description: >-
   Load this skill when a decision binds a whole project, or all of a user's projects: write it as a
-  rule file, decision-<topic>.md, in .claude/rules/ or ~/.claude/rules/. Trigger on "we decided",
+  rule file, decision-[topic].md, in .claude/rules/ or ~/.claude/rules/. Trigger on "we decided",
   "from now on we use", "in all my projects", "record this decision", "starting a new project".
 argument-hint: "[record <decision> | seed]"
 disable-model-invocation: false

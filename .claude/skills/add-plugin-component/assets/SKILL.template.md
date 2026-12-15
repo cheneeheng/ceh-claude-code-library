@@ -1,9 +1,9 @@
 ---
 name: <skill-name>
 description: >-
-  Use when <the moment, as a verb phrase: "opening a PR", "writing a migration">. It <verb> <the
-  result it leaves>. Trigger on "<user phrase>", "<user phrase>", "<user phrase>". Not for <nearest
-  look-alike> (use ceh-<plugin>:<other-skill>).
+  Use when [the moment, as a verb phrase: "opening a PR", "writing a migration"]. It [verb] [the
+  result it leaves]. Trigger on "[user phrase]", "[user phrase]", or [an event]. [Optional: Not for
+  nearest look-alike (use ceh-[plugin]:[other-skill]).]
 disable-model-invocation: false
 user-invocable: true
 license: Apache-2.0
@@ -24,10 +24,13 @@ Frontmatter
   verb phrase (`draft-post`, `make-page-crawlable`): a skill is something you do at a moment.
   Agents are nouns (`bulk-reader`). Exempt: model-only standards and established terms of art.
 - description: always `>-`, 2-space indent, no blank lines, max 300 chars (validate.py): "Use
-  when <moment>." (or "Use to <purpose>."), then one sentence with the result, "It <verb>
-  <result>.", then two or three trigger phrases, and at most one "Not for" pointer to the nearest
-  look-alike. Name the result, never a list of what the skill covers: a list names some cases and
-  reads as if those were all. Triggers live here, not in `when_to_use` and not in the body.
+  when [moment]." (or "Use to [purpose]."), then one sentence with the result, "It [verb]
+  [result].", then two or three triggers, one per distinct case, and at most one optional "Not
+  for" pointer to the nearest look-alike. A trigger is a quoted phrase a user types or an event
+  (an edit under `catalogue/`). Name the result, never a list of what the skill covers: a list
+  names some cases and reads as if those were all. Triggers live here, not in `when_to_use` and
+  not in the body. No `<` or `>` in the description: Claude Code shows them as `&lt;` and `&gt;`,
+  and validate.py fails them. Write a placeholder as [word].
 - Any other value containing ": " gets double quotes, as prettier writes them:
   argument-hint: "[plan-file]".
 - Add `compatibility: >-` only when the skill needs software the machine may lack. Name the

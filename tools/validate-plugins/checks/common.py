@@ -19,9 +19,11 @@ from typing import Callable
 REPO = Path(__file__).resolve().parents[3]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-# Claude Code allows 1024. The repo budget is lower because every description is paid for in
-# context on every session that installs the plugin (docs/VISION.md, goal 4), and the skill
-# listing drops whole descriptions once it overflows its budget of 1% of the context window.
+# Claude Code cuts description plus when_to_use at 1,536 characters (skillListingMaxDescChars), and
+# the open Agent Skills format allows 1,024. The repo budget is lower because every description is
+# paid for in context on every session that installs the plugin (docs/VISION.md, goal 4), and the
+# skill listing drops whole descriptions once it overflows its budget of 1% of the context window,
+# the least used skills first.
 MAX_DESCRIPTION_LEN = 300
 MAX_COMPATIBILITY_LEN = 500
 
@@ -216,11 +218,15 @@ def check_name_and_description(
     desc = fm.get("description")
     if not desc:
         fail(where, "frontmatter missing 'description'")
-    elif len(desc) > MAX_DESCRIPTION_LEN:
-        fail(
-            where,
-            f"description is {len(desc)} chars, exceeds {MAX_DESCRIPTION_LEN} limit",
-        )
+    else:
+        if len(desc) > MAX_DESCRIPTION_LEN:
+            fail(
+                where,
+                f"description is {len(desc)} chars, exceeds {MAX_DESCRIPTION_LEN} limit",
+            )
+        # Claude Code shows them as &lt; and &gt;, and the platform guide forbids XML tags.
+        if re.search(r"[<>]", desc):
+            fail(where, "description holds '<' or '>': write a placeholder as [word]")
     compat = fm.get("compatibility")
     if compat and len(compat) > MAX_COMPATIBILITY_LEN:
         fail(
