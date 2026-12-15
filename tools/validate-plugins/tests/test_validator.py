@@ -237,6 +237,15 @@ class RepoSkillsTests(unittest.TestCase):
                 "description is 301 chars",
             ),
             (
+                "skills",
+                {
+                    "demo/SKILL.md": ok.replace(
+                        "Load this skill when testing.", "Load this skill on <topic>."
+                    )
+                },
+                "description holds '<' or '>'",
+            ),
+            (
                 "keys",
                 {"demo/SKILL.md": ok.replace("license:", "licence:")},
                 "frontmatter 'licence'",

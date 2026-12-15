@@ -14,7 +14,7 @@ a removed plugin loses its row.
 
 | Plugin                         | Version | Changed in   |
 | ------------------------------ | ------- | ------------ |
-| `ceh-ag-ui`                    | 1.1.10  | `2026-12-03` |
+| `ceh-ag-ui`                    | 1.1.11  | `2026-12-15` |
 | `ceh-blog-and-seo`             | 2.0.21  | `2026-12-13` |
 | `ceh-build-plan`               | 2.1.21  | `2026-12-14` |
 | `ceh-product-direction`        | 2.2.0   | `2026-12-14` |
@@ -23,12 +23,12 @@ a removed plugin loses its row.
 | `ceh-coding-conduct`           | 2.5.27  | `2026-12-13` |
 | `ceh-competitor-analysis`      | 1.2.25  | `2026-12-13` |
 | `ceh-documentation`            | 1.0.20  | `2026-12-04` |
-| `ceh-every-session`            | 2.11.25 | `2026-12-15` |
+| `ceh-every-session`            | 2.11.26 | `2026-12-15` |
 | `ceh-git-workflow`             | 3.0.20  | `2026-12-13` |
 | `ceh-python-library`           | 1.0.6   | `2026-11-24` |
 | `ceh-python-service`           | 1.1.19  | `2026-12-04` |
 | `ceh-security-audit`           | 1.1.25  | `2026-12-13` |
-| `ceh-session-learning`         | 2.0.17  | `2026-12-13` |
+| `ceh-session-learning`         | 2.0.18  | `2026-12-15` |
 | `ceh-session-orchestration`    | 1.0.31  | `2026-12-14` |
 | `ceh-testing`                  | 2.0.8   | `2026-12-13` |
 | `ceh-ui-design`                | 1.0.22  | `2026-12-13` |

@@ -53,7 +53,7 @@ of 1% of the context window, and agent descriptions load into every session too.
 ---
 name: my-skill
 description: >-
-  Load this skill when doing X: the colon here is literal, as are "quotes",
+  Use when doing X. It leaves Y: the colon here is literal, as are "quotes",
   'apostrophes', backslashes and # hashes. Wrap at ~98 chars, 2-space indent.
 ---
 ```

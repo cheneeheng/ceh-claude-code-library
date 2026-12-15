@@ -1,9 +1,9 @@
 ---
 name: <agent-name>
 description: >-
-  Use this agent to <task>. Use proactively when <condition>, or: Dispatched by
-  ceh-<plugin>:<skill>. Invoke for "<user phrase>", "<user phrase>". <Read-only.> Not for <nearest
-  look-alike>.
+  Use this agent to [task]. Use proactively when [condition], or: Dispatched by
+  ceh-[plugin]:[skill]. Invoke for "[user phrase]", "[user phrase]". [Read-only.] Not for [nearest
+  look-alike].
 model: inherit
 tools: Read, Grep, Glob
 ---
@@ -17,7 +17,8 @@ Frontmatter
 - description: always `>-`, 2-space indent, no blank lines, max 300 chars (validate.py): every
   agent description loads into every session. Say when to delegate (proactively, only on request,
   or which skill dispatches it), two trigger phrases, and Read-only if it is. Why isolation helps
-  goes in the body. Prose only, no <example> blocks.
+  goes in the body. Prose only, no <example> blocks. No `<` or `>`: Claude Code shows them as
+  `&lt;` and `&gt;`, and validate.py fails them. Write a placeholder as [word].
 - model: always present, even as `inherit`, so every agent states what it runs on.
   inherit | sonnet | haiku | opus. Pick a cheaper model when the job is mechanical. An agent
   that gives a final verdict (a review, a judge, a gate) gets the most capable model: turn count

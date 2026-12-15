@@ -4,7 +4,7 @@ description: >-
   Load this skill when checking which outputs of a skill, agent or plugin in this repo other code
   or agents read field by field: trace each to its reader, give a verdict, save a YAML audit.
   Trigger on "which outputs should be structured", "should this be YAML", "find
-  unstructured outputs in <plugin>".
+  unstructured outputs in [plugin]".
 argument-hint: "<skill | agent | plugin path> ..."
 disable-model-invocation: false
 user-invocable: true

@@ -3,7 +3,7 @@ name: add-canvas-component
 description: >-
   Load this skill when adding or changing a component in an AG-UI canvas catalogue: a card, chart,
   or form the agent can place on screen. Trigger on "add a component the agent can show", "let the
-  agent render a <thing>", or an edit under `catalogue/`.
+  agent render a [thing]", or an edit under `catalogue/`.
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-

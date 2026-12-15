@@ -19,11 +19,41 @@ topic and the dot right next to each other, so such a line was not seen as an it
 lost its number. An ordinary numbered list with bold text and a middle dot still draws
 whole, because the item now needs an emphasised status after the dot.
 
+A new skill description now opens "Use when [moment]." and says what the skill leaves in one
+sentence of its own, "It [verb] [result].", instead of a list after a colon. A reader of
+"[moment]: [list]" cannot tell what the list means, and a list names only some of the cases a skill
+is for. Two trigger checks on four sample skills found no clear break in skill loading from either
+change. Existing descriptions keep their wording until edited for another reason.
+
+A description may no longer hold `<` or `>`: Claude Code shows them to the model as `&lt;` and
+`&gt;`, so a placeholder reads as markup. `validate.py` now fails on them, and the three
+descriptions that held them write the placeholder in square brackets. A trigger may be an event,
+such as an edit under a folder, beside the quoted phrases, one per distinct case, and the "Not for"
+pointer is marked optional. The validator's note on the length cap now gives the real figures:
+Claude Code cuts at 1,536 characters and the open format allows 1,024. The repo keeps 300.
+
 ### Plugin versions
 
-| Plugin              | Version |
-| ------------------- | ------- |
-| `ceh-every-session` | 2.11.25 |
+| Plugin                 | Version |
+| ---------------------- | ------- |
+| `ceh-ag-ui`            | 1.1.11  |
+| `ceh-every-session`    | 2.11.26 |
+| `ceh-session-learning` | 2.0.18  |
+
+### Changed
+
+- `ceh-session-learning`: `turn-session-into-skill` writes a new skill's description in the
+  "Use when [moment]. It [verb] [result]." form, with placeholders in square brackets.
+- `ceh-ag-ui`: `add-canvas-component`'s description writes its placeholder as `[thing]`.
+- `ceh-every-session`: `record-project-decisions`'s description writes its placeholder as
+  `decision-[topic].md`.
+- `validate.py` fails a skill or agent description holding `<` or `>`. Both templates, the
+  `find-unstructured-outputs` description and `decision-frontmatter-scalars.md` follow, and the
+  rule allows an event as a trigger and marks "Not for" optional.
+- Skill description form: the `add-plugin-component` template and its guidance, the skill's
+  examples and override table, the `plugins/CLAUDE.md` example and
+  `decision-frontmatter-scalars.md` use "Use when [moment]. It [verb] [result]." and say why a list
+  is left out.
 
 ### Fixed
 
