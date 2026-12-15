@@ -73,7 +73,7 @@ The written skill:
 ---
 name: <verb-phrase>
 description: >-
-  Load this skill when <the moment>: <what it does>. Trigger on "<phrase>", "<phrase>". Not for
+  Use when <the moment>. It <verb> <the result>. Trigger on "<phrase>", "<phrase>". Not for
   <nearest neighbor>.
 argument-hint: "<per-run values>"
 disable-model-invocation: <true if any step is irreversible, else false>

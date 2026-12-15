@@ -111,7 +111,7 @@ rejects anything else.
 
 ```yaml
 description: >-
-  Load this skill when doing X: the colon is literal here, as are "quotes" and 'apostrophes'.
+  Use when doing X. It leaves Y: the colon is literal here, as are "quotes" and 'apostrophes'.
   Wrap at ~98 chars with a uniform 2-space indent and no blank lines.
 ```
 
@@ -311,22 +311,22 @@ Step 2 loads `skill-creator` and the plugin-dev authoring skills on purpose, and
 `plugin-dev:create-plugin` triggers on the same phrases as this skill. They give generic advice.
 Where it conflicts with this repo, this skill wins:
 
-| They say                                                                                     | This repo does                                                                          |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `plugin-dev:skill-development` for skills                                                    | `skill-creator:skill-creator`                                                           |
-| Run test prompts, benchmark, open the viewer, optimize the description                       | Only when the user asks. Otherwise stop after the draft                                 |
-| `plugin-dev:plugin-structure` for layout                                                     | The layout in [New plugin](#new-plugin) and `CLAUDE.md`                                 |
-| `plugin-dev:plugin-settings`, `.claude/<plugin>.local.md` settings files                     | Environment variables, documented in the plugin README                                  |
-| Lean SKILL.md, detail in `references/` and `examples/`                                       | Content inline. `references/` only for shared schemas or oversized standards            |
-| "This skill should be used when…" descriptions, any scalar style                             | `>-` folded scalar, "Load this skill when…" (agents: "Use this agent to…")              |
-| Write the file from scratch, or generate an agent with the `agent-creator` agent             | Start from the template in `${CLAUDE_SKILL_DIR}/assets/`                                |
-| Skills in the legacy `commands/` layout                                                      | `skills/<name>/SKILL.md` only                                                           |
-| Hook scripts in `examples/`                                                                  | `scripts/`, referenced as `${CLAUDE_PLUGIN_ROOT}/scripts/...`                           |
-| New plugin at `0.1.0`, marketplace entry optional                                            | `1.0.0`, marketplace entry in the same commit                                           |
-| `plugin-validator` / `skill-reviewer` agents, `validate-agent.sh`, `validate-hook-schema.sh` | `python tools/validate-plugins/validate.py` is the gate, then the live checks in step 6 |
-| Agent `<example>` blocks and `color`                                                         | Prose `description`, no `<example>` blocks; `color` optional                            |
-| Eval workspace next to the skill directory                                                   | `.agents_workspace/product/eval/skill/<skill>/`, git-ignored, never inside `plugins/`   |
-| Wait for user confirmation at each phase, ask where to create, `git init`                    | Autonomous mode, `plugins/standalone/`, existing repo                                   |
+| They say                                                                                     | This repo does                                                                              |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `plugin-dev:skill-development` for skills                                                    | `skill-creator:skill-creator`                                                               |
+| Run test prompts, benchmark, open the viewer, optimize the description                       | Only when the user asks. Otherwise stop after the draft                                     |
+| `plugin-dev:plugin-structure` for layout                                                     | The layout in [New plugin](#new-plugin) and `CLAUDE.md`                                     |
+| `plugin-dev:plugin-settings`, `.claude/<plugin>.local.md` settings files                     | Environment variables, documented in the plugin README                                      |
+| Lean SKILL.md, detail in `references/` and `examples/`                                       | Content inline. `references/` only for shared schemas or oversized standards                |
+| "This skill should be used when…" descriptions, any scalar style                             | `>-` folded scalar, "Use when [moment]. It [verb] [result]." (agents: "Use this agent to…") |
+| Write the file from scratch, or generate an agent with the `agent-creator` agent             | Start from the template in `${CLAUDE_SKILL_DIR}/assets/`                                    |
+| Skills in the legacy `commands/` layout                                                      | `skills/<name>/SKILL.md` only                                                               |
+| Hook scripts in `examples/`                                                                  | `scripts/`, referenced as `${CLAUDE_PLUGIN_ROOT}/scripts/...`                               |
+| New plugin at `0.1.0`, marketplace entry optional                                            | `1.0.0`, marketplace entry in the same commit                                               |
+| `plugin-validator` / `skill-reviewer` agents, `validate-agent.sh`, `validate-hook-schema.sh` | `python tools/validate-plugins/validate.py` is the gate, then the live checks in step 6     |
+| Agent `<example>` blocks and `color`                                                         | Prose `description`, no `<example>` blocks; `color` optional                                |
+| Eval workspace next to the skill directory                                                   | `.agents_workspace/product/eval/skill/<skill>/`, git-ignored, never inside `plugins/`       |
+| Wait for user confirmation at each phase, ask where to create, `git init`                    | Autonomous mode, `plugins/standalone/`, existing repo                                       |
 
 Everything else in those skills applies — hook event payloads, prompt-based hooks, MCP server
 types, agent system-prompt design, skill-creator's drafting guidance.
