@@ -9,6 +9,25 @@ before this repo live in
 
 ---
 
+## 2026-12-15
+
+The folded-replies mod now folds a summary item that has text between its bold topic and its
+middle dot, such as `1. **Percentages in the note** (worker w98, task t1) · _done, your call_`.
+The item pattern wanted the dot right after the topic, so that line was not seen as an item and its
+section lost its number. An ordinary numbered list with bold text and a middle dot still draws
+whole, because the item now needs an emphasised status after the dot.
+
+### Plugin versions
+
+| Plugin              | Version |
+| ------------------- | ------- |
+| `ceh-every-session` | 2.11.25 |
+
+### Fixed
+
+- `ceh-every-session`: the folded-replies mod folds a summary item with text between its topic and
+  the middle dot, and the section keeps its number.
+
 ## 2026-12-14
 
 A product with a PRD now gets a second document before any technical design. A list of
