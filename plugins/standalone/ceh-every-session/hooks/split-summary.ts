@@ -1,7 +1,10 @@
 export type Section = { number?: string; topic: string; body: string; after: string }
 
-// A summary item: `1. **Topic** · *status*`, its outcome on indented lines below.
-const ITEM = /^(\d+)\.\s+\*\*(.+?)\*\*\s+·/
+// A summary item: `1. **Topic** · _status_`, its outcome on indented lines below. Any text may
+// stand between the number and the topic, and between the topic and the dot, and the topic is
+// the first bold text. The emphasised status after the dot keeps an ordinary numbered list with
+// bold text and a middle dot from counting as a summary.
+const ITEM = /^(\d+)\.\s+.*?\*\*(.+?)\*\*.*·\s+[_*]\S/
 const isRule = (line: string) => /^\s*---+\s*$/.test(line)
 
 // A reply that opens with a summary list, split into the list and one section
