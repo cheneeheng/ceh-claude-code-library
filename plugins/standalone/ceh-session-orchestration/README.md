@@ -103,9 +103,9 @@ undo it.
    - **keep**: "Keeps the worker open as it is, holding a slot, ready for a new task. Nothing is
      published or deleted. Later, type land w<n>, close w<n> or remove w<n>, here or in a new
      orchestrator session."
-   - **close**: "Stops the worker and frees its slot. It takes no new task. Nothing is published
-     or deleted, and its workspace notes join your main workspace branch. Later, type land w<n>
-     or remove w<n>, here or in a new orchestrator session." A worker with tasks queued adds
+   - **close**: "Stops the worker and frees its slot. It takes no new task. No code is published
+     and no code or branch is deleted, and its workspace notes join your main workspace branch.
+     Later, type land w<n> or remove w<n>, here or in a new orchestrator session." A worker with tasks queued adds
      "Drops its queued tasks: <their goals>." A closed worker that lands later is
      resumed, or, more than 55 minutes after it last spoke, gets a new session in its worktree,
      as Reusing a worker says.

@@ -446,10 +446,10 @@ one `<block>: <option>` line each, and land answers both:
 - **keep**: always. "Keeps the worker open as it is, holding a slot, ready for a new task.
   Nothing is published or deleted. Later, type land w<n>, close w<n> or remove w<n>, here or in a
   new orchestrator session."
-- **close**: always. "Stops the worker and frees its slot. It takes no new task. Nothing is
-  published or deleted, and its workspace notes join your main workspace branch. Later, type
-  land w<n> or remove w<n>, here or in a new orchestrator session." With non-landing `held` entries naming the worker, add "Drops its
-  queued tasks: <their goals>."
+- **close**: always. "Stops the worker and frees its slot. It takes no new task. No code is
+  published and no code or branch is deleted, and its workspace notes join your main workspace
+  branch. Later, type land w<n> or remove w<n>, here or in a new orchestrator session." With
+  non-landing `held` entries naming the worker, add "Drops its queued tasks: <their goals>."
 
 A worker leaves the list once it is landed, kept, closed, removed or lost, or a reply or new task
 goes to it, so the next report after the last answer is item 1 of a new list. A verdict alone
@@ -636,7 +636,8 @@ record task.
   number, the CI run ids the wait printed, and the merge commit,
   `(cd "<repo>" && gh pr view <number> --json mergeCommit -q .mergeCommit.oid)`, or
   `git -C "<repo>" rev-parse "origin/<default>"` with no pull request. Only when the checkout was
-  not fast-forwarded, also tell them why, with the branch it is on or the pull's error, and to pull the default branch in `<hub>/<repo>`. When
+  not fast-forwarded, also tell them why, with the branch it is on or the pull's error, and to
+  pull the default branch in `<hub>/<repo>`. When
   `(cd "<repo>" && gh api 'repos/{owner}/{repo}' --jq .delete_branch_on_merge)` prints `false`,
   give them `git -C "<repo>" push origin --delete "<branch>"`, which deletes the branch on origin,
   and otherwise say GitHub deleted it.
