@@ -17,6 +17,14 @@ worker does. The label is a few plain words written into the orchestration file 
 starts and kept through its later tasks. Files written before it still pass the check, and the
 orchestrator gives such a worker a label from its first task's goal at the next write.
 
+A usability review of the orchestrator found that its answers to a worker's report mixed a verdict
+with what happens to the worker: accept stopped the worker, and no option said what it published
+or how to undo it. Accept and reject are now only your verdict on the work, which you can switch,
+and land, keep, close and remove decide the worker, each option stating its effect and its way
+back. A new worker state diagram in the plugin's docs is the reference for all of it. The
+orchestration file's Markdown view shows one short block per worker instead of a wide table, and
+the startup line and replies use plain words.
+
 A reply with several decision blocks now numbers them, as in `**Decision 1: Which store?**`, and
 the output style says how to answer: the option number alone for one block, one line per block
 for several, `1: 3` meaning block 1, option 3. That is the form the folded-replies mod already
@@ -29,7 +37,12 @@ each question's number by its position, so the number shown and the number fille
 | Plugin                      | Version |
 | --------------------------- | ------- |
 | `ceh-every-session`         | 2.11.27 |
-| `ceh-session-orchestration` | 1.0.32  |
+| `ceh-session-orchestration` | 1.0.33  |
+
+### Added
+
+- `ceh-session-orchestration`: `docs/WORKER_STATES.md`, the worker state diagram and transition
+  tables, linked from the README.
 
 ### Changed
 
@@ -40,6 +53,20 @@ each question's number by its position, so the number shown and the number fille
 - `ceh-session-orchestration`: `orchestrate-worker-sessions` writes an optional `label` on each
   worker in `orchestration-instance/v2`, shows it after the worker's name in every reply to the
   user, and its rendered Markdown shows it in the Worker column.
+- `ceh-session-orchestration`: `orchestrate-worker-sessions` keeps the verdict (accept, reject)
+  apart from the worker's action (land, keep, close, remove), accepts the short forms `land w<n>`,
+  `keep w<n>`, `close w<n>`, `remove w<n>`, `accept w<n>` and `reject w<n>`, keeps a worker in
+  the waiting list until it is landed, kept or closed, and ends a stopped landing back at the
+  user's answer. A failed report can be replied to, new work sent without a verdict settles the
+  report, and a worker that stays silent after being asked once is put to the user with ask
+  again or close. A task gains the optional key `kept`, so older files still pass.
+- `ceh-session-orchestration`: the orchestration file's Markdown view shows one block per worker
+  with its state in plain words, and a new orchestrator re-renders an older view when it takes
+  over.
+- `ceh-session-orchestration`: the startup line, the first worker start, notice replies, landing
+  and removal replies say in plain words what happens, what needs an answer, where a worker's
+  approval prompt shows, and what was merged and deleted. The README says what closing the
+  orchestrator's terminal does to a landing.
 
 ---
 

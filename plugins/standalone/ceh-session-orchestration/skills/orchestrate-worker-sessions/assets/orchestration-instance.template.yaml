@@ -25,6 +25,7 @@ workers:
         sent: "<YYYY-MM-DD HH:MM>"
         session_id: "<session id>"
         status: <sent | reported | accepted | rejected | answered>
+        kept: true
         report:
           received: "<YYYY-MM-DD HH:MM>"
           status: <done | blocked | failed>
