@@ -42,6 +42,9 @@ Each required unless marked optional, and no other key allowed:
     `git rev-parse --show-toplevel`, or the current folder outside git, lowercased, each run of
     characters other than a-z and 0-9 turned into one `-`, and leading and trailing `-` trimmed.
     n is `workers_started + 1` when the worker is added.
+  - `label` (optional): a few plain words on what the worker does, such as `fix changelog check`,
+    written when the worker is added and kept through its later tasks. The Markdown shows it in
+    brackets after the name. Absent on a worker added before this key.
   - `repo` (optional): the worker's repository, relative to the orchestrator's folder (the
     hub), written with `/`, such as `apps/billing`, or `.` for the hub itself. Absent reads as
     `.`. The orchestrator writes it on every new worker. It never starts with `/`, holds no

@@ -73,6 +73,8 @@ class Task(_Strict):
 
 class Worker(_Strict):
     name: WorkerName
+    # A few plain words on what the worker does. Absent on a worker added before labels.
+    label: Optional[Line] = None
     # The worker's newest session. Absent until the start command has printed the worker's id.
     session_id: Optional[Line] = None
     reports_to: Line
@@ -206,7 +208,7 @@ def render(doc: Instance, source: str) -> str:
     for w in doc.workers:
         task = w.tasks[-1] if w.tasks else None
         rows.append(
-            f"| {w.name} | {_cell(w.repo or '.')} | {w.status} | {_cell(w.reports_to)} | {_model(w.model, w.effort)} | {_cell(w.branch)} | "
+            f"| {w.name}{f' ({_cell(w.label)})' if w.label else ''} | {_cell(w.repo or '.')} | {w.status} | {_cell(w.reports_to)} | {_model(w.model, w.effort)} | {_cell(w.branch)} | "
             + (
                 f"{task.id}: {_cell(task.goal)} | {task.status} |"
                 if task

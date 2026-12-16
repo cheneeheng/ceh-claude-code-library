@@ -9,6 +9,28 @@ before this repo live in
 
 ---
 
+## 2026-12-16
+
+The orchestrator now shows a short label in brackets after each worker's name, as in
+`ceh-claude-code-library-w100 (fix changelog check)`, because the name alone does not say what a
+worker does. The label is a few plain words written into the orchestration file when the worker
+starts and kept through its later tasks. Files written before it still pass the check, and the
+orchestrator gives such a worker a label from its first task's goal at the next write.
+
+### Plugin versions
+
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-session-orchestration` | 1.0.32  |
+
+### Changed
+
+- `ceh-session-orchestration`: `orchestrate-worker-sessions` writes an optional `label` on each
+  worker in `orchestration-instance/v2`, shows it after the worker's name in every reply to the
+  user, and its rendered Markdown shows it in the Worker column.
+
+---
+
 ## 2026-12-15
 
 The folded-replies mod now folds a summary item that has text before its bold topic or between

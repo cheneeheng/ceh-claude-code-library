@@ -3,6 +3,7 @@ workers_started: <n>
 orchestrator_session_id: "<session id>"
 workers:
   - name: <hub>-w<n>
+    label: <label>
     session_id: "<worker id>"
     reports_to: <orchestrator session name>
     model: <model>
