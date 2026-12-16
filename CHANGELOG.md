@@ -57,7 +57,9 @@ each question's number by its position, so the number shown and the number fille
   apart from the worker's action (land, keep, close, remove), accepts the short forms `land w<n>`,
   `keep w<n>`, `close w<n>`, `remove w<n>`, `accept w<n>` and `reject w<n>`, keeps a worker in
   the waiting list until it is landed, kept or closed, and ends a stopped landing back at the
-  user's answer. A task gains the optional key `kept`, so older files still pass.
+  user's answer. A failed report can be replied to, new work sent without a verdict settles the
+  report, and a worker that stays silent after being asked once is put to the user with ask
+  again or close. A task gains the optional key `kept`, so older files still pass.
 - `ceh-session-orchestration`: the orchestration file's Markdown view shows one block per worker
   with its state in plain words, and a new orchestrator re-renders an older view when it takes
   over.

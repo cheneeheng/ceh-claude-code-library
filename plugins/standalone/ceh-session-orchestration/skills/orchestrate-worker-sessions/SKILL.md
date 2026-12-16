@@ -18,8 +18,8 @@ license: Apache-2.0
 This session is the orchestrator: the user talks to it only, and it hands each piece of work to a
 full worker session, which does the work in its own worktree and reports back. A repository on a
 machine has one long-running orchestrator, and its file holds only the workers: who they are,
-whom they report to, their tasks and reports, and the tasks held for later. The user answers a report with a verdict on the work,
-accept or reject, which they may switch, and an action on the worker: land, keep or close. A
+whom they report to, their tasks and reports, and the tasks held for later. The user answers a
+report with a verdict, accept or reject, and an action on the worker: land, keep or close. A
 worker leaves the file once its landing is recorded, or it is removed or lost.
 
 ## Procedure
@@ -260,12 +260,10 @@ one its chain's entries name, when its worker starts.
    wrong base reports work that does not build on theirs.
 8. Subscribe with `SendMessage` to the worker's name with `notify_when_idle: true` and no message
    text, because text would start a turn in the worker. On the session's first worker start, tell
-   the user: worker reports and idle notices show in the chat and this session relays each, so
-   only its relay asks them something; and a worker may ask for an approval, which this session
-   gets no signal for, shown as Needs input in agent view (`claude agents`), where they attach
-   with Enter or the right arrow, or with `claude attach <worker name>`. A notification comes only
-   while agent view is open, and whether one reaches a phone is not documented. On later starts,
-   say only that an approval may come that way.
+   the user that only this session's relays ask them something, and that a worker's approval
+   prompt, which this session gets no signal for, shows as Needs input in agent view
+   (`claude agents`), answered by attaching with Enter or `claude attach <worker name>`, with a
+   notification only while agent view is open (to a phone: not documented).
 
 The start prompt: fill in the names, keep the parts in this order, and end with the first task
 block, whose `done_when` follows step 5's wording for a review.
@@ -401,28 +399,30 @@ the worker: set `session_id` to it, and the same value on its newest task when t
   2.5 says. Then read this session's name as the Rules say. When it differs from the worker's
   `reports_to`, the report went to the old name: send the handover message, which asks for the
   report, set `reports_to`, and subscribe again. Otherwise ask the worker once for its report,
-  unless a handover already went to it since its task was sent, which asked for it.
+  unless a handover already went to it since its task was sent, which asked for it. When a later
+  idle notice still brings none, tell the user the worker's state and offer **ask again** or
+  **close**, unless that list shows it `working` or `blocked`: a worker whose command or subagent
+  still runs carries on by itself.
 - A reply to an idle notice after a report, a background-task notice or a progress note, while
-  any worker waits for the user, is one line ending in `Still open:` and the oldest waiting
-  worker with its label, task and options, skipping landings in progress, as in "Still open:
-  ceh-claude-code-library-w101 (bracketed worker labels) t1, land, keep or close." Never add it
-  to a reply to the user's own message.
+  any worker waits for the user, is one line: `Still open:` with the oldest waiting worker, its
+  label, task and options, skipping landings in progress. Never add it to a reply to the user's
+  own message.
 
 Relay reports as one list of the workers waiting for the user: every reply that relays a report
 opens with each `idle` worker whose newest task that is not a prepare or record task (step 7) has
-a report, status `reported`, `accepted` or `rejected`, and no `kept`, across all workers, oldest
-`received` first and ties in file order, numbered from 1, each with its worker, task id, summary,
-`needs_user` and the verdict once given. The new report is last. Each item restates its open
-decision blocks in full, the question and every option, never one summary line, because a list
-that gave an earlier report one line left the user's short answer, such as "1", ambiguous. A
-prepare task whose landing is running is listed as "landing, no answer needed", with the step it
-is at. Each item has two blocks, one choice each, as step 7 sets them out, and land answers both:
+a report, status `reported`, `accepted` or `rejected`, and no `kept`, oldest `received` first and
+ties in file order, numbered from 1, each with its worker, task id, summary, `needs_user` and the
+verdict once given. The new report is last. A prepare task whose landing runs is listed as
+"landing, no answer needed", with its step. Each item restates its open decision blocks in full,
+never one summary line, because one line left a short answer such as "1" ambiguous. An item has
+two blocks, numbered across the whole list as `**Decision <n>: ...**`, so the user answers with
+one `<block>: <option>` line each, and land answers both:
 
-- The verdict, while none is given: **accept**, "The work is OK. Nothing else changes: the worker
-  stays open and holds a slot until you land, keep or close it. Switch with reject w<n>.", and
+- The verdict, until given: **accept**, "The work is OK. Nothing else changes: the worker stays
+  open and holds a slot until you land, keep or close it. Switch with reject w<n>.", and
   **reject**, "The work is not OK. Nothing else changes: reply with what to change, or keep or
   close it. Switch with accept w<n>." `w<n>` is the worker's name without its `<hub>-`.
-- The action, up to three of the options below.
+- The action, up to three of:
 
 - **land**: only for a `done` report on a task with `commit: true`, in a worker repository with
   a remote (`git -C "<repo>" remote` prints a name), and only when `held` has no non-landing entry
@@ -441,18 +441,18 @@ is at. Each item has two blocks, one choice each, as step 7 sets them out, and l
     that `gh` is missing or not signed in, because a direct push there would skip CI.
   - Otherwise: "Merges `<branch>` into `<default>` and pushes it, with no pull request, then
     removes the worker and its local branch. Accepts the work. Undo: revert the merge commit."
-- **reply**, in place of land, only for a `blocked` report: "Your answer goes to the worker and
-  it continues."
+- **reply**, in place of land, only for a `blocked` or `failed` report: "Your answer goes to the
+  worker and it continues."
 - **keep**: always. "Keeps the worker open as it is, holding a slot, ready for a new task.
-  Nothing is published or deleted. Later, type land w<n>, close w<n> or remove w<n>."
-- **close**: always. "Stops the worker and frees its slot. It takes no new task. No code is
-  published, no code or branch is deleted, and its workspace notes join your main workspace
-  branch. To land it later, type land w<n> in this orchestrator session or a new one, or remove
-  w<n> to drop it." When `held` has non-landing entries naming the worker, add "Drops its queued
-  tasks: <their goals>."
+  Nothing is published or deleted. Later, type land w<n>, close w<n> or remove w<n>, here or in a
+  new orchestrator session."
+- **close**: always. "Stops the worker and frees its slot. It takes no new task. Nothing is
+  published or deleted, and its workspace notes join your main workspace branch. Later, type
+  land w<n> or remove w<n>, here or in a new orchestrator session." With non-landing `held` entries naming the worker, add "Drops its
+  queued tasks: <their goals>."
 
 A worker leaves the list once it is landed, kept, closed, removed or lost, or a reply or new task
-goes to it, so after the last answer the next report is item 1 of a new list. A verdict alone
+goes to it, so the next report after the last answer is item 1 of a new list. A verdict alone
 keeps it listed, with only its action block.
 
 When the report that completes the last open task of a split request (step 4) is relayed, add
@@ -464,26 +464,23 @@ worker, status and summary. A task of the request counts as open until its repor
 The user's words for a worker take its short name, `w<n>`, resolved to `<hub>-w<n>` in the file:
 `accept w<n>`, `reject w<n>`, `land w<n>`, `keep w<n>`, `close w<n>` and `remove w<n>`, typed in
 this session, a new orchestrator session included. A number picked from a decision block counts
-the same.
+the same. "The work task" is the worker's newest task that has a report and is not a prepare or
+record task.
 
-- **Verdict** (accept or reject): set the worker's newest task that has a report and is not a
-  prepare or record task `accepted` or `rejected`, and change nothing else about the worker or
-  its branch, so a verdict during a landing leaves the landing alone. The user may switch it while
-  the worker is in the file. Accept also sends the worker's next `held` chain task, as step 5
-  says. Tell the user the worker holds a slot until they land, keep or close it.
-- **Keep**: set `kept: true` on that same task and keep the worker as it is, `idle`, its session
-  running, so it can take a new task. Send the next `held` chain task, if any. End the reply with
-  "To land it later, type land w<n> in this orchestrator session or a new one."
+- **Verdict** (accept or reject): set the work task `accepted` or `rejected` and nothing else, so
+  a verdict during a landing leaves it alone. The user may switch it while the worker is in the
+  file. Accept also sends the next `held` chain task, as step 5 says.
+- **Keep**: set `kept: true` on the work task. The worker stays `idle`, its session running, and
+  takes new tasks. Send the next `held` chain task, if any.
 - **Close**: the worker takes no new task. Stop it with `claude stop <id>`, run **The worker's
   workspace branch** below, and set it `closed`, its code branch and worktree left as they are.
-  Delete its non-landing entries from `held` in the same write and tell the user which ones. End
-  the reply with "To land it later, type land w<n> in this orchestrator session or a new one, or
-  remove w<n> to drop it."
+  Delete its non-landing entries from `held` in the same write and name them to the user.
+- After a keep or a close, end the reply with the option's "Later, type ..." sentence.
 - **Remove**, only on `remove w<n>`: stop the worker if it runs, run **The worker's workspace
-  branch** below, then `claude rm` as its item below says, which deletes the worktree and branch
-  and cannot be undone.
-- **Reply**: set the task `answered`, and send the user's answer to the same worker as a
-  follow-up task, as step 5 says, its `goal` quoting the answer.
+  branch** below, then `claude rm` as its item below says. It cannot be undone.
+- **Reply**, and new work the user sends to a worker waiting for them with no verdict: set the
+  work task `answered`, so it leaves the list and nothing counts it as accepted, and send the
+  answer or work as a follow-up task, as step 5 says, a reply's `goal` quoting the answer.
 - **Land**: this session pushes, opens the pull request and merges, and the worker only prepares
   the branch and records the result. Claude Code's permission check takes the words the user
   typed in the session that runs a command as approval, and it sometimes refused workers whose task
@@ -638,8 +635,8 @@ the same.
   Then set the prepare task `accepted` and tell the user the branch is in, with the pull request
   number, the CI run ids the wait printed, and the merge commit,
   `(cd "<repo>" && gh pr view <number> --json mergeCommit -q .mergeCommit.oid)`, or
-  `git -C "<repo>" rev-parse "origin/<default>"` with no pull request. Only when the checkout was not fast-forwarded, also tell them why, with the branch it is
-  on or the pull's error, and to pull the default branch in `<hub>/<repo>`. When
+  `git -C "<repo>" rev-parse "origin/<default>"` with no pull request. Only when the checkout was
+  not fast-forwarded, also tell them why, with the branch it is on or the pull's error, and to pull the default branch in `<hub>/<repo>`. When
   `(cd "<repo>" && gh api 'repos/{owner}/{repo}' --jq .delete_branch_on_merge)` prints `false`,
   give them `git -C "<repo>" push origin --delete "<branch>"`, which deletes the branch on origin,
   and otherwise say GitHub deleted it.

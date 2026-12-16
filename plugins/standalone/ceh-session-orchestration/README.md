@@ -97,15 +97,18 @@ undo it.
      and pushes it, with no pull request, then removes the worker and its local branch. Accepts
      the work. Undo: revert the merge commit." [Landing a branch](#landing-a-branch) goes through
      it step by step. Land is offered only on the last task of a chain.
-   - **reply**, in place of land for a blocked report: "Your answer goes to the worker and it
-     continues."
+   - **reply**, in place of land for a blocked or failed report: "Your answer goes to the worker
+     and it continues." New work you send instead of an answer also settles the report, and
+     counts as no verdict.
    - **keep**: "Keeps the worker open as it is, holding a slot, ready for a new task. Nothing is
-     published or deleted. Later, type land w<n>, close w<n> or remove w<n>."
-   - **close**: "Stops the worker and frees its slot. It takes no new task. No code is published,
-     no code or branch is deleted, and its workspace notes join your main workspace branch. To
-     land it later, type land w<n> in this orchestrator session or a new one, or remove w<n> to
-     drop it." A closed worker that lands later is resumed, or, more than 55 minutes after it last
-     spoke, gets a new session in its worktree, as Reusing a worker says.
+     published or deleted. Later, type land w<n>, close w<n> or remove w<n>, here or in a new
+     orchestrator session."
+   - **close**: "Stops the worker and frees its slot. It takes no new task. Nothing is published
+     or deleted, and its workspace notes join your main workspace branch. Later, type land w<n>
+     or remove w<n>, here or in a new orchestrator session." A worker with tasks queued adds
+     "Drops its queued tasks: <their goals>." A closed worker that lands later is
+     resumed, or, more than 55 minutes after it last spoke, gets a new session in its worktree,
+     as Reusing a worker says.
 
    `w<n>` is the worker's number, as in `land w101`. Type `accept w<n>`, `reject w<n>`,
    `land w<n>`, `keep w<n>`, `close w<n>` or `remove w<n>` in the orchestrator session, a new one

@@ -72,17 +72,18 @@ The base table, confirmed by the user on 2026-12-16:
 
 Rows the skill adds, which the base table leaves out:
 
-| From     | Event                                                                    | To                                      | Holds a slot |
-| -------- | ------------------------------------------------------------------------ | --------------------------------------- | ------------ |
-| (none)   | a task starts a worker, or a held task starts as a slot frees (4)        | Starting                                | yes          |
-| Starting | the start command fails, or the worker never shows in the list (4.6)     | Lost                                    | no           |
-| Lost     | you are told, with a re-brief offered when its task was unfinished (7)   | Removed; a re-brief starts a new worker | no           |
-| Closed   | its session list no longer holds it, seen by a new orchestrator (2)      | Removed                                 | no           |
-| Closed   | land at the worker limit (7)                                             | Closed, the land queued                 | no           |
-| Working  | a progress note, a handover to a new orchestrator, or a resume (2, 5, 6) | Working                                 | yes          |
-| Working  | an idle notice with no report: the worker is asked once for it (6)       | Working                                 | yes          |
-| Kept     | accept or reject                                                         | Kept, verdict saved                     | yes          |
-| Landing  | the prepare report, a conflict answered, the merge, the record task (7)  | Landing                                 | yes          |
+| From     | Event                                                                    | To                                          | Holds a slot |
+| -------- | ------------------------------------------------------------------------ | ------------------------------------------- | ------------ |
+| (none)   | a task starts a worker, or a held task starts as a slot frees (4)        | Starting                                    | yes          |
+| Starting | the start command fails, or the worker never shows in the list (4.6)     | Lost                                        | no           |
+| Lost     | you are told, with a re-brief offered when its task was unfinished (7)   | Removed; a re-brief starts a new worker     | no           |
+| Closed   | its session list no longer holds it, seen by a new orchestrator (2)      | Removed                                     | no           |
+| Closed   | land at the worker limit (7)                                             | Closed, the land queued                     | no           |
+| Working  | a progress note, a handover to a new orchestrator, or a resume (2, 5, 6) | Working                                     | yes          |
+| Working  | an idle notice with no report: the worker is asked once for it (6)       | Working                                     | yes          |
+| Working  | a later idle notice still with no report, the worker not running (6)     | Working; you are offered ask again or close | yes          |
+| Kept     | accept or reject                                                         | Kept, verdict saved                         | yes          |
+| Landing  | the prepare report, a conflict answered, the merge, the record task (7)  | Landing                                     | yes          |
 
 ## What else each event changes
 
@@ -118,7 +119,8 @@ worker's state: accept and reject change no worker state.
 | `sent`                             | a report that does not parse, or one the file check blocks (6) | `sent`     |
 | `reported`                         | accept, or land, which counts as accepting (7)                 | `accepted` |
 | `reported`                         | reject (7)                                                     | `rejected` |
-| `reported`                         | reply to a blocked report (7)                                  | `answered` |
+| `reported`                         | reply to a blocked or failed report (7)                        | `answered` |
+| `reported`                         | new work sent to the worker with no verdict (7)                | `answered` |
 | `accepted`                         | `reject w<n>`                                                  | `rejected` |
 | `rejected`                         | `accept w<n>`, or land                                         | `accepted` |
 | `reported`, `accepted`, `rejected` | keep: adds `kept: true`, the status stays                      | the same   |
