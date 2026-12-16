@@ -236,8 +236,8 @@ if effort not in EFFORTS:
 emit(
     " ".join(
         [
-            "ceh-session-orchestration: this session is the orchestrator. Send any message to "
-            "load it and take over running workers.",
+            "ceh-session-orchestration: this session runs your tasks in separate worker sessions "
+            "and lands their work on your word. Send any message to start.",
             *notes,
         ]
     ),

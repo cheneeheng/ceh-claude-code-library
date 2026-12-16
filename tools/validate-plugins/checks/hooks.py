@@ -1311,12 +1311,17 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     for name, text in oi_bad.items():
         (tmp / f"oi-{name}").mkdir()
         (tmp / f"oi-{name}" / f"{oi_stem}.yaml").write_text(text, encoding="utf-8")
+    # The Markdown view's block for good_oi's one worker, which waits for the user's answer.
+    oi_block = (
+        "### docs-sweep-w1\n\n- Job: t1: Fix the typo in docs/a.md\n"
+        "- Status: waiting for you: answer on t1\n- Model: inherit\n- Branch: worktree-docs-sweep-w1"
+    )
     orchestration_fixtures = [
-        *report_fixtures(oi, oi_stem, good_oi, good_oi.replace("status: reported", "status: sent"), "t1 has a report while sent", "| docs-sweep-w1 | . | idle | main-1 | inherit | worktree-docs-sweep-w1 | t1: Fix the typo in docs/a.md | reported |", "orchestration"),
+        *report_fixtures(oi, oi_stem, good_oi, good_oi.replace("status: reported", "status: sent"), "t1 has a report while sent", oi_block, "orchestration"),
         *report_fixtures(oi, oi_stem, good_held, good_held.replace("worker: docs-sweep-w1}", "worker: docs-sweep-w9}"), "held.0 names worker docs-sweep-w9, which is not in the file", "| 2026-11-25 12:22 | Land it | sonnet | docs-sweep-w1 | - |", "orchestration-held"),
-        *report_fixtures(oi, oi_stem, oi_repo, oi_repo.replace("repo: apps/billing", "repo: ../x"), "workers.0.repo: String should match pattern", "| docs-sweep-w1 | apps/billing | idle |", "orchestration-repo"),
-        *report_fixtures(oi, oi_stem, oi_effort, oi_effort.replace("effort: high", "effort: huge"), "workers.0.effort: Input should be", "| docs-sweep-w1 | . | idle | main-1 | opus (high) |", "orchestration-effort"),
-        *report_fixtures(oi, oi_stem, oi_task_session, oi_task_session.replace('session_id: "3b1c0d2e"', "session_id: 31002"), "workers.0.tasks.0.session_id: Input should be a valid string", "| docs-sweep-w1 | . | idle | main-1 | inherit | worktree-docs-sweep-w1 | t1: Fix the typo in docs/a.md | reported |", "orchestration-task-session"),
+        *report_fixtures(oi, oi_stem, oi_repo, oi_repo.replace("repo: apps/billing", "repo: ../x"), "workers.0.repo: String should match pattern", "- Branch: worktree-docs-sweep-w1\n- Repo: apps/billing", "orchestration-repo"),
+        *report_fixtures(oi, oi_stem, oi_effort, oi_effort.replace("effort: high", "effort: huge"), "workers.0.effort: Input should be", "- Model: opus (high)", "orchestration-effort"),
+        *report_fixtures(oi, oi_stem, oi_task_session, oi_task_session.replace('session_id: "3b1c0d2e"', "session_id: 31002"), "workers.0.tasks.0.session_id: Input should be a valid string", oi_block, "orchestration-task-session"),
         *report_fixtures(oi, oi_stem, oi_effort, oi_effort.replace("effort: max", "effort: huge"), "held.1.effort: Input should be", "| A | sonnet (low) | fresh | . |\n| 2026-11-25 12:21 | A | by task (max) |", "orchestration-held-effort"),
         *report_fixtures(oi, oi_stem, good_oi + oi_wait, good_oi + oi_wait.replace("after: docs-sweep-w1}", "after: docs-sweep-w9}"), "held.3 waits for worker docs-sweep-w9, which is not in the file", "| 2026-11-25 12:21 | First | by task | fresh | apps/billing |\n| 2026-11-25 12:22 | Chain | by task | follows | - |\n| 2026-11-25 12:23 | Second | by task | after previous | apps/web |\n| 2026-11-25 12:24 | Third | by task | after docs-sweep-w1 | apps/billing |", "orchestration-wait"),
         *(
@@ -1903,7 +1908,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     orc_locks = tmp / "state" / "ceh-session-orchestration"
     loads = "Before answering the user, invoke the Skill tool"
     # The startup line of a session that loads, then the note: proves both at once.
-    unchecked = "take over running workers. The check for another orchestrator in this repository could not run"
+    unchecked = "Send any message to start. The check for another orchestrator in this repository could not run"
 
     def orc_lock(root: Path) -> Path:
         key = os.path.normcase(str(root.resolve())).encode()
@@ -1987,7 +1992,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     orchestrator_fixtures = [
         # A session a person starts loads the standard, and prints a startup line for the user.
         orc_case("fresh", out="ceh-session-orchestration:orchestrate-worker-sessions"),
-        orc_case("fresh-line", out='"systemMessage": "ceh-session-orchestration: this session is the orchestrator. Send any message to load it'),
+        orc_case("fresh-line", out='"systemMessage": "ceh-session-orchestration: this session runs your tasks in separate worker sessions and lands their work on your word. Send any message to start.'),
         orc_case("worker", env={"CEH_ORCHESTRATION_WORKER": "x"}, out=""),
         orc_case("disabled", env={"CEH_DISABLED_HOOKS": "x, load-orchestrator"}, out=""),
         # A headless `claude -p` run is marked CLAUDE_CODE_SESSION_ATTENDED=0: no standard, no lock.

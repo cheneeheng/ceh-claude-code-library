@@ -68,6 +68,8 @@ class Task(_Strict):
     # The session that received the task. Absent on older tasks and until step 4.6 learns the id.
     session_id: Optional[Line] = None
     status: Literal["sent", "reported", "accepted", "rejected", "answered"]
+    # The user kept the worker open after this report. Absent on older tasks and every other one.
+    kept: Optional[Literal[True]] = None
     report: Optional[Report] = None
 
 
@@ -201,20 +203,56 @@ def _waits(h: Held) -> str:
     return h.worker or ("follows" if h.follows else "fresh")
 
 
+def _landing(t: Task) -> bool:
+    """A prepare or record task, whose goals step 7 of the skill fixes word for word."""
+    return t.goal.startswith(("Prepare branch ", "Record the landing of branch "))
+
+
+def _status(w: Worker) -> str:
+    """The worker's state in plain words, per the plugin's docs/WORKER_STATES.md."""
+    task = w.tasks[-1] if w.tasks else None
+    if w.status == "starting":
+        return "starting"
+    if w.status == "lost":
+        return "lost: its session is gone"
+    if w.status == "closed":
+        return (
+            "closed: stopped, waits for land or remove"
+            if w.branch != "none"
+            else "closed: stopped"
+        )
+    if task and _landing(task) and task.status in ("sent", "reported"):
+        return "landing, no answer needed while the orchestrator runs"
+    if w.status == "busy":
+        return f"working on {task.id}" if task else "working"
+    work = next((t for t in reversed(w.tasks) if not _landing(t)), None)
+    if work and work.report and work.status in ("reported", "accepted", "rejected"):
+        if work.kept:
+            return "kept: open for a new task, land, close or remove"
+        return {
+            "reported": f"waiting for you: answer on {work.id}",
+            "accepted": f"waiting for you: {work.id} accepted, land, keep or close",
+            "rejected": f"waiting for you: {work.id} rejected, reply, keep or close",
+        }[work.status]
+    return "idle"
+
+
 def render(doc: Instance, source: str) -> str:
-    """The file header and one row per worker. The same YAML always renders to the same text."""
+    """The file header and one block per worker. The same YAML always renders to the same text."""
     note = f"Do not edit. artifact.py renders this file from {source}: edit the YAML, then run artifact.py render."
-    rows = []
+    blocks = []
     for w in doc.workers:
         task = w.tasks[-1] if w.tasks else None
-        rows.append(
-            f"| {w.name}{f' ({_cell(w.label)})' if w.label else ''} | {_cell(w.repo or '.')} | {w.status} | {_cell(w.reports_to)} | {_model(w.model, w.effort)} | {_cell(w.branch)} | "
-            + (
-                f"{task.id}: {_cell(task.goal)} | {task.status} |"
-                if task
-                else "none | - |"
-            )
-        )
+        blocks += [
+            f"### {w.name}{f' ({w.label})' if w.label else ''}",
+            "",
+            f"- Job: {f'{task.id}: {task.goal}' if task else 'no task yet'}",
+            f"- Status: {_status(w)}",
+            f"- Model: {_model(w.model, w.effort)}",
+            f"- Branch: {w.branch}",
+            *([f"- Repo: {w.repo}"] if (w.repo or ".") != "." else []),
+            "",
+        ]
     out = [
         "---",
         _key("schema", doc.schema_),
@@ -231,14 +269,7 @@ def render(doc: Instance, source: str) -> str:
         "## Workers",
         "",
     ]
-    if rows:
-        out += [
-            "| Worker | Repo | Status | Reports to | Model | Branch | Newest task | Task status |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- |",
-            *rows,
-        ]
-    else:
-        out.append("No workers.")
+    out += blocks[:-1] if blocks else ["No workers."]
     if doc.held:
         out += [
             "",

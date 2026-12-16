@@ -11,8 +11,9 @@ another machine's file can arrive with a pull. A new file is a copy of
 
 The YAML is the source. The `.md` of the same stem is generated beside it, opens with
 `generated_from: <file>.yaml` and a do-not-edit `generated_note`, and shows the count of workers
-started, one table of workers with each one's newest task and its status, and, when any task is
-held, a table of the held tasks. Nobody edits the
+started, one short block per worker (name with label, newest task, state in plain words per the
+plugin's `docs/WORKER_STATES.md`, model and effort, branch, and the repository when it is not
+`.`), and, when any task is held, a table of the held tasks. Nobody edits the
 Markdown. The format in code is `orchestration-instance-model.py` beside this file, and
 `scripts/artifact.py` in the skill checks and renders it through uv:
 
@@ -87,8 +88,11 @@ Each required unless marked optional, and no other key allowed:
     `session_id`. Absent on a task recorded before this key, and on a task in a start prompt
     until the skill's step 4.6 learns its session's id.
   - `status`: `sent`, `reported` (a report came back), `accepted` or `rejected` (the user's
-    verdict on the report), or `answered` (the user replied to a `blocked` report, and the reply
-    went to the worker as its next task).
+    verdict on the report, which the user may switch), or `answered` (the user replied to a
+    `blocked` report, and the reply went to the worker as its next task).
+  - `kept` (optional): `true` only, set when the user keeps the worker open after this report,
+    so the worker reads as kept and no longer waits for an answer. Absent otherwise and on older
+    tasks.
   - `report` (optional): `received` (time), and the report block's `status` (`done`, `blocked` or
     `failed`), `summary`, `files` (paths changed, `[]` when none), `checks` (each `command` and
     `result`, `[]` when none) and `needs_user` (the question or approval only the user can give,

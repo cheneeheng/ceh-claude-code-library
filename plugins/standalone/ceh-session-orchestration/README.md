@@ -82,19 +82,35 @@ undo it.
 2. The worker does the task in `.claude/worktrees/<worker>` of its repository and sends back a
    YAML report: status,
    summary, files changed, checks run, and anything only you can answer.
-3. The orchestrator relays the report, and when the worker's branch has new commits it asks
-   whether to land it. You answer by item number:
-   - **land**: the orchestrator pushes the branch, opens a pull request and merges it once CI is
-     green. [Landing a branch](#landing-a-branch) goes through it step by step. Land needs a
-     remote, and is offered only on the last task of a chain.
-   - **keep the branch** (**accept** when there is no branch): the worker is stopped with
-     `claude stop` and marked closed, its branch left for later. Saying land later resumes it, or, more than 55 minutes
-     after it last spoke, starts a new session in its worktree, as Reusing a worker says.
-     A report whose commits sit only in `.agents_workspace` is answered accept, and the
-     orchestrator then checks the worker's workspace branch and merges that workspace branch itself
-     when it is not in yet. It does the same after every stop of a worker.
-   - **reject**: you say whether a follow-up goes to the worker or it closes.
-   - **reply**, for a blocked report: your answer goes to the same worker as its next task.
+3. The orchestrator relays the report with two questions. The first is your verdict on the work,
+   which changes nothing else and which you can switch while the worker is in the file:
+   - **accept**: "The work is OK. Nothing else changes: the worker stays open and holds a slot
+     until you land, keep or close it. Switch with reject w<n>."
+   - **reject**: "The work is not OK. Nothing else changes: reply with what to change, or keep or
+     close it. Switch with accept w<n>."
+
+   The second is what happens to the worker. Land answers both questions:
+   - **land**, when the branch has new commits and a remote: "Pushes `<branch>`, opens a pull
+     request, merges it into `<default>` once CI is green, updates your local `<default>` when it
+     is checked out, then removes the worker and its local branch. Accepts the work. Undo: revert
+     the merge commit." A remote that is not on GitHub gets "Merges `<branch>` into `<default>`
+     and pushes it, with no pull request, then removes the worker and its local branch. Accepts
+     the work. Undo: revert the merge commit." [Landing a branch](#landing-a-branch) goes through
+     it step by step. Land is offered only on the last task of a chain.
+   - **reply**, in place of land for a blocked report: "Your answer goes to the worker and it
+     continues."
+   - **keep**: "Keeps the worker open as it is, holding a slot, ready for a new task. Nothing is
+     published or deleted. Later, type land w<n>, close w<n> or remove w<n>."
+   - **close**: "Stops the worker and frees its slot. It takes no new task. No code is published,
+     no code or branch is deleted, and its workspace notes join your main workspace branch. To
+     land it later, type land w<n> in this orchestrator session or a new one, or remove w<n> to
+     drop it." A closed worker that lands later is resumed, or, more than 55 minutes after it last
+     spoke, gets a new session in its worktree, as Reusing a worker says.
+
+   `w<n>` is the worker's number, as in `land w101`. Type `accept w<n>`, `reject w<n>`,
+   `land w<n>`, `keep w<n>`, `close w<n>` or `remove w<n>` in the orchestrator session, a new one
+   included. `remove w<n>` deletes the worker's branch and worktree: it cannot be undone, and it
+   is refused while the worktree has uncommitted changes.
 
 ### Landing a branch
 
@@ -116,11 +132,18 @@ you say land:
    record and branch that removal leaves, and deletes the worker from the file, with no second
    question. A workspace branch that is not merged is kept, and deleting it takes your word.
 
+Once the branch is in, the orchestrator gives you the pull request, the CI run ids and the merge
+commit, and after the removal it names the local branch removed, the workspace merge and whether
+the workspace branch was deleted or kept.
+
 Your word covers one landing. When a step fails, such as red CI or a refused merge, the orchestrator
-stops, tells you what is already public, and pushes or merges nothing again until you say so. When
-the permission check refuses a command, it asks you to type one sentence that names the push, the
-pull request and the merge, and then tries that command again. A new orchestrator session that
-takes over a landing asks for your word again.
+stops, tells you what is already public, and pushes or merges nothing again until you say so. The
+worker then waits for you again, with keep, close and **land again**: "The worker fixes the
+failure and I retry. The branch or pull request already on GitHub is reused." With no pull
+request: "The worker fixes the failure and I retry the merge and push." When the permission check
+refuses a command, it asks you to type one sentence that names the push, the pull request and
+the merge, and then tries that command again. A new orchestrator session that takes over a
+landing asks for your word again.
 
 A remote that is not on GitHub gets no pull request: the orchestrator merges the branch in the
 worker's folder and pushes the default branch. The offer says which of the two it will do.
@@ -154,13 +177,21 @@ session still has them, and starts each as a worker closes. In a folder that is 
 it runs one worker there at a time, since those workers share one folder. The branches of two
 workers that finish together are landed one after the other.
 
-Each reply that relays a report lists every report still awaiting your answer, oldest first, so
-reports from several workers never scatter across the session. A report leaves the list once you
-answer it. When the last report of a request split over several workers is in, the orchestrator
-says the request is complete and sums up each task.
+Each reply that relays a report lists every worker still waiting for you, oldest first, so
+reports from several workers never scatter across the session. A worker leaves the list once you
+land, keep or close it, or send it a reply or a new task: a verdict alone keeps it listed. When
+the last report of a request split over several workers is in, the orchestrator says the request
+is complete and sums up each task.
 
-A worker may ask you for a permission approval directly, through Claude Code's notification. The
-orchestrator tells you when that can happen, because it gets no signal for it.
+Worker reports and idle notices show in your chat as blocks from another session. You do not
+answer those: the orchestrator relays each one, and only its relay asks you something.
+
+A worker may ask you for a permission approval directly, and the orchestrator gets no signal for
+it. In agent view (`claude agents`), the worker's row moves to Needs input. Attach to it with Enter
+or the right arrow on the row, or run `claude attach <worker name>`, answer, and press the left
+arrow on an empty prompt to go back. Claude Code sends a notification only while agent view is
+open. Whether the prompt reaches your phone for a background worker is not documented, and has not
+been checked.
 
 ### Running from a hub
 
@@ -221,6 +252,18 @@ that session's last replies, 3 unless `CEH_ORCHESTRATION_LAST_REPLIES` sets anot
 you pick up where you left off. More than one, because the very last reply may only be a note on
 the orchestration's state.
 
+Closing the orchestrator's terminal ends the orchestrator. Claude Code's docs say a session started
+with `claude` "is tied to that terminal and ends when it closes, unless you send it to the
+background", and that background tasks, such as the orchestrator's wait for CI, are cleaned up
+when it exits. A landing under way stops at the step it reached. To leave the orchestrator
+running, type `/bg` (or `/background`) first: the docs say its background shell commands keep
+running there. A new orchestrator picks a stopped landing up and tells you its outcome with its
+pull request. It goes on without asking when the pull request is already merged, and otherwise
+asks for your land word again before any push or merge. Not documented, and not checked: what a
+push or merge running at the moment the terminal closes does, whether the orchestrator's
+subscriptions to its workers survive `/bg`, and whether an ended orchestrator still counts as
+running when the next session starts, which would make that session refuse the role.
+
 ### Reusing a worker
 
 A follow-up in the same area, such as a change you ask for before answering a report, goes to the
@@ -234,6 +277,30 @@ its whole conversation again uncached. The new
 session pays for its own start and knows the earlier work only through the report. When the
 worker is removed, the orchestrator removes each of its sessions, and the first one's removal
 takes the worktree and branch with it.
+
+### Worker states
+
+[Worker states](docs/WORKER_STATES.md) draws every state a worker can be in, and lists each event
+that moves it, with what becomes of its slot, session, branch and queued tasks. The Status line
+of each worker in the orchestration file's Markdown view uses these words:
+
+- **starting**: the orchestrator is starting the worker's session.
+- **working on t1**: the worker is doing task t1.
+- **waiting for you**: the worker reported, and you have not yet landed, kept or closed it. Your
+  verdict, accepted or rejected, shows here once you give it.
+- **kept**: you kept the worker open as it is. It can take a new task, and you can still land,
+  close or remove it.
+- **landing**: the orchestrator is merging the worker's branch, and needs no answer while its
+  session runs.
+- **closed**: the worker's session is stopped and takes no new task. Its branch waits for land or
+  remove.
+- **lost**: the worker's session is gone.
+
+A worker that lands or is removed leaves the file.
+
+A task's own status is `sent` (out to the worker), `reported` (its report came back),
+`accepted` or `rejected` (your verdict on the work, which you can switch), or `answered` (you
+replied to a blocked report and the reply went to the worker).
 
 ## Not this plugin
 
