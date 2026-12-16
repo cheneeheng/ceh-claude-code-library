@@ -149,18 +149,19 @@ uses the first one loaded.
   such as done, verified or assumed.
 - The work comes before the explanation.
 - A question only you can answer closes the reply as a `**Decision: <question>**` block with
-  numbered options, the recommended one first.
+  numbered options, the recommended one first. Several blocks are numbered, `**Decision 1: ...**`,
+  and you answer one line each, as in `1: 3` for block 1, option 3.
 - The agent says "I don't know" plainly, and separates what it verified from what it assumed.
 
 ### Folded replies
 
 On a Claude Code build with mods, the plugin also redraws these replies:
 
-| What you see         | How it works                                                                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Folded topics        | The summary shows in a box, and each topic below it as a folded box that a click opens.                            |
-| Decision options     | Each decision block shows as a box of options. A press fills the prompt box, unsent, with the number of your pick. |
-| `/details on \| off` | `on` opens every topic, `off` folds them again, and `/details` alone toggles. The setting lasts for the session.   |
+| What you see         | How it works                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Folded topics        | The summary shows in a box, and each topic below it as a folded box that a click opens.                                                                             |
+| Decision options     | Each decision block shows as a box of options, numbered when there are several. A press fills the prompt box, unsent, with your pick in the form you would type it. |
+| `/details on \| off` | `on` opens every topic, `off` folds them again, and `/details` alone toggles. The setting lasts for the session.                                                    |
 
 Only the drawing changes. The reply itself stays whole, and ctrl+o shows the raw text.
 

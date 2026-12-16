@@ -147,7 +147,7 @@ test('decision blocks become options, and a pick fills the prompt box with every
     return { isFilled: true }
   })
   const ui = await $.ui.mount({ surface: 'terminal', ...message(`${REPLY}\n\n${DECISIONS}`) })
-  expect(await ui.find({ type: 'Text', text: 'Which store?' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: '1 Which store?' })).toBeDefined()
   expect(await ui.find({ key: 'reply-1#1' })).toBeDefined()
 
   await ui.press({ key: 'reply-1#d0o0' })
@@ -166,8 +166,44 @@ test('a pick in a reply with one decision fills the prompt box with the option n
     return { isFilled: true }
   })
   const ui = await $.ui.mount({ surface: 'terminal', ...message(`${REPLY}\n\n${DECISIONS.split('\n\n**')[0]}`) })
+  expect(await ui.find({ type: 'Text', text: 'Which store?' })).toBeDefined()
   await ui.press({ key: 'reply-1#d0o1' })
   expect(filled.at(-1)).toBe('2')
+  await ui.unmount()
+})
+
+test('numbered decision blocks draw their number beside the question and fill the same number', async ($, on) => {
+  const filled: string[] = []
+  on('prompt.fill', (_$, e) => {
+    filled.push(e.text)
+    return { isFilled: true }
+  })
+  const numbered = DECISIONS.replace('Decision: Which store', 'Decision 1: Which store').replace(
+    'Decision: Which port',
+    'Decision 2: Only if you answer 1 to question 1: Which port',
+  )
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(`${REPLY}\n\n${numbered}`) })
+  expect(await ui.find({ type: 'Text', text: '1 Which store?' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: '2 Only if you answer 1 to question 1: Which port?' })).toBeDefined()
+
+  await ui.press({ key: 'reply-1#d1o0' })
+  expect(filled.at(-1)).toBe('2: 1')
+  await ui.unmount()
+})
+
+test('blocks numbered out of order or not at all draw and fill by their position', async ($, on) => {
+  const filled: string[] = []
+  on('prompt.fill', (_$, e) => {
+    filled.push(e.text)
+    return { isFilled: true }
+  })
+  const swapped = DECISIONS.replace('Decision: Which store', 'Decision 2: Which store')
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(`${REPLY}\n\n${swapped}`) })
+  expect(await ui.find({ type: 'Text', text: '1 Which store?' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: '2 Which port?' })).toBeDefined()
+
+  await ui.press({ key: 'reply-1#d0o1' })
+  expect(filled.at(-1)).toBe('1: 2')
   await ui.unmount()
 })
 

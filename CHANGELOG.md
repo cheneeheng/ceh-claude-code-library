@@ -25,10 +25,18 @@ back. A new worker state diagram in the plugin's docs is the reference for all o
 orchestration file's Markdown view shows one short block per worker instead of a wide table, and
 the startup line and replies use plain words.
 
+A reply with several decision blocks now numbers them, as in `**Decision 1: Which store?**`, and
+the output style says how to answer: the option number alone for one block, one line per block
+for several, `1: 3` meaning block 1, option 3. That is the form the folded-replies mod already
+filled in on a press, but the style never stated it and the drawn questions carried no number, so
+the user had to count. The mod draws both the numbered and the old unnumbered heading and shows
+each question's number by its position, so the number shown and the number filled in agree.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
+| `ceh-every-session`         | 2.11.27 |
 | `ceh-session-orchestration` | 1.0.33  |
 
 ### Added
@@ -37,6 +45,10 @@ the startup line and replies use plain words.
   tables, linked from the README.
 
 ### Changed
+
+- `ceh-every-session`: the output style numbers several decision blocks and states the `1: 3`
+  answer form, the AskUserQuestion guard's deny text says the same, and the folded-replies mod
+  reads `**Decision <n>: ...**` headings and shows the block number beside each question.
 
 - `ceh-session-orchestration`: `orchestrate-worker-sessions` writes an optional `label` on each
   worker in `orchestration-instance/v2`, shows it after the worker's name in every reply to the
