@@ -1,10 +1,13 @@
 export type Decision = { question: string; options: string[] }
 
-const QUESTION = /^\*\*Decision:\s*(.+?)\*\*\s*$/
+// The written block number is dropped: the mod numbers blocks by position, so
+// the number it draws and the number a press fills in are always the same.
+const QUESTION = /^\*\*Decision(?:\s+\d+)?:\s*(.+?)\*\*\s*$/
 const OPTION = /^\s*\d+[.)]\s+(.+)$/
 
 // The decision blocks that close a reply, and the text before them. A block is
-// a `**Decision: <question>**` line and a numbered list of two or more options.
+// a `**Decision: <question>**` or `**Decision <n>: <question>**` line and a
+// numbered list of two or more options.
 // Only blocks with nothing but other blocks after them count, so a decision line
 // in the middle of a reply stays text.
 export const takeDecisions = (text: string): { rest: string; decisions: Decision[] } => {
