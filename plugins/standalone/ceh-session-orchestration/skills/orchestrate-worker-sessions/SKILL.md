@@ -210,8 +210,9 @@ one its chain's entries name, when its worker starts.
    0-9 turned into one `-`, leading and trailing `-` trimmed. Name the worker `<hub>-w<n>`, n
    being `workers_started + 1`.
 2. Write the worker and its first task to the file first, and set `workers_started` to n: the
-   worker with `status: starting`, no `session_id`, `reports_to` set to this session's name as
-   the Rules say to read it,
+   worker with `status: starting`, `label` set to a few plain words on what the worker does
+   across its whole chain, such as `fix changelog check`, no `session_id`, `reports_to` set to
+   this session's name as the Rules say to read it,
    `model` and `effort` set by the model rule above, `repo:` set to the task's repository, `started` and
    `last_active` set to now, its `worktree` as `.claude/worktrees/<worker name>`, relative to its
    repository, and its `branch` as `worktree-<worker name>` when that repository is a git
@@ -752,6 +753,13 @@ worker, status and summary. A task of the request counts as open until its repor
   <name> [<ref>]", never from memory or the file. A session's name changes when the session is
   resumed, taking its title as its name, and right after the user runs `/rename`, and a worker
   reports only to the name it holds.
+- **Name a worker with its label.** Every mention of a worker by name in a reply to the user,
+  in prose, lists, decision blocks and the relayed report list, reads `<name> (<label>)`, as in
+  `ceh-claude-code-library-w100 (fix changelog check)`, because the name alone does not say what
+  the worker does. Never inside a command, path, branch name, session name, message to a worker,
+  or a name field of the file. The label stays the same through the worker's prepare, record and
+  follow-up tasks. A worker with no `label`, from a file written before the key, gets one from its
+  first task's goal at the next write of its entry, before it is named to the user.
 - **Record an event once.** Before appending a worker or a task, look for its `name` or `id` in
   the file, and skip the append when it is there. `workers_started` never goes down.
 - **The plugin's hook checks the file on every write** and renders its Markdown. When it reports
