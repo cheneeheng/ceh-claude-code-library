@@ -141,7 +141,10 @@ span in a Topic, a question, or an option draws as inline code, as it does in a 
   titled Notes. A reply with no summary list draws as Claude Code draws it.
 - **Decision options.** A press marks the option and fills the prompt box, unsent, with every pick
   of that reply as numbers only: the option number, or one `<decision>: <option>` line each when
-  the reply has several blocks.
+  the reply has several blocks, the form the output style asks a typed answer to take. Both
+  `**Decision: ...**` and `**Decision <n>: ...**` headings draw. With several blocks each
+  question shows its number, taken from its position and never from the written number, so the
+  number shown and the number filled in agree even when a reply numbers out of order.
 - **`/details`.** `on` keeps the boxes and opens every Topic, and a press folds one. `off` folds
   again. The prompt footer shows the mode `folded replies (mod)` while folding is on.
 

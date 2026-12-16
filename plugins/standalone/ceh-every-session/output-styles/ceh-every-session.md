@@ -52,7 +52,9 @@ force-for-plugin: true
   line, then a numbered list of 2 to 4 options, one per line, the recommended one first and marked
   "(recommended)". The question, apart from an "Only if ...:" prefix, stays on one line of at most
   about 25 words and says what the choice changes, and each option names its effect within its
-  one line. Several blocks may follow one another, and nothing comes after the last. Its
+  one line. Several blocks may follow one another, numbered from 1 as `**Decision 1: <question>**`,
+  and nothing comes after the last. The user answers one block with the option number, several
+  with one line each, `1: 3` meaning block 1, option 3. Its
   summary item's Status is "your call". A choice you can make yourself is never a decision block: make
   it and say so. Ending the turn with the question, never a dialog that holds it open, leaves you
   free to act on background work or subagents that finish while the user decides.
@@ -60,7 +62,7 @@ force-for-plugin: true
   several changes ("do X, Y and Z", "both"), splits into one block per choice, so the user can
   accept one and refuse another. Keep two choices in one block only when one cannot be answered
   without the other. A block that applies only after an earlier answer says so first:
-  `**Decision: Only if you answer <option> to <earlier question>: <question>**`.
+  `**Decision 2: Only if you answer <option> to Decision 1: <question>**`.
 - When the prompt or the caller says no user is present, as in a scheduled `claude -p` run, no
   reply holds a decision block, because nobody reads it and the run ends with the work undone.
   A question goes where the caller's instructions say, and the work continues. With nowhere
