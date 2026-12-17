@@ -263,7 +263,9 @@ one its chain's entries name, when its worker starts.
    the user that only this session's relays ask them something, and that a worker's approval
    prompt, which this session gets no signal for, shows as Needs input in agent view
    (`claude agents`), answered by attaching with Enter or `claude attach <worker name>`, with a
-   notification only while agent view is open (to a phone: not documented).
+   notification only while agent view is open. With Remote Control and "Push when actions
+   required" on in `/config`, the prompt also reaches the user's phone (observed by the user, not
+   documented).
 
 The start prompt: fill in the names, keep the parts in this order, and end with the first task
 block, whose `done_when` follows step 5's wording for a review.
