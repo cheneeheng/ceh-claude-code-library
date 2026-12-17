@@ -194,7 +194,7 @@ it. In agent view (`claude agents`), the worker's row moves to Needs input. Atta
 or the right arrow on the row, or run `claude attach <worker name>`, answer, and press the left
 arrow on an empty prompt to go back. Claude Code sends a notification only while agent view is
 open. With Remote Control and "Push when actions required" turned on in `/config`, a background
-worker's approval prompt reaches your phone. That is what the user observed, and Claude Code does
+worker's approval prompt reaches your phone. That is what the author observed, and Claude Code does
 not document it.
 
 ### Running from a hub

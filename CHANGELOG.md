@@ -13,8 +13,8 @@ before this repo live in
 
 The orchestration plugin's README and the `orchestrate-worker-sessions` skill said it was not
 documented, and had not been checked, whether a background worker's approval prompt reaches the
-user's phone. The user has since observed that it does, with Remote Control and "Push when actions
-required" turned on in `/config`. Both texts now say so, and say it is the user's observation, not
+user's phone. The author has since observed that it does, with Remote Control and "Push when actions
+required" turned on in `/config`. Both texts now say so, and say it is the author's observation, not
 something Claude Code documents.
 
 ### Plugin versions
