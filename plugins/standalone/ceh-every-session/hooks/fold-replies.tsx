@@ -121,9 +121,10 @@ export const register: Register = on => {
           return (
             <Box flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
               <Text bold>
-                {decisions.length > 1 && `${index + 1} `}
+                {decisions.length > 1 ? `Decision ${index + 1}: ` : 'Decision: '}
                 {inline(decision.question)}
               </Text>
+              {decision.note && <Text dimColor>{inline(decision.note)}</Text>}
               {decision.options.map((option, at) => (
                 <Button key={`${decisionId(index)}o${at}`} plain onPress={() => pick(index, at)}>
                   <Text dimColor={chosen !== at}>{chosen === at ? '●' : '○'}</Text> {at + 1}.{' '}

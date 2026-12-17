@@ -9,6 +9,31 @@ before this repo live in
 
 ---
 
+## 2026-12-17
+
+A decision block with a sentence after its question, such as the orchestrator's "Picking one
+starts a worker on opus, medium effort.", no longer loses its options. The folded-replies mod
+rejected any text in a block other than the question and its options, and one such block turned
+every decision in the reply back into plain text, drawn inside a fold or Notes box with nothing to
+pick. The mod now shows the sentence dimmed under the question, whether it stands on the question's
+line or below it. Each decision box is also titled `Decision:`, or `Decision 1:` and on, because a
+question such as "Only if you answer keep to Decision 2" cites a block by that name, and the boxes
+showed only a bare number.
+
+### Plugin versions
+
+| Plugin              | Version |
+| ------------------- | ------- |
+| `ceh-every-session` | 2.11.28 |
+
+### Fixed
+
+- `ceh-every-session`: the folded-replies mod takes a sentence after a decision question, on its
+  line or under it, as a note drawn below the question, so the reply's decision blocks keep their
+  options, and titles each decision box `Decision:` or `Decision <n>:`.
+
+---
+
 ## 2026-12-16
 
 The orchestrator now shows a short label in brackets after each worker's name, as in

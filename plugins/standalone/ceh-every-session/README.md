@@ -157,11 +157,11 @@ uses the first one loaded.
 
 On a Claude Code build with mods, the plugin also redraws these replies:
 
-| What you see         | How it works                                                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Folded topics        | The summary shows in a box, and each topic below it as a folded box that a click opens.                                                                             |
-| Decision options     | Each decision block shows as a box of options, numbered when there are several. A press fills the prompt box, unsent, with your pick in the form you would type it. |
-| `/details on \| off` | `on` opens every topic, `off` folds them again, and `/details` alone toggles. The setting lasts for the session.                                                    |
+| What you see         | How it works                                                                                                                                                                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Folded topics        | The summary shows in a box, and each topic below it as a folded box that a click opens.                                                                                                                                                                                                      |
+| Decision options     | Each decision block shows as a box of options, titled `Decision:`, or `Decision 1:` and on when there are several. A sentence after the question, on its line or under it, shows dimmed below the title. A press fills the prompt box, unsent, with your pick in the form you would type it. |
+| `/details on \| off` | `on` opens every topic, `off` folds them again, and `/details` alone toggles. The setting lasts for the session.                                                                                                                                                                             |
 
 Only the drawing changes. The reply itself stays whole, and ctrl+o shows the raw text.
 
