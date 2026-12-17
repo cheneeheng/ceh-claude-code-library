@@ -147,7 +147,7 @@ test('decision blocks become options, and a pick fills the prompt box with every
     return { isFilled: true }
   })
   const ui = await $.ui.mount({ surface: 'terminal', ...message(`${REPLY}\n\n${DECISIONS}`) })
-  expect(await ui.find({ type: 'Text', text: '1 Which store?' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Decision 1: Which store?' })).toBeDefined()
   expect(await ui.find({ key: 'reply-1#1' })).toBeDefined()
 
   await ui.press({ key: 'reply-1#d0o0' })
@@ -166,7 +166,7 @@ test('a pick in a reply with one decision fills the prompt box with the option n
     return { isFilled: true }
   })
   const ui = await $.ui.mount({ surface: 'terminal', ...message(`${REPLY}\n\n${DECISIONS.split('\n\n**')[0]}`) })
-  expect(await ui.find({ type: 'Text', text: 'Which store?' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Decision: Which store?' })).toBeDefined()
   await ui.press({ key: 'reply-1#d0o1' })
   expect(filled.at(-1)).toBe('2')
   await ui.unmount()
@@ -183,8 +183,8 @@ test('numbered decision blocks draw their number beside the question and fill th
     'Decision 2: Only if you answer 1 to question 1: Which port',
   )
   const ui = await $.ui.mount({ surface: 'terminal', ...message(`${REPLY}\n\n${numbered}`) })
-  expect(await ui.find({ type: 'Text', text: '1 Which store?' })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: '2 Only if you answer 1 to question 1: Which port?' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Decision 1: Which store?' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Decision 2: Only if you answer 1 to question 1: Which port?' })).toBeDefined()
 
   await ui.press({ key: 'reply-1#d1o0' })
   expect(filled.at(-1)).toBe('2: 1')
@@ -199,8 +199,8 @@ test('blocks numbered out of order or not at all draw and fill by their position
   })
   const swapped = DECISIONS.replace('Decision: Which store', 'Decision 2: Which store')
   const ui = await $.ui.mount({ surface: 'terminal', ...message(`${REPLY}\n\n${swapped}`) })
-  expect(await ui.find({ type: 'Text', text: '1 Which store?' })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: '2 Which port?' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Decision 1: Which store?' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Decision 2: Which port?' })).toBeDefined()
 
   await ui.press({ key: 'reply-1#d0o1' })
   expect(filled.at(-1)).toBe('1: 2')
@@ -218,6 +218,32 @@ test('backticks in a topic, a question, or an option draw as code, with no backt
   const spans = await ui.findAll({ type: 'Text', text: 'alpha.sh' })
   const code = spans.filter(one => one.props.color === 'permission')
   expect(code.map(one => one.text)).toEqual(['alpha.sh', 'alpha.sh', 'alpha.sh'])
+  await ui.unmount()
+})
+
+test('a sentence after a question on its line shows under the question, and every block keeps its options', async $ => {
+  const noted = DECISIONS.replace('**Decision: Which port?**', '**Decision: Which port?** Picking one starts a worker on opus.')
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(`${REPLY}\n\n${noted}`) })
+  expect(await ui.find({ key: 'reply-1#d0o0' })).toBeDefined()
+  expect(await ui.find({ key: 'reply-1#d1o1' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Decision 2: Which port?' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Picking one starts a worker on opus.' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('a sentence on its own line under a question shows under the question, with the options below', async $ => {
+  const noted = DECISIONS.replace('**Decision: Which port?**', '**Decision: Which port?**\nPicking one starts a worker on opus.')
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(`${REPLY}\n\n${noted}`) })
+  expect(await ui.find({ key: 'reply-1#d1o1' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Decision 2: Which port?' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Picking one starts a worker on opus.' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('text after the last option is not taken into a question, so the blocks stay text', async ($, on) => {
+  engineDraws(on)
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(`${DECISIONS}\n\nPicking one starts a worker on opus.`) })
+  expect(await ui.find({ type: 'Button' })).toBeUndefined()
   await ui.unmount()
 })
 
