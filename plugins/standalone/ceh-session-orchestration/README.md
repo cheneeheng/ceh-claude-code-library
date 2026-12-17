@@ -193,8 +193,9 @@ A worker may ask you for a permission approval directly, and the orchestrator ge
 it. In agent view (`claude agents`), the worker's row moves to Needs input. Attach to it with Enter
 or the right arrow on the row, or run `claude attach <worker name>`, answer, and press the left
 arrow on an empty prompt to go back. Claude Code sends a notification only while agent view is
-open. Whether the prompt reaches your phone for a background worker is not documented, and has not
-been checked.
+open. With Remote Control and "Push when actions required" turned on in `/config`, a background
+worker's approval prompt reaches your phone. That is what the author observed, and Claude Code does
+not document it.
 
 ### Running from a hub
 

@@ -9,6 +9,25 @@ before this repo live in
 
 ---
 
+## 2026-12-17
+
+The orchestration plugin's README and the `orchestrate-worker-sessions` skill said it was not
+documented, and had not been checked, whether a background worker's approval prompt reaches the
+user's phone. The author has since observed that it does, with Remote Control and "Push when actions
+required" turned on in `/config`. Both texts now say so, and say it is the author's observation, not
+something Claude Code documents.
+
+### Plugin versions
+
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-session-orchestration` | 1.0.34  |
+
+### Fixed
+
+- `ceh-session-orchestration`: corrected the README and the orchestrator skill on whether a
+  worker's approval prompt reaches the phone.
+
 ## 2026-12-16
 
 The orchestrator now shows a short label in brackets after each worker's name, as in
