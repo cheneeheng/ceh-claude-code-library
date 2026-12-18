@@ -59,7 +59,7 @@ worker reports it as blocked before any work, and the orchestrator relays that r
 | --------------------------- | ------- |
 | `ceh-every-session`         | 2.11.28 |
 | `ceh-git-workflow`          | 3.0.22  |
-| `ceh-session-orchestration` | 1.0.38  |
+| `ceh-session-orchestration` | 1.0.36  |
 
 ### Added
 
