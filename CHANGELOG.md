@@ -20,6 +20,11 @@ minutes with no turn, at 200,000 tokens or more, and prints one dim line with th
 after. A worker waiting on a command it ran in the background is compacted while it waits. Both
 values are environment variables.
 
+A worker no longer holds one turn open for an hour. The mod compacts only between turns, so a
+worker waiting inside a long foreground call kept its whole conversation through the cache
+expiry. The worker start prompt now tells it to run a long command or subagent in the background
+and end its turn.
+
 A decision block with a sentence after its question, such as the orchestrator's "Picking one
 starts a worker on opus, medium effort.", no longer loses its options. The folded-replies mod
 rejected any text in a block other than the question and its options, and one such block turned
@@ -47,7 +52,7 @@ worker reports it as blocked before any work, and the orchestrator relays that r
 | --------------------------- | ------- |
 | `ceh-every-session`         | 2.11.28 |
 | `ceh-git-workflow`          | 3.0.22  |
-| `ceh-session-orchestration` | 1.0.36  |
+| `ceh-session-orchestration` | 1.0.37  |
 
 ### Added
 
@@ -55,6 +60,11 @@ worker reports it as blocked before any work, and the orchestrator relays that r
   `role-label.tsx`, with its tests and the `CEH_ORCHESTRATION_IDLE_COMPACT_MINUTES` and
   `CEH_ORCHESTRATION_IDLE_COMPACT_MIN_TOKENS` variables. `idle-compact` in `CEH_DISABLED_HOOKS`
   turns it off.
+
+### Changed
+
+- `ceh-session-orchestration`: the worker start prompt says never to wait more than about 50
+  minutes inside one turn, and to run a long command or subagent in the background instead.
 
 ### Fixed
 

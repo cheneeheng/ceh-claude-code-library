@@ -308,6 +308,10 @@ A short plain-text progress note before the report is fine.
 You may start subagents for your own task. Commit on your branch only when the task says
 commit: true.
 
+Never wait more than about 50 minutes inside one turn: start a long command with the Bash tool's
+run_in_background, and a subagent that may run that long in the background, then end your turn
+and pick the result up from its notification.
+
 When a hook says this worktree has no `.agents_workspace` copy, write nothing there and send a
 blocked report that says so, before any other work.
 
