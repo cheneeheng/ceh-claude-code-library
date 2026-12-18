@@ -77,6 +77,15 @@ lowercased. With no such file, skip this step.
    - Listed with a `pid`: running, keep it as it is.
    - Listed without a `pid`: stopped, keep it as it is, and resume it only as item 5 says.
    - Not listed: set it `lost`.
+
+   An earlier version of this standard could give a worker a second session under the same name,
+   in the same worktree, stopping the first. The stopped one stays listed with no `pid`, and
+   `ListAgents` and `SendMessage` reach only the running one. So wherever this standard reads a
+   worker in `claude agents --json --all`, take the entry whose `sessionId` is the worker's
+   `session_id`, except that when that entry has no `pid` and another entry under the name has
+   one, the other is the worker: set `session_id` to it, and the same value on its newest task
+   when that task has no `session_id`. Step 7's `claude rm` removes every session under the name.
+
 5. Message only a worker whose newest task is `sent`, because an `idle` worker whose task is
    `reported` only awaits the user's answer, and a message would start a turn that answer has not
    asked for. Resume a stopped one first, from its repository, the worker's `repo`:
@@ -90,8 +99,7 @@ lowercased. With no such file, skip this step.
    stop and remove the copy and tell the user. Then send the handover message below, set the
    worker's `reports_to` to this session's name, and subscribe with `SendMessage`
    `notify_when_idle: true` and no message text, as for a task. Any other worker keeps its
-   `reports_to` until a follow-up is about to be sent to it, when it gets the handover first,
-   unless step 5's **A late follow-up** applies, which sends none.
+   `reports_to` until a follow-up is about to be sent to it, when it gets the handover first.
 
 6. First, when item 2 ran the script, give the user the earlier orchestrator's last replies,
    quoted as printed, in the printed order, under one line naming its session id, or the one line saying it could not
@@ -199,13 +207,12 @@ the user named for any of its tasks, else the default, because both are fixed wh
 starts.
 
 **A later model or effort.** When the user names one for a follow-up to a live worker, tell them
-it keeps what it started with until a new session. When a new session starts for the follow-up,
-step 5's **A late follow-up**, write the named value into the entry first.
+it keeps what it started with, so the named value waits for a new worker.
 
 **An older entry.** A worker with no `effort` was started before effort was recorded: it got no
 `--effort` flag, and `model: inherit` means it got no `--model` flag either. Leave the entry as
-written while its session lives, a resume included. Before starting a new session for it (a late
-follow-up or a re-brief), take the default model in place of `inherit`, keep any other model, and
+written while its session lives, a resume included. Before starting a new session for it (a
+re-brief), take the default model in place of `inherit`, keep any other model, and
 take the default effort. A held entry with no `effort` takes the default effort, or the highest
 one its chain's entries name, when its worker starts.
 
@@ -339,51 +346,13 @@ Ready to build, or its fix check still blocks and the report asks the user". Nev
 "a done verdict with every finding fixed", because only another review round can show that
 verdict, and that wording set off every extra round workers started on their own.
 
-First, before any task goes to an existing worker, a prepare or record task included, compare its
-`last_active` with `date "+%Y-%m-%d %H:%M"`. Past 55 minutes, follow **A late follow-up** below
-instead of the rest of this paragraph, handover message included. Otherwise read this session's
-name as the Rules say, and when the worker's `reports_to` differs, send it the handover message
+First, before any task goes to an existing worker, a prepare or record task included, read this
+session's name as the Rules say, and when the worker's `reports_to` differs, send it the handover message
 of step 2 and set `reports_to` first. Record the task in the worker's `tasks` with `sent` and
 `status: sent` and `session_id` set to the worker's `session_id`, and set the worker `busy`,
 before sending it. After sending it, subscribe again
 with `SendMessage` `notify_when_idle: true` and no message text, because each subscription brings
 one idle notice, and tell the user again that an approval request may arrive from the worker.
-
-**A late follow-up.** The 55 minutes leave a margin before the worker's one-hour prompt cache
-expires, since `last_active` is when this session last heard from the worker, not the worker's
-last request. Claude Code's idle compaction is documented only for an interactive terminal, the VS
-Code chat panel and the desktop app's Code tab, and was never seen in a `claude --bg` worker, so
-a message or a resume after that would read the worker's whole conversation again uncached.
-Start a new session in the worker's own folder instead:
-
-1. When `claude agents --json --all` lists the worker with a `pid`, stop it with
-   `claude stop <id>`. Skip **The worker's workspace branch** here: the new session keeps
-   working in the same `.agents_workspace`. A stopped worker is not resumed.
-2. Record the task and set the worker `busy` as above, but with no `session_id`, since step 4.6
-   sets it once the new session is listed, and set `reports_to` to this session's name: the
-   start prompt names it, so no handover message is sent.
-3. Write a prompt file as step 4.3 says: the start prompt with the task block, and before the
-   task block the line `You continue the work of an earlier session of this worker, in the same worktree and branch. Its last report:`
-   followed by the newest report in the worker's `tasks` as a YAML block.
-4. Run it from the worker's folder, `<repo>` itself for a worker with `worktree: none`, with no
-   `--worktree`, with `--model` and `--effort` from its entry, read as step 4's **A later model or
-   effort** and **An older entry** say:
-
-   ```bash
-   (cd "<worker folder>" && claude --bg -n <worker name> --model "<model>" --effort <effort> --settings '{"env":{"CEH_ORCHESTRATION_WORKER":"<hub>"}}' "$(cat "<absolute prompt file>")")
-   ```
-
-5. Keep the worker's entry, with its name, worktree, branch and tasks, and go on with steps 4.5,
-   4.6 and 4.8. Step 4.6 takes the `sessionId` of the entry under the name that has a `pid`, the
-   new session.
-
-The new session pays for its own start, and it knows the earlier conversation only through the
-report. The stopped session stays listed under the same name with no `pid`, and `ListAgents` and
-`SendMessage` reach only the running one. So wherever this standard reads a worker in
-`claude agents --json --all`, take the entry whose `sessionId` is the worker's `session_id`,
-except that when that entry has no `pid` and another entry under the name has one, the other is
-the worker: set `session_id` to it, and the same value on its newest task when that task has no
-`session_id`. Step 7's `claude rm` removes every session under the name.
 
 ### 6. Read a report
 
@@ -693,11 +662,10 @@ record task.
   either way.
 
 - **Land a closed worker**: a `closed` worker can still be landed. When the user says
-  `land w<n>` and a slot is free: within 55 minutes of its `last_active`, resume it as step
-  2.5 says, set it `idle`, and send the prepare task, and past them, skip the resume and start a
-  new session for the prepare task as step 5's **A late follow-up** says. At the limit, including the one worker in a hub folder that is no git repository, append the prepare task to
-  `held` with `worker` set, and when a slot frees, resume the worker or start the new session by
-  the same 55 minutes, because either counts against the limit. A closed worker its session list no longer holds is `lost`.
+  `land w<n>` and a slot is free, resume it as step 2.5 says, set it `idle`, and send the
+  prepare task. At the limit, including the one worker in a hub folder that is no git repository,
+  append the prepare task to `held` with `worker` set, and resume the worker when a slot frees,
+  because a resumed worker counts against the limit. A closed worker its session list no longer holds is `lost`.
 
 - **The worker's workspace branch**: run after every `claude stop <id>` in this step, before any
   `claude rm <id>`, because it reads the worker's entry and its folder. It is the orchestrator's
@@ -745,8 +713,8 @@ record task.
   after a squash merge whose remote branch was deleted, and prints a
   `claude rm <id> --discard-unpushed <commit>@<worktree-id>` command: give that command to the
   user to run, since it deletes those commits.
-  After a late follow-up (step 5), `claude agents --json --all` lists several sessions under the
-  worker's name: run `claude rm` on each, the newest `startedAt` first. A later session's
+  For a worker an earlier version of this standard gave a second session (step 2),
+  `claude agents --json --all` lists several sessions under the worker's name: run `claude rm` on each, the newest `startedAt` first. A later session's
   removal removes only that session. The first session's, which created the worktree, removes
   the worktree and the branch, and is the one the refusals above stop, for any session's
   commits. Only that order, on stopped sessions, was tried live.
@@ -838,12 +806,7 @@ record task.
   worker.
 - **A new task gets a fresh worker.** A follow-up, such as a change the user asks for before
   answering a report, goes to an existing worker when the worker is `idle` and the follow-up is
-  in the same area as its last task. A new unrelated task still gets a fresh worker. Past 55 idle
-  minutes the follow-up goes to a new session in the worker's worktree, as step 5's **A late
-  follow-up** says, because Claude Code documents idle compaction only for an interactive
-  terminal, the VS Code chat panel and the desktop app's Code tab, it was never seen in a
-  `claude --bg` worker, and a message to the idle session would read its whole conversation
-  again uncached once its one-hour prompt cache expires.
+  in the same area as its last task. A new unrelated task still gets a fresh worker.
 - **Never poll.** Wait for the worker's message or the idle notice. Do not call `ListAgents` in a
   loop.
 - **Deleting a worker's uncommitted work is the user's act.** Never force a removal.

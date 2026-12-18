@@ -89,20 +89,20 @@ Rows the skill adds, which the base table leaves out:
 
 "Queued tasks" are the `held` entries with `worker` set to this worker, the rest of its chain.
 
-| Event                  | Session                                                         | Branch and worktree                                        | Queued tasks                            |
-| ---------------------- | --------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------- |
-| a task starts a worker | started with `claude --bg`                                      | created                                                    | the rest of its chain held              |
-| report arrives         | idle                                                            | as is                                                      | as is                                   |
-| accept                 | idle                                                            | as is                                                      | the next one is sent                    |
-| reject                 | idle                                                            | as is                                                      | as is                                   |
-| keep                   | idle, still running                                             | as is                                                      | the next one is sent                    |
-| new task or reply      | running; past 55 minutes idle, a new session in the same folder | as is                                                      | as is                                   |
-| close                  | stopped; its workspace branch merged into the main one          | kept                                                       | dropped, and named to you               |
-| land                   | prepares, then records; resumed or restarted when closed        | pushed, pull request, merged                               | land is not offered while any is queued |
-| merge succeeds         | stopped, workspace merged, `claude rm`                          | merged; local branch deleted; local default fast-forwarded | none left                               |
-| merge stops            | idle                                                            | what is public stays: the pushed branch, the pull request  | as is                                   |
-| remove                 | stopped, workspace merged, `claude rm`                          | deleted; refused while uncommitted changes remain          | dropped, and named to you               |
-| session disappears     | gone                                                            | as is                                                      | dropped, and named to you               |
+| Event                  | Session                                                | Branch and worktree                                        | Queued tasks                            |
+| ---------------------- | ------------------------------------------------------ | ---------------------------------------------------------- | --------------------------------------- |
+| a task starts a worker | started with `claude --bg`                             | created                                                    | the rest of its chain held              |
+| report arrives         | idle                                                   | as is                                                      | as is                                   |
+| accept                 | idle                                                   | as is                                                      | the next one is sent                    |
+| reject                 | idle                                                   | as is                                                      | as is                                   |
+| keep                   | idle, still running                                    | as is                                                      | the next one is sent                    |
+| new task or reply      | running                                                | as is                                                      | as is                                   |
+| close                  | stopped; its workspace branch merged into the main one | kept                                                       | dropped, and named to you               |
+| land                   | prepares, then records; resumed when closed            | pushed, pull request, merged                               | land is not offered while any is queued |
+| merge succeeds         | stopped, workspace merged, `claude rm`                 | merged; local branch deleted; local default fast-forwarded | none left                               |
+| merge stops            | idle                                                   | what is public stays: the pushed branch, the pull request  | as is                                   |
+| remove                 | stopped, workspace merged, `claude rm`                 | deleted; refused while uncommitted changes remain          | dropped, and named to you               |
+| session disappears     | gone                                                   | as is                                                      | dropped, and named to you               |
 
 Tasks that wait for this worker to land, `held` entries with `after`, start as fresh tasks once
 it lands. When it is closed, lost or removed instead, you are asked whether to start each now,

@@ -25,6 +25,13 @@ worker waiting inside a long foreground call kept its whole conversation through
 expiry. The worker start prompt now tells it to run a long command or subagent in the background
 and end its turn.
 
+With the mod in place, the orchestrator no longer stops a worker idle past 55 minutes and starts
+a new session for its follow-up. That restart existed only because Claude Code's own idle
+compaction does not cover background workers. A follow-up now goes to the idle worker, and a
+closed worker is always resumed to land. Orchestration files from earlier versions may still hold
+a worker with two sessions under one name, so the passages that handle one stay until a backlog
+row removes them.
+
 A decision block with a sentence after its question, such as the orchestrator's "Picking one
 starts a worker on opus, medium effort.", no longer loses its options. The folded-replies mod
 rejected any text in a block other than the question and its options, and one such block turned
@@ -52,7 +59,7 @@ worker reports it as blocked before any work, and the orchestrator relays that r
 | --------------------------- | ------- |
 | `ceh-every-session`         | 2.11.28 |
 | `ceh-git-workflow`          | 3.0.22  |
-| `ceh-session-orchestration` | 1.0.37  |
+| `ceh-session-orchestration` | 1.0.38  |
 
 ### Added
 
@@ -65,6 +72,10 @@ worker reports it as blocked before any work, and the orchestrator relays that r
 
 - `ceh-session-orchestration`: the worker start prompt says never to wait more than about 50
   minutes inside one turn, and to run a long command or subagent in the background instead.
+
+- `ceh-session-orchestration`: `orchestrate-worker-sessions` drops the late follow-up, the new
+  session for a worker idle past 55 minutes, and always resumes a closed worker to land it. The
+  README, the worker-states page and the file schema follow.
 
 ### Fixed
 

@@ -111,8 +111,7 @@ undo it.
      and no code or branch is deleted, and its workspace notes join your main workspace branch.
      Later, type land w<n> or remove w<n>, here or in a new orchestrator session." A worker with tasks queued adds
      "Drops its queued tasks: <their goals>." A closed worker that lands later is
-     resumed, or, more than 55 minutes after it last spoke, gets a new session in its worktree,
-     as Reusing a worker says.
+     resumed.
 
    `w<n>` is the worker's number, as in `land w101`. Type `accept w<n>`, `reject w<n>`,
    `land w<n>`, `keep w<n>`, `close w<n>` or `remove w<n>` in the orchestrator session, a new one
@@ -277,14 +276,10 @@ running when the next session starts, which would make that session refuse the r
 A follow-up in the same area, such as a change you ask for before answering a report, goes to the
 same worker while it is idle. A new unrelated task still gets a fresh worker.
 
-A follow-up more than 55 minutes after the worker last spoke goes to a new session instead, started
-in the same worktree and branch, under the same name, with the earlier report and the new task.
-Claude Code documents idle compaction only for interactive sessions, and it was never seen in a
-background worker, so once the worker's one-hour prompt cache expires, a message to it would read
-its whole conversation again uncached. The new
-session pays for its own start and knows the earlier work only through the report. When the
-worker is removed, the orchestrator removes each of its sessions, and the first one's removal
-takes the worktree and branch with it.
+A worker idle for 55 minutes with at least 200,000 tokens in its conversation is compacted by the
+[idle compaction](#hooks) hook, so a later follow-up reads a short summary rather than writing
+the whole conversation to the cache again. A smaller worker is left as it is, and a follow-up
+after its one-hour prompt cache expires writes its conversation to the cache once more.
 
 ### Worker states
 
