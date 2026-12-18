@@ -2,7 +2,10 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Role } from '../types'
+import { registerIdleCompact } from './idle-compact'
 
+// idle-compact.tsx declares the same reference to read it, as the module scan needs the atom
+// declared where it is used.
 const role = atom({ plugin: 'ceh-session-orchestration', key: 'role' } as const, '' as Role)
 
 // The session's role as load-orchestrator.py left it: a worker by its variable, the
@@ -54,4 +57,7 @@ export const register: Register = on => {
     const now = await read($, role)
     return now ? next({ ...e, props: { modes: [...e.props.modes, now] } }) : next(e)
   })
+
+  // Claude Code takes one hooks module per plugin, so the idle compaction hooks register here.
+  registerIdleCompact(on)
 }

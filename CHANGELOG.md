@@ -11,6 +11,15 @@ before this repo live in
 
 ## 2026-12-18
 
+An orchestrator or a worker that sits idle now gets compacted before its prompt cache expires. A
+session left alone for an hour loses its one-hour cache, and its next message writes the whole
+conversation to the cache again: three quiet gaps of one orchestrator night wrote 304,745 to
+320,033 tokens each. Claude Code documents its own idle compaction only for interactive sessions,
+and it skipped all three gaps. A mod in the orchestration plugin now compacts either role after 55
+minutes with no turn, at 200,000 tokens or more, and prints one dim line with the size before and
+after. A worker waiting on a command it ran in the background is compacted while it waits. Both
+values are environment variables.
+
 A decision block with a sentence after its question, such as the orchestrator's "Picking one
 starts a worker on opus, medium effort.", no longer loses its options. The folded-replies mod
 rejected any text in a block other than the question and its options, and one such block turned
@@ -38,7 +47,14 @@ worker reports it as blocked before any work, and the orchestrator relays that r
 | --------------------------- | ------- |
 | `ceh-every-session`         | 2.11.28 |
 | `ceh-git-workflow`          | 3.0.22  |
-| `ceh-session-orchestration` | 1.0.35  |
+| `ceh-session-orchestration` | 1.0.36  |
+
+### Added
+
+- `ceh-session-orchestration`: the idle compaction mod, `hooks/idle-compact.tsx`, registered from
+  `role-label.tsx`, with its tests and the `CEH_ORCHESTRATION_IDLE_COMPACT_MINUTES` and
+  `CEH_ORCHESTRATION_IDLE_COMPACT_MIN_TOKENS` variables. `idle-compact` in `CEH_DISABLED_HOOKS`
+  turns it off.
 
 ### Fixed
 
