@@ -489,5 +489,63 @@ class TimedOutWorktreeAddTests(unittest.TestCase):
         )
 
 
+class MissingWorkspaceCopyTests(unittest.TestCase):
+    """A worktree session whose workspace worktree could not be added is told so
+    (fix/20261218-111946-worker-without-workspace-copy)."""
+
+    def setUp(self):
+        self.scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(self.scratch.cleanup)
+        main = Path(self.scratch.name) / "project"
+        main.mkdir()
+        run_git(main, "init", "-q", "-b", "main")
+        run_git(main, "config", "user.email", "test@example.com")
+        run_git(main, "config", "user.name", "test")
+        run_git(main, "commit", "-q", "--allow-empty", "-m", "root")
+        workspace = main / ".agents_workspace"
+        workspace.mkdir()
+        run_git(workspace, "init", "-q", "-b", "project")
+        run_git(workspace, "config", "user.email", "test@example.com")
+        run_git(workspace, "config", "user.name", "test")
+        run_git(workspace, "commit", "-q", "--allow-empty", "-m", "root")
+        self.top = main / ".claude" / "worktrees" / "w1"
+        run_git(main, "worktree", "add", "-q", "-b", "worktree-w1", str(self.top))
+
+    def start(self, hook="SessionStart"):
+        payload = {"cwd": str(self.top), "hook_event_name": hook, "agent_id": "w1"}
+        out = io.StringIO()
+        with (
+            patch.object(sync.sys, "argv", ["sync", "start"]),
+            patch.object(sync.sys, "stdin", io.StringIO(json.dumps(payload))),
+            patch.object(sync.sys, "stdout", out),
+            patch.object(sync, "detach"),
+        ):
+            sync.main()
+        return out.getvalue()
+
+    def test_start_tells_the_session_when_the_add_left_no_copy(self):
+        for hook in ("SessionStart", "PostToolUse", "SubagentStart"):
+            with (
+                self.subTest(hook=hook),
+                patch.object(sync, "add_worktree", return_value=False),
+            ):
+                context = json.loads(self.start(hook))["hookSpecificOutput"]
+                self.assertEqual(context["hookEventName"], hook)
+                self.assertIn(
+                    "has no .agents_workspace copy", context["additionalContext"]
+                )
+                self.assertNotIn("commit them in it", context["additionalContext"])
+
+    def test_start_tells_the_session_when_a_plain_folder_holds_the_place(self):
+        (self.top / ".agents_workspace").mkdir()
+        (self.top / ".agents_workspace" / "plan.md").write_text("worker plan\n")
+        self.assertIn("has no .agents_workspace copy", self.start())
+
+    def test_start_with_a_copy_gives_only_the_commit_note(self):
+        out = self.start()
+        self.assertIn("commit them in it", out)
+        self.assertNotIn("has no .agents_workspace copy", out)
+
+
 if __name__ == "__main__":
     unittest.main()

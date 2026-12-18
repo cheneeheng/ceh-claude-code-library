@@ -74,6 +74,12 @@ WORKSPACE_NOTE = (
     "files, with a subject naming what was written, a body saying why, and the attribution "
     "line. The Stop hook commits only what is left, under a generic subject."
 )
+MISSING_NOTE = (
+    f"This worktree has no {WORKSPACE} copy: the hook could not add it as a worktree of the main "
+    f"checkout's workspace. Write nothing under {WORKSPACE}/: no hook commits or merges a file "
+    "there, and removing the worktree deletes it. Tell the user, and if you are a worker "
+    "session, report it as blocked."
+)
 
 
 def git(cwd, *args, timeout=10, env=None):
@@ -812,6 +818,8 @@ def main():
         )  # 5 s inside the 30 s budget, for parallel subagents
         if event == "start":
             create(top, main_ws, x, branch, line, tries)
+            if not workspace_repo(top):  # a failed or timed-out add, or a plain folder
+                notes = [MISSING_NOTE]
             start_context(notes, hook)
         elif event in ("commit", "end-worker", "subagent-end"):
             if event != "end-worker" and pending.is_dir():

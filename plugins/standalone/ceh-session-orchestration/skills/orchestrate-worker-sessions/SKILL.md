@@ -308,6 +308,9 @@ A short plain-text progress note before the report is fine.
 You may start subagents for your own task. Commit on your branch only when the task says
 commit: true.
 
+When a hook says this worktree has no `.agents_workspace` copy, write nothing there and send a
+blocked report that says so, before any other work.
+
 <the first task block>
 ```
 
@@ -387,6 +390,13 @@ the worker: set `session_id` to it, and the same value on its newest task when t
   without asking the user. Then read this session's name as the Rules say, and send the handover message to
   each other worker whose newest task is `sent` and whose `reports_to` differs, setting its
   `reports_to`.
+- A `blocked` report saying the worker has no `.agents_workspace` copy always goes to the user,
+  as every blocked report does, never answered by this session. Its item says in plain words that
+  the sync hook could not add the worker's workspace worktree, so no plan, record or log entry the
+  worker writes reaches the main workspace, and that removing the worker deletes any file it wrote
+  under its `.agents_workspace` folder, which this session lists with
+  `ls -A "<repo>/<worktree>/.agents_workspace"`, `<worktree>` being the worker's `worktree`,
+  before any close or remove.
 - A message that holds `kind: report` but does not parse, or names no task its sender holds, is
   not copied: ask the worker to send it again. A report whose copy into the file the render hook
   blocks with an error under that task's `report` counts as not parsing: in the next write,

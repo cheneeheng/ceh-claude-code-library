@@ -79,7 +79,9 @@ does nothing without one, on a detached `HEAD`, or in a bare repository.
   commits the workspace itself before the turn ends.
 - In a git worktree, or a subagent run with `isolation: "worktree"`, it gives the worktree the same
   workspace and merges it back when the session or subagent ends. A merge that fails is retried at
-  the next session start, and the agent is told how to merge it by hand.
+  the next session start, and the agent is told how to merge it by hand. When it cannot add the
+  worktree's workspace, it tells the agent to write nothing there and to tell you, because no
+  hook merges a file written there and removing the worktree deletes it.
 - After a `gh pr merge` that GitHub confirms, it adds an empty commit naming the PR, such as
   `chore(workspace): checkpoint source pr #123`. Merges made only in a browser are not recorded.
 - Each commit ends with your `attribution.commit` line from the Claude Code settings.
