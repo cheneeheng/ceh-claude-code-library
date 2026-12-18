@@ -51,6 +51,7 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -59,6 +60,9 @@ from pathlib import Path
 
 WORKSPACE = ".agents_workspace"
 PREFIX = "ceh-ws/"
+# Seconds for a workspace worktree add. Why 25, and the lock a killed add leaves: docs/DESIGN_NOTES.md,
+# "Worktree add time limit".
+ADD_LIMIT = 25
 # DECISION_LOG.md merge=union: two sessions appending to the log keep both sides' lines.
 UNION = Path(__file__).resolve().parent / "union.attributes"
 # Words that may stand before a command in its segment without changing which command runs.
@@ -505,7 +509,8 @@ def create(top, main_ws, x, branch, line, tries=1):
     git(main_ws, "worktree", "prune")
     code, _ = git(main_ws, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")
     if code == 0:
-        git(main_ws, "worktree", "add", "-q", str(path), branch)
+        if not add_worktree(main_ws, path, str(path), branch):
+            return
         # The branch predates the commit above, so it takes <x> in to see it.
         code, _ = git(
             path, "-c", f"core.attributesFile={UNION}", "merge", "--no-edit", "-q", x
@@ -513,7 +518,34 @@ def create(top, main_ws, x, branch, line, tries=1):
         if code and merging(path):
             git(path, "merge", "--abort")
     else:
-        git(main_ws, "worktree", "add", "-q", "-b", branch, str(path))
+        add_worktree(main_ws, path, "-b", branch, str(path))
+
+
+def add_worktree(main_ws, path, *args):
+    """git worktree add, given ADD_LIMIT seconds. Past it, kill git's whole process tree, because
+    the checkout child outlives a kill of git alone and keeps writing (seen on Windows), then
+    remove the half-made worktree: git leaves its record locked as "initializing", which prune
+    never clears. With no folder left, the next start adds it again. False on failure."""
+    command = ["git", "-C", str(main_ws), "worktree", "add", "-q", *args]
+    quiet = dict(
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
+    if os.name == "nt":
+        process = subprocess.Popen(command, **quiet)
+    else:
+        process = subprocess.Popen(command, start_new_session=True, **quiet)
+    try:
+        return process.wait(ADD_LIMIT) == 0
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True
+            )
+        else:
+            os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+    git(main_ws, "worktree", "remove", "--force", "--force", str(path))
+    return False
 
 
 def commit(top, branch, line):

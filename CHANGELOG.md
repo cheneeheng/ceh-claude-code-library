@@ -20,13 +20,24 @@ line or below it. Each decision box is also titled `Decision:`, or `Decision 1:`
 question such as "Only if you answer keep to Decision 2" cites a block by that name, and the boxes
 showed only a bare number.
 
+The workspace sync hook no longer leaves a worktree's workspace locked when its `git worktree
+add` runs long. The add had 10 s, and a killed add leaves git's `initializing` lock, which
+`git worktree prune` skips and `git branch -d` trips on, so orchestrator workers could not be
+cleaned up. The add now gets 25 s, under the 30 s hook limit, and on a timeout the hook kills
+git's whole process tree and removes the half-made worktree, so the next start adds it again.
+
 ### Plugin versions
 
 | Plugin              | Version |
 | ------------------- | ------- |
 | `ceh-every-session` | 2.11.28 |
+| `ceh-git-workflow`  | 3.0.21  |
 
 ### Fixed
+
+- `ceh-git-workflow`: the workspace sync hook gives `git worktree add` 25 s and, past it, kills
+  git's process tree and removes the half-made worktree, so no `initializing` lock is left. The
+  plugin's design notes record the finding.
 
 - `ceh-every-session`: the folded-replies mod takes a sentence after a decision question, on its
   line or under it, as a note drawn below the question, so the reply's decision blocks keep their

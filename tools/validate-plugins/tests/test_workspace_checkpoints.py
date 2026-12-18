@@ -444,5 +444,50 @@ class WorktreeCwdInMainCheckoutTests(unittest.TestCase):
         self.assertEqual(self.stop(other, self.nested.parent), "?? doc.md")
 
 
+class TimedOutWorktreeAddTests(unittest.TestCase):
+    """A workspace worktree add that runs past its limit
+    (fix/20261218-011718-workspace-worktree-creation). A smudge filter that sleeps makes the
+    checkout child of `git worktree add` slow, the way a large checkout under load is."""
+
+    def setUp(self):
+        self.scratch = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.scratch.cleanup)
+        root = Path(self.scratch.name)
+        self.workspace = root / "project" / ".agents_workspace"
+        self.workspace.mkdir(parents=True)
+        run_git(self.workspace, "init", "-q", "-b", "project")
+        run_git(self.workspace, "config", "user.email", "test@example.com")
+        run_git(self.workspace, "config", "user.name", "test")
+        (self.workspace / ".gitattributes").write_text("slow.txt filter=slow\n")
+        (self.workspace / "slow.txt").write_text("plan\n")
+        run_git(self.workspace, "add", "-A")
+        run_git(self.workspace, "commit", "-q", "-m", "root")
+        run_git(self.workspace, "config", "filter.slow.smudge", "sleep 15; cat")
+        self.top = root / "w1"
+        self.top.mkdir()
+        self.branch = "ceh-ws/project/w1"
+        self.path = self.top / ".agents_workspace"
+
+    def create(self):
+        sync.create(self.top, self.workspace, "project", self.branch, "")
+
+    def test_timed_out_add_leaves_no_record_lock_or_folder_and_next_start_adds_it(self):
+        with patch.object(sync, "ADD_LIMIT", 2):
+            self.create()
+        self.assertFalse(self.path.exists())
+        listed = run_git(self.workspace, "worktree", "list", "--porcelain")
+        self.assertEqual(listed.count("worktree "), 1, listed)
+        records = self.workspace / ".git" / "worktrees"
+        self.assertEqual(list(records.glob("*")) if records.exists() else [], [])
+
+        run_git(self.workspace, "config", "--unset", "filter.slow.smudge")
+        self.create()
+        self.assertEqual(run_git(self.path, "branch", "--show-current"), self.branch)
+        self.assertEqual((self.path / "slow.txt").read_text(), "plan\n")
+        self.assertNotIn(
+            "locked", run_git(self.workspace, "worktree", "list", "--porcelain")
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

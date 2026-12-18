@@ -117,6 +117,47 @@ without isolation shares the caller's checkout and changes nothing here. On Wind
 kills its children and forbids breakaway would kill the background merge; the next session start
 then merges. `CEH_DISABLED_HOOKS` with `sync-agents-workspace` switches it off.
 
+### Worktree add time limit
+
+What happened (2026-12-18): worker worktrees of an orchestrator could not be cleaned up. Their
+workspace worktree was listed as `locked initializing`, so `git worktree prune` skipped it after
+the folder was deleted, and `git branch -d` refused its merged `ceh-ws/` branch as still checked
+out. The cause: `git worktree add` writes a `locked` file with the reason `initializing` before it
+checks out, and deletes it only when it finishes. The hook ran the add with the 10 s timeout every
+git call has, and a checkout of a workspace of about 1,500 files took 4.9 s on an idle machine, so
+under load (several workers starting at once, a virus scanner) it passed 10 s and git was killed
+with its lock left behind. On Windows the kill reaches only `git.exe`: its checkout child keeps
+running and finishes the folder, so the worktree looked whole and nobody noticed until cleanup.
+
+Why 25 s: the add needs more than 10 s under load, and `hooks.json` gives the start hook 30 s,
+after which Claude Code stops the whole hook and would leave the same lock. No limit at all would
+only move the kill to Claude Code. 25 s leaves the rest of the budget for the cleanup below.
+
+On a timeout, `add_worktree()` kills git's whole process tree (`taskkill /F /T` on Windows, the
+process group on other systems), then runs `git worktree remove --force --force` on the folder,
+which clears a locked record. No record, lock or folder is left, so the next start finds no folder
+and adds the worktree again on the branch the killed add already created.
+
+Checks run on Windows with git 2.56.0.windows.4, in throwaway repos:
+
+- After a kill of `git.exe` alone, the checkout child kept writing: one test folder grew from 1
+  file to 3,900 over 9 s. A `worktree remove --force --force` run during that write failed
+  (`Directory not empty`), and the folder, the record and the branch stayed. After a tree kill the
+  same remove exited 0 and left no record, lock or folder, in three of three runs.
+- Before the fix, the next start after a timed-out add saw the folder, returned, and the record
+  stayed `locked initializing` even after a prune. After the fix, the next start built the folder
+  on its branch with no lock. `TimedOutWorktreeAddTests` in
+  `tools/validate-plugins/tests/test_workspace_checkpoints.py` reproduces both steps with a smudge
+  filter that sleeps, which makes the checkout child slow the way a large checkout is.
+- A side finding: the old add returned only after the child ended, 16 s for a 10 s timeout,
+  because the child held the captured output pipes open.
+
+Not checked: the process-group kill on Linux and macOS (no machine run, CI runs the test there),
+how long a remove of a nearly complete large checkout takes, so whether the add, the commit before
+it and the remove always fit in 30 s, and what Claude Code's own 30 s stop leaves behind. A lock
+left by the old code on a machine today is not cleared by this change: remove it with
+`git -C .agents_workspace worktree remove --force --force <path>`.
+
 ## Skill-started guard
 
 A skill another skill's steps only name ("following `commit`") still has to be started: that
