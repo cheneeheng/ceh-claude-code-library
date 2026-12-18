@@ -158,6 +158,30 @@ it and the remove always fit in 30 s, and what Claude Code's own 30 s stop leave
 left by the old code on a machine today is not cleared by this change: remove it with
 `git -C .agents_workspace worktree remove --force --force <path>`.
 
+### A worktree with no workspace copy
+
+What a session did without its copy, checked on 2026-12-18 in a throwaway project whose
+`.gitignore` lists `.agents_workspace/`, as this repo's does: the start hook gave the usual note
+to commit workspace files, and nothing else. A file written to `.agents_workspace/` made a plain
+folder inside the source worktree. `git -C .agents_workspace add` failed there because the source
+repo ignores the path, and `git -C .agents_workspace commit` committed whatever source file was
+staged, on the source branch. Stop and session end committed and merged nothing, and the next
+start found the plain folder, so `create()` returned and the worktree was never added. Removing
+the worktree deletes the folder and the files in it.
+
+Since then a start in a linked worktree that ends with no workspace repo at
+`<worktree>/.agents_workspace`, after a failed or timed-out add or with a plain folder in the way,
+replaces the commit note with one that says the copy is missing, to write nothing there, and to
+tell the user, a worker session by a blocked report. `orchestrate-worker-sessions` relays that
+report to the user. The note goes out on `SessionStart`, `PostToolUse` (`EnterWorktree`) and
+`SubagentStart`, as `additionalContext`, which the hooks reference documents for all three. No
+restart of the add is built (backlog row 113).
+
+Not proven: that the note reaches a `claude --bg` worker, which the docs do not cover, though a
+`--bg` worker received this hook's commit note by the same route on 2026-12-18. A start hook that
+Claude Code stops at its 30 s timeout prints nothing, because the docs say a timed-out command
+hook's output is discarded, so a worker whose commit, add and remove pass 30 s gets no note.
+
 ## Skill-started guard
 
 A skill another skill's steps only name ("following `commit`") still has to be started: that

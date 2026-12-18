@@ -99,7 +99,8 @@ undo it.
      it step by step. Land is offered only on the last task of a chain.
    - **reply**, in place of land for a blocked or failed report: "Your answer goes to the worker
      and it continues." New work you send instead of an answer also settles the report, and
-     counts as no verdict.
+     counts as no verdict. A worker whose start found no `.agents_workspace` copy reports blocked
+     before any work, because nothing it wrote there would reach your main workspace.
    - **keep**: "Keeps the worker open as it is, holding a slot, ready for a new task. Nothing is
      published or deleted. Later, type land w<n>, close w<n> or remove w<n>, here or in a new
      orchestrator session."

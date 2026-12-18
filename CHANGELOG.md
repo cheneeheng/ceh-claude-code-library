@@ -26,14 +26,28 @@ add` runs long. The add had 10 s, and a killed add leaves git's `initializing` l
 cleaned up. The add now gets 25 s, under the 30 s hook limit, and on a timeout the hook kills
 git's whole process tree and removes the half-made worktree, so the next start adds it again.
 
+A worktree session whose workspace worktree could not be added now hears about it. Before, its
+start gave the usual note to commit workspace files, a file it wrote there landed in a plain
+folder no hook merges and the worktree's removal deletes, and that folder blocked every later add.
+The start hook now tells the session the copy is missing and to tell the user, an orchestrator
+worker reports it as blocked before any work, and the orchestrator relays that report to the user.
+
 ### Plugin versions
 
-| Plugin              | Version |
-| ------------------- | ------- |
-| `ceh-every-session` | 2.11.28 |
-| `ceh-git-workflow`  | 3.0.21  |
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-every-session`         | 2.11.28 |
+| `ceh-git-workflow`          | 3.0.22  |
+| `ceh-session-orchestration` | 1.0.35  |
 
 ### Fixed
+
+- `ceh-git-workflow`: a start in a worktree that ends with no workspace copy, after a failed add or
+  with a plain folder in the way, tells the session so in place of the commit note.
+
+- `ceh-session-orchestration`: the worker start prompt asks for a blocked report when a hook says
+  the worktree has no `.agents_workspace` copy, and the orchestrator relays it to the user with
+  the files the worker wrote there listed before any close or remove.
 
 - `ceh-git-workflow`: the workspace sync hook gives `git worktree add` 25 s and, past it, kills
   git's process tree and removes the half-made worktree, so no `initializing` lock is left. The
