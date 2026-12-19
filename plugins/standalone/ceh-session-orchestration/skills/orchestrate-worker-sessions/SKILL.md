@@ -396,7 +396,7 @@ one idle notice, and tell the user again that an approval request may arrive fro
   own message.
 
 Relay reports as one list of the workers waiting for the user: every reply that relays a report
-opens with each `idle` worker whose newest task that is not a prepare or record task (step 7) has
+opens, after any request-complete lines (below), with each `idle` worker whose newest task that is not a prepare or record task (step 7) has
 a report, status `reported`, `accepted` or `rejected`, and no `kept`, oldest `received` first and
 ties in file order, numbered from 1, each with its worker, task id, summary, `needs_user` and the
 verdict once given. The new report is last. A prepare task whose landing runs is listed as
@@ -442,9 +442,10 @@ A worker leaves the list once it is landed, kept, closed, removed or lost, or a 
 goes to it, so the next report after the last answer is item 1 of a new list. A verdict alone
 keeps it listed, with only its action block.
 
-When the report that completes the last open task of a split request (step 4) is relayed, add
-after the list that the request is complete, and sum up each of its tasks in one line: its
-worker, status and summary. A task of the request counts as open until its report is in.
+When the report that completes the last open task of a split request (step 4) is relayed, say
+before the list, as the reply's first lines, that the request is complete, and sum up each of its
+tasks in one line: its worker, status and summary, because the list ends with decision blocks and
+nothing may follow the last option. A task of the request counts as open until its report is in.
 
 ### 7. Answer, land, close and remove
 
@@ -462,7 +463,8 @@ record task.
 - **Close**: the worker takes no new task. Stop it with `claude stop <id>`, run **The worker's
   workspace branch** below, and set it `closed`, its code branch and worktree left as they are.
   Delete its non-landing entries from `held` in the same write and name them to the user.
-- After a keep or a close, end the reply with the option's "Later, type ..." sentence.
+- After a keep or a close, give the option's "Later, type ..." sentence before any decision block
+  the reply holds, never after the last option, or last when the reply holds none.
 - **Remove**, only on `remove w<n>`: stop the worker if it runs, run **The worker's workspace
   branch** below, then `claude rm` as its item below says. It cannot be undone.
 - **Reply**, and new work the user sends to a worker waiting for them with no verdict: set the

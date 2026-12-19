@@ -16,7 +16,9 @@ before its decision blocks. The standard said to add the line under the decision
 it after the last option instead. The folded-replies mod rejects any text after the last block, so
 that one line turned both decisions of the reply back into plain text with nothing to pick. The
 standard now says plain text before the first block, never after the last option. The mod stays
-as it is.
+as it is. The two other lines the standard placed after a reply's decision blocks follow the same
+rule: the note that a split request is complete now opens the reply, and the "Later, type ..."
+sentence after a keep or a close comes before any decision block.
 
 ### Plugin versions
 
@@ -27,7 +29,8 @@ as it is.
 ### Fixed
 
 - `ceh-session-orchestration`: `orchestrate-worker-sessions` step 4 puts the "Picking one starts a
-  worker" line before the first decision block.
+  worker" line before the first decision block, and the request-complete note and the "Later,
+  type ..." sentence before any decision block.
 
 ## 2026-12-18
 
