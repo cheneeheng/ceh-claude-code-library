@@ -105,11 +105,12 @@ lowercased. With no such file, skip this step.
    quoted as printed, in the printed order, under one line naming its session id, or the one line saying it could not
    be read, because the user returns for the thread they left. Then tell the user, in one short list, each worker that did not report to this session's current
    name, marked handed over or not yet, and each worker set `lost`, handled as step 7 says. When
-   this is the same session under a new name, say it was renamed. When any worker waits for the
-   user, show the list of workers waiting for the user, as step 6 says. A `reported` prepare task
+   this is the same session under a new name, say it was renamed. A `reported` prepare task
    is a landing that was under way: step 7's **Pick up a landing** says how to go on. When `held` has entries,
    name them, start the fresh ones as slots allow, never a waiting one, and send each entry with
-   a `worker` when that worker may take it, as step 4 says.
+   a `worker` when that worker may take it, as step 4 says. Last, when any worker waits for the
+   user, show the list of workers waiting for the user, as step 6 says, since it ends with
+   decision blocks and nothing may follow the last option.
 
 The handover message, plain text and not a task block, with the names filled in:
 
@@ -396,11 +397,12 @@ one idle notice, and tell the user again that an approval request may arrive fro
   own message.
 
 Relay reports as one list of the workers waiting for the user: every reply that relays a report
-opens, after any request-complete lines (below), with each `idle` worker whose newest task that is not a prepare or record task (step 7) has
+opens, after any lines this standard places before decision blocks, with each `idle` worker whose newest task that is not a prepare or record task (step 7) has
 a report, status `reported`, `accepted` or `rejected`, and no `kept`, oldest `received` first and
 ties in file order, numbered from 1, each with its worker, task id, summary, `needs_user` and the
 verdict once given. The new report is last. A prepare task whose landing runs is listed as
-"landing, no answer needed", with its step. Each item restates its open decision blocks in full,
+"landing, no answer needed", with its step, before every item that holds a decision block,
+because it has none and nothing may follow the last option. Each item restates its open decision blocks in full,
 never one summary line, because one line left a short answer such as "1" ambiguous. An item has
 two blocks, numbered across the whole list as `**Decision <n>: ...**`, so the user answers with
 one `<block>: <option>` line each, and land answers both:
@@ -463,8 +465,9 @@ record task.
 - **Close**: the worker takes no new task. Stop it with `claude stop <id>`, run **The worker's
   workspace branch** below, and set it `closed`, its code branch and worktree left as they are.
   Delete its non-landing entries from `held` in the same write and name them to the user.
-- After a keep or a close, give the option's "Later, type ..." sentence before any decision block
-  the reply holds, never after the last option, or last when the reply holds none.
+- After a keep or a close, give the option's "Later, type ..." sentence, and after a close the
+  dropped `held` entries, before any decision block the reply holds, never after the last option,
+  or last when the reply holds none.
 - **Remove**, only on `remove w<n>`: stop the worker if it runs, run **The worker's workspace
   branch** below, then `claude rm` as its item below says. It cannot be undone.
 - **Reply**, and new work the user sends to a worker waiting for them with no verdict: set the
