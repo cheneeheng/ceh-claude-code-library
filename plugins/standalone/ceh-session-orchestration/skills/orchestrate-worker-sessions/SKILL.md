@@ -141,9 +141,11 @@ next one as step 7 says. Record each later task of the chain in `held`, in order
 set to the chain's worker, so a new session keeps the chain. Every other task gets its own
 worker, and all of them start in the same turn, one pass of the steps below each. When a request
 is split into tasks for several workers, tell the user the list of tasks of that request. When a
-decision put to the user starts a worker once answered, add under it "Picking one starts a worker
-on <model>, <effort> effort. Name another model or effort if you want one.", with the values the
-model rule below gives.
+decision put to the user starts a worker once answered, write "Picking one starts a worker on
+<model>, <effort> effort. Name another model or effort if you want one." as plain text before the
+first decision block, with the values the model rule below gives. Never put it after the last
+option: the reply ends with its decision blocks, and a line after them turns every block back into
+plain text in the folded-replies view.
 
 **The repository of a task.** This session's folder is the hub, which may hold nested
 repositories, each a folder with a `.git` entry of its own. A task's repository, the worker's

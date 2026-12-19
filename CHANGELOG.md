@@ -9,6 +9,26 @@ before this repo live in
 
 ---
 
+## 2026-12-19
+
+The orchestrator now writes its "Picking one starts a worker on <model>, <effort> effort." line
+before its decision blocks. The standard said to add the line under the decision, and a model put
+it after the last option instead. The folded-replies mod rejects any text after the last block, so
+that one line turned both decisions of the reply back into plain text with nothing to pick. The
+standard now says plain text before the first block, never after the last option. The mod stays
+as it is.
+
+### Plugin versions
+
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-session-orchestration` | 1.0.37  |
+
+### Fixed
+
+- `ceh-session-orchestration`: `orchestrate-worker-sessions` step 4 puts the "Picking one starts a
+  worker" line before the first decision block.
+
 ## 2026-12-18
 
 An orchestrator or a worker that sits idle now gets compacted before its prompt cache expires. A
