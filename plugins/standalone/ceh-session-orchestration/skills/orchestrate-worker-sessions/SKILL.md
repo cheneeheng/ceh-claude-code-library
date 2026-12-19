@@ -398,8 +398,8 @@ one idle notice, and tell the user again that an approval request may arrive fro
 
 Relay reports as one list of the workers waiting for the user: every reply that relays a report
 opens, after any lines this standard places before decision blocks, with each `idle` worker whose newest task that is not a prepare or record task (step 7) has
-a report, status `reported`, `accepted` or `rejected`, and no `kept`, oldest `received` first and
-ties in file order, numbered from 1, each with its worker, task id, summary, `needs_user` and the
+a report, status `reported`, `accepted` or `rejected`, and no `kept`, landing items (below) first,
+then the rest oldest `received` first and ties in file order, numbered from 1, each with its worker, task id, summary, `needs_user` and the
 verdict once given. The new report is last. A prepare task whose landing runs is listed as
 "landing, no answer needed", with its step, before every item that holds a decision block,
 because it has none and nothing may follow the last option. Each item restates its open decision blocks in full,
@@ -510,8 +510,8 @@ record task.
   - On the route with no pull request, leave the title and the body file out of `scope` and
     `done_when`.
   - A `done` report with `needs_user: none` starts **Run the landing**. Relay any other report
-    with the usual answers. When a `blocked` report asks how to solve a conflict, say in the relay
-    that the landing goes on once the user answers. Their reply sets the task `answered` and at
+    with the usual answers. When a `blocked` report asks how to solve a conflict, say in the relay,
+    before its decision block, that the landing goes on once the user answers. Their reply sets the task `answered` and at
     once sends a new prepare task with the same `goal` and the answer in its `scope`. It needs no
     new word, because this landing has pushed nothing yet.
   - When the user asks for one worker's work as several pull requests, each branch gets its own

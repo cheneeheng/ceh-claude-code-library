@@ -19,8 +19,8 @@ standard now says plain text before the first block, never after the last option
 as it is. Every other line the standard could place after a reply's decision blocks follows the
 same rule: the note that a split request is complete now opens the reply, a landing in progress
 comes before the items that hold decision blocks, a resumed session names its queued tasks before
-the list of waiting workers, and the "Later, type ..." sentence and the dropped tasks after a keep
-or a close come before any decision block.
+the list of waiting workers, and the "Later, type ..." sentence after a keep or a close and a
+close's dropped tasks come before any decision block.
 
 ### Plugin versions
 
