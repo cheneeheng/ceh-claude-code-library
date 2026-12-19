@@ -105,11 +105,12 @@ lowercased. With no such file, skip this step.
    quoted as printed, in the printed order, under one line naming its session id, or the one line saying it could not
    be read, because the user returns for the thread they left. Then tell the user, in one short list, each worker that did not report to this session's current
    name, marked handed over or not yet, and each worker set `lost`, handled as step 7 says. When
-   this is the same session under a new name, say it was renamed. When any worker waits for the
-   user, show the list of workers waiting for the user, as step 6 says. A `reported` prepare task
+   this is the same session under a new name, say it was renamed. A `reported` prepare task
    is a landing that was under way: step 7's **Pick up a landing** says how to go on. When `held` has entries,
    name them, start the fresh ones as slots allow, never a waiting one, and send each entry with
-   a `worker` when that worker may take it, as step 4 says.
+   a `worker` when that worker may take it, as step 4 says. Last, when any worker waits for the
+   user, show the list of workers waiting for the user, as step 6 says, since it ends with
+   decision blocks and nothing may follow the last option.
 
 The handover message, plain text and not a task block, with the names filled in:
 
@@ -141,9 +142,11 @@ next one as step 7 says. Record each later task of the chain in `held`, in order
 set to the chain's worker, so a new session keeps the chain. Every other task gets its own
 worker, and all of them start in the same turn, one pass of the steps below each. When a request
 is split into tasks for several workers, tell the user the list of tasks of that request. When a
-decision put to the user starts a worker once answered, add under it "Picking one starts a worker
-on <model>, <effort> effort. Name another model or effort if you want one.", with the values the
-model rule below gives.
+decision put to the user starts a worker once answered, write "Picking one starts a worker on
+<model>, <effort> effort. Name another model or effort if you want one." as plain text before the
+first decision block, with the values the model rule below gives. Never put it after the last
+option: the reply ends with its decision blocks, and a line after them turns every block back into
+plain text in the folded-replies view.
 
 **The repository of a task.** This session's folder is the hub, which may hold nested
 repositories, each a folder with a `.git` entry of its own. A task's repository, the worker's
@@ -394,11 +397,12 @@ one idle notice, and tell the user again that an approval request may arrive fro
   own message.
 
 Relay reports as one list of the workers waiting for the user: every reply that relays a report
-opens with each `idle` worker whose newest task that is not a prepare or record task (step 7) has
-a report, status `reported`, `accepted` or `rejected`, and no `kept`, oldest `received` first and
-ties in file order, numbered from 1, each with its worker, task id, summary, `needs_user` and the
+opens, after any lines this standard places before decision blocks, with each `idle` worker whose newest task that is not a prepare or record task (step 7) has
+a report, status `reported`, `accepted` or `rejected`, and no `kept`, landing items (below) first,
+then the rest oldest `received` first and ties in file order, numbered from 1, each with its worker, task id, summary, `needs_user` and the
 verdict once given. The new report is last. A prepare task whose landing runs is listed as
-"landing, no answer needed", with its step. Each item restates its open decision blocks in full,
+"landing, no answer needed", with its step, before every item that holds a decision block,
+because it has none and nothing may follow the last option. Each item restates its open decision blocks in full,
 never one summary line, because one line left a short answer such as "1" ambiguous. An item has
 two blocks, numbered across the whole list as `**Decision <n>: ...**`, so the user answers with
 one `<block>: <option>` line each, and land answers both:
@@ -440,9 +444,10 @@ A worker leaves the list once it is landed, kept, closed, removed or lost, or a 
 goes to it, so the next report after the last answer is item 1 of a new list. A verdict alone
 keeps it listed, with only its action block.
 
-When the report that completes the last open task of a split request (step 4) is relayed, add
-after the list that the request is complete, and sum up each of its tasks in one line: its
-worker, status and summary. A task of the request counts as open until its report is in.
+When the report that completes the last open task of a split request (step 4) is relayed, say
+before the list, as the reply's first lines, that the request is complete, and sum up each of its
+tasks in one line: its worker, status and summary, because the list ends with decision blocks and
+nothing may follow the last option. A task of the request counts as open until its report is in.
 
 ### 7. Answer, land, close and remove
 
@@ -460,7 +465,9 @@ record task.
 - **Close**: the worker takes no new task. Stop it with `claude stop <id>`, run **The worker's
   workspace branch** below, and set it `closed`, its code branch and worktree left as they are.
   Delete its non-landing entries from `held` in the same write and name them to the user.
-- After a keep or a close, end the reply with the option's "Later, type ..." sentence.
+- After a keep or a close, give the option's "Later, type ..." sentence, and after a close the
+  dropped `held` entries, before any decision block the reply holds, never after the last option,
+  or last when the reply holds none.
 - **Remove**, only on `remove w<n>`: stop the worker if it runs, run **The worker's workspace
   branch** below, then `claude rm` as its item below says. It cannot be undone.
 - **Reply**, and new work the user sends to a worker waiting for them with no verdict: set the
@@ -503,8 +510,8 @@ record task.
   - On the route with no pull request, leave the title and the body file out of `scope` and
     `done_when`.
   - A `done` report with `needs_user: none` starts **Run the landing**. Relay any other report
-    with the usual answers. When a `blocked` report asks how to solve a conflict, say in the relay
-    that the landing goes on once the user answers. Their reply sets the task `answered` and at
+    with the usual answers. When a `blocked` report asks how to solve a conflict, say in the relay,
+    before its decision block, that the landing goes on once the user answers. Their reply sets the task `answered` and at
     once sends a new prepare task with the same `goal` and the answer in its `scope`. It needs no
     new word, because this landing has pushed nothing yet.
   - When the user asks for one worker's work as several pull requests, each branch gets its own
