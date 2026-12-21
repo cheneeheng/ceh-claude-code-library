@@ -28,8 +28,20 @@ spare handoff file costs nothing and a missing one loses the state.
 1. **Leave nothing half-applied.** Finish the edit or command in flight, or revert it and record it
    as open. Do not start new work to make the snapshot look tidier.
 2. **Describe the working tree, do not change it.** Commit uncommitted changes only if committing
-   was already authorized. Saving a handoff authorizes no commit, stash, or push.
-3. **Write the handoff file** to
+   was already authorized. Saving a handoff authorizes no commit, stash, or push. The one
+   exception is the deletion the last step asks about.
+3. **Carry the older handoffs' open work forward.** Load reads only the newest handoff, so an
+   item left in an older one is lost to it. With `--file`, skip this step. Otherwise read, in one
+   call, the Open, In flight and Decisions pending of every other `*-handoff.*` or older
+   `HANDOFF-*` in `.agents_workspace/handoff/`, the `.yaml` where a stem has both. Leave an item
+   out only when you can name what settled it: a commit, a merged PR, a file, a backlog row, or the
+   user's words. Check that with read-only commands. Every other item goes into the new file, in
+   `open` after this session's own items or in `decisions_pending`, once even when several files
+   hold it. An In flight entry that still describes unfinished work goes in `open`. Each ends with
+   one note, `(from <time>, rechecked)` or `(from <time>, not rechecked)`, where `<time>` is copied
+   from the name of the oldest handoff known to hold it. An item that already has a note keeps its
+   time. When a caller's header names a usage window, recheck nothing and carry every item over.
+4. **Write the handoff file** to
    `.agents_workspace/handoff/<YYYYMMDD-HHMMSS>-<session-id>-handoff.yaml` in the working
    directory, filling `assets/handoff.template.yaml` in the `handoff/v2` format in
    `references/handoff-schema.md`, quoting values as its Quoting rule says. Create the directory if
@@ -55,7 +67,7 @@ spare handoff file costs nothing and a missing one loses the state.
    `.md`. On exit 2 or 3, or without uv, say in the reply that the handoff went unchecked and
    unrendered.
 
-4. **Append one entry to the global index** at `~/.claude/handoff/index.yaml`, creating it with
+5. **Append one entry to the global index** at `~/.claude/handoff/index.yaml`, creating it with
    the entry if absent. The file is a top-level YAML list in block style, every value in double
    quotes, and `file` is the path of the `.yaml`:
 
@@ -87,8 +99,21 @@ spare handoff file costs nothing and a missing one loses the state.
    With `--file`, skip this step: the caller knows where its file is, and a line per save would
    grow without bound.
 
-5. **Report the file path and its content** as your message, so the handoff is readable without
+6. **Report the file path and its content** as your message, so the handoff is readable without
    opening the file.
+
+7. **Ask before deleting the older handoffs.** With `--file`, skip this step. List each item you
+   left out and what settled it. When no user is present, another session assigned your task, or a
+   caller's header names a usage window, say which older files remain and stop here. Otherwise run
+   `git -C .agents_workspace/handoff rm --dry-run -- <file names>` for each handoff step 3 read, in
+   one shell loop that prints each exit code. The names are bare, its `.yaml` and `.md`, whichever
+   exist, because `-C` makes them relative to that folder. Exit 0 means git holds a committed,
+   unchanged copy. A handoff with any other exit stays, and you say so. Ask once about the ones
+   that passed, naming them: delete them and commit the deletion (recommended), or keep them, for
+   example because another session still works from one. A request that asked for the cleanup is
+   already the yes. On a yes, run the same command without `--dry-run` on the files you named, and
+   no others. In a workspace that is a git repository of its own, commit only the deleted paths
+   there. In any other repository, leave the deletion staged and uncommitted, and say so.
 
 Saving does not end the session. Keep working afterwards if the user asks, and save again later:
 each save is a new file, never an edit of an old one, except with `--file`, which overwrites its
