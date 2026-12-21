@@ -1257,6 +1257,16 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         '        sent: "2026-11-25 12:02"\n',
         '        sent: "2026-11-25 12:02"\n        session_id: "3b1c0d2e"\n',
     )
+    # A file written up to plugin version 1.0.37: a rejected task, and an accepted one the user
+    # kept the worker open after. It must stay readable, and the worker waits for an answer.
+    oi_old = good_oi.replace(
+        "status: reported", "status: accepted\n        kept: true"
+    ).replace(
+        "    tasks:\n",
+        "    tasks:\n      - {id: t2, goal: Again, scope: x, inputs: [], done_when: x, commit: true,"
+        ' sent: "2026-11-25 12:01", status: rejected, report: {received: "2026-11-25 12:01",'
+        " status: done, summary: x, files: [], checks: [], needs_user: none}}\n",
+    )
 
     oi_bad = {
         **{
@@ -1322,6 +1332,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         *report_fixtures(oi, oi_stem, oi_repo, oi_repo.replace("repo: apps/billing", "repo: ../x"), "workers.0.repo: String should match pattern", "- Branch: worktree-docs-sweep-w1\n- Repo: apps/billing", "orchestration-repo"),
         *report_fixtures(oi, oi_stem, oi_effort, oi_effort.replace("effort: high", "effort: huge"), "workers.0.effort: Input should be", "- Model: opus (high)", "orchestration-effort"),
         *report_fixtures(oi, oi_stem, oi_task_session, oi_task_session.replace('session_id: "3b1c0d2e"', "session_id: 31002"), "workers.0.tasks.0.session_id: Input should be a valid string", oi_block, "orchestration-task-session"),
+        *report_fixtures(oi, oi_stem, oi_old, oi_old.replace("kept: true", "kept: false"), "workers.0.tasks.1.kept: Input should be True", oi_block, "orchestration-old-values"),
         *report_fixtures(oi, oi_stem, oi_effort, oi_effort.replace("effort: max", "effort: huge"), "held.1.effort: Input should be", "| A | sonnet (low) | fresh | . |\n| 2026-11-25 12:21 | A | by task (max) |", "orchestration-held-effort"),
         *report_fixtures(oi, oi_stem, good_oi + oi_wait, good_oi + oi_wait.replace("after: docs-sweep-w1}", "after: docs-sweep-w9}"), "held.3 waits for worker docs-sweep-w9, which is not in the file", "| 2026-11-25 12:21 | First | by task | fresh | apps/billing |\n| 2026-11-25 12:22 | Chain | by task | follows | - |\n| 2026-11-25 12:23 | Second | by task | after previous | apps/web |\n| 2026-11-25 12:24 | Third | by task | after docs-sweep-w1 | apps/billing |", "orchestration-wait"),
         *(
