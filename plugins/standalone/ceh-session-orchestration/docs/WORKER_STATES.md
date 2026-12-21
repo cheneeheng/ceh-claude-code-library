@@ -37,12 +37,16 @@ stateDiagram-v2
     Closed --> Working: new task
     Closed --> Landing: land
     Landing --> waiting: merge stops, or a landing task has a question
-    Landing --> [*]: merge succeeds
+    Landing --> Working: change
+    Landing --> Closed: close
+    Landing --> [*]: merge succeeds, or remove
+    Working --> [*]: remove
     waiting --> [*]: remove
     Closed --> [*]: remove
     Working --> Lost: start fails or session disappears
     waiting --> Lost: session disappears
     Landing --> Lost: session disappears
+    Closed --> Lost: session disappears
     Lost --> [*]: you are told
 ```
 
@@ -60,10 +64,12 @@ Set by the plan `20261221-210051-one-question-per-worker-report`:
 | Working                   | a later idle notice still with no report, the worker not running (6)                   | Working; you are offered ask again or close | yes          |
 | Waiting for you           | an answer, try again, a change you type, or next task (7)                              | Working                                     | yes          |
 | Waiting for you           | an answer that leaves the worker nothing to do (7)                                     | Waiting for you, or Closed, by step 6       | by state     |
-| Waiting for you           | close (7)                                                                              | Closed                                      | no           |
+| Any state but Lost        | close (7)                                                                              | Closed                                      | no           |
 | Waiting for you           | land, or land again (7)                                                                | Landing, or queued behind another landing   | yes          |
 | Waiting for you           | an answer on a prepare or record task (7)                                              | Landing                                     | yes          |
-| Queued landing            | a change or new work you type: its landing is called off (7)                           | Working                                     | yes          |
+| Queued landing or Landing | a change or new work you type before the merge: its landing is called off (7)          | Working                                     | yes          |
+| Landing                   | a change or close you type once the branch is in: a change goes to a fresh worker (7)  | Landing                                     | yes          |
+| Landing                   | a check outside the required ones is not green: you are asked whether to merge (7)     | Landing                                     | yes          |
 | Queued landing            | the landing before it ends (7)                                                         | Landing                                     | yes          |
 | Landing                   | the prepare report, the merge, the record task (7)                                     | Landing                                     | yes          |
 | Landing                   | the merge stops, such as on red CI, or a landing task comes back needing an answer (7) | Waiting for you                             | yes          |
@@ -71,7 +77,7 @@ Set by the plan `20261221-210051-one-question-per-worker-report`:
 | Closed                    | a new task or land, with a slot free (7)                                               | Working, or Landing                         | yes          |
 | Closed                    | a new task or land at the worker limit (7)                                             | Closed, the task queued                     | no           |
 | Closed                    | its session list no longer holds it, seen by a new orchestrator (2)                    | out of the file                             | no           |
-| Waiting for you or Closed | remove (7)                                                                             | out of the file                             | no           |
+| Any state but Lost        | remove (7)                                                                             | out of the file                             | no           |
 | Any state with a session  | the session disappears, or never starts (4, 6)                                         | Lost                                        | no           |
 | Lost                      | you are told, with a re-brief offered when its task was unfinished (7)                 | out of the file                             | no           |
 
@@ -85,7 +91,7 @@ queued landing, or a task for a closed worker.
 | a task starts a worker | started with `claude --bg`                             | created                                                    | the rest of its chain held                             |
 | report arrives         | idle                                                   | as is                                                      | as is                                                  |
 | next task              | running                                                | as is                                                      | the next one is sent                                   |
-| a change or new task   | running; resumed when closed                           | as is                                                      | queued landings dropped, their branches named to you   |
+| a change or new task   | running; resumed when closed                           | as is; a pushed branch and open pull request stay          | queued landings dropped, their branches named to you   |
 | an answer to a report  | running                                                | as is                                                      | as is                                                  |
 | close                  | stopped; its workspace branch merged into the main one | as is                                                      | all dropped, and named to you                          |
 | land                   | prepares, then records; resumed when closed            | pushed, pull request, merged                               | land is not offered while a chain task is queued       |
@@ -114,7 +120,9 @@ A task's `status` records whether its report came back and was answered.
 A landing that stops sets its prepare task `answered` at once, so the worker reads as Waiting for
 you again, with land again and close as its answers. A landing cut short because the
 orchestrator's session ended keeps its prepare task `reported`, so a new orchestrator still reads
-it as Landing and picks it up (step 7, Pick up a landing).
+it as Landing and picks it up (step 7, Pick up a landing). A prepare task still `sent` when its
+worker is closed stays `sent`, and holds up no other landing: only a worker's newest task counts,
+and a new task wakes the worker.
 
 A file written up to plugin version 1.0.37 may hold other task statuses. They read as `answered`,
 and an idle worker with one waits for you.

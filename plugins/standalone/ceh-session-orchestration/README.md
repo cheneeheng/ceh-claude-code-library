@@ -96,8 +96,8 @@ undo it.
    | Done, with new commits that can land         | Land or close                                                                                        |
    | Done, with nothing to land                   | Nothing. The orchestrator closes the worker and says so, with the reason when the branch has commits |
    - Land pushes the branch, opens a pull request, merges it once CI is green, updates your local
-     default branch and removes the worker and its branch. The undo is to revert the merge.
-     [Landing a branch](#landing-a-branch) goes through it step by step.
+     default branch and removes the worker and its branch. You can still undo this after the merge,
+     by reverting it. [Landing a branch](#landing-a-branch) goes through it step by step.
    - Close stops the worker and frees its slot. Nothing is published and its branch stays. Its
      workspace notes join your main workspace branch, and its queued tasks and landings are
      dropped and named to you. You can land or remove it later, and a new task wakes it with its
@@ -112,7 +112,7 @@ undo it.
 
    **Decision 1: Land the CSV order export of shop-api-w4 (export orders as CSV)?**
 
-   1. Land: push, open a pull request, merge into `main` on green CI, update your local `main`, remove the worker and its branch. Undo: revert the merge. (recommended)
+   1. Land: push, open a pull request, merge into `main` on green CI, update your local `main`, remove the worker and its branch. You can still undo this after the merge, by reverting it. (recommended)
    2. Close: stop the worker and free its slot. Nothing is published. Its branch stays, to land, remove or continue later.
    ```
 
@@ -153,7 +153,8 @@ stops, tells you what is already public, and pushes or merges nothing again unti
 worker then waits for you again, with two options. Land again has the worker fix the failure, and
 the orchestrator retries with the branch and pull request already on GitHub. Close stops the
 worker and leaves both there. When one worker's work lands as several branches, a failed one also
-calls off the ones after it, and land again queues them anew. When the permission check
+calls off the ones after it, and land again queues them anew. Closing the worker or typing a change
+before the merge also calls the landing off. When the permission check
 refuses a command, it asks you to type one sentence that names the push, the pull request and
 the merge, and then tries that command again. A new orchestrator session that takes over a
 landing asks for your word again.
