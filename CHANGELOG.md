@@ -46,6 +46,11 @@ can still tell the session. It commits and merges nothing from a half-made copy,
 copy at the end of a later turn or at the next start. It also writes the copy with eight checkout
 workers, which was about 2 to 3 times faster in most measured runs.
 
+One validator check, the checkpoint fixture for a long commit subject, now queues 3 pull requests
+instead of 12. The sync hook gives its `gh` calls 12 seconds per run and leaves the rest for the
+next one, while the fixture expected a single run to clear them all. It failed once that way. The
+hook is unchanged, and no plugin version changes for this.
+
 ### Plugin versions
 
 | Plugin                      | Version |
@@ -80,6 +85,8 @@ workers, which was about 2 to 3 times faster in most measured runs.
   older files, or a file there lacks committed lines, the copy stays held and the session is told
   which files to check. A main checkout holds back such a branch, also after its worktree was
   removed, and says so at session start.
+- Validator: the hook fixture for a checkpoint subject over 72 characters queues fewer pull requests,
+  so a slow machine is much less likely to fail it.
 
 ## 2026-12-21
 
