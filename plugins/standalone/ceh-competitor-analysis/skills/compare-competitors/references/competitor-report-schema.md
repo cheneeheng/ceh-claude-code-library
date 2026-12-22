@@ -3,7 +3,7 @@
 The per-competitor report `analyze-competitor` saves to
 `.agents_workspace/competitor-analysis/<slug>.yaml`, a `competitor-report/v2` file (see the last
 section), with `<slug>.md` generated beside it in the `v1` layout of
-`../assets/competitor-report.template.md`, relative to this file, and `<slug>.html` built from the
+`competitor-report.template.md`, and `<slug>.html` built from the
 YAML. The sections below describe that layout, which a `v1` report holds by hand. The HTML page
 shows the body, not the frontmatter.
 
@@ -40,12 +40,14 @@ shows the body, not the frontmatter.
 ## competitor-report/v2: YAML with generated Markdown
 
 A `competitor-report/v2` report is `.agents_workspace/competitor-analysis/<slug>.yaml`, a copy of
-`../assets/competitor-report.template.yaml`, and the `.md` of the same stem is generated from it in
-the `v1` layout above, beside it. The YAML is the source: agents read and edit it, and nobody edits
-the Markdown, which opens with `generated_from: <file>.yaml` and a do-not-edit `generated_note`. A
-`v1` `.md` with no `.yaml` beside it is still read as `v1`, and converted before anything amends
-it. The format in code is `competitor-report-model.py` beside this file, and `scripts/artifact.py`
-in the skill checks and renders it through uv:
+`competitor-report.template.yaml`, and the `.md` of the same stem is generated from it in the `v1`
+layout above, beside it. The YAML is the source: agents read and edit it, and nobody edits the
+Markdown, which opens with `generated_from: <file>.yaml` and a do-not-edit `generated_note`. A `v1`
+`.md` with no `.yaml` beside it is still read as `v1`, and converted before anything amends it. The
+templates named here are in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from them. A skill without one does not need it: this file and the
+model hold the whole format. The format in code is `competitor-report-model.py` beside this file,
+and `scripts/artifact.py` in the skill checks and renders it through uv:
 
 ```bash
 uv run --script scripts/artifact.py check <file>.yaml   # errors, or a stale .md

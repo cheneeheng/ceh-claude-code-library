@@ -376,6 +376,25 @@ class RepoSkillsTests(unittest.TestCase):
         }
         self.assertEqual(self.problems("artifact_models", files), [])
 
+    def test_template_copy_fails_in_a_skill_that_does_not_name_it(self):
+        writer = FRONTMATTER.replace("demo", "writer")
+        files = {
+            "writer/SKILL.md": writer + "`out.template.md`, `out-schema.md`",
+            "demo/SKILL.md": FRONTMATTER + "`out-schema.md`",
+        }
+        for skill in ("writer", "demo"):
+            files[f"{skill}/references/out-schema.md"] = "`out.template.md`"
+            files[f"{skill}/assets/out.template.md"] = "---\nschema: out/v1\n---\n"
+        copy = ".claude/skills/demo/assets/out.template.md: held by several skills"
+        # The reader names nothing, or only a template whose name ends the same way.
+        for extra in ("", " `other-out.template.md`"):
+            with self.subTest(extra=extra):
+                files["demo/SKILL.md"] += extra
+                found = self.problems("templates", files)
+                self.assertEqual([e.startswith(copy) for e in found], [True], found)
+        files["demo/SKILL.md"] += " `assets/out.template.md`"
+        self.assertEqual(self.problems("templates", files), [])
+
     def test_template_is_compared_with_its_model(self):
         uv = shutil.which("uv")
         if not uv:

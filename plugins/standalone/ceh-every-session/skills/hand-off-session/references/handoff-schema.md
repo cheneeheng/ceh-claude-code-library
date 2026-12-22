@@ -2,10 +2,9 @@
 
 The file `hand-off-session` saves to
 `.agents_workspace/handoff/<YYYYMMDD-HHMMSS>-<session-id>-handoff.yaml` (`handoff/v2`, below), with
-the `.md` rendered beside it, or to the `.yaml` of the stem a caller passes with
-`save --file <path>`, overwritten on each save, and `load` reads back. A reference to it names the
-`.yaml`. A
-new handoff is a copy of `../assets/handoff.template.md`, relative to this file. The
+the `.md` rendered beside it, or to the `.yaml` of the stem a caller passes with `save --file
+<path>`, overwritten on each save, and `load` reads back. A reference to it names the `.yaml`.
+`handoff.template.md` shows the `v1` layout, which the Markdown of a `v2` handoff keeps. The
 `schema: handoff/v1` line stays as written.
 
 ## Frontmatter
@@ -37,12 +36,15 @@ new handoff is a copy of `../assets/handoff.template.md`, relative to this file.
 ## handoff/v2: YAML with generated Markdown
 
 A `handoff/v2` handoff is `<YYYYMMDD-HHMMSS>-<session-id>-handoff.yaml`, a copy of
-`../assets/handoff.template.yaml`, and the `.md` of the same stem is generated from it in the `v1`
+`handoff.template.yaml`, and the `.md` of the same stem is generated from it in the `v1`
 layout above, beside it. With `save --file <path>`, the YAML is `<path>` with its suffix replaced
 by `.yaml`, and the Markdown keeps the path the caller named. The YAML is the source: agents read
 and edit it, and nobody edits the Markdown, which opens with `generated_from: <file>.yaml` and a
-do-not-edit `generated_note`. A `v1` `.md` with no `.yaml` beside it is still read as `v1`. The
-format in code is `handoff-model.py` beside this file, and `scripts/artifact.py` in the skill
+do-not-edit `generated_note`. A `v1` `.md` with no `.yaml` beside it is still read as `v1`.
+The templates named here are in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from them. A skill without one does not need it: this file and the
+model hold the whole format.
+The format in code is `handoff-model.py` beside this file, and `scripts/artifact.py` in the skill
 checks and renders it through uv:
 
 ```bash

@@ -3,7 +3,7 @@
 The report `audit-codebase-security` saves to
 `.agents_workspace/product/audit/security/<YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml`, with
 its `.md` rendered beside it, never a committed path. A reference to it names the `.yaml`. Its
-layout is `../assets/security-audit.template.md`, relative to this file. A new report is written
+layout is `security-audit.template.md`. A new report is written
 as `security-audit/v2` YAML, per the section at the end, and an older `security-audit/v1` report
 stays as written, its `schema:` line included.
 
@@ -28,10 +28,14 @@ stays as written, its `schema:` line included.
 ## security-audit/v2: YAML with generated Markdown
 
 A `security-audit/v2` report is `<YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml`, a copy of
-`../assets/security-audit.template.yaml`, and the `.md` of the same name is generated from it in
+`security-audit.template.yaml`, and the `.md` of the same name is generated from it in
 the `v1` layout above, beside it. The YAML is the source: agents read and edit it, and nobody
 edits the Markdown, which opens with `generated_from: <YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml` and a
-do-not-edit `generated_note`. The format in code is `security-audit-model.py` beside this file, and
+do-not-edit `generated_note`.
+The templates named here are in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from them. A skill without one does not need it: this file and the
+model hold the whole format.
+The format in code is `security-audit-model.py` beside this file, and
 `scripts/artifact.py` in the skill checks and renders it through uv:
 
 ```bash

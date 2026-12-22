@@ -2,9 +2,9 @@
 
 The report `explore-app-for-bugs` writes to
 `.agents_workspace/product/qa/<YYYYMMDD-HHMMSS>-<session-id>/QA_REPORT.yaml`, with its `.md`
-rendered beside it, and screenshots and logs beside both. A reference to it names the `.yaml`. Its layout is `../assets/qa-report.template.md`, relative to
-this file. A new report is written as `qa-report/v2` YAML, per the section at the end, and an
-older `qa-report/v1` report stays as written, its `schema:` line included.
+rendered beside it, and screenshots and logs beside both. A reference to it names the `.yaml`. Its
+layout is `qa-report.template.md`. A new report is written as `qa-report/v2` YAML, per the section
+at the end, and an older `qa-report/v1` report stays as written, its `schema:` line included.
 
 ## Frontmatter
 
@@ -31,12 +31,13 @@ older `qa-report/v1` report stays as written, its `schema:` line included.
 
 ## qa-report/v2: YAML with generated Markdown
 
-A `qa-report/v2` report is `QA_REPORT.yaml`, a copy of `../assets/qa-report.template.yaml`, and
-`QA_REPORT.md` is generated from it in the `v1` layout above, beside it. The YAML is the source:
-agents read and edit it, and nobody edits the Markdown, which opens with
-`generated_from: QA_REPORT.yaml` and a do-not-edit `generated_note`. The format in code is
-`qa-report-model.py` beside this file, and `scripts/artifact.py` in the skill checks and renders it
-through uv:
+A `qa-report/v2` report is `QA_REPORT.yaml`, a copy of `qa-report.template.yaml`, and `QA_REPORT.md`
+is generated from it in the `v1` layout above, beside it. The YAML is the source: agents read and
+edit it, and nobody edits the Markdown, which opens with `generated_from: QA_REPORT.yaml` and a
+do-not-edit `generated_note`. The templates named here are in the `assets/` folder of the skill that
+owns this format, and of any other skill that starts a file from them. A skill without one does not
+need it: this file and the model hold the whole format. The format in code is `qa-report-model.py`
+beside this file, and `scripts/artifact.py` in the skill checks and renders it through uv:
 
 ```bash
 uv run --script scripts/artifact.py check <dir>/QA_REPORT.yaml   # errors, or a stale .md
