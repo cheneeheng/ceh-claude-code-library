@@ -32,6 +32,8 @@ const world = (on: On, tokens: number | undefined, compact: 'ok' | 'veto' | 'rej
 
 const startup = { source: 'startup' as const, session_id: 's1' }
 const turn = { turnId: 't1', answer: 'hi', durationMs: 5, isAborted: false, reason: 'answer' } as const
+// A compaction the mod did not start: Claude Code's own, or the person's /compact.
+const foreign = { trigger: 'auto' as const, messages: [{ role: 'user' as const, text: 'hi', toolUses: [] }] }
 
 test('a worker idle 55 minutes at 200,000 tokens is compacted and the notice printed', async ($, on) => {
   mock.env(on, worker)
@@ -58,14 +60,55 @@ test('one token below the size minimum the timer compacts nothing and writes onl
   expect(w.lines.debug.length).toBe(1)
 })
 
-test("with no status-line size, the last turn's input size decides", async ($, on) => {
+// The size is unknown until a response after a compaction, so the last turn's own input size
+// (2105 here, from the stand-in's usage) must not stand in for it.
+test('with no size from the session, nothing is compacted', async ($, on) => {
   mock.env(on, { ...worker, CEH_ORCHESTRATION_IDLE_COMPACT_MIN_TOKENS: '2105' })
   const clock = mock.clock(on)
   const w = world(on, undefined)
   await $.classic.SessionStart(startup)
   await $.turn.complete(turn)
   await clock.advance(55 * MINUTE)
+  expect(w.compactions.length).toBe(0)
+  expect(w.lines.debug).toEqual(['idle compaction skipped: unknown tokens, below 2105'])
+})
+
+test('a compaction from elsewhere cancels the timer, even while the size still reads as before', async ($, on) => {
+  mock.env(on, worker)
+  const clock = mock.clock(on)
+  const w = world(on, 250_000)
+  await $.classic.SessionStart(startup)
+  await $.turn.complete(turn)
+  await clock.advance(54 * MINUTE)
+  await $.session.compact(foreign)
+  await clock.advance(55 * MINUTE)
   expect(w.compactions.length).toBe(1)
+  expect(w.lines.transcript).toEqual([])
+})
+
+test("a subagent's compaction and a precompute leave the timer running", async ($, on) => {
+  mock.env(on, worker)
+  const clock = mock.clock(on)
+  const w = world(on, 250_000)
+  await $.classic.SessionStart(startup)
+  await $.turn.complete(turn)
+  await $.session.compact({ ...foreign, agentId: 'agent-1' })
+  await $.session.compact({ ...foreign, trigger: 'precompute' })
+  await clock.advance(55 * MINUTE)
+  // Two from elsewhere, then the timer's own.
+  expect(w.compactions.length).toBe(3)
+})
+
+test('a vetoed compaction from elsewhere leaves the timer running', async ($, on) => {
+  mock.env(on, worker)
+  const clock = mock.clock(on)
+  const w = world(on, 250_000, 'veto')
+  await $.classic.SessionStart(startup)
+  await $.turn.complete(turn)
+  await $.session.compact(foreign)
+  await clock.advance(55 * MINUTE)
+  // Only the timer's own attempt writes a line.
+  expect(w.lines.debug).toEqual(['idle compaction vetoed: blocked by a PreCompact hook'])
 })
 
 test('a session with no orchestration role is never compacted', async ($, on) => {
