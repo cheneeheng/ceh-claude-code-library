@@ -24,7 +24,7 @@ a removed plugin loses its row.
 | `ceh-competitor-analysis`      | 1.2.25  | `2026-12-13` |
 | `ceh-documentation`            | 1.0.20  | `2026-12-04` |
 | `ceh-every-session`            | 2.11.29 | `2026-12-21` |
-| `ceh-git-workflow`             | 3.0.22  | `2026-12-18` |
+| `ceh-git-workflow`             | 3.0.23  | `2026-12-22` |
 | `ceh-python-library`           | 1.0.6   | `2026-11-24` |
 | `ceh-python-service`           | 1.1.19  | `2026-12-04` |
 | `ceh-security-audit`           | 1.1.25  | `2026-12-13` |
