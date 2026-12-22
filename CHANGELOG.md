@@ -51,6 +51,14 @@ instead of 12. The sync hook gives its `gh` calls 12 seconds per run and leaves 
 next one, while the fixture expected a single run to clear them all. It failed once that way. The
 hook is unchanged, and no plugin version changes for this.
 
+The repo-local `evaluate-plugin` skill matches Claude Code's current evaluation tools again. An
+audit found 37 places where it did not, and some of them spent money for nothing. On native Windows,
+skill-creator's description loop waits on a pipe in a way Windows does not support, so it scores
+every query as not triggered after paying for it. The skill now stops before that and tunes the
+description by hand against the trigger cases, which do work there. The hill-climb script also
+deleted a finished round and paid for it again on every relaunch. No plugin version changes for
+this.
+
 ### Plugin versions
 
 | Plugin                      | Version |
@@ -58,12 +66,21 @@ hook is unchanged, and no plugin version changes for this.
 | `ceh-git-workflow`          | 3.0.23  |
 | `ceh-session-orchestration` | 1.0.40  |
 
+### Added
+
+- `.claude/skills/evaluate-plugin`: `claude plugin test` for mods, `--disallow-tools`, and mock
+  replays, plus a `README.md` for a person, with the Windows limits and the commands that would
+  settle what is still unverified.
+
 ### Changed
 
 - `ceh-session-orchestration`: `orchestrate-worker-sessions` asks one short question per waiting
   worker. `accept w<n>`, `reject w<n>` and `keep w<n>` are gone, and typing one changes nothing. A
   closed worker takes new tasks. A task's status is `sent`, `reported` or `answered`, and
   `docs/WORKER_STATES.md` and the README describe the five states.
+- `.claude/skills/evaluate-plugin`: needs Claude Code v2.1.299 or later, pins the model and the judge
+  model in every paid run, and records both in the report. On native Windows it tunes a description
+  by hand and never starts skill-creator's loop, which `decision-evaluation.md` now also says.
 
 ### Fixed
 
@@ -87,6 +104,14 @@ hook is unchanged, and no plugin version changes for this.
   removed, and says so at session start.
 - Validator: the hook fixture for a checkpoint subject over 72 characters queues fewer pull requests,
   so a slow machine is much less likely to fail it.
+- `.claude/skills/evaluate-plugin/scripts/plugin_eval_round.py`: a relaunch no longer deletes and
+  repays a finished round unless `--rerun` is passed. A run that a mock aborted counts as a fail, a
+  run whose judge the cost ceiling skipped stays out of the score, and every row carries its full
+  cost. `--timeout-s` interrupts the eval instead of killing it, and `summary.json` names its target
+  in the hill-climb guide's terms.
+- `.claude/skills/evaluate-plugin`: grader rules that could never pass, a ceiling that left out some
+  costs, a noise floor too low for a before and after, and a result step that ignored partial,
+  aborted and skipped runs.
 
 ## 2026-12-21
 

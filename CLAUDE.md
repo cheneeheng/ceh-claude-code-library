@@ -119,8 +119,8 @@ and commit again, and chain the push with `&&`, never `;`, so a failed commit do
 
 ## Evaluation
 
-Which tools, and when to run them, is in `.claude/rules/decision-evaluation.md`. Two options, by
-scope:
+Which tools, and when to run them, is in `.claude/rules/decision-evaluation.md`. A mod's own tests run
+free with `claude plugin test plugins/standalone/ceh-<plugin>`. Two paid options, by scope:
 
 - **One skill:** the `skill-creator:skill-creator` plugin, which runs a with/without comparison
   inside a session from a skill's own `evals/evals.json`.
@@ -128,14 +128,16 @@ scope:
   [Test plugins with evals](https://code.claude.com/docs/en/plugin-evals). `claude plugin eval init`
   writes the cases to `evals/` (one directory per case: `prompt.md` plus `graders/`), and
   `claude plugin eval .` runs each case three times with and without the plugin and reports the
-  difference. It needs Claude Code v2.1.269+ and git 2.31+, and every run and judge grader is a
-  real model call on your account. Pass `--no-publish` to keep the report local. In CI, add
-  `--threshold`, `--json` and `--trust-plugin`.
+  difference. It needs Claude Code v2.1.269+ (v2.1.299+ for the skill below) and git 2.31+ if git is
+  installed, and every run and judge grader is a real model call on your account. Pass
+  `--no-publish` to keep the report local. In CI, add `--threshold`, `--json`, `--trust-plugin`,
+  `--max-cost-usd`, and a pinned `--model` and `--judge-model`, so scores stay comparable.
 
 The two tools do not read each other's case files. The repo-local skill
 `.claude/skills/evaluate-plugin/` is the procedure: it writes plugin-eval cases for skills, hooks,
-agents, and MCP servers, fixes one gap per round, and hands description fixes to skill-creator and
-long tuning runs to `/claude-api hillclimb` through its converter script.
+agents, and MCP servers, fixes one gap per round, and hands description fixes to skill-creator (by
+hand on native Windows) and long tuning runs to `/claude-api hillclimb` through its converter script.
+Its `README.md` explains the tools and the Windows limits to a person.
 
 ## Versioning
 
