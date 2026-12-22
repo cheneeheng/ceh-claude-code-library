@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 from unittest import mock
 
@@ -24,14 +25,7 @@ SKILL = (
 )
 UV = shutil.which("uv")
 
-try:
-    import pydantic  # noqa: F401
-    import yaml
-except ImportError:
-    yaml = None
-
-
-if yaml is None:
+if not (find_spec("pydantic") and find_spec("yaml")):
 
     @unittest.skipUnless(UV, "uv not installed")
     class ThroughUv(unittest.TestCase):
@@ -45,6 +39,8 @@ if yaml is None:
             self.assertRegex(r.stderr, r"Ran [1-9]\d* tests?")
 
 else:
+    import yaml
+
     sys.path.insert(0, str(SKILL / "scripts"))
     import audit
     import detect
