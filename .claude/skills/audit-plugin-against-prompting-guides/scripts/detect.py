@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find the ceh-* plugins that are stale against Claude's per-model prompting guides.
 
-Stdlib-only, no LLM. Run from anywhere: `python .claude/skills/model-audit/scripts/detect.py [--write]`.
+Stdlib-only, no LLM. Run from anywhere: `python .claude/skills/audit-plugin-against-prompting-guides/scripts/detect.py [--write]`.
 Prints JSON: the guide slugs new since the last run, the in-use slugs, and every stale plugin.
 
   1. Fetch the best-practices page and extract every `prompting-claude-<slug>` link.
@@ -36,7 +36,9 @@ def guide_url(slug: str) -> str:
 
 
 def fetch_slugs() -> set[str]:
-    req = urllib.request.Request(GUIDES_PAGE, headers={"User-Agent": "ceh-model-audit"})
+    req = urllib.request.Request(
+        GUIDES_PAGE, headers={"User-Agent": "ceh-prompting-guide-audit"}
+    )
     with urllib.request.urlopen(req, timeout=60) as r:
         slugs = set(GUIDE_LINK.findall(r.read().decode("utf-8", "replace")))
     if not slugs:

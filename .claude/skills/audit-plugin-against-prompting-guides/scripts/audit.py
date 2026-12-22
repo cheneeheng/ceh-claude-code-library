@@ -2,7 +2,7 @@
 """Audit stale ceh-* plugins with headless Claude Code runs and record the results.
 
 Run from anywhere:
-  python .claude/skills/model-audit/scripts/audit.py [--plugins plugins/standalone/ceh-a ...] [--model M --effort E] [--apply]
+  python .claude/skills/audit-plugin-against-prompting-guides/scripts/audit.py [--plugins plugins/standalone/ceh-a ...] [--model M --effort E] [--apply]
 
 Per plugin, at most `parallel-plugins` plugins at a time because every run shares one rate limit:
   1. `/doctor prompt-audit <plugin>`, saved raw to <out>/<plugin>.doctor.md, where <out> is

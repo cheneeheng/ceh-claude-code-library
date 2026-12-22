@@ -1,9 +1,9 @@
 ---
-name: model-audit
+name: audit-plugin-against-prompting-guides
 description: >-
   Audit the ceh-* plugins against Claude's per-model prompting guides and open the results as a
-  draft PR. Trigger on "/model-audit", "audit the plugins for the new model". User-invoked only:
-  every audit is a billed model call.
+  draft PR. Trigger on "/audit-plugin-against-prompting-guides", "audit the plugins for the new
+  model". User-invoked only: every audit is a billed model call.
 argument-hint: "[budget] | [--plugins plugins/standalone/ceh-a ...] [--model M --effort E] [--tune-model M --tune-effort E] [--apply]"
 disable-model-invocation: true
 user-invocable: true
@@ -13,7 +13,7 @@ compatibility: >-
 license: Apache-2.0
 ---
 
-# Model audit
+# Audit plugins against the prompting guides
 
 Run the audit scripts and hand the results over as one draft PR, so the user reviews that PR and
 nothing else. The scripts, their arguments, and their state files are in
@@ -37,10 +37,10 @@ nothing else. The scripts, their arguments, and their state files are in
    errored or failed validation: the summary says which. Carry on to the PR anyway, so the failure
    is reviewed with everything else.
 4. **Commit.** Stage `${CLAUDE_SKILL_DIR}/assets/known-model-guides.json` and `plugins/`. The
-   reports stay in the git-ignored workspace, and the summary rides in the PR body. Commit with `chore(model-audit): audit reports for <date>` plus the attribution
+   reports stay in the git-ignored workspace, and the summary rides in the PR body. Commit with `chore(prompting-guide-audit): audit reports for <date>` plus the attribution
    line. If the pre-commit hook reformats files and aborts, stage them again and commit again.
 5. **Open the PR.** Chain with `&&`:
-   `git push -u origin HEAD && gh pr create --draft --title "chore(model-audit): audit <date>" --body-file <body>`.
+   `git push -u origin HEAD && gh pr create --draft --title "chore(prompting-guide-audit): audit <date>" --body-file <body>`.
    `<body>` is a scratch copy of `SUMMARY.md` with the PR attribution line appended.
 6. **Reply** in the shape under Output.
 
@@ -74,7 +74,7 @@ kept.
 6. **Changelog.** Add the PR's entry under the date it was opened, per
    `.claude/rules/decision-changelog-sections.md`, with a `### Plugin versions` table if anything was bumped.
 7. **Handle failures.** For an errored plugin or a failed validation, fix the cause, then re-run
-   `/model-audit --plugins <plugin-path>`. A report that looks weak can be re-run with
+   `/audit-plugin-against-prompting-guides --plugins <plugin-path>`. A report that looks weak can be re-run with
    `--model opus`.
 8. **Verify and merge.** Run `python tools/validate-plugins/validate.py`, optionally
    `claude plugin eval` from a plugin root, tick the PR checklist, mark it ready, and merge with a
