@@ -62,7 +62,7 @@ this.
 A skill that only reads or edits a file format no longer carries that format's template. A template
 is used only to start a new file, so 88 of the 95 registered copies were files to keep in step that
 nothing opened. Each such skill keeps the format's schema and, for a YAML format, its model, which
-is what checks a file. The 7 copies left are in skills whose `SKILL.md` starts a file from them.
+is what checks a file. The 7 copies left are the ones the `SKILL.md` beside them names.
 
 ### Plugin versions
 
@@ -102,8 +102,8 @@ is what checks a file. The 7 copies left are in skills whose `SKILL.md` starts a
 - 13 plugins (all in the table above except `ceh-git-workflow` and `ceh-session-orchestration`): the
   schemas of 19 formats name their template by file name, not by a path, and say which skill holds
   it. The schemas of the build plan, the business plan and the handoff no longer call a new file a
-  copy of the older Markdown template. The 88 template copies in skills that never start a file are
-  gone, and `decision-output-templates.md` states the rule.
+  copy of the older Markdown template. The 88 template copies that the `SKILL.md` beside them does
+  not name are gone, and `decision-output-templates.md` states the rule.
 - Validator: the `templates` check fails on a template several skills hold when one of their
   `SKILL.md` files does not name it. The `artifact-models` check accepts a model in a skill without
   the template, as long as some skill holds it.

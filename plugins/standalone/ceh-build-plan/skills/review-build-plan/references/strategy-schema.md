@@ -5,8 +5,8 @@ next piece of work is chosen. It goes in `.agents_workspace/product/STRATEGY.yam
 Markdown rendered beside it, because later sessions and other stages read it, and users of the
 product do not. A reference to it names the `.yaml`. An existing file at `STRATEGY.md`,
 `docs/STRATEGY.md`, or a path the repo's `CLAUDE.md` names stays there. The `v1` layout below is
-what the Markdown keeps. A `v1` file is a copy of `strategy.template.md`, and its `schema:
-strategy/v1` line stays as written. Where this file and the vision disagree, the vision wins until
+what the Markdown keeps. A `v1` file is a copy of `strategy.template.md`, and its
+`schema: strategy/v1` line stays as written. Where this file and the vision disagree, the vision wins until
 it is changed on purpose.
 
 ## Frontmatter
