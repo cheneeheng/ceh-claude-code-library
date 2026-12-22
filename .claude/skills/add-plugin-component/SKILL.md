@@ -81,7 +81,8 @@ output template of every file the skill saves, `<schema>.template.md` opening wi
 `references/` beside it (see `.claude/rules/decision-output-templates.md`). Every file the skill
 reads, copies or runs goes in its own `references/`, `assets/` or `scripts/`, cited as
 `${CLAUDE_SKILL_DIR}/<folder>/<file>`. A file several skills need is copied into each and
-registered in `docs/CROSS_REFERENCES.md`, and the `copies` check keeps the copies identical. Never
+registered in `docs/CROSS_REFERENCES.md`, and the `copies` check keeps the copies identical. A
+skill that only reads or edits a format copies its schema and model, never its template. Never
 add `assets/` or `references/` at the plugin root: `validate.py` fails it.
 
 **Agent** — copy `${CLAUDE_SKILL_DIR}/assets/agent.template.md` to
