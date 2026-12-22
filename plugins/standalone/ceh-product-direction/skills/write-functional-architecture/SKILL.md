@@ -41,7 +41,8 @@ change the user never hears of. Done means the file passes the tests below and i
    questions about an empty one.
    - One section per feature in the PRD's `features` list, in the order the data flows, not by
      number. A feature that is the twin of another sets `mirrors`, its `summary` opens "The twin
-     of F01:", and its `does` holds what differs.
+     of F01:", its `does` holds what differs, and its `user_steps_in` is filled in like any
+     other's.
    - One state table per item the product keeps: every state, how the item gets there, and what
      happens next.
    - When the product asks its user something, one item for the question: its `kinds`, with what a
@@ -51,20 +52,21 @@ change the user never hears of. Done means the file passes the tests below and i
    - Mark every statement no source backs with `[assumed]`.
 4. **Walk the draft for gaps,** with the questions under The gap check. Each gap becomes an open
    choice with a recommended answer, never a silent fix, because closing a gap is often a new
-   requirement, and which requirements a product gets is the owner's to say.
+   requirement, and which requirements a product gets is the owner's to say. In the draft it is
+   the recommended answer, marked `[assumed]`.
 5. **Look at the diagram.** Run `artifact.py render` on the file, then render the diagram from
-   the Markdown with `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md` and look at
-   the image. When the Mermaid CLI cannot run, say in the reply that the diagram was not
+   the Markdown with `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md -e png` and
+   look at the image, `<out>-1.png`. When the Mermaid CLI cannot run, say in the reply that the diagram was not
    rendered.
 6. **Walk the features with the owner,** in the order the data flows. Stop only at a feature
    with an open choice or an `[assumed]`: explain it in plain words with one example, then ask
    its questions, each with a recommended answer. Name the features with nothing open in one
    line and do not stop at them. The questions come one feature at a time, not in one batch,
    because an answer can change a requirement, and with it what the features after it take in.
-7. **When an answer changes, adds or drops a requirement,** invoke the Skill tool with
-   skill="ceh-product-direction:write-product-requirements" in the same step, with the change
-   and the owner's answer, then bring this file in line with the PRD it wrote. The two files
-   never disagree at the end of a step.
+7. **When the answers on a feature change, add or drop a requirement,** invoke the Skill tool with
+   skill="ceh-product-direction:write-product-requirements" before the next feature, with every
+   change of this feature and the owner's answers, then bring this file in line with the PRD it wrote. The two files
+   never disagree when the walk goes on.
 8. **Run the tests below,** and rewrite what fails.
 9. **Ask once more, for everything left:** every `[assumed]` still in the state tables, and
    whether the owner confirms the file. On their yes, set `status: adopted`. Otherwise it stays
@@ -84,7 +86,8 @@ Ask these of every state, every question and every feature:
 - Does something read each answer the user can give: an option, their own words, and no answer?
 - Does the user learn of each change the product makes by itself?
 - Does each retry end, and does the user hear of it when it does?
-- What happens when the user changes or deletes an item by hand?
+- What happens when the user changes or deletes an item by hand, or leaves it damaged?
+- What happens when an item cannot be saved?
 - What happens when an outside service refuses?
 - Does a mirrored feature still work when the one it mirrors changes?
 
@@ -97,8 +100,9 @@ Ask these of every state, every question and every feature:
   `[ ]` boxes, inside a subgraph named by its feature's id. What is kept is `[( )]`, and one
   subgraph around it is the place it is kept in.
 - A feature that is a step of another is drawn inside it, as a subgraph. A feature and its twin
-  share one box, labelled with both ids, such as `F01 and F02 Count words or lines`.
-- Copy the lines that colour the boxes, and put your own box names in the last four:
+  share one box, `subgraph F01[F01 and F02 Count words or lines]`.
+- Copy the lines that colour the boxes, and put your own box names in the last four. A feature's
+  subgraph and its steps both take the class `feature`:
 
   ```
   classDef you fill:#dbe7fb,stroke:#2e5aa8,color:#1b2a41
@@ -116,11 +120,12 @@ Ask these of every state, every question and every feature:
 - Labels are plain words that say what passes, such as "saves a clean copy".
 - Name every feature by its id in the diagram, or list it in `not_drawn` with the reason.
 - Look at the rendered image after each change. An arrow that runs behind a box reads as
-  connected to it, and a longer arrow (`--->`) moves it.
+  connected to it, and a longer arrow (`--->`) moves it. An arrow that crosses the title of a
+  feature's box is fine.
 - Where no arrow joins two subgraphs, chain them with an invisible link (`A ~~~ B`), or Mermaid
   lays them out in an arbitrary order.
 - Validate every diagram with the Mermaid CLI,
-  `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md`, then look at the rendered
+  `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md -e png`, then look at the rendered
   result, because overflowing labels and a diagram scaled down to unreadable text both pass the
   CLI.
 
@@ -139,6 +144,10 @@ Ask these of every state, every question and every feature:
 - The PRD says what each feature must do and how it is checked, and
   `ceh-product-direction:write-product-requirements` owns it: this skill changes no requirement
   itself.
+- The text says "the user", never "you". Only the boxes of the diagram say "You".
+- A table cell does not end with a full stop. A bullet does.
+- What a feature prints or shows goes in `does`. `passes_on` is only for what another feature
+  takes in.
 - States and paths are in the user's words. The exact fields, values and routes are
   `ceh-build-plan:write-technical-design`'s.
 - Name a feature by its id and an item as `§[its name]`, which the renderer turns into its number,

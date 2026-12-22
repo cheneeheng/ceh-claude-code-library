@@ -50,8 +50,9 @@ or the item.
     no em dash.
   - `summary`: one or two sentences on what the feature is for.
   - `mirrors` (optional): the id of the feature this one is the twin of. `summary` then opens "The
-    twin of F01:", `does` holds what differs, and renders first as "Differs from F01 in", and the
-    other three keys below are optional, each one given holding only what differs.
+    twin of F01:", `does` holds what differs, and renders first as "Differs from F01 in", and
+    `user_steps_in` is `as in F01.` when it is the same. The other keys below are optional, each
+    one given holding only what differs.
   - `takes_in`, `does`, `passes_on`, `user_steps_in`: what the feature takes in, what it does,
     what it passes on and to which feature, and where the user steps in. Each is the
     text of a bullet after its label, so it starts in lower case. `user_steps_in` is `nowhere.`
@@ -77,7 +78,7 @@ touches`. `then` says what happens, in lower case like the four keys. `after` (o
   - `rows_note` (optional): text between the tables above and the table of states.
   - `rows`: at least one. `state` is one line. `how` says how the item gets there, and `next`
     what happens next. A state that is a wanted end says so in `next`. A value saved in a file
-    the user sees is in code style.
+    the user sees is in code style. No table cell ends with a full stop.
 
 A product that asks its user something has one item for the question, with `kinds` and `answers`.
 

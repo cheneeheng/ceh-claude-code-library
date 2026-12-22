@@ -55,7 +55,8 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
      statement a command or a named manual check can pass or fail. Open the file with the header
      comment of the schema, and write both as The sentences below say.
    - What the product needs across features (speed, security, platforms) goes in
-     `non_functional`. A tempting feature the product refuses goes in `non_goals` with its reason.
+     `non_functional`. These have no number and no acceptance item, so a promise that must be
+     checked is a requirement of a feature. A tempting feature the product refuses goes in `non_goals` with its reason.
    - Mark every statement no source backs with `[assumed]`.
 4. **Ask the owner one round of questions,** each with a recommended answer: which drafted
    features are in, which are non-goals, and each `[assumed]`. Fold the answers in and remove
@@ -64,15 +65,22 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
    requirement this run added or changed, before you run the tests, because `artifact.py` sees only
    that a number is named and not what the item checks. A line splits the requirement into its
    parts and names the item and the case that checks each:
-   `F01 R3: does not exist -> A2, first case; cannot be read -> A2, second case`. A part is each
-   condition joined with OR, the conditions joined with AND taken together, each option it lists,
-   each thing it says the product does, and for an "only when" both the case in which it happens
-   and one in which it does not. A part with no case gets one now, in an acceptance item. The list
-   goes in the reply, per Output.
+   `F01 R3: does not exist -> A2, first case; cannot be read -> A2, second case`. The parts are:
+   - each condition joined with OR
+   - each condition of an "only when", and each one joined with AND after the "When": the case in
+     which all hold, and one per condition in which only that one does not. The command the user
+     runs is no such condition
+   - each option it lists, and each thing it says the product does
+   - for a requirement that follows another, the parts of that one, unless an item runs its checks
+
+   A part with no case gets one now, in an acceptance item. The list goes in the reply, per Output.
+
 6. **Run the tests below,** and rewrite or cut what fails.
-7. **Ask the owner to confirm the file.** On their yes, set `status: adopted`. Otherwise it stays
+7. **Ask the owner to confirm the file,** and name each acceptance item added since step 4, because
+   they have not seen it. On their yes, set `status: adopted`. Otherwise it stays
    `draft`, because an assumption must not bind later sessions. An `adopted` file takes a change
-   the owner has not confirmed only as a question. Converting a `prd/v1` file is the exception: it
+   the owner has not confirmed only as a question. An answer they gave in the skill that called
+   this one is their confirmation. Converting a `prd/v1` file is the exception: it
    is written as `draft`, then confirmed.
 8. **Render.** After the last edit, run `artifact.py render` on the file, per Output.
 
@@ -88,8 +96,19 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
   Join conditions with OR and AND in capitals, read from left to right, and split a requirement
   that cannot be read that way.
 - A choice the product puts to its user ends the requirement as a list: "The options are:", then
-  one bullet per option with its reason, and the refusing one as `the "no": ...`. The list belongs
-  to the one behaviour, so it is not split.
+  one bullet per option with its reason, and the refusing one as `the "no": ...`. An option says
+  what it does, in lower case with no quotes and no full stop, and no blank line stands before the
+  list. The list belongs to the one behaviour, so it is not split:
+
+  ```
+  R6. When the user runs `wordy <file> --save` AND a count of that file is saved, Wordy asks
+  whether to replace it. The options are:
+  - replace it, because the draft has changed
+  - the "no": keep it, because it was saved on purpose
+  ```
+
+  A later requirement names the option by what it does: "When the user picks to replace it, ...".
+
 - An acceptance item reads
   `A1 (R1, R3, test). Given <the situation>, when <action>, then <what you can see>.` It may go on
   with further cases, each opening with "Given". Write `test` when a command can decide it, and
@@ -105,21 +124,23 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
 - A feature that is the twin of another says so in one requirement, such as
   `R1. Wordy always follows F01 for lines, apart from F01 R2, read with "line" for "word".`, and
   then holds only what differs. It names the other in `depends_on`, and one acceptance item runs
-  the other's checks for it, each but the ones that do not carry over, by number.
+  the other's checks for it, each but the ones that do not carry over, by number. In the first feature, a
+  requirement the twin leaves out gets an acceptance item of its own, because leaving out a shared
+  item would also drop the check of the other requirements in it.
 - Define a term with a special sense where it is first used, and use no second word for it.
 
 ### The tests
 
-| Test       | Ask                                                                                                 | Fails when                                      |
-| ---------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Observable | Does each requirement state behaviour a user or caller can observe?                                 | It names an implementation                      |
-| Checkable  | Can a command or a named manual check pass or fail each acceptance item?                            | Nobody could tell                               |
-| Sentences  | Does the file open with the header comment, and does each item have its form and say one thing?     | One does not                                    |
-| Covered    | Does the coverage list hold every requirement this run added or changed, with a case for each part? | A requirement or a part is missing              |
-| One plan   | Can one build plan deliver each feature in its own pull request?                                    | It needs several, so it splits                  |
-| Traces     | Which vision goal or strategy line does each feature serve?                                         | None, or it is a vision non-goal                |
-| Refuses    | Name one tempting feature the non-goals refuse.                                                     | `non_goals` is empty in a product with a vision |
-| Clean      | Does the file hold pricing, dates, tests or contacts from a business plan?                          | It does                                         |
+| Test       | Ask                                                                                                                        | Fails when                                      |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Observable | Does each requirement state behaviour a user or caller can observe?                                                        | It names an implementation                      |
+| Checkable  | Can a command or a named manual check pass or fail each acceptance item?                                                   | Nobody could tell                               |
+| Sentences  | Does the file open with the header comment, and does each requirement and acceptance item have its form and say one thing? | One does not                                    |
+| Covered    | Does the coverage list hold every requirement this run added or changed, with a case for each part?                        | A requirement or a part is missing              |
+| One plan   | Can one build plan deliver each feature in its own pull request?                                                           | It needs several, so it splits                  |
+| Traces     | Which vision goal or strategy line does each feature serve?                                                                | None, or it is a vision non-goal                |
+| Refuses    | Name one tempting feature the non-goals refuse.                                                                            | `non_goals` is empty in a product with a vision |
+| Clean      | Does the file hold pricing, dates, tests or contacts from a business plan?                                                 | It does                                         |
 
 With no vision or strategy in the repo, mark Traces and Refuses `not run: nothing to test
 against`, say so, and suggest `ceh-product-direction:write-vision-and-strategy`.

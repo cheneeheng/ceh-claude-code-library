@@ -63,7 +63,7 @@ A PRD now numbers its requirements and acceptance items, and each acceptance ite
 requirements it checks: `A2 (R3, test). Given ..., when ..., then ...`. The check refuses a
 requirement no item names. A number alone does not prove that an item checks all of what a
 requirement says, so `write-product-requirements` also lists, in its reply, which case checks each
-condition and each option of every requirement. The format is `prd/v2`. A `prd/v1` file is no
+condition and each option of every requirement it added or changed. The format is `prd/v2`. A `prd/v1` file is no
 longer checked, and its `PRD.md` no longer rendered, until `write-product-requirements` converts it,
 which it does the next time it changes the file. Update `ceh-product-direction`, `ceh-build-plan` and
 `ceh-every-session` together, because all three read the format.
