@@ -1,8 +1,8 @@
 Review the plugin at `{plugin_dir}`, starting from the `/doctor prompt-audit` report at
 `{raw_report}`.
 
-The plugin's unpinned skills and agents run on every in-use model, so a change must fit all of
-them. Fetch every page below before judging anything.
+The plugin's shared files, its skills and agents with no `model:` of their own, run on every
+in-use model, so a change must fit all of them. Fetch every page below before judging anything.
 
 General best practices, which apply to every model:
 
@@ -37,7 +37,7 @@ phrasing the report removes, such as CAPS or "you MUST".
 
 Leave out everything else, including any change that helps one model but a guide says hurts
 another, and any change written for one model only, such as "on Sonnet, do X". Quote the statement that
-backs every kept change, with its URL. Ignore these pinned files, which are tuned separately:
+backs every kept change, with its URL. Ignore these pinned files, which are edited separately:
 {pinned_files}
 
 {apply_instruction}

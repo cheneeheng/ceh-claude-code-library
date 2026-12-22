@@ -64,6 +64,13 @@ is used only to start a new file, so 88 of the 95 registered copies were files t
 nothing opened. Each such skill keeps the format's schema and, for a YAML format, its model, which
 is what checks a file. The 7 copies left are the ones the `SKILL.md` beside them names.
 
+The repo-local `/model-audit` skill is now `/audit-plugin-against-prompting-guides`, because the old
+name read as if it audited models. Its settings, flags, prompts and reports now say shared files (no
+`model:` of their own) and pinned files (one fixed `model:`), which its README defines. What an audit
+checked now sits in a `prompting-guide-audit.yaml` per plugin, checked before any billed call. The
+old `tuning.json` files stay in place but nothing reads them, so every plugin counts as never
+audited, and auditing all 20 takes 49 billed runs. No plugin version changes for this.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -107,6 +114,12 @@ is what checks a file. The 7 copies left are the ones the `SKILL.md` beside them
 - Validator: the `templates` check fails on a template several skills hold when one of their
   `SKILL.md` files does not name it. The `artifact-models` check accepts a model in a skill without
   the template, as long as some skill holds it.
+- `.claude/skills/audit-plugin-against-prompting-guides`, formerly `model-audit`, with its workflow
+  and `tools/` pointer: `--model` and `--effort` are now `--shared-files-model` and
+  `--shared-files-effort`, and `--tune-model` and `--tune-effort` are `--pinned-files-model` and
+  `--pinned-files-effort`. The three settings files are YAML, the scripts need uv 0.4.19 or later, and reports go to
+  `product/audit/prompting-guide/<date>/`. `decision-output-templates.md` now lets a YAML file that
+  only scripts read go without generated Markdown.
 
 ### Fixed
 
@@ -138,6 +151,10 @@ is what checks a file. The 7 copies left are the ones the `SKILL.md` beside them
 - `.claude/skills/evaluate-plugin`: grader rules that could never pass, a ceiling that left out some
   costs, a noise floor too low for a before and after, and a result step that ignored partial,
   aborted and skipped runs.
+- `.claude/skills/audit-plugin-against-prompting-guides`: a failed run no longer throws away the
+  finished passes before it, an unusable settings file stops the audit before anything is billed, and
+  a second audit of a plugin on one day keeps the first reports. The workflow uploads its reports,
+  and stops before billing when that day's audit branch already exists.
 
 ## 2026-12-21
 

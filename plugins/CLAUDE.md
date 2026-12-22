@@ -39,9 +39,11 @@ page shell and `brand.css` in `assets/`), `ceh-competitor-analysis` (`analyze-co
 `scripts/render-page.py`, which builds the report page from its YAML into `assets/report-page.html`),
 `ceh-session-orchestration` (`orchestrate-worker-sessions`'s `scripts/last-reply.py`, which
 prints the previous orchestrator's last reply from its transcript), and each skill carrying a YAML format's
-`<schema>-model.py` (its `scripts/artifact.py`, which checks and renders that format). Outside
-`plugins/`, the repo-local skills `model-audit`, `evaluate-plugin` and `find-unstructured-outputs`
-carry the scripts they run.
+`<schema>-model.py` (its `scripts/artifact.py`, which checks and renders that format). A format only
+scripts read has no `artifact.py`, because the script that loads it checks it, per
+`decision-output-templates.md`. Outside `plugins/`, the repo-local skills
+`audit-plugin-against-prompting-guides`, `evaluate-plugin` and `find-unstructured-outputs` carry
+the scripts they run.
 
 `validate.py` cannot check part of speech, so the naming rule is a review rule.
 

@@ -1,9 +1,9 @@
-Tune the pinned file `{file}` for the model `{target}`. Its frontmatter pins `model: {frontmatter_model}`,
-and it was last tuned for: {tuned_for}.
+Edit the pinned file `{file}` for the model `{target}`. Its frontmatter pins `model: {frontmatter_model}`,
+and its edits were last accepted for: {edits_accepted_for}.
 
 Fetch the general best-practices page, then these model guides in order. Each guide is written as
-the differences from its predecessor, so together they describe what changed since the last tuning
-(or, if never tuned, the current generation of the model):
+the differences from its predecessor, so together they describe what changed since the last accepted
+edits (or, if never, the current generation of the model):
 
 {guide_urls}
 

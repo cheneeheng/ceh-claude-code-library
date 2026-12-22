@@ -28,7 +28,9 @@ A format may instead be YAML validated end to end: `<schema>.template.yaml`, who
 and Markdown renderer. The skill saves the YAML, and the Markdown generated from it is saved
 beside it with `generated_from: <file>.yaml` and a do-not-edit `generated_note` in its
 frontmatter, its body inside a prettier-ignore range, and never edited by hand: the skill that
-edits the YAML re-renders it. The YAML formats are the ones with a `<schema>-model.py`.
+edits the YAML re-renders it. The YAML formats are the ones with a `<schema>-model.py`. A YAML file
+that only scripts read, such as `prompting-guide-audit.yaml`, has a schema, a template and a model,
+and no renderer or Markdown (agreed by the user on 2026-12-22).
 
 Why: the format lives in one pair of files, and each saved file names its version. A YAML format
 adds the model, so every field of the file, body included, is checked rather than described.

@@ -20,7 +20,8 @@ hooks. The formats checked this way are the ones with a `<schema>-model.py` in a
 `references/`. A format no other stage reads gets the same when the user decides so. A core
 plugin carries the hooks when the user chooses so, as `ceh-coding-conduct` does for the fix
 record, so a record is checked even without `ceh-testing`, and `ceh-every-session` for the
-session handoff.
+session handoff. A format only scripts read (`decision-output-templates.md`) has no hook and no
+`artifact.py`: the script that loads it checks it.
 
 Why: the user asked for handoff files that are deterministic and checkable
 (VISION, Who overrides), which satisfies principle 7's evidence bar in place of an observed
