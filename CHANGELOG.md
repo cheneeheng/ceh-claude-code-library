@@ -9,6 +9,46 @@ before this repo live in
 
 ---
 
+## 2026-12-22
+
+A worker's report now brings at most one question about its worker. Until now each report asked
+twice: accept or reject the work, then land, keep or close the worker. In one session's transcript
+those questions took 676 words over eight decision blocks, every verdict was accept, and nothing
+used the verdict. The question now depends on the report: land or close, try again or close, next
+task or close, or only the report's own question. To change something, you type it instead. A
+finished worker with no question and nothing to land is closed without asking, and the orchestrator
+says so.
+
+Close now does what keep did, without holding a slot: the branch stays, and a new task wakes the
+worker with its conversation. A worker has five states instead of eight: working, waiting for you,
+landing, closed and lost. A landing step that comes back blocked now shows as waiting for you, where
+the file's Markdown view showed it as landing and hid its question. Closing a worker, or sending it
+a change, now also calls off its queued landings, so a later branch of a split cannot land after
+you closed the worker. Orchestration files from earlier versions stay readable.
+
+### Plugin versions
+
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-session-orchestration` | 1.0.38  |
+
+### Changed
+
+- `ceh-session-orchestration`: `orchestrate-worker-sessions` asks one short question per waiting
+  worker. `accept w<n>`, `reject w<n>` and `keep w<n>` are gone, and typing one changes nothing. A
+  closed worker takes new tasks. A task's status is `sent`, `reported` or `answered`, and
+  `docs/WORKER_STATES.md` and the README describe the five states.
+
+### Fixed
+
+- `ceh-session-orchestration`: the Markdown view shows a blocked, failed or questioning landing
+  step as waiting for you. A close, a stopped landing or a typed change deletes the worker's queued
+  landings, and a close or change also stops a running one before its merge. A worker closed while
+  it prepares a landing no longer blocks later landings once it wakes. A session that ends right
+  after a merge no longer offers to land the merged branch again. A command the permission check
+  refuses now pauses the landing instead of ending it. A new orchestrator session no longer pushes on
+  a land word given in an earlier one, or resumes a worker you closed.
+
 ## 2026-12-21
 
 Saving a handoff now takes care of the older ones. Load reads only the newest handoff, so an item

@@ -84,7 +84,7 @@ Worker names below use `<hub>`: the hub folder's name when the hub is its own ro
       must be typed here. The `b` worker starts once the merge check passes, without waiting for the
       `a` worker's record task, with the merge commit in its brief, since there is no pull request
       here.
-- [ ] **8d.** Repeat 8a with a new pair and answer `keep the branch` on the `a` report. The
+- [ ] **8d.** Repeat 8a with a new pair and answer `close` on the `a` report. The
       orchestrator asks what to do with the waiting `b` task instead of starting it.
       (The `after: true` path is not checked live.)
 - [ ] **9.** Suggested:

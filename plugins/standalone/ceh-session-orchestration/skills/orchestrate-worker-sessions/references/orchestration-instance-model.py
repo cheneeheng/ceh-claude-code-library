@@ -67,8 +67,8 @@ class Task(_Strict):
     sent: Time
     # The session that received the task. Absent on older tasks and until step 4.6 learns the id.
     session_id: Optional[Line] = None
-    status: Literal["sent", "reported", "accepted", "rejected", "answered"]
-    # The user kept the worker open after this report. Absent on older tasks and every other one.
+    # accepted, rejected and kept: written up to plugin version 1.0.37, still read, never written.
+    status: Literal["sent", "reported", "answered", "accepted", "rejected"]
     kept: Optional[Literal[True]] = None
     report: Optional[Report] = None
 
@@ -203,38 +203,46 @@ def _waits(h: Held) -> str:
     return h.worker or ("follows" if h.follows else "fresh")
 
 
-def _landing(t: Task) -> bool:
+PREPARE = "Prepare branch "
+
+
+def _is_step(t: Task) -> bool:
     """A prepare or record task, whose goals step 7 of the skill fixes word for word."""
-    return t.goal.startswith(("Prepare branch ", "Record the landing of branch "))
+    return t.goal.startswith((PREPARE, "Record the landing of branch "))
 
 
-def _status(w: Worker) -> str:
+def _landing(t: Task) -> bool:
+    """A landing that needs no answer: its step is out, or came back done with no question."""
+    if not _is_step(t):
+        return False
+    r = t.report
+    return t.status == "sent" or (
+        t.status == "reported" and r.status == "done" and r.needs_user == "none"
+    )
+
+
+def _status(w: Worker, held: list[Held]) -> str:
     """The worker's state in plain words, per the plugin's docs/WORKER_STATES.md."""
     task = w.tasks[-1] if w.tasks else None
-    if w.status == "starting":
-        return "starting"
     if w.status == "lost":
         return "lost: its session is gone"
     if w.status == "closed":
-        return (
-            "closed: stopped, waits for land or remove"
-            if w.branch != "none"
-            else "closed: stopped"
-        )
-    if task and _landing(task) and task.status in ("sent", "reported"):
+        land = "landed, " if w.branch != "none" else ""
+        return f"closed: stopped, can be {land}removed or given a task"
+    if task and _landing(task):
         return "landing, no answer needed while the orchestrator runs"
-    if w.status == "busy":
+    if w.status in ("starting", "busy"):
         return f"working on {task.id}" if task else "working"
-    work = next((t for t in reversed(w.tasks) if not _landing(t)), None)
-    if work and work.report and work.status in ("reported", "accepted", "rejected"):
-        if work.kept:
-            return "kept: open for a new task, land, close or remove"
-        return {
-            "reported": f"waiting for you: answer on {work.id}",
-            "accepted": f"waiting for you: {work.id} accepted, land, keep or close",
-            "rejected": f"waiting for you: {work.id} rejected, reply, keep or close",
-        }[work.status]
-    return "idle"
+    # A landing that stopped has its prepare task answered, so the answer is about the work task.
+    asks = next(
+        (t for t in reversed(w.tasks) if not _is_step(t) or t.status == "reported"),
+        None,
+    )
+    # A step's own question comes before the worker's other landings that wait in held.
+    queued = any(h.worker == w.name and h.goal.startswith(PREPARE) for h in held)
+    if queued and not (asks and _is_step(asks)):
+        return "landing queued, no answer needed"
+    return f"waiting for you: answer on {asks.id}" if asks else "idle"
 
 
 def render(doc: Instance, source: str) -> str:
@@ -247,7 +255,7 @@ def render(doc: Instance, source: str) -> str:
             f"### {w.name}{f' ({w.label})' if w.label else ''}",
             "",
             f"- Job: {f'{task.id}: {task.goal}' if task else 'no task yet'}",
-            f"- Status: {_status(w)}",
+            f"- Status: {_status(w, doc.held)}",
             f"- Model: {_model(w.model, w.effort)}",
             f"- Branch: {w.branch}",
             *([f"- Repo: {w.repo}"] if (w.repo or ".") != "." else []),
