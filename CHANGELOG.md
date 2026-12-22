@@ -32,11 +32,16 @@ response, so the plugin used the size of the last turn and compacted the summary
 orchestrator session that took 41 seconds and freed nothing. Claude Code's own idle compaction stays
 on.
 
+A landing by the orchestrator now ticks the pull request's "All CI checks pass" box. Only the
+`pull-request` skill ticked it, and a landing never loads that skill, so merged pull requests such as
+#570 showed it empty. An orchestrator that restarts under the same name now asks for the reports it
+missed. Until now it messaged only workers that reported to another name.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-session-orchestration` | 1.0.39  |
+| `ceh-session-orchestration` | 1.0.40  |
 
 ### Changed
 
@@ -56,6 +61,9 @@ on.
   a land word given in an earlier one, or resumes a worker you closed.
 - `ceh-session-orchestration`: idle compaction compacts nothing while the session's size is unknown,
   and another compaction of the main conversation cancels its timer until the next turn ends.
+- `ceh-session-orchestration`: a landing ticks the CI box once CI is green, before the merge. An
+  orchestrator that loads again under the same name subscribes to each worker with a task out, and
+  asks for the report of one that is not working.
 
 ## 2026-12-21
 
