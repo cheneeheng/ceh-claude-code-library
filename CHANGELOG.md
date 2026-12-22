@@ -37,11 +37,40 @@ A landing by the orchestrator now ticks the pull request's "All CI checks pass" 
 #570 showed it empty. An orchestrator that restarts under the same name now asks for the reports it
 missed. Until now it messaged only workers that reported to another name.
 
+A worktree's `.agents_workspace` copy that was cut off partway can no longer delete files in the main
+workspace. On a busy machine Claude Code stopped the start hook at its 30 s limit while git was still
+writing the copy. Git then showed every file not yet written as deleted, and only a leftover
+`index.lock` kept the hook from committing that. Once someone removed the lock, the hook committed
+and merged the deletion of 205 files on 2026-12-20. The hook now stops the copy itself at 20 s, so it
+can still tell the session. It commits and merges nothing from a half-made copy, and it finishes the
+copy at the end of a later turn or at the next start. It also writes the copy with eight checkout
+workers, which was about 2 to 3 times faster in most measured runs.
+
+One validator check, the checkpoint fixture for a long commit subject, now queues 3 pull requests
+instead of 12. The sync hook gives its `gh` calls 12 seconds per run and leaves the rest for the
+next one, while the fixture expected a single run to clear them all. It failed once that way. The
+hook is unchanged, and no plugin version changes for this.
+
+The repo-local `evaluate-plugin` skill matches Claude Code's current evaluation tools again. An
+audit found 37 places where it did not, and some of them spent money for nothing. On native Windows,
+skill-creator's description loop waits on a pipe in a way Windows does not support, so it scores
+every query as not triggered after paying for it. The skill now stops before that and tunes the
+description by hand against the trigger cases, which do work there. The hill-climb script also
+deleted a finished round and paid for it again on every relaunch. No plugin version changes for
+this.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
+| `ceh-git-workflow`          | 3.0.23  |
 | `ceh-session-orchestration` | 1.0.40  |
+
+### Added
+
+- `.claude/skills/evaluate-plugin`: `claude plugin test` for mods, `--disallow-tools`, and mock
+  replays, plus a `README.md` for a person, with the Windows limits and the commands that would
+  settle what is still unverified.
 
 ### Changed
 
@@ -49,6 +78,9 @@ missed. Until now it messaged only workers that reported to another name.
   worker. `accept w<n>`, `reject w<n>` and `keep w<n>` are gone, and typing one changes nothing. A
   closed worker takes new tasks. A task's status is `sent`, `reported` or `answered`, and
   `docs/WORKER_STATES.md` and the README describe the five states.
+- `.claude/skills/evaluate-plugin`: needs Claude Code v2.1.299 or later, pins the model and the judge
+  model in every paid run, and records both in the report. On native Windows it tunes a description
+  by hand and never starts skill-creator's loop, which `decision-evaluation.md` now also says.
 
 ### Fixed
 
@@ -64,6 +96,22 @@ missed. Until now it messaged only workers that reported to another name.
 - `ceh-session-orchestration`: a landing ticks the CI box once CI is green, before the merge. An
   orchestrator that loads again under the same name subscribes to each worker with a task out, and
   asks for the report of one that is not working.
+- `ceh-git-workflow`: workspace sync refuses to commit or merge from a workspace copy whose checkout
+  was cut off, tells the session, and finishes the copy later. Files that are missing or cut short
+  are restored, and files a worker wrote stay. When a commit made in such a copy changed or deleted
+  older files, or a file there lacks committed lines, the copy stays held and the session is told
+  which files to check. A main checkout holds back such a branch, also after its worktree was
+  removed, and says so at session start.
+- Validator: the hook fixture for a checkpoint subject over 72 characters queues fewer pull requests,
+  so a slow machine is much less likely to fail it.
+- `.claude/skills/evaluate-plugin/scripts/plugin_eval_round.py`: a relaunch no longer deletes and
+  repays a finished round unless `--rerun` is passed. A run that a mock aborted counts as a fail, a
+  run whose judge the cost ceiling skipped stays out of the score, and every row carries its full
+  cost. `--timeout-s` interrupts the eval instead of killing it, and `summary.json` names its target
+  in the hill-climb guide's terms.
+- `.claude/skills/evaluate-plugin`: grader rules that could never pass, a ceiling that left out some
+  costs, a noise floor too low for a before and after, and a result step that ignored partial,
+  aborted and skipped runs.
 
 ## 2026-12-21
 

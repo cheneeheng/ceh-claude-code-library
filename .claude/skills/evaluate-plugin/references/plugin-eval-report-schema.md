@@ -14,8 +14,13 @@ evaluation.
 - `criteria`: `confirmed` when the user confirmed the good and bad result per component,
   `unconfirmed` when no user was present and the drafted criteria were used.
 - `ceiling_usd`: the approved spending ceiling, or the drafted one when no user was present.
-- `spend_usd`: the total of every paid run of the session: the probe, the grader trap cases, each
-  suite invocation, every re-run and every hill-climb round. `0` when no paid run started.
+- `spend_usd`: the total, at list price, of every paid run of the session: the probe, the grader
+  trap cases, each suite invocation, every re-run, every hill-climb round and the description loop,
+  which reports no cost, so its part is the estimate made before it. `0` when no paid run started.
+- `model` and `judge_model`: the pair passed as `--model` and `--judge-model`, or `none` when no paid
+  run started.
+- `claude_version`: `claudeVersion` in `aggregate-result.json`, else what `claude --version` prints.
+  Two reports compare only when these three match.
 
 ## Summary
 
@@ -29,10 +34,11 @@ One `###` heading and one table per evaluated component, one row per scored grou
   component that fires on everything cannot score well.
 - **Cases** and **Runs:** how many cases the group holds and how many runs each case got.
 - **Pass with** and **Pass without:** passing runs out of all runs, with and without the plugin.
-  Leave out runs with a non-null `error` that scored without graders, and say how many below the
-  table.
+  Leave out the runs the skill's "Read the result" step leaves out, count an `aborted` run as a
+  fail, and say below the table how many were left out and whether the suite was partial.
 - **Δ:** the pass rate with the plugin minus the pass rate without it.
-- **Noise floor:** `1/sqrt(cases × runs)` for the group. Write `directional` after a floor above
+- **Noise floor:** `1/sqrt(cases × runs)` for the group, the floor of one pass rate. A difference,
+  such as **Δ** or a before and after, needs 1.4 times it. Write `directional` after a floor above
   0.2.
 - **Cost:** what the group's runs cost, judge calls included.
 

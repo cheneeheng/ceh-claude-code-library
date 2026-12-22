@@ -56,13 +56,21 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 
 WORKSPACE = ".agents_workspace"
 PREFIX = "ceh-ws/"
-# Seconds for a workspace worktree add. Why 25, and the lock a killed add leaves: docs/DESIGN_NOTES.md,
-# "Worktree add time limit".
-ADD_LIMIT = 25
+# Seconds from the script's start until it stops an add or a repair itself, before Claude Code stops
+# the hook at 30 s and discards its note. docs/DESIGN_NOTES.md, "Cut-off workspace copies".
+HOOK_BUDGET = 20
+# Seconds without a change to its locks before a cut-off copy is repaired: longer than any hook
+# runs, so an add or a repair still at work is never disturbed.
+CUT_OFF_AGE = 60
+# Seconds of the budget a commit or merge after a repair needs, as git()'s own timeout.
+MERGE_TIME = 10
+# Parallel checkout: 2 to 3 times faster than git's default of one worker on a busy Windows machine.
+WORKERS = ("-c", "checkout.workers=8")
 # DECISION_LOG.md merge=union: two sessions appending to the log keep both sides' lines.
 UNION = Path(__file__).resolve().parent / "union.attributes"
 # Words that may stand before a command in its segment without changing which command runs.
@@ -79,6 +87,12 @@ MISSING_NOTE = (
     f"checkout's workspace. Write nothing under {WORKSPACE}/: no hook commits or merges a file "
     "there, and removing the worktree deletes it. Tell the user, and if you are a worker "
     "session, report it as blocked."
+)
+CUT_OFF_NOTE = (
+    f"This worktree's {WORKSPACE} copy is only half made: its checkout was cut off, so git shows "
+    "files as deleted that are not. Unless a step below says so, write and commit nothing there, "
+    "and do not delete its index.lock. No hook commits or merges from it until it is whole. Tell the user, and if you "
+    "are a worker session, report it as blocked."
 )
 
 
@@ -160,6 +174,83 @@ def workspace_repo(checkout):
         return None
     code, top = git(ws, "rev-parse", "--path-format=absolute", "--show-toplevel")
     return ws if code == 0 and same(top, ws) else None
+
+
+def cut_off(record):
+    """True when the add behind a worktree's git folder never finished. Git locks the folder as
+    "initializing" until the add ends, and writes its index last. index.lock is no sign: people
+    delete it, and then every file not yet checked out reads as deleted."""
+    try:
+        if (record / "locked").read_text().startswith("initializing"):
+            return True
+    except OSError:
+        pass
+    return not (record / "index").exists()
+
+
+def hold_file(main_ws, branch):
+    """The marker that keeps a branch from being committed or merged: written before an add starts
+    and removed once the copy is whole. It holds the commit the copy started from. It lives in the
+    main workspace's git folder, so clearing git's lock, filling the index or removing the
+    worktree does not release the branch."""
+    return git_folder(main_ws) / "ceh-held" / pending_name(branch)
+
+
+def git_folder(repo):
+    """<repo>/.git, or the folder it points to when it is a file."""
+    folder = repo / ".git"
+    if folder.is_dir():
+        return folder
+    _, common = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return Path(common) if common else folder
+
+
+def write_hold(hold, commit):
+    """Written whole or not at all: an empty hold could never be checked."""
+    hold.parent.mkdir(exist_ok=True)
+    new = hold.with_name(f"{hold.name}.{os.getpid()}")
+    new.write_text(commit, encoding="utf-8")
+    os.replace(new, hold)
+
+
+def adopt(record, hold):
+    """Write the hold of a copy cut off by a version that wrote none, dated as its lock."""
+    if not hold.exists():
+        locked = record / "locked"
+        since = locked.stat().st_mtime if locked.exists() else 1
+        base = (record / "logs" / "HEAD").read_text(encoding="utf-8").split()[1]
+        write_hold(hold, base)
+        os.utime(hold, (since, since))
+
+
+def half_made(checkout, hold):
+    """The git folder of <checkout>/.agents_workspace when that copy is not known to be whole,
+    else None. None too when git no longer knows the folder: no repair can help there."""
+    pointer = checkout / WORKSPACE / ".git"
+    if not pointer.is_file():
+        return None
+    target = pointer.read_text(encoding="utf-8").partition("gitdir:")[2].strip()
+    record = checkout / WORKSPACE / target
+    return record if record.is_dir() and (hold.exists() or cut_off(record)) else None
+
+
+def cut_off_branches(main_ws):
+    """{branch: git folder} of every cut-off workspace worktree."""
+    found = {}
+    for record in (git_folder(main_ws) / "worktrees").glob("*"):
+        if cut_off(record):
+            try:
+                head = (record / "HEAD").read_text(encoding="utf-8").strip()
+            except OSError:
+                continue
+            found[head.removeprefix("ref: refs/heads/")] = record
+    return found
+
+
+def settled(*files):
+    """True when no add or repair can still be at work, by the times of its lock files."""
+    times = [file.stat().st_mtime for file in files if file.exists()]
+    return time.time() - max(times, default=0) > CUT_OFF_AGE
 
 
 def current_branch(repo):
@@ -494,7 +585,7 @@ def checkpoints(top, main_ws, x, folder, session, linked, line):
                 claim.unlink()
 
 
-def create(top, main_ws, x, branch, line, tries=1):
+def create(top, main_ws, x, branch, line, deadline, tries=1):
     """Add <top>/.agents_workspace as a worktree of the main workspace repo. The main workspace's
     pending changes are committed first, because a worktree holds only committed files and a plan
     written in the main checkout must reach it. With tries > 1, a commit that leaves changes
@@ -512,36 +603,60 @@ def create(top, main_ws, x, branch, line, tries=1):
             if attempt + 1 == tries or not git(main_ws, "status", "--porcelain")[1]:
                 break
             time.sleep(0.5)
-    git(main_ws, "worktree", "prune")
-    code, _ = git(main_ws, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")
-    if code == 0:
-        if not add_worktree(main_ws, path, str(path), branch):
-            return
-        # The branch predates the commit above, so it takes <x> in to see it.
-        code, _ = git(
-            path, "-c", f"core.attributesFile={UNION}", "merge", "--no-edit", "-q", x
-        )
-        if code and merging(path):
-            git(path, "merge", "--abort")
-    else:
-        add_worktree(main_ws, path, "-b", branch, str(path))
-
-
-def add_worktree(main_ws, path, *args):
-    """git worktree add, given ADD_LIMIT seconds. Past it, kill git's whole process tree, because
-    the checkout child outlives a kill of git alone and keeps writing (seen on Windows), then
-    remove the half-made worktree: git leaves its record locked as "initializing", which prune
-    never clears. With no folder left, the next start adds it again. False on failure."""
-    command = ["git", "-C", str(main_ws), "worktree", "add", "-q", *args]
-    quiet = dict(
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    prune(main_ws)
+    code, start = git(
+        main_ws, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"
     )
-    if os.name == "nt":
-        process = subprocess.Popen(command, **quiet)
-    else:
-        process = subprocess.Popen(command, start_new_session=True, **quiet)
+    new = code != 0
+    if new:
+        start = git(main_ws, "rev-parse", "HEAD")[1]
+    hold = hold_file(main_ws, branch)
+    if os.path.lexists(path):  # another start added it since the check above
+        return
+    # A hold on commits not merged yet is an earlier copy's: keep it, and the commit it names.
+    fresh = new or not hold.exists() or merged(main_ws, branch)
+    if fresh:
+        write_hold(hold, start)
+    args = ("-b", branch, str(path)) if new else (str(path), branch)
+    whole = add_worktree(main_ws, deadline, *args)
+    if whole and not new:
+        whole = take_in(path, x, deadline)
+    if fresh and (whole or not os.path.lexists(path)):
+        hold.unlink()
+
+
+def merged(main_ws, branch):
+    return git(main_ws, "merge-base", "--is-ancestor", branch, "HEAD")[0] == 0
+
+
+def take_in(path, x, deadline):
+    """Merge <x> into a copy whose branch may predate the main workspace's last commits. A conflict
+    is aborted and left to the later merge into <x>. False when the merge was cut off."""
+    code, _ = run_until(
+        deadline,
+        path,
+        *("-c", f"core.attributesFile={UNION}", "merge", "--no-edit", "-q", x),
+    )
+    if code and merging(path):
+        git(path, "merge", "--abort")
+    return code != 124
+
+
+def run_until(deadline, repo, *args, stdin=b""):
+    """(exit code, stdout bytes) of a git call that may take until the deadline. Past it, kill
+    git's whole process tree and return 124: the checkout child outlives a kill of git alone and
+    keeps writing (seen on Windows)."""
+    group = {} if os.name == "nt" else {"start_new_session": True}
+    process = subprocess.Popen(
+        ["git", "-C", str(repo), *WORKERS, *args],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        **group,
+    )
     try:
-        return process.wait(ADD_LIMIT) == 0
+        out, _ = process.communicate(stdin, max(1, deadline - time.monotonic()))
+        return process.returncode, out
     except subprocess.TimeoutExpired:
         if os.name == "nt":
             subprocess.run(
@@ -550,8 +665,169 @@ def add_worktree(main_ws, path, *args):
         else:
             os.killpg(process.pid, signal.SIGKILL)
         process.wait()
-    git(main_ws, "worktree", "remove", "--force", "--force", str(path))
-    return False
+        return 124, b""
+
+
+def add_worktree(main_ws, deadline, *args):
+    """git worktree add. Cut off at the deadline, it leaves a half-made copy that repair() goes on
+    with, so a slow machine keeps what it already wrote. False on failure."""
+    return run_until(deadline, main_ws, "worktree", "add", "-q", *args)[0] == 0
+
+
+def repair(main_ws, path, record, x, branch, deadline):
+    """Finish a cut-off copy: read the index from HEAD, write the files that are missing or cut
+    short, and take in <x>. Returns "" when the copy is whole, else why it is not.
+
+    A file is cut short when it is the beginning of the committed one and was last written while
+    an add or a repair ran. Every other file stays as it is. The copy stays held when that is not
+    safe to merge: when a commit made there changed or deleted an older file, or when a file lacks
+    lines the committed one has, because a worker may have written over a missing or short one.
+    The hold goes last, so a repair that is itself cut off is taken up again."""
+    if (current := current_branch(path)) != branch:
+        return (
+            f"The copy is on the branch {current or '(none)'}, but the main workspace is on {x}, "
+            f"so its branch would be {branch}. The hook goes on with it once the two match again."
+        )
+    hold = hold_file(main_ws, branch)
+    locked, index_lock = record / "locked", record / "index.lock"
+    adopt(record, hold)
+    later = f"The hook at the end of a later turn goes on with it. It is whole once {hold} is gone."
+
+    def failed(command, code):
+        if code == 124:  # out of time
+            return later
+        return (
+            f"git {command} failed there. {later} If this message comes back, start over: move the "
+            f'files written there to another folder, then run git -C "{main_ws}" worktree remove '
+            f'-f -f "{path}". The next session start adds a new copy.'
+        )
+
+    if not settled(locked, index_lock, hold):
+        return (
+            f"Git may still be at work there, so nothing is done for a minute. {later}"
+        )
+    index_lock.unlink(missing_ok=True)  # it would also block `git merge --abort`
+    if merging(path):
+        return f"A merge is in progress there: finish or abort it. {later}"
+    base = hold.read_text(encoding="utf-8").strip()
+    since = hold.stat().st_mtime
+    starts = [file.stat().st_mtime for file in (locked, hold) if file.exists()]
+    os.utime(hold)  # tells another hook that this repair is at work
+    if code := run_until(deadline, path, "read-tree", "HEAD")[0]:
+        return failed("read-tree", code)
+    code, listed = run_until(deadline, path, "ls-files", "-m", "-z")
+    if code:
+        return failed("ls-files", code)
+    missing, doubtful = [], []
+    for raw in sorted(set(listed.split(b"\0")) - {b""}):
+        name = os.fsdecode(raw)
+        file = path / name
+        if file.is_file():
+            code, whole = run_until(
+                deadline, path, "cat-file", "--filters", f"HEAD:{name}"
+            )
+            if code:
+                return failed(f"cat-file HEAD:{name}", code)
+            now, written = file.read_bytes(), file.stat().st_mtime
+            if not (
+                whole.startswith(now)
+                and any(-2 <= written - start <= CUT_OFF_AGE for start in starts)
+            ):
+                if Counter(whole.splitlines()) - Counter(now.splitlines()):
+                    doubtful.append(name)
+                continue
+            file.unlink()
+        elif os.path.lexists(file):  # a folder or a broken link took its place
+            doubtful.append(name)
+            continue
+        missing.append(raw)
+    names = b"".join(raw + b"\0" for raw in missing)
+    code, _ = run_until(
+        deadline, path, "checkout-index", "-u", "-q", "-z", "--stdin", stdin=names
+    )
+    if code:
+        return failed("checkout-index", code)
+    # Only after the missing files are back: releasing the copy without them would commit them as
+    # deleted.
+    code, changed, versions = brought(path, x, base)
+    if code:
+        return failed("merge-base or diff", code)
+    reasons = []
+    if changed:
+        reasons.append(
+            f"Commits made there changed or deleted files that existed before: {some(changed)}. "
+            f"Compare each with {' and '.join(f'`git show {v}:<file>`' for v in versions)}, "
+            "restore what is missing and commit it."
+        )
+    if doubtful:
+        reasons.append(
+            f"These lack lines the committed file has: {some(doubtful)}. They may have "
+            "been written while the committed file was missing. Compare each with "
+            "`git show HEAD:<file>` and put back what is missing."
+        )
+    if reasons:
+        os.utime(hold, (since, since))
+        return (
+            f"Every file the last commit has is back. {' '.join(reasons)} {later} To keep the files as they "
+            f'are instead, release the copy: git -C "{path}" worktree unlock "{path}"; '
+            f'rm "{hold}"'
+        )
+    if not take_in(path, x, deadline):
+        return later  # out of time
+    locked.unlink(missing_ok=True)
+    hold.unlink()
+    return ""
+
+
+def brought(path, x, base):
+    """(exit code, files, versions): the older files that merging this copy's branch would change
+    or delete in <x> because of a commit made since base, and the commits to compare them with.
+    Both sides count. Once <x> was merged in, its own edits differ from base alone, and a commit
+    the branch had before the cut-off differs from <x> alone."""
+    code, last = git(path, "merge-base", x, "HEAD")
+    if code:
+        return code, [], []
+    versions = [last, base]
+    for older, newer in ((base, last), (last, base)):
+        code, _ = git(path, "merge-base", "--is-ancestor", older, newer)
+        if code > 1:
+            return code, [], []
+        if code == 0:
+            versions = [newer]
+            break
+    found = []
+    for version in (last, base):
+        code, out = git(
+            path,
+            *("diff", "--no-renames", "--name-only", "--diff-filter=DMT"),
+            *(version, "HEAD"),
+        )
+        if code:
+            return code, [], []
+        found.append(out.splitlines())
+    return 0, [name for name in found[0] if name in found[1]], versions
+
+
+def some(names):
+    more = f" and {len(names) - 5} more" if len(names) > 5 else ""
+    return ", ".join(names[:5]) + more
+
+
+def prune(main_ws):
+    """git worktree prune, which never clears a locked record: first unlock each cut-off one whose
+    folder is gone, unless its branch holds commits not merged yet."""
+    for branch, record in cut_off_branches(main_ws).items():
+        try:
+            pointer = record / (record / "gitdir").read_text(encoding="utf-8").strip()
+        except OSError:
+            continue
+        if (
+            not pointer.exists()
+            and settled(record / "locked", record / "index.lock")
+            and merged(main_ws, branch)
+        ):
+            (record / "locked").unlink(missing_ok=True)
+    git(main_ws, "worktree", "prune")
 
 
 def commit(top, branch, line):
@@ -658,12 +934,25 @@ def sync_remote(main_ws, inline):
 
 def catch_up(main_ws, x):
     """Merge every ceh-ws/<x>/ branch not yet in <x>, delete merged ones no worktree holds, and
-    return the branches whose merge failed."""
-    git(main_ws, "worktree", "prune")
+    return the branches whose merge failed and those held back because their copy is cut off: a
+    commit made there can delete every file that was not checked out."""
+    prune(main_ws)
     ref = f"refs/heads/{PREFIX}{x}/"
     fmt = "--format=%(refname:short)"
     _, pending = git(main_ws, "for-each-ref", fmt, "--no-merged=HEAD", ref)
-    failed = [b for b in pending.splitlines() if not merge(main_ws, b)]
+    cut = cut_off_branches(main_ws)
+    for b in pending.splitlines():
+        if b in cut:
+            try:
+                adopt(cut[b], hold_file(main_ws, b))
+            except (OSError, IndexError):
+                pass  # held by its git folder alone
+    held = [
+        b for b in pending.splitlines() if b in cut or hold_file(main_ws, b).exists()
+    ]
+    failed = [
+        b for b in pending.splitlines() if b not in held and not merge(main_ws, b)
+    ]
     # A concurrent end-worker may have merged a branch whose merge lost the index lock here.
     _, still = git(main_ws, "for-each-ref", fmt, "--no-merged=HEAD", ref)
     failed = [b for b in failed if b in still.splitlines()]
@@ -672,7 +961,7 @@ def catch_up(main_ws, x):
         git(
             main_ws, "branch", "-q", "-d", b
         )  # git refuses while a worktree has it checked out
-    return failed
+    return failed, held
 
 
 def detach(run_in, *worker):
@@ -732,6 +1021,7 @@ def main():
     if Path(__file__).stem in disabled:
         return
 
+    deadline = time.monotonic() + HOOK_BUDGET
     event = sys.argv[1] if len(sys.argv) > 1 else ""
     if event == "push-worker":
         if len(sys.argv) > 2:
@@ -804,7 +1094,17 @@ def main():
                     "now. If this note comes back next session, tell the user; do not push or "
                     "pull it yourself."
                 )
-            if failed := catch_up(main_ws, x):
+            failed, held = catch_up(main_ws, x)
+            if held:
+                notes.append(
+                    f"The {WORKSPACE} branches {', '.join(held)} were not merged into {x}: each "
+                    "belongs to a copy whose checkout was cut off, so its commits may delete files "
+                    "nobody deleted. Removing the copy does not change that. Do not merge one "
+                    f"before `git -C {WORKSPACE} diff --stat {x}...<branch>` shows only wanted "
+                    f"changes, then merge it by hand: git -C {WORKSPACE} merge <branch>. Tell the "
+                    "user."
+                )
+            if failed:
                 notes.append(
                     f"The {WORKSPACE} branches {', '.join(failed)} did not merge into {x} "
                     f"on their own (a conflict, or a merge git refused). Merge each by hand: "
@@ -816,11 +1116,44 @@ def main():
         tries = (
             10 if subagent else 1
         )  # 5 s inside the 30 s budget, for parallel subagents
+        hold = hold_file(main_ws, branch)
+        repaired, reason = False, ""
+        if record := half_made(top, hold):
+            try:
+                reason = repair(main_ws, top / WORKSPACE, record, x, branch, deadline)
+                repaired = not reason
+            except (OSError, IndexError):
+                reason = "The hook could not finish it, because a file there could not be read or written."
+        elif hold.exists():
+            reason = (
+                f"Git does not know {top / WORKSPACE} as a copy of the workspace. Move that folder "
+                "away if it exists, and keep the files in it: the next session start adds a new "
+                "copy."
+            )
+        late = repaired and time.monotonic() > deadline - MERGE_TIME
         if event == "start":
-            create(top, main_ws, x, branch, line, tries)
-            if not workspace_repo(top):  # a failed or timed-out add, or a plain folder
-                notes = [MISSING_NOTE]
+            create(top, main_ws, x, branch, line, deadline, tries)
+            if half_made(top, hold):
+                reason = reason or (
+                    "The hook at the end of a turn goes on with it, a minute after the cut-off at "
+                    f"the earliest. It is whole once {hold} is gone."
+                )
+                notes = [CUT_OFF_NOTE, reason]
+            elif not workspace_repo(top):  # a failed add, or a plain folder
+                notes = [MISSING_NOTE, *([reason] if hold.exists() else [])]
             start_context(notes, hook)
+        elif hold.exists() or half_made(top, hold):
+            warn_once(
+                str(payload.get("session_id") or os.getpid()),
+                f"workspace copy cut off: {reason}",
+                f"Nothing in {top.name}'s {WORKSPACE} copy was committed or merged: its checkout "
+                f"was cut off, so a commit there would delete files. {reason}",
+            )
+        elif late and event != "end-worker":
+            # Claude Code's 30 s stop must not land inside a commit or a merge. A Stop leaves the
+            # commit to the next Stop or to the session's end.
+            if event == "subagent-end":
+                detach(main_checkout, "end-worker", cwd)
         elif event in ("commit", "end-worker", "subagent-end"):
             if event != "end-worker" and pending.is_dir():
                 checkpoints(

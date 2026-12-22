@@ -129,14 +129,8 @@ under load (several workers starting at once, a virus scanner) it passed 10 s an
 with its lock left behind. On Windows the kill reaches only `git.exe`: its checkout child keeps
 running and finishes the folder, so the worktree looked whole and nobody noticed until cleanup.
 
-Why 25 s: the add needs more than 10 s under load, and `hooks.json` gives the start hook 30 s,
-after which Claude Code stops the whole hook and would leave the same lock. No limit at all would
-only move the kill to Claude Code. 25 s leaves the rest of the budget for the cleanup below.
-
-On a timeout, `add_worktree()` kills git's whole process tree (`taskkill /F /T` on Windows, the
-process group on other systems), then runs `git worktree remove --force --force` on the folder,
-which clears a locked record. No record, lock or folder is left, so the next start finds no folder
-and adds the worktree again on the branch the killed add already created.
+The first fix, in 3.0.21, gave the add 25 s of its own and removed the half-made worktree after a
+timeout. It did not hold: see the next section, which describes what the script does now.
 
 Checks run on Windows with git 2.56.0.windows.4, in throwaway repos:
 
@@ -144,19 +138,70 @@ Checks run on Windows with git 2.56.0.windows.4, in throwaway repos:
   file to 3,900 over 9 s. A `worktree remove --force --force` run during that write failed
   (`Directory not empty`), and the folder, the record and the branch stayed. After a tree kill the
   same remove exited 0 and left no record, lock or folder, in three of three runs.
-- Before the fix, the next start after a timed-out add saw the folder, returned, and the record
-  stayed `locked initializing` even after a prune. After the fix, the next start built the folder
-  on its branch with no lock. `TimedOutWorktreeAddTests` in
-  `tools/validate-plugins/tests/test_workspace_checkpoints.py` reproduces both steps with a smudge
-  filter that sleeps, which makes the checkout child slow the way a large checkout is.
 - A side finding: the old add returned only after the child ended, 16 s for a 10 s timeout,
   because the child held the captured output pipes open.
 
-Not checked: the process-group kill on Linux and macOS (no machine run, CI runs the test there),
-how long a remove of a nearly complete large checkout takes, so whether the add, the commit before
-it and the remove always fit in 30 s, and what Claude Code's own 30 s stop leaves behind. A lock
-left by the old code on a machine today is not cleared by this change: remove it with
-`git -C .agents_workspace worktree remove --force --force <path>`.
+### Cut-off workspace copies
+
+What happened (2026-12-20 and 2026-12-22): the start hook of workers w115, w122, w123 and w124 was
+stopped by Claude Code at its 30 s limit. Their transcripts hold a `hook_cancelled` entry with
+`timedOut: true` after 31 to 37 s. The add's own 25 s limit never fired, because it counted from the
+start of the add, and the add began 8 to 12 s into the hook, after Python, the first git calls and
+the commit of the main workspace. The add then wrote about 50 files a second, a sixth of its idle speed. Claude Code stops
+the whole process tree and discards the output, so the copy stayed half made and nobody was told.
+
+Why that loses files: git writes the index of a new worktree last. In a half-made copy the index is
+missing, so every file not written yet reads as deleted. Only the leftover `index.lock` stops a
+commit. In w115 it was removed by hand, and the next hook committed and merged the deletion of the
+last 205 of 1,522 files (`f3b4e923` in the workspace repo).
+
+What the script does now:
+
+- It counts `HOOK_BUDGET` (20 s) from its own start. Past it, it kills git's process tree and still
+  has time to tell the session. It keeps the half-made copy, so a slow machine does not start over.
+  In a run with the add slowed down, a budget of 22 s ended the hook after 27.2 s, hence 20.
+- `create()` writes a hold, `.git/ceh-held/<branch hash>` in the main workspace, before the add and
+  removes it once the copy is whole. The hold names the commit the copy started from. A copy is
+  half made while its hold exists, or when git still locks it as `initializing` or it has no index,
+  which covers copies cut off by older versions. No event commits or merges from one, and
+  `catch_up()` holds its branch back. Filling the index, clearing git's lock, or removing the
+  worktree does not release the branch. An older version wrote no hold, so the first event that sees
+  such a copy writes it: one in the worktree, or a start in the main checkout when the branch has
+  commits not merged yet.
+- `repair()` runs before each event in the worktree, so at the next Stop too, once the locks and
+  the hold are 60 s old, longer than any hook runs. It reads the index from `HEAD`, writes the files
+  that are missing or cut short, and takes in what the main workspace committed since. The last
+  file written can be cut short (0 bytes in w123 and w124). A file counts as cut short when it is
+  the beginning of the committed one and was written within 60 s of the start of an add or repair.
+- The copy stays held, with the files named to the session, in two cases: a commit made in it
+  changed or deleted a file that existed before, or a file lacks lines the committed version has.
+  The second also catches a worker's own deletion of lines, because it looks the same as text
+  written over a missing file. Putting the lines or files back releases the copy at the next event.
+  The message also gives the command that releases it as it is. The missing files are written
+  first, or the next commit after a release would delete them.
+- The check of commits counts only what the branch would change in the main workspace. Once the main
+  branch was merged into the copy, the main workspace's own edits are not the copy's, and the
+  message names the version that holds them.
+- A copy on another branch than the main workspace expects is not repaired. A git command that keeps
+  failing is named together with a way to start over.
+- After a repair that used up the time, Stop leaves the commit to the next event, and `subagent-end`
+  leaves commit and merge to a detached `end-worker`. Claude Code's 30 s stop then cannot land
+  inside either one.
+- `prune()` unlocks a cut-off record whose folder is gone, so `git branch -d` works again.
+- The add uses `checkout.workers=8`. In throwaway repos on the busy machine, 1,540 files took 26.3 s
+  with one worker and 14.9 s with eight, and 500 files took 9.1 and 15.8 s against 5.8 and 3.7 s.
+
+The first version of this fix, never released, trusted git's lock and compared files only by their
+beginning. A review on 2026-12-22 reproduced four ways that could still delete or empty a file in
+the main workspace: a missing file committed as a rename, a short file committed by hand, text
+appended to a missing or short file, and a removed worktree whose branch was then merged. The hold
+and the two checks above close them. A second review the same day found two more, both reached by
+following the script's own message: removing a copy that an older version left, and restoring files
+the main workspace had changed since.
+
+Not covered: a worker that removes the end of a file within 60 s of the add or of a repair gets it
+back. A copy an older version left is not held if its worktree is removed before any hook of this
+version ran there or in the main checkout.
 
 ### A worktree with no workspace copy
 
@@ -170,7 +215,7 @@ start found the plain folder, so `create()` returned and the worktree was never 
 the worktree deletes the folder and the files in it.
 
 Since then a start in a linked worktree that ends with no workspace repo at
-`<worktree>/.agents_workspace`, after a failed or timed-out add or with a plain folder in the way,
+`<worktree>/.agents_workspace`, after a failed add or with a plain folder in the way,
 replaces the commit note with one that says the copy is missing, to write nothing there, and to
 tell the user, a worker session by a blocked report. `orchestrate-worker-sessions` relays that
 report to the user. The note goes out on `SessionStart`, `PostToolUse` (`EnterWorktree`) and
@@ -178,9 +223,7 @@ report to the user. The note goes out on `SessionStart`, `PostToolUse` (`EnterWo
 restart of the add is built (backlog row 113).
 
 Not proven: that the note reaches a `claude --bg` worker, which the docs do not cover, though a
-`--bg` worker received this hook's commit note by the same route on 2026-12-18. A start hook that
-Claude Code stops at its 30 s timeout prints nothing, because the docs say a timed-out command
-hook's output is discarded, so a worker whose commit, add and remove pass 30 s gets no note.
+`--bg` worker received this hook's commit note by the same route on 2026-12-18.
 
 ## Skill-started guard
 
