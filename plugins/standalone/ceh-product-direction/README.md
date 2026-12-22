@@ -78,6 +78,11 @@ before they ask anything. They then ask the owner only what the repo cannot show
 
 `PRD.yaml` lists the features in build order, including what is already built. Each has an id
 that is never reused, a status (`todo`, `planned` or `built`) and the build plans that deliver it.
+Its requirements (`R1`) and acceptance items (`A1 (R1, test)`) are numbered, each in a fixed sentence
+form that a comment at the top of the file explains. The check refuses a requirement no acceptance
+item names, and the skill's reply lists which case checks each part of each requirement. A file from
+before the numbers (`prd/v1`) is no longer checked: ask for `write-product-requirements` to convert
+it.
 When a built feature's behaviour changes, the new behaviour gets a new id and the old one moves to
 the file's `replaced` list.
 

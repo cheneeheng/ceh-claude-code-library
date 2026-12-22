@@ -675,7 +675,7 @@ when a copy differs from the canonical file.
 | `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/prd-model.py`  | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/assets/prd.template.yaml` | whole file | none     |
 
-**Shared:** the `prd/v1` format with its template. `write-product-requirements` owns the file.
+**Shared:** the `prd/v2` format with its template. `write-product-requirements` owns the file.
 `write-build-plan` reads the feature it plans and links the plan back, and `implement-from-plan`
 sets a feature `built`, so each carries a copy to check `PRD.yaml` before reading it and to render
 it after its edit. `whats-next` only reads it, to name the next feature to plan, and

@@ -1,4 +1,4 @@
-schema: prd/v1
+schema: prd/v2
 status: <draft | adopted>
 updated: YYYY-MM-DD
 features:
@@ -6,9 +6,11 @@ features:
     name: <name>
     user: <who it is for>
     requirements:
-      - <observable behaviour>
+      - |
+        R1. <requirement>
     acceptance:
-      - <checkable statement>
+      - |
+        A1 (R1, <test | manual>). <check>
     depends_on:
       - <feature id>
     status: <todo | planned | built>

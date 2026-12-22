@@ -1,4 +1,4 @@
-"""prd/v1: the product requirements' model and its Markdown renderer.
+"""prd/v2: the product requirements' model and its Markdown renderer.
 
 The format in code, per prd-schema.md beside this file: `artifact.py` validates a `PRD.yaml` with
 `MODEL` and writes `render(doc, source)` beside it. Copied word for word into every skill that
@@ -16,7 +16,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 NAME = "prd"
-VERSION = 1
+VERSION = 2
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Line = Annotated[
@@ -90,8 +90,51 @@ def _entry_lists(owner: str, lists: tuple[tuple[str, list[str]], ...]) -> None:
             )
 
 
+# An item matched with its line breaks folded: `R<n>. ` opens a requirement, and
+# `A<n> (R<n>, test). ` or `A<n> (R<n>, manual). ` an acceptance item. `F<nn> R<n>` in the
+# brackets is a requirement of another feature.
+REQUIREMENT = re.compile(r"(R[1-9]\d*)\. ")
+CHECKED = r"(?:F\d{2,} )?R[1-9]\d*"
+ACCEPTANCE = re.compile(
+    rf"(A[1-9]\d*) \(({CHECKED}(?:, {CHECKED})*), (?:test|manual)\)\. "
+)
+
+
+def _numbers(features: list[Feature]) -> None:
+    """Every requirement and acceptance item has its number, used once in its feature, and an
+    acceptance item somewhere in the file checks each requirement."""
+    required: list[str] = []
+    checks: list[tuple[str, str]] = []
+    for f in features:
+        reqs = [REQUIREMENT.match(" ".join(r.split())) for r in f.requirements]
+        accs = [ACCEPTANCE.match(" ".join(a.split())) for a in f.acceptance]
+        for key, form, found in (
+            ("requirements", "'R<n>. '", reqs),
+            ("acceptance", "'A<n> (R<n>, test). ' or 'A<n> (R<n>, manual). '", accs),
+        ):
+            if None in found:
+                raise ValueError(
+                    f"{f.id}: {key}.{found.index(None)} does not start with {form}"
+                )
+        ids = [m[1] for m in reqs + accs]
+        for i in ids:
+            if ids.count(i) > 1:
+                raise ValueError(f"{f.id}: {i} is used twice")
+        required += [f"{f.id} {m[1]}" for m in reqs]
+        for m in accs:
+            for r in m[2].split(", "):
+                checks.append((f"{f.id} {m[1]}", r if " " in r else f"{f.id} {r}"))
+    for item, r in checks:
+        if r not in required:
+            raise ValueError(f"{item} names {r}, which is no requirement")
+    checked = {r for _, r in checks}
+    for r in required:
+        if r not in checked:
+            raise ValueError(f"{r}: no acceptance item names it")
+
+
 class Prd(_Strict):
-    schema_: Literal["prd/v1"] = Field(alias="schema")
+    schema_: Literal["prd/v2"] = Field(alias="schema")
     status: Literal["draft", "adopted"]
     updated: dt.date
     features: list[Feature] = Field(min_length=1)
@@ -139,6 +182,7 @@ class Prd(_Strict):
             if f.status == "planned" and not f.plans:
                 raise ValueError(f"{f.id}: status planned needs a plan in plans")
             earlier.add(f.id)
+        _numbers(self.features)
         return self
 
 

@@ -11,7 +11,7 @@ those tests into committed files later sessions treat as binding.
 
 ## Schemas
 
-`write-product-requirements` writes `.agents_workspace/product/PRD.yaml` (`prd/v1`) with `PRD.md`
+`write-product-requirements` writes `.agents_workspace/product/PRD.yaml` (`prd/v2`) with `PRD.md`
 rendered beside it.
 
 A single living `BUSINESS_PLAN.yaml` (`business-plan/v3`, 13 sections: problem, target customer,
@@ -81,6 +81,16 @@ When a later version changes what a built feature does, the new behaviour gets a
 old one becomes a replaced feature: it moves to the file's `replaced` list with its successor,
 the reason and the plans that built it. The feature list then always describes the product as
 it is now, and the history stays in the same file, marked as history.
+
+### Why the numbers sit in the text
+
+`prd/v2` numbers each requirement and acceptance item inside its text, as `R1. ` and
+`A1 (R1, test). `, and the model reads the numbers from there. Keys such as `id` and `checks` would
+check the same and make the YAML harder to read, and people read it. The model checks what a
+pattern can: the numbers, and that every requirement is named. It cannot tell whether an item
+checks all of what a requirement says, so the skill writes a coverage list, part by part, and puts
+it in its reply where the owner sees a gap. `v1` had no numbers. One file holds one version, and a
+plugin holds one model per format, so a `v1` file goes unchecked until the skill converts it.
 
 ## How the functional architecture is written
 

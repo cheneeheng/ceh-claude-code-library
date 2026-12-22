@@ -59,11 +59,23 @@ description by hand against the trigger cases, which do work there. The hill-cli
 deleted a finished round and paid for it again on every relaunch. No plugin version changes for
 this.
 
+A PRD now numbers its requirements and acceptance items, and each acceptance item names the
+requirements it checks: `A2 (R3, test). Given ..., when ..., then ...`. The check refuses a
+requirement no item names. A number alone does not prove that an item checks all of what a
+requirement says, so `write-product-requirements` also lists, in its reply, which case checks each
+condition and each option of every requirement. The format is `prd/v2`. A `prd/v1` file is no
+longer checked, and its `PRD.md` no longer rendered, until `write-product-requirements` converts it,
+which it does the next time it changes the file. Update `ceh-product-direction`, `ceh-build-plan` and
+`ceh-every-session` together, because all three read the format.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
+| `ceh-build-plan`            | 2.1.22  |
+| `ceh-every-session`         | 2.11.30 |
 | `ceh-git-workflow`          | 3.0.23  |
+| `ceh-product-direction`     | 2.2.1   |
 | `ceh-session-orchestration` | 1.0.40  |
 
 ### Added
@@ -74,6 +86,10 @@ this.
 
 ### Changed
 
+- `ceh-product-direction`: `PRD.yaml` is `prd/v2`, with numbered requirements and acceptance items in
+  fixed sentence forms, a comment at its top that explains them, and a coverage list in the reply.
+  `write-product-requirements` converts a `prd/v1` file and leaves it `draft` until you confirm it.
+- `ceh-build-plan` and `ceh-every-session`: read `prd/v2`.
 - `ceh-session-orchestration`: `orchestrate-worker-sessions` asks one short question per waiting
   worker. `accept w<n>`, `reject w<n>` and `keep w<n>` are gone, and typing one changes nothing. A
   closed worker takes new tasks. A task's status is `sent`, `reported` or `answered`, and

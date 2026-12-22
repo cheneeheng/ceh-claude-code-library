@@ -961,9 +961,9 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         "gaps: []\nextra_sections: []\nchanging: A PR.\n"
     )
     good_prd = (
-        "schema: prd/v1\nstatus: draft\nupdated: 2026-11-22\nfeatures:\n"
-        "  - {id: F01, name: Count words, user: A writer, requirements: [Prints the count.],"
-        " acceptance: [An empty file prints 0.], depends_on: [], status: todo, plans: []}\n"
+        "schema: prd/v2\nstatus: draft\nupdated: 2026-11-22\nfeatures:\n"
+        "  - {id: F01, name: Count words, user: A writer, requirements: [R1. Wordy always prints the count.],"
+        ' acceptance: ["A1 (R1, test). Given an empty file, then it prints 0."], depends_on: [], status: todo, plans: []}\n'
         "non_functional: []\nnon_goals: []\n"
     )
     good_fa = (
@@ -980,8 +980,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     replaced_prd = (
         good_prd.replace(
             "non_functional",
-            "  - {id: F02, name: Count lines, user: A writer, requirements: [Prints the lines.],"
-            " acceptance: [An empty file prints 0.], depends_on: [], status: built, plans: []}\n"
+            "  - {id: F02, name: Count lines, user: A writer, requirements: [R1. Wordy always prints the lines.],"
+            ' acceptance: ["A1 (R1, test). Given an empty file, then it prints 0."], depends_on: [], status: built, plans: []}\n'
             "non_functional",
         )
         + "replaced:\n  - {id: F03, name: Count pages, date: 2026-11-22, replaced_by: [F02],"
