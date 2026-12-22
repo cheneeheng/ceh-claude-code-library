@@ -71,7 +71,8 @@ edits, steps 5 and 6 when no edit was kept.
    always made by hand, with `--apply` too.
 3. **Accept or reject the edits to pinned files.** For each accepted file, set
    `edits-accepted-for` to its `runs-on` in the plugin's
-   `.claude-plugin/prompting-guide-audit.yaml`, laid out as in
+   `.claude-plugin/prompting-guide-audit.yaml`, or in `.claude/prompting-guide-audit.yaml` for
+   `repo-skills`, laid out as in
    `${CLAUDE_SKILL_DIR}/assets/prompting-guide-audit.template.yaml`. For a rejected one, revert the
    edit and leave the key alone: `edits-proposed-for` stops the same proposal from coming back.
    Then run `uv run --script "${CLAUDE_SKILL_DIR}/scripts/detect.py"`, which refuses a malformed
