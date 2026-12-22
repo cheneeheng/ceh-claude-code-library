@@ -100,7 +100,7 @@ format takes its whole layout from that one document. Its first version left som
 bullet between the four fixed ones, a twin that opens with what differs, the tables of a question to
 the user, and references that name an item and show its number. All of these are now in the format.
 
-`v1` changed in place once for that, with keys renamed, by the user's decision, because no file
+`v1` changed in place once for that, with `product` added and `questions` moved into the item that is a question, by the user's decision, because no file
 used it yet. From now on a required key that changes bumps it to `v2`.
 
 The skill is an interview under the vision's exception, by the user's decision: it drafts the

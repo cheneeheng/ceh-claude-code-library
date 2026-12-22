@@ -55,11 +55,14 @@ features:
         - replace it, because the draft has changed
         - the "no": keep it, because it was saved on purpose
       - |
-        R5. Wordy replaces a saved count only when the user says yes (R6).
+        R5. Wordy replaces a saved count only when the user picks to replace it (R6).
     acceptance:
       - |
-        A1 (R1, R2, test). Given a file with three words on two lines, when the user runs `wordy` on
-        it, then it prints 3. Given an empty file, then it prints 0.
+        A1 (R1, test). Given a file with three words, when the user runs `wordy` on it, then it prints
+        3. Given an empty file, then it prints 0.
+      - |
+        A4 (R2, test). Given two words with a space between them and a third on the next line, when
+        the user runs `wordy` on the file, then it prints 3.
       - |
         A2 (R3, test). Given no file of that name, when the user runs `wordy` on it, then it stops
         with an error that holds the name. Given a file that cannot be read, then it does the same.
@@ -82,7 +85,7 @@ features:
         R2. Wordy never counts an empty line.
     acceptance:
       - |
-        A1 (R1, test). Given F01's checks, when each but A1 is run with `--lines`, then it passes
+        A1 (R1, test). Given F01's checks, when each but A4 is run with `--lines`, then it passes
         too.
       - |
         A2 (R2, test). Given a file with two lines and an empty one between them, when the user runs
@@ -121,7 +124,7 @@ non_goals:
 BAD = [
     ("requirement with no number", "R4. When", "When", "F01: requirements.3 does not start with 'R<n>. '"),
     ("requirement number with a colon", "R4. When", "R4: When", "F01: requirements.3 does not start with 'R<n>. '"),
-    ("unknown kind of check", "A2 (R3, test)", "A2 (R3, auto)", "F01: acceptance.1 does not start with 'A<n> (R<n>, test). '"),
+    ("unknown kind of check", "A2 (R3, test)", "A2 (R3, auto)", "F01: acceptance.2 does not start with 'A<n> (R<n>, test). '"),
     ("number used twice", "R4. When", "R1. When", "F01: R1 is used twice"),
     ("unknown requirement", "A2 (R3, test)", "A2 (R3, R9, test)", "F01 A2 names F01 R9, which is no requirement"),
     ("unknown requirement of another feature", "A2 (R2, test)", "A2 (R2, F01 R9, test)", "F02 A2 names F01 R9, which is no requirement"),

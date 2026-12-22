@@ -88,7 +88,8 @@ which it does the next time it changes the file. Update `ceh-product-direction`,
 
 - `ceh-product-direction`: `PRD.yaml` is `prd/v2`, with numbered requirements and acceptance items in
   fixed sentence forms, a comment at its top that explains them, and a coverage list in the reply.
-  `write-product-requirements` converts a `prd/v1` file and leaves it `draft` until you confirm it.
+  `write-product-requirements` converts a `prd/v1` file and leaves it `draft` until you confirm it. Until
+  then the file is not checked. Update the three plugins together.
 - `ceh-build-plan` and `ceh-every-session`: read `prd/v2`.
 - `ceh-product-direction`: the rendered `FUNCTIONAL_ARCHITECTURE.md` opens with a sentence per
   section, shows a twin as what differs from the other feature, gives a question to the user its

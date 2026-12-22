@@ -87,7 +87,7 @@ A product that asks its user something has one item for the question, with `kind
 1. A feature `id` is used once, and a state `item` once.
 2. `mirrors` names another feature of the file, never the feature itself. A feature without
    `mirrors` has all of `takes_in`, `does`, `passes_on` and `user_steps_in`. One with
-   `mirrors` has `does`.
+   `mirrors` has `does`. `user_steps_in` is never `Nothing.`.
 3. A `not_drawn` id names a feature of the file.
 4. Every `F` id anywhere in the file's text, the diagram included, names a feature of the file.
    A feature the PRD retired to `non_goals` or `replaced` has no section, so the text names it

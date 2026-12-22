@@ -296,6 +296,7 @@ BAD = [
     ("empty state column", "The user saved it (F01, F02)", "", "states.0.rows.0.how"),
     ("field missing, no mirrors", "    takes_in: |\n      the file the user names, and the count saved for it earlier.\n", "", "F01: takes_in is required unless mirrors is set"),
     ("twin without does", "    does: |\n      what it counts. An empty line does not count.\n", "", "F02: does is required, it says what differs"),
+    ("no answer to where the user steps in", "nowhere. It asks nothing.", "Nothing.", "F04: user_steps_in is never Nothing., write nowhere."),
     ("answers without kinds", KINDS, "", "A question to the user: kinds and answers go together"),
     ("case after a case", "after: does", "after: cases", "features.0.cases.0.after"),
     ("no product", "product: Wordy\n", "", "product"),

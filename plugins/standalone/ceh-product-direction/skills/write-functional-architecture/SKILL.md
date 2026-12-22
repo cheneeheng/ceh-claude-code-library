@@ -33,7 +33,8 @@ change the user never hears of. Done means the file passes the tests below and i
    change only what the request, a PRD change or a finding needs. A
    `FUNCTIONAL_ARCHITECTURE.md` that does not open with `generated_from`, with no YAML beside it,
    was written by hand. Read it, and rename it to `FUNCTIONAL_ARCHITECTURE.v0.md` before you write
-   the YAML, because the first write of the YAML renders over it. Then draft the YAML from it.
+   the YAML, because the first write of the YAML renders over it. Never
+   rename over an existing file: take the next free number, such as `.v1.md`. Then draft the YAML from it.
 2. **Read** the PRD, the README and `CLAUDE.md`. Read no business plan: its dated tests would
    become the features' behaviour.
 3. **Draft the whole file now,** with `status: draft`, because a draft on disk survives an
@@ -147,7 +148,7 @@ Ask these of every state, every question and every feature:
 - The text says "the user", never "you". Only the boxes of the diagram say "You".
 - A table cell does not end with a full stop. A bullet does.
 - What a feature prints or shows goes in `does`. `passes_on` is only for what another feature
-  takes in.
+  or a later run takes in.
 - States and paths are in the user's words. The exact fields, values and routes are
   `ceh-build-plan:write-technical-design`'s.
 - Name a feature by its id and an item as `§[its name]`, which the renderer turns into its number,

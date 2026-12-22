@@ -52,8 +52,8 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
    - Order the features so each comes after the ones it depends on, then by what the strategy's
      work rule picks first. The order is the build order.
    - A requirement states behaviour a user or caller can observe. An acceptance item is a
-     statement a command or a named manual check can pass or fail. Open the file with the header
-     comment of the schema, and write both as The sentences below say.
+     statement a command or a named manual check can pass or fail. Put the header comment of the schema
+     above `features`, and write both as The sentences below say.
    - What the product needs across features (speed, security, platforms) goes in
      `non_functional`. These have no number and no acceptance item, so a promise that must be
      checked is a requirement of a feature. A tempting feature the product refuses goes in `non_goals` with its reason.
@@ -62,7 +62,8 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
    features are in, which are non-goals, and each `[assumed]`. Fold the answers in and remove
    each `[assumed]` they settle. Which features a product gets is intent only the owner has.
 5. **Cover every requirement, part by part.** Write the coverage list, one line for each
-   requirement this run added or changed, before you run the tests, because `artifact.py` sees only
+   requirement this run added or changed, or whose acceptance item it changed or dropped, before you
+   run the tests, because `artifact.py` sees only
    that a number is named and not what the item checks. A line splits the requirement into its
    parts and names the item and the case that checks each:
    `F01 R3: does not exist -> A2, first case; cannot be read -> A2, second case`. The parts are:
@@ -113,6 +114,8 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
   `A1 (R1, R3, test). Given <the situation>, when <action>, then <what you can see>.` It may go on
   with further cases, each opening with "Given". Write `test` when a command can decide it, and
   `manual` when a person has to look.
+- Each requirement is named by acceptance items that together check all of it, per step 5. The check
+  sees only that it is named.
 - Name a requirement as `R3` inside its feature, and as `F02 R3` or `F02 (R3 to R6)` anywhere else.
 - A requirement may close with a short reason, "because ...". An example, a longer reason or the
   date of a decision goes in a `#` comment on the line above the item, because inside the
@@ -131,16 +134,16 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
 
 ### The tests
 
-| Test       | Ask                                                                                                                        | Fails when                                      |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Observable | Does each requirement state behaviour a user or caller can observe?                                                        | It names an implementation                      |
-| Checkable  | Can a command or a named manual check pass or fail each acceptance item?                                                   | Nobody could tell                               |
-| Sentences  | Does the file open with the header comment, and does each requirement and acceptance item have its form and say one thing? | One does not                                    |
-| Covered    | Does the coverage list hold every requirement this run added or changed, with a case for each part?                        | A requirement or a part is missing              |
-| One plan   | Can one build plan deliver each feature in its own pull request?                                                           | It needs several, so it splits                  |
-| Traces     | Which vision goal or strategy line does each feature serve?                                                                | None, or it is a vision non-goal                |
-| Refuses    | Name one tempting feature the non-goals refuse.                                                                            | `non_goals` is empty in a product with a vision |
-| Clean      | Does the file hold pricing, dates, tests or contacts from a business plan?                                                 | It does                                         |
+| Test       | Ask                                                                                                                            | Fails when                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| Observable | Does each requirement state behaviour a user or caller can observe?                                                            | It names an implementation                      |
+| Checkable  | Can a command or a named manual check pass or fail each acceptance item?                                                       | Nobody could tell                               |
+| Sentences  | Does the header comment stand above `features`, and does each requirement and acceptance item have its form and say one thing? | One does not                                    |
+| Covered    | Does the coverage list hold every requirement step 5 names, with a case for each part?                                         | A requirement or a part is missing              |
+| One plan   | Can one build plan deliver each feature in its own pull request?                                                               | It needs several, so it splits                  |
+| Traces     | Which vision goal or strategy line does each feature serve?                                                                    | None, or it is a vision non-goal                |
+| Refuses    | Name one tempting feature the non-goals refuse.                                                                                | `non_goals` is empty in a product with a vision |
+| Clean      | Does the file hold pricing, dates, tests or contacts from a business plan?                                                     | It does                                         |
 
 With no vision or strategy in the repo, mark Traces and Refuses `not run: nothing to test
 against`, say so, and suggest `ceh-product-direction:write-vision-and-strategy`.

@@ -159,6 +159,10 @@ class FunctionalArchitecture(_Strict):
             for key, _ in BULLETS:
                 if not f.mirrors and getattr(f, key) is None:
                     raise ValueError(f"{f.id}: {key} is required unless mirrors is set")
+            if f.user_steps_in == "Nothing.":
+                raise ValueError(
+                    f"{f.id}: user_steps_in is never Nothing., write nowhere."
+                )
             if f.mirrors and f.does is None:
                 raise ValueError(f"{f.id}: does is required, it says what differs")
         hidden = [n.id for n in self.system.not_drawn]
