@@ -92,7 +92,8 @@ GitHub REST API and has not been run end to end yet.
 ### Changed
 
 - `ceh-session-orchestration`: `load-orchestrator` does nothing when `CLAUDE_CODE_REMOTE` is `true`, so a
-  cloud session becomes an orchestrator only when you ask.
+  cloud session becomes an orchestrator only when you ask. From then on `orchestrator-scope-guard`
+  denies its edits and subagents there too, apart from a handoff, the decision log and the backlog.
 - `ceh-session-orchestration`: `orchestrate-worker-sessions` asks one short question per waiting
   worker. `accept w<n>`, `reject w<n>` and `keep w<n>` are gone, and typing one changes nothing. A
   closed worker takes new tasks. A task's status is `sent`, `reported` or `answered`, and

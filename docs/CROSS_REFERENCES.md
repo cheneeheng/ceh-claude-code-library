@@ -1217,6 +1217,10 @@ guard nothing. Each hook is a standalone script run with `-I -S`, so the code is
 role label, a hooks module, reads the same folder and the lock's `sessionId`, so a change to the
 folder or that key makes it show no `orchestrator` label.
 
+In a cloud session the guard writes a lock of its own there, `cloud-<session id>.json`, and knows a
+worker by the first words of the start prompt in `orchestrate-cloud-workers`. Change both together:
+the `cloud-worker` fixture in `checks/hooks.py` reads the prompt from the skill.
+
 ## Worker report and task blocks
 
 **Canonical:** `plugins/standalone/ceh-session-orchestration/skills/orchestrate-worker-sessions/SKILL.md` — steps 4 to 6

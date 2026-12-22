@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PreToolUse and UserPromptSubmit hook: stop the orchestrator doing delegated work itself.
 
-PreToolUse matches Edit|Write|MultiEdit|NotebookEdit|Agent|Read|Grep|Glob|Bash|PowerShell. The
+PreToolUse matches Edit|Write|MultiEdit|NotebookEdit|Agent|Read|Grep|Glob|Bash|PowerShell|Skill. The
 session is the orchestrator only when the lock file `load-orchestrator.py` writes names it, by
 CLAUDE_PID or by session id. Then it denies an Agent call, and a file edit inside the repository
 other than the orchestration file, a handoff, the decision log, the backlog and `.gitignore`.
@@ -16,6 +16,12 @@ same call run again passes once. UserPromptSubmit, which fires on typed prompts,
 other sessions and subagent reports, starts the count again and clears the denied names. Every
 other session is left alone.
 
+In a cloud session no lock is written at session start. The session becomes the orchestrator when it
+loads orchestrate-cloud-workers, by a Skill call or a typed command, and this hook then writes its
+lock. A worker, known by the start prompt the skill gives it, gets none. A reopened session has a new container with no lock, so each prompt also looks for that load
+in the transcript. There it edits no file of any git repository but the ones listed for the
+workspace repository, which is a clone of its own that `.agents_workspace` links to.
+
 Fails open: anything unexpected allows the call, because a guard that blocked ordinary sessions
 on a bad temp file would cost more than it saves.
 """
@@ -23,6 +29,7 @@ on a bad temp file would cost more than it saves.
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -30,7 +37,7 @@ from pathlib import Path
 
 REASON = (
     "This session is the orchestrator of this repository, so it edits no project file and starts "
-    "no subagent. Start a worker for this work, as orchestrate-worker-sessions step 4 says. A "
+    "no subagent. Start a worker for this work, as step 4 of the orchestration skill says. A "
     "worker may start subagents for its own task, so a request for subagents, such as a review on "
     "another model, goes into the worker's brief. To do the work in this session anyway, the user "
     "sets CEH_DISABLED_HOOKS=orchestrator-scope-guard. With no user present, start no worker: "
@@ -39,8 +46,8 @@ REASON = (
 COPY_REASON = (
     "This session is the orchestrator, and the scope guard already denied {name} in the repository "
     "on this message. Writing it outside the repository is the same work in another place, so it "
-    "is denied too. Stop this work and start a worker for it, as orchestrate-worker-sessions step "
-    "4 says. A worker's prompt file takes a name of its own. With no user present, start no "
+    "is denied too. Stop this work and start a worker for it, as step 4 of the "
+    "orchestration skill says. A worker's prompt file takes a name of its own. With no user present, start no "
     "worker: stop and report this. The user can turn this guard off with "
     "CEH_DISABLED_HOOKS=orchestrator-scope-guard."
 )
@@ -52,8 +59,8 @@ COUNTED = ("Read", "Grep", "Glob", "Bash", "PowerShell")
 COUNT_REASON = (
     "This session is the orchestrator, and this is call {n} of its Read, Grep, Glob, Bash or "
     "PowerShell calls on this message, past its limit of {limit}, so the task has outgrown a look. "
-    "Stop, and start a worker with what you have found so far, as orchestrate-worker-sessions "
-    "step 4 says. Run a call again only when it is a worker start or the orchestrator's own "
+    "Stop, and start a worker with what you have found so far, as step 4 of the "
+    "orchestration skill says. Run a call again only when it is a worker start or the orchestrator's own "
     "bookkeeping: the same call run again passes once. With no user present, start no worker: "
     "stop and report this. The user can turn this guard off with "
     "CEH_DISABLED_HOOKS=orchestrator-scope-guard."
@@ -107,6 +114,73 @@ def repo_root(cwd: Path) -> Path:
     return cwd
 
 
+CLOUD_SKILL = r"(ceh-session-orchestration:)?orchestrate-cloud-workers"
+
+
+# How the skill's worker start prompt opens. A cloud worker cannot be given
+# CEH_ORCHESTRATION_WORKER, so this is what tells it from an orchestrator.
+CLOUD_WORKER = "You are a worker session in an orchestrator setup"
+
+
+def loads_cloud_skill(payload: dict) -> bool:
+    """Whether this event, or an earlier one in the transcript, makes this session the orchestrator
+    by loading the cloud skill. A worker that loads it stays a worker."""
+    loaded = False
+    if payload.get("tool_name") == "Skill":
+        name = payload["tool_input"].get("skill")
+        if not re.fullmatch(CLOUD_SKILL, str(name)):
+            return False
+        loaded = True
+    elif payload.get("hook_event_name") == "UserPromptSubmit":
+        prompt = str(payload.get("prompt"))
+        loaded = bool(re.match(rf"\s*/{CLOUD_SKILL}(\s|$)", prompt))
+    else:
+        return False
+    try:
+        lines = Path(payload["transcript_path"]).read_text(encoding="utf-8").split("\n")
+    except (KeyError, TypeError, OSError, ValueError):
+        return loaded
+    for line in lines:
+        if "orchestrate-cloud-workers" not in line and CLOUD_WORKER not in line:
+            continue
+        try:
+            entry = json.loads(line)
+            content = entry["message"]["content"]
+            if entry["type"] == "user" and isinstance(content, str):
+                if content.lstrip().startswith(CLOUD_WORKER):
+                    return False
+                if re.search(rf"<command-name>/{CLOUD_SKILL}</command-name>", content):
+                    loaded = True
+            elif entry["type"] == "assistant":
+                loaded = loaded or any(
+                    b.get("name") == "Skill"
+                    and re.fullmatch(CLOUD_SKILL, str(b["input"].get("skill")))
+                    for b in content
+                )
+        except (
+            ValueError,
+            KeyError,
+            TypeError,
+            AttributeError,
+        ):  # not an entry to read
+            continue
+    return loaded
+
+
+def cloud_places(target: Path) -> tuple[bool, Path]:
+    """Whether the file is in a git repository, and the workspace folder it is judged by."""
+    repo = next((d for d in target.parents if (d / ".git").exists()), None)
+    if repo is None:
+        return False, target
+    # less-code: finds a workspace clone beside the code repository, where the skill puts it. One
+    # elsewhere is not recognised, so its files are denied too.
+    if repo.name == ".agents_workspace" or any(
+        (d / ".agents_workspace").resolve() == repo for d in repo.parent.iterdir()
+    ):
+        return True, repo
+    return True, repo / ".agents_workspace"
+
+
 def inside(path: str, folder: str) -> bool:
     return path == folder or path.startswith(folder + os.sep)
 
@@ -130,6 +204,17 @@ def main() -> None:
     payload = json.load(sys.stdin)
     folder = Path(tempfile.gettempdir()) / "ceh-session-orchestration"
     sid = payload.get("session_id") or ""
+    cloud = os.environ.get("CLAUDE_CODE_REMOTE") == "true"
+    cloud_lock = folder / f"cloud-{sid}.json"
+    if cloud and sid and not payload.get("agent_id") and not cloud_lock.exists():
+        try:
+            if loads_cloud_skill(payload):
+                folder.mkdir(parents=True, exist_ok=True)
+                cloud_lock.write_text(json.dumps({"sessionId": sid}), encoding="utf-8")
+        except OSError:  # a temp folder that cannot be written never stops the reset
+            pass
+    if payload.get("tool_name") == "Skill":
+        return
     # The count's files are named by session id alone, so the reset needs no cwd.
     if payload.get("hook_event_name") == "UserPromptSubmit":
         for path in (folder / f"calls-{sid}", *folder.glob(f"denied-{sid}-*")):
@@ -157,6 +242,8 @@ def main() -> None:
     is_me = (pid and isinstance(held.get("pid"), int) and str(held["pid"]) == pid) or (
         sid and held.get("sessionId") == sid
     )
+    if cloud:
+        is_me = cloud_lock.exists()
 
     tool = payload.get("tool_name")
     if tool in COUNTED:
@@ -188,29 +275,31 @@ def main() -> None:
         )
         if not isinstance(path, str) or not path:
             return
-        target = os.path.normcase(str((cwd / path).resolve()))
+        resolved = (cwd / path).resolve()
+        target = os.path.normcase(str(resolved))
+        in_project = inside(target, root)
+        workspace = os.path.join(root, ".agents_workspace")
+        own = [os.path.join(root, ".gitignore")]
+        if cloud:
+            in_project, place = cloud_places(resolved)
+            workspace, own = str(place), []
 
-        def at(*parts: str) -> str:
-            return os.path.normcase(os.path.join(root, *parts))
+        def at(name: str) -> str:
+            return os.path.normcase(os.path.join(workspace, name))
 
         # less-code: matched by file name, so a copy under a new name passes. Compare the content
         # too if a session shows that.
         name = os.path.basename(target)
         digest = hashlib.sha256(name.encode()).hexdigest()[:16]
         marker = folder / f"denied-{sid}-file-{digest}"
-        if not inside(target, root):
+        if not in_project:
             if sid and marker.exists():
                 deny(COPY_REASON.format(name=Path(path).name))
             return
         if (
-            inside(target, at(".agents_workspace", "orchestration"))
-            or inside(target, at(".agents_workspace", "handoff"))
-            or target
-            in (
-                at(".agents_workspace", "DECISION_LOG.md"),
-                at(".agents_workspace", "BACKLOG.md"),
-                at(".gitignore"),
-            )
+            (not cloud and inside(target, at("orchestration")))
+            or inside(target, at("handoff"))
+            or target in (at("DECISION_LOG.md"), at("BACKLOG.md"), *own)
         ):
             return
         deny(REASON)
