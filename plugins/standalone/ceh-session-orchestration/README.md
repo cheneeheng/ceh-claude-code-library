@@ -28,11 +28,15 @@ message. Before the first message there is no conversation to move: Claude Code 
 background session, which is not an orchestrator and shows no label, so send a message first. A
 `/fork` copy does not take the role while the original runs.
 
+In a Claude Code cloud session, no session becomes an orchestrator by itself. Ask for it, as
+[In a cloud session](#in-a-cloud-session) says.
+
 ## Skills
 
-| Skill                         | Say or type                        | What it does                                                                                                                                          |
-| ----------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `orchestrate-worker-sessions` | Nothing: it loads at session start | The orchestrator standard: when to delegate, how to start and brief a worker, the task and report blocks, the orchestration file, landing and closing |
+| Skill                         | Say or type                                                                                              | What it does                                                                                                                                                                                                                                 |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `orchestrate-worker-sessions` | Nothing: it loads at session start                                                                       | The orchestrator standard: when to delegate, how to start and brief a worker, the task and report blocks, the orchestration file, landing and closing                                                                                        |
+| `orchestrate-cloud-workers`   | "orchestrate this", "start a worker for this", or `/ceh-session-orchestration:orchestrate-cloud-workers` | The same way of working in a Claude Code cloud session, where each worker is a cloud session of its own. It's working if a session titled `<repo>-cloud-w1 (...)` appears in the Claude app and its report comes back as one question to you |
 
 ## Agents
 
@@ -46,8 +50,8 @@ except the role label, which has no switch of its own: the `orchestrator` label 
 
 | Hook                 | What it does for you                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Orchestrator loader  | At session start, after compaction and when a session with a message moves to the background, makes the session load the orchestrator standard and prints a line saying so, unless another orchestrator already runs in the repository, which the line then names. A worker session skips it, and so do a headless `claude -p` run and a session started in the background                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Scope guard          | Stops the orchestrator editing project files, other than its own workspace files and the backlog, or starting subagents itself, and says to start a worker. A file it denied is also denied outside the repository, by name, until the next message. It also counts the orchestrator's Read, Grep, Glob, Bash and PowerShell calls on each message you or a worker send and, past its limit, denies each one unless it is run again, which passes once, so a look that grows into a task goes to a worker. The limit was set from 124 turns of 13 past orchestrator sessions. Workers and other sessions are not affected                                                                                                                                                                             |
+| Orchestrator loader  | At session start, after compaction and when a session with a message moves to the background, makes the session load the orchestrator standard and prints a line saying so, unless another orchestrator already runs in the repository, which the line then names. A worker session skips it, and so do a headless `claude -p` run, a cloud session and a session started in the background                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Scope guard          | Stops the orchestrator editing project files, other than its own workspace files and the backlog, or starting subagents itself, and says to start a worker. A file it denied is also denied outside the repository, by name, until the next message. It also counts the orchestrator's Read, Grep, Glob, Bash and PowerShell calls on each message you or a worker send and, past its limit, denies each one unless it is run again, which passes once, so a look that grows into a task goes to a worker. In a cloud session it starts when the session loads `orchestrate-cloud-workers`. Workers and other sessions are not affected                                                                                                                                                               |
 | File check           | Checks each written orchestration file and renders its Markdown beside it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Generated-file guard | Stops a hand edit to the generated Markdown, which the next render would overwrite                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Role label           | On a Claude Code build with mods, the footer shows `orchestrator` in the orchestrator session and `worker` in a worker session, beside any other mode labels, so you can tell which session to talk to. A session with neither role, such as one the loader refused because another session orchestrates the repository, shows no label. Terminal and desktop only                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -71,6 +75,7 @@ undo it.
 | `CEH_ORCHESTRATION_LAST_REPLIES`            | `3`                  | How many of the previous orchestrator's last replies a new orchestrator shows when it takes over. A value that is not a whole number of at least 1 gives 3                                                                                                                                                                 |
 | `CEH_ORCHESTRATION_WORKER`                  | unset                | Set by the orchestrator on each worker it starts, to the name of its own folder. Any value makes the session a worker, which does not load the orchestrator standard. Not for you to set                                                                                                                                   |
 | `CLAUDE_CODE_ENTRYPOINT`                    | set by Claude Code   | With `CLAUDE_CODE_SESSION_ATTENDED=0`, `cli` marks a background session, which keeps the orchestrator role when it was moved there with a message in it. Any other value marks a headless run (observed, not documented). Not for you to set                                                                               |
+| `CLAUDE_CODE_REMOTE`                        | set by Claude Code   | `true` marks a cloud session, which never becomes the orchestrator by itself. Not for you to set                                                                                                                                                                                                                           |
 | `CLAUDE_CODE_SESSION_ATTENDED`              | set by Claude Code   | `0` marks a background session or a headless `claude -p` run, and a headless run never becomes the orchestrator (observed, not documented). Not for you to set                                                                                                                                                             |
 | `CLAUDE_PID`                                | set by Claude Code   | The process id the loader and the scope guard use to recognise the orchestrator session. Not for you to set                                                                                                                                                                                                                |
 | `TMPDIR`, `TEMP`, `TMP`                     | set by the system    | The temp folder where the role label finds which session is the orchestrator, the first one set. Not for you to set                                                                                                                                                                                                        |
@@ -163,6 +168,31 @@ landing asks for your word again.
 A remote that is not on GitHub gets no pull request: the orchestrator merges the branch in the
 worker's folder and pushes the default branch. The offer says which of the two it will do.
 
+### In a cloud session
+
+A Claude Code cloud session refuses `claude --bg --worktree` with "Workspace not trusted", so there
+each worker is a new cloud session with its own container and its own clone of your repository. Say
+"orchestrate this", and the session starts one per task, up to five at once.
+
+- A worker clones from GitHub, so commit and push what it must see. When `.agents_workspace` is
+  a second repository, the worker attaches and clones that one too.
+- A worker pushes its own code branch and your workspace branch, because its container is deleted
+  when it closes. The orchestrator asks you once before the first worker, unless your repository's
+  rules already allow it. The pull request and the merge still wait for you to type land.
+- The orchestrator edits nothing itself, as in a local session: the scope guard starts when you ask
+  for orchestration. It may write only a handoff, the decision log and the backlog, and it asks you
+  before it pushes them. To work in that session yourself, start a new one.
+- There is no orchestration file and no `orchestrator` label. The session list in the Claude app is
+  the record of the workers, and a task waiting for a free slot is only in the conversation. Ask for
+  a handoff before you move to a new session.
+- A worker's permission prompt shows in that worker's own session in the Claude app.
+- After a landing, delete the worker's branch on GitHub yourself unless the repository deletes
+  merged branches: a cloud session may not delete another session's branch.
+
+The plugin must be installed in the cloud environment, for example by its setup script. The
+default model and effort are the ones below, and the `CEH_ORCHESTRATION_*` settings have no effect.
+Landing through the GitHub REST API has not been run end to end yet.
+
 ### Which model and effort a worker runs on
 
 By default a worker runs on **Opus at effort medium**, whatever the orchestrator itself runs on.
@@ -249,7 +279,6 @@ calls. Until the next message, it also denies a file of the same name written ou
 repository, so a denied edit is not finished in the scratchpad instead. It also stops a quick look growing into the task: it counts the orchestrator's Read, Grep,
 Glob, Bash and PowerShell calls on each incoming message and, past its limit, denies each one
 unless it is run again, which passes once, telling it to start a worker with what it has found.
-The limit was set from 124 turns of 13 past orchestrator sessions.
 
 ### Starting a new session
 

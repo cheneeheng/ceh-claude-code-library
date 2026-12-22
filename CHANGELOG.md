@@ -71,6 +71,14 @@ checked now sits in a `prompting-guide-audit.yaml` per plugin, checked before an
 old `tuning.json` files stay in place but nothing reads them, so every plugin counts as never
 audited, and auditing all 20 takes 49 billed runs. No plugin version changes for this.
 
+`ceh-session-orchestration` now works in a Claude Code cloud session. There `claude --bg --worktree`
+stops at "Workspace not trusted", and the plugin's start hook would have made every cloud session,
+the workers included, an orchestrator that may not edit files. A new skill,
+`orchestrate-cloud-workers`, starts each worker as a cloud session of its own when you say
+"orchestrate this". The worker pushes its branch and reports back, and the pull request and merge wait
+for you to type land. A trial started, reopened and closed real workers this way. Landing uses the
+GitHub REST API and has not been run end to end yet.
+
 A PRD now numbers its requirements and acceptance items, and each acceptance item names the
 requirements it checks: `A2 (R3, test). Given ..., when ..., then ...`. The check refuses a
 requirement no item names. A number alone does not prove that an item checks all of what a
@@ -97,18 +105,23 @@ the format.
 | `ceh-product-direction`        | 2.2.2   |
 | `ceh-python-service`           | 1.1.20  |
 | `ceh-security-audit`           | 1.1.26  |
-| `ceh-session-orchestration`    | 1.0.40  |
+| `ceh-session-orchestration`    | 1.1.0   |
 | `ceh-testing`                  | 2.0.9   |
 | `ceh-usability`                | 2.0.7   |
 
 ### Added
 
+- `ceh-session-orchestration`: the `orchestrate-cloud-workers` skill, and
+  `decision-cloud-worker-push.md` for what a cloud worker of this repository may push.
 - `.claude/skills/evaluate-plugin`: `claude plugin test` for mods, `--disallow-tools`, and mock
   replays, plus a `README.md` for a person, with the Windows limits and the commands that would
   settle what is still unverified.
 
 ### Changed
 
+- `ceh-session-orchestration`: `load-orchestrator` does nothing when `CLAUDE_CODE_REMOTE` is `true`, so a
+  cloud session becomes an orchestrator only when you ask. From then on `orchestrator-scope-guard`
+  denies its edits and subagents there too, apart from a handoff, the decision log and the backlog.
 - `ceh-product-direction`: `PRD.yaml` is `prd/v2`, with numbered requirements and acceptance items in
   fixed sentence forms, a comment at its top that explains them, and a coverage list in the reply.
   `write-product-requirements` converts a `prd/v1` file and leaves it `draft` until you confirm it. Until

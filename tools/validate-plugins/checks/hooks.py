@@ -1958,6 +1958,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
                 # CLAUDE_CODE_SESSION_ATTENDED=0 would make every case exit silently.
                 "CLAUDE_CODE_SESSION_ATTENDED": "",
                 "CLAUDE_CODE_ENTRYPOINT": "",
+                # A cloud session sets it to true, which would silence every case there.
+                "CLAUDE_CODE_REMOTE": "",
                 # Blank, so a developer who sets them does not change the default cases.
                 "CEH_ORCHESTRATION_DEFAULT_MODEL": "",
                 "CEH_ORCHESTRATION_DEFAULT_EFFORT": "",
@@ -2009,6 +2011,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         # A headless `claude -p` run is marked CLAUDE_CODE_SESSION_ATTENDED=0: no standard, no lock.
         orc_case("headless", env={"CLAUDE_CODE_SESSION_ATTENDED": "0"}, out="", after=lambda: "headless run wrote a lock" if orc_lock(orc / "headless").exists() else None),
         orc_case("attended", env={"CLAUDE_CODE_SESSION_ATTENDED": "1"}, out=loads),
+        # A cloud session, orchestrator or worker: no standard, and no lock for the scope guard to act on.
+        orc_case("cloud", env={"CLAUDE_CODE_REMOTE": "true"}, out="", after=lambda: "cloud session wrote a lock" if orc_lock(orc / "cloud").exists() else None),
         # Session 3dd0f958 moved to the background as the fork fb5f016c: the old session is no
         # longer listed, and the role follows to the new one.
         orc_case("moved", [moved], other, env=background, source="fork", out=loads, after=fork_wired),
@@ -2118,6 +2122,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
                 "CLAUDE_PID": "",
                 "CLAUDE_CODE_SESSION_ATTENDED": "",
                 "CLAUDE_CODE_ENTRYPOINT": "",
+                "CLAUDE_CODE_REMOTE": "",
                 **(env or {}),
             },
             "before": before,
@@ -2126,6 +2131,72 @@ def hook_fixtures(tmp: Path) -> list[dict]:
 
     def at(rel_path: str) -> callable:
         return lambda root: {"file_path": str(root / rel_path)}
+
+    cloud_skill = "ceh-session-orchestration:orchestrate-cloud-workers"
+    skill_call = {
+        "type": "assistant",
+        "message": {
+            "content": [
+                {"type": "tool_use", "name": "Skill", "input": {"skill": cloud_skill}}
+            ]
+        },
+    }
+    cloud_text = (
+        REPO
+        / "plugins/standalone/ceh-session-orchestration/skills/orchestrate-cloud-workers/SKILL.md"
+    ).read_text(encoding="utf-8")
+    worker_start = {
+        "type": "user",
+        "message": {"content": cloud_text.split("```text\n", 1)[1].split("```", 1)[0]},
+    }
+    typed_call = {
+        "type": "user",
+        "message": {"content": f"<command-name>/{cloud_skill}</command-name>"},
+    }
+
+    def cloud_guard(
+        name: str,
+        load: dict | None,
+        out: str,
+        target: str = "code/src/a.py",
+        tool: str = "Write",
+        transcript: dict | None = None,
+        remote: str = "true",
+        linked: bool = True,
+        cloned: bool = True,
+    ) -> list[dict]:
+        """Two runs in one session: the event that loads the skill, then one tool call. The cwd is
+        the folder above a code repository and the workspace repository its .agents_workspace
+        links to, as in a cloud container. load None is the Skill call."""
+        home = orc / f"guard-{name}"
+        for repo in ("code", "ws") if cloned else ("code",):
+            (home / repo / ".git").mkdir(parents=True)
+        log = home / "transcript.jsonl"
+        # A line that names the skill and is no JSON, as one half written, never ends the scan.
+        log.write_text(
+            f"orchestrate-cloud-workers\n{json.dumps(transcript or {})}\n",
+            encoding="utf-8",
+        )
+        link = home / "code" / ".agents_workspace"
+        try:
+            if linked:
+                link.symlink_to(home / "ws", target_is_directory=True)
+        except OSError:  # Windows without the symlink right
+            if ".agents_workspace" in target or target.startswith("ws/"):
+                return []
+        base = {"cwd": str(home), "session_id": name, "transcript_path": str(log)}
+        env = {
+            "CLAUDE_PID": "",
+            "CLAUDE_CODE_SESSION_ATTENDED": "",
+            "CLAUDE_CODE_ENTRYPOINT": "",
+            "CLAUDE_CODE_REMOTE": remote,
+        }
+        load = load or {"tool_name": "Skill", "tool_input": {"skill": cloud_skill}}
+        call = {"tool_name": tool, "tool_input": {"file_path": str(home / target)}}
+        return [
+            {"script": "orchestrator-scope-guard.py", "stdin": {**base, **e}, "env": env, "out": o}
+            for e, o in ((load, ""), (call, out))
+        ]  # fmt: skip
 
     plan_write = at(".agents_workspace/product/plan/x.yaml")
     guard_fixtures = [
@@ -2175,6 +2246,39 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         # An orchestrator moved to the background is guarded, another background session is not.
         guard_case("moved", "Write", plan_write, me, env=background, out=deny),
         guard_case("background", "Write", plan_write, not_me, env=background, out=""),
+        # A cloud session: loading orchestrate-cloud-workers makes it an orchestrator, by a Skill
+        # call, a typed command, or, in a new container, its transcript.
+        *cloud_guard("cloud-skill", {"tool_name": "Skill", "tool_input": {"skill": cloud_skill}}, deny),
+        *cloud_guard("cloud-typed", {"hook_event_name": "UserPromptSubmit", "prompt": f"/{cloud_skill} split this"}, deny),
+        *cloud_guard("cloud-reopened", {"hook_event_name": "UserPromptSubmit", "prompt": "go on"}, deny, transcript=skill_call),
+        *cloud_guard("cloud-reopened-typed", {"hook_event_name": "UserPromptSubmit", "prompt": "go on"}, deny, transcript=typed_call),
+        # Not an orchestrator: another skill, a prompt or a tool result that only names this one, and a local session.
+        *cloud_guard("cloud-other-skill", {"tool_name": "Skill", "tool_input": {"skill": "x:commit"}}, ""),
+        *cloud_guard("cloud-mention", {"hook_event_name": "UserPromptSubmit", "prompt": f"review {cloud_skill}"}, "", transcript={"type": "user", "message": {"content": [{"type": "tool_result", "content": cloud_skill}]}}),
+        *cloud_guard("cloud-local", {"tool_name": "Skill", "tool_input": {"skill": cloud_skill}}, "", remote=""),
+        # What a cloud orchestrator may write: the listed workspace files, through the link or not, and the scratchpad.
+        *cloud_guard("cloud-link-plan", None, deny, target="code/.agents_workspace/product/plan/x.yaml"),
+        *cloud_guard("cloud-real-plan", None, deny, target="ws/product/plan/x.yaml"),
+        *cloud_guard("cloud-gitignore", None, deny, target="code/.gitignore"),
+        *cloud_guard("cloud-code-backlog", None, deny, target="code/BACKLOG.md"),
+        *cloud_guard("cloud-link-handoff", None, "", target="code/.agents_workspace/handoff/h.md"),
+        *cloud_guard("cloud-real-log", None, "", target="ws/DECISION_LOG.md"),
+        *cloud_guard("cloud-scratch", None, "", target="scratch/body.md"),
+        *cloud_guard("cloud-agent", None, deny, tool="Agent"),
+        # A restart in the middle of a turn: the first event is a tool call, not a prompt.
+        *cloud_guard("cloud-midturn", {"tool_name": "Read", "tool_input": {}}, deny, transcript=skill_call),
+        *cloud_guard("cloud-midturn-worker", {"tool_name": "Read", "tool_input": {}}, "", transcript=worker_start),
+        *cloud_guard("cloud-typed-short", {"hook_event_name": "UserPromptSubmit", "prompt": "/orchestrate-cloud-workers x"}, deny),
+        *cloud_guard("cloud-reason", None, "the user starts a new session"),
+        # A workspace link whose target is not cloned yet is still the workspace.
+        *cloud_guard("cloud-dangling-plan", None, deny, target="code/.agents_workspace/product/plan/x.yaml", cloned=False),
+        *cloud_guard("cloud-dangling-log", None, "", target="code/.agents_workspace/DECISION_LOG.md", cloned=False),
+        *cloud_guard("cloud-orchestration", None, deny, target="ws/orchestration/m.yaml"),
+        *cloud_guard("cloud-folder-plan", None, deny, target="code/.agents_workspace/product/plan/x.yaml", linked=False),
+        *cloud_guard("cloud-folder-log", None, "", target="code/.agents_workspace/DECISION_LOG.md", linked=False),
+        # A worker that loads the skill is never held. Its start prompt is the one the skill gives.
+        *cloud_guard("cloud-worker", None, "", transcript=worker_start),
+        *cloud_guard("cloud-worker-reopened", {"hook_event_name": "UserPromptSubmit", "prompt": f"/{cloud_skill}"}, "", transcript=worker_start),
     ]  # fmt: skip
 
     # The guard's tool-call counter. Its files are named by session id alone, and the cases of
@@ -2193,6 +2297,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         },
         **{v: str(tmp / "state") for v in ("TMP", "TEMP", "TMPDIR")},
         "CLAUDE_PID": "",
+        "CLAUDE_CODE_REMOTE": "",
         "CLAUDE_CODE_SESSION_ATTENDED": "",
     }
     denial = "start a worker with what you have found"

@@ -5,7 +5,8 @@ Wired on startup|resume|clear|compact|fork, so the standard is loaded again afte
 an orchestrator moved to the background takes its role along once the session has a message: Claude
 Code then starts it as a fork with a new session id. Moved before that, it starts as an empty
 session, which gets no role. SessionStart never fires inside a subagent, so a subagent is never made
-an orchestrator. A headless run, which has no user to accept a worker's report, is skipped too.
+an orchestrator. A headless run, which has no user to accept a worker's report, is skipped too, and
+so is a cloud session.
 
 One orchestrator per repository: the session this hook makes an orchestrator writes a lock file
 naming it, and while that session runs, the hook loads no standard in another session there and
@@ -31,6 +32,11 @@ if Path(__file__).stem in os.environ.get("CEH_DISABLED_HOOKS", "").replace(
     sys.exit(0)
 # A worker session: the orchestrator starts every worker with this variable set.
 if os.environ.get("CEH_ORCHESTRATION_WORKER"):
+    sys.exit(0)
+# A cloud session: the standard's worktree workers cannot start there, and a cloud worker cannot be
+# given the variable above, so it would become an orchestrator. orchestrate-cloud-workers loads on
+# the user's request instead. The hooks docs give "true" there and not set locally.
+if os.environ.get("CLAUDE_CODE_REMOTE") == "true":
     sys.exit(0)
 # Claude Code sets CLAUDE_CODE_SESSION_ATTENDED=0 in a headless `claude -p` run and in a background
 # session, attached or not, and CLAUDE_CODE_ENTRYPOINT tells them apart: sdk-cli and cli (observed
