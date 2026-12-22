@@ -5,6 +5,9 @@ date: YYYY-MM-DD
 criteria: <confirmed | unconfirmed>
 ceiling_usd: <usd>
 spend_usd: <usd>
+model: <model | none>
+judge_model: <model | none>
+claude_version: <version>
 ---
 
 # Eval: <plugin>
