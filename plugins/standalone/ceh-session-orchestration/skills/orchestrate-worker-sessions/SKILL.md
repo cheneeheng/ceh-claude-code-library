@@ -472,8 +472,8 @@ The user's words for a worker take its short name, `w<n>`, resolved to `<hub>-w<
 included, or picked by number. The old `accept w<n>`, `reject w<n>` and `keep w<n>` change nothing:
 say so and give the worker's current question, or for a reject ask what to change.
 
-Every answer about a worker, and this session's own close of it, sets its `reported` tasks
-`answered`, in the write that records it. A task status in the file other than `sent` and
+Every answer about a worker, except one that lets its running landing go on, and this session's own
+close of it, sets its `reported` tasks `answered`, in the write that records it. A task status in the file other than `sent` and
 `reported` reads as `answered`.
 
 - **Close**, by the user or on step 6's last row: cut off its landing as below, stop the worker with
@@ -694,7 +694,7 @@ Every answer about a worker, and this session's own close of it, sets its `repor
 
 - **A record task's report**: a record task is a task whose `goal` equals
   `Record the landing of branch <branch>` exactly. On `done` with `needs_user: none`, no answer is
-  asked: set the task `answered`, run `claude stop <id>`, then **The worker's workspace branch**
+  asked: set the task `answered` and run the removal steps: `claude stop <id>`, then **The worker's workspace branch**
   below, which brings the record in, then `claude rm` on each of its sessions as the `claude rm`
   item below says, delete the worker and its `held` entries from the file once every `claude rm`
   succeeds, and tell the user the worker is removed, naming the local branch `claude rm`
