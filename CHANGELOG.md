@@ -89,6 +89,12 @@ condition and each option of every requirement it added or changed. The format i
 `ceh-product-direction`, `ceh-build-plan` and `ceh-every-session` together, because all three read
 the format.
 
+`ceh-git-workflow` was checked against Claude's current prompting guides, and all 17 proposed edits
+were kept. Most close a gap between two skills. `release` starts `pull-request` to land the bump,
+and `pull-request` used to stop on any branch with a version bump and send it back to `release`. It
+now carries on when `release` started it. `release` also starts the `commit` skill where it only
+said to commit.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -101,7 +107,7 @@ the format.
 | `ceh-competitor-analysis`      | 1.2.26  |
 | `ceh-documentation`            | 1.0.21  |
 | `ceh-every-session`            | 2.11.31 |
-| `ceh-git-workflow`             | 3.0.23  |
+| `ceh-git-workflow`             | 3.0.24  |
 | `ceh-product-direction`        | 2.2.2   |
 | `ceh-python-service`           | 1.1.20  |
 | `ceh-security-audit`           | 1.1.26  |
@@ -127,6 +133,10 @@ the format.
   `write-product-requirements` converts a `prd/v1` file and leaves it `draft` until you confirm it. Until
   then the file is not checked. Update the three plugins together.
 - `ceh-build-plan` and `ceh-every-session`: read `prd/v2`.
+- `ceh-git-workflow`: `release`, `update-changelog` and `update-readme` say when they are done,
+  `update-changelog` takes the version from the skill that called it, and the two-reviewer gate of
+  `write-code-review` keeps to five blocking comments and names the rest in its summary. Its example
+  comments now quote the code they are about.
 - `ceh-product-direction`: the rendered `FUNCTIONAL_ARCHITECTURE.md` opens with a sentence per
   section, shows a twin as what differs from the other feature, gives a question to the user its
   tables of kinds and answers, and turns `§[an item's name]` into that section's number. The format

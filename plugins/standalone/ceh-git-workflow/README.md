@@ -137,9 +137,11 @@ undo it.
 
 ### One request, a few skills
 
-`pull-request` and `release` each carry their full sequence. On every run they call only
-`update-changelog`, plus `update-readme` when the change is user-facing. So a request such as
-"commit, PR and merge" or "ship a release" loads two or three skills, not one per step.
+`pull-request` and `release` start the other skills at the steps that need them. Opening a PR alone
+starts none. Landing a branch starts `update-changelog` and `commit`, and a release starts
+`update-changelog`, `commit` and `pull-request`. Both add `update-readme` when the change is
+user-facing. So "commit, PR and merge" loads three or four skills, and "ship a release" loads four
+or five.
 
 ## Not this plugin
 
