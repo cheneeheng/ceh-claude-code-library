@@ -19,7 +19,9 @@ license: Apache-2.0
 `write-less-code` fires at write time, inside one session. Code accreted across sessions and
 commits escapes it: session three writes a helper session one already had, a later commit leaves
 a wrapper with one caller, an early abstraction outlives its need. This skill applies the same
-standard retroactively — one pass over the finished diff, before it goes to review.
+standard retroactively — one pass over the finished diff, before it goes to review. The pass is done
+when every seed symbol has been through the hunt and every candidate is either applied, with
+behavior preserved, or flagged with its reason.
 
 Claude Code's built-in `/simplify` already reviews changed code for reuse and simplification. This
 skill adds what it does not carry: the write-less-code ladder as the yardstick, the whole branch
