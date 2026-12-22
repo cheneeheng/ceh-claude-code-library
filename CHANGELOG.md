@@ -89,6 +89,12 @@ condition and each option of every requirement it added or changed. The format i
 `ceh-product-direction`, `ceh-build-plan` and `ceh-every-session` together, because all three read
 the format.
 
+`ceh-blog-and-seo` was audited against Anthropic's current prompting guides, and all 12 edits were
+kept. Most fix places where a skill contradicted itself. `edit-post` told the model to infer missing
+details and push them into the text, although the post speaks as its author, and `repurpose-post`
+asked every format to deliver the post's value while its newsletter blurb must hold the key insight
+back.
+
 `ceh-coding-conduct` was audited against the prompting guides of the models in use, now including
 Fable 5.2, Opus 5.6 and Sonnet 5.6. The contract no longer asks for narrated steps on a trivial task,
 and it says when a subagent is worth its cost. `write-less-code` now builds all of what was asked, in
@@ -104,7 +110,7 @@ said to commit.
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
-| `ceh-blog-and-seo`             | 2.0.22  |
+| `ceh-blog-and-seo`             | 2.0.23  |
 | `ceh-build-plan`               | 2.1.23  |
 | `ceh-check-build-against-plan` | 1.1.31  |
 | `ceh-codebase-explanation`     | 1.3.32  |
@@ -168,6 +174,10 @@ said to commit.
   `--pinned-files-effort`. The three settings files are YAML, the scripts need uv 0.4.19 or later, and reports go to
   `product/audit/prompting-guide/<date>/`. `decision-output-templates.md` now lets a YAML file that
   only scripts read go without generated Markdown.
+- `ceh-blog-and-seo`: `repurpose-post` measures each tweet's length with a script, not by eye.
+  `edit-post` applies its padding test to every section of a very long draft. `write-llms-txt`,
+  `write-project-listing-text` and `draft-post` lose a sentence or rule that added nothing or
+  repeated another. `prompting-guide-audit.yaml` records the guides checked.
 - `ceh-coding-conduct`: `agent-coding-contract` delegates only sizeable independent subtasks, and asks
   for a report of what ran instead of listing what not to claim. `write-less-code` writes the one
   check for non-trivial logic as part of the change, and no longer caps the closing note at three
@@ -177,6 +187,11 @@ said to commit.
 
 - `ceh-coding-conduct`: the subagent start hook skips `independent-reader`, a read-only agent, as it
   already did the other read-only agents.
+- `ceh-blog-and-seo`: `edit-post` takes a missing detail only from the draft, earlier posts or the
+  author, and never invents one. `draft-post` says where its questions go when the interview is
+  skipped, and interviews when notes are genuinely incomplete. `repurpose-post` exempts the
+  newsletter blurb from delivering the post's value. The `compatibility` text of `draft-post` and
+  `edit-post` names every file their script checks and renders.
 - `ceh-session-orchestration`: the Markdown view shows a blocked, failed or questioning landing
   step as waiting for you. A close, a stopped landing or a typed change deletes the worker's queued
   landings, and a close or change also stops a running one before its merge. A worker closed while

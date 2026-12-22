@@ -77,7 +77,6 @@ and zero external dependencies.`
 - Put the pitch before any badges, otherwise the excerpt window fills with shield URLs.
 - Attach a verifiable fact to every marketing adjective.
 - No keyword-stuffed descriptions: package indexes and engines both derank them.
-- Use the one canonical one-liner from step 3 on every surface.
 - Post-change accuracy of the README belongs to `ceh-git-workflow:update-readme`. Head tags,
   sitemaps, and structured data on HTML pages belong to `ceh-blog-and-seo:make-page-crawlable`.
 
