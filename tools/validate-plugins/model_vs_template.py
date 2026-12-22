@@ -75,7 +75,9 @@ def main(root: Path) -> int:
         name = model_path.name[: -len("-model.py")]
         template = model_path.parent.parent / "assets" / f"{name}.template.yaml"
         if not template.is_file():
-            continue  # checks/artifact_models.py reports a missing template
+            # A skill that only reads the format: the `copies` check proves its model identical to
+            # the original's, and checks/artifact_models.py reports a template no skill holds.
+            continue
         schema = load(model_path).MODEL.model_json_schema(by_alias=True)
         errors: list[str] = []
         compare(

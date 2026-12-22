@@ -3,7 +3,7 @@
 The `.agents_workspace/product/EVIDENCE.yaml` that `write-evidence-report` keeps, with its Markdown
 rendered beside it, unless the repo's `CLAUDE.md` names another location. A reference to it names
 the `.yaml`. The `v1` layout below is what the Markdown keeps. A `v1` file is a copy of
-`../assets/evidence.template.md`, relative to this file. The `schema: evidence/v1` line stays as
+`evidence.template.md`. The `schema: evidence/v1` line stays as
 written. A file without it gets the template's frontmatter on the next run, and its sections stay
 as they are.
 
@@ -35,12 +35,13 @@ by date.
 ## evidence/v2: YAML with generated Markdown
 
 An `evidence/v2` report is `.agents_workspace/product/EVIDENCE.yaml`, a copy of
-`../assets/evidence.template.yaml`, and its Markdown is generated from it in the `v1` layout above
-and saved beside it.
-The YAML is the source: agents read and edit it, and nobody edits the Markdown, which opens with
-`generated_from: EVIDENCE.yaml` and a do-not-edit `generated_note`. The format in code is
-`evidence-model.py` beside this file, and `scripts/artifact.py` in the skill checks and renders it
-through uv:
+`evidence.template.yaml`, and its Markdown is generated from it in the `v1` layout above and saved
+beside it. The YAML is the source: agents read and edit it, and nobody edits the Markdown, which
+opens with `generated_from: EVIDENCE.yaml` and a do-not-edit `generated_note`. The templates named
+here are in the `assets/` folder of the skill that owns this format, and of any other skill that
+starts a file from them. A skill without one does not need it: this file and the model hold the
+whole format. The format in code is `evidence-model.py` beside this file, and `scripts/artifact.py`
+in the skill checks and renders it through uv:
 
 ```bash
 uv run --script scripts/artifact.py check .agents_workspace/product/EVIDENCE.yaml   # errors, or a stale .md

@@ -11,13 +11,17 @@ repo, revised in place. `ceh-product-direction:write-product-requirements` write
 `ceh-every-session:whats-next` read it. This file is copied
 word for word into every skill that reads a PRD.
 
-## prd/v1: YAML with generated Markdown
+## prd/v2: YAML with generated Markdown
 
-A `prd/v1` file is `PRD.yaml` beside the `PRD.md` it renders, a copy of
-`../assets/prd.template.yaml`, relative to this file. The Markdown is generated and saved beside
+A `prd/v2` file is `PRD.yaml` beside the `PRD.md` it renders, a copy of
+`prd.template.yaml`. The Markdown is generated and saved beside
 it: nobody edits it, and it opens with `generated_from: PRD.yaml` and a do-not-edit
 `generated_note`. The renderer writes the section numbers, the Contents list, the feature table
-and every anchor, so the YAML holds none of them. The format in code is `prd-model.py` beside this
+and every anchor, so the YAML holds none of them.
+The template named here is in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from it. A skill without one does not need it: this file and the
+model hold the whole format.
+The format in code is `prd-model.py` beside this
 file, and `scripts/artifact.py` in the skill checks and renders it through uv:
 
 ```bash
@@ -30,20 +34,26 @@ failure, and `3` means no model for that version. Field paths count from 0, so `
 first feature. A rule across keys is reported at the top level, and its message names the feature
 id.
 
+A `prd/v1` file was written before its items had numbers. No current model checks it, so it exits
+`3`, and `ceh-product-direction:write-product-requirements` converts it when it next changes it.
+
 **Keys**, each required unless marked optional, and no other key allowed:
 
-- `schema`: `prd/v1`.
+- `schema`: `prd/v2`.
 - `status`: `draft` while any `[assumed]` remains or the owner has not confirmed the file,
   `adopted` once they have. `updated`: the date of the last change, unquoted.
 - `features`: at least one, in build order: a feature comes after every feature it depends on.
   Each has:
   - `id`: `F` and two or more digits, such as `F01`. Unique, and never reused or renumbered, so
     a plan or a commit that names it stays right.
-  - `name`: one line, with no em dash. `user`: one line, who the feature is for.
+  - `name`: one line, with no em dash, what the feature does, starting with a verb. `user`: one
+    line, who the feature is for and what makes them need it.
   - `requirements`: at least one, each a behaviour a user or caller can observe, never an
-    implementation.
+    implementation. Each opens with its number, `R<n>. `, counted from 1 in each feature.
   - `acceptance`: at least one, each a statement a command or a named manual check can pass or
-    fail.
+    fail. Each opens with its number, the requirements it checks and how it is checked:
+    `A<n> (R1, R2, test). ` for a command, `manual` in place of `test` for a person. A requirement
+    of another feature is named with its feature, `A3 (R1, F02 R4, test). `.
   - `depends_on`: the ids of features listed before it, `[]` when none.
   - `status`: `todo` (no plan yet), `planned` (a plan exists) or `built`.
   - `plans`: the repo-relative path of each build plan that delivers it, each ending `.yaml`,
@@ -53,7 +63,8 @@ id.
   platforms, `[]` when none.
 - `non_goals`: `item` and `reason` per feature deliberately not built, `[]` when none. An item
   renders in bold with a full stop after it, so write it without one. `id` (optional) is the id
-  of a feature that was dropped: it stays here so no later feature takes it.
+  of a feature that was dropped: it stays here so no later feature takes it, and its `reason` says
+  where the feature went, who decided it and when.
 - `replaced` (optional): the features a later version replaced, oldest first. It is history,
   never a requirement: `features` alone says what the product is now. With nothing replaced,
   leave the key out. It renders as `## 04. Replaced features`, and a file without it renders no
@@ -74,8 +85,35 @@ successor or drops the dependency. A `replaced_by` id names a feature, a `non_go
 later `replaced` entry, which rules out an entry replaced by itself and any cycle. `depends_on`,
 `replaced_by` and `plans` each list an entry once. A `todo` feature has no plans, and a
 `planned` one has at least one. A `built` feature may have none, because a product that existed
-before its PRD has features no plan built. `status: adopted` with `[assumed]` anywhere in the file
+before its PRD has features no plan built. Every requirement and acceptance item has its number,
+used once in its feature. An acceptance item names only requirements that exist, and each
+requirement is named by at least one acceptance item. `status: adopted` with `[assumed]` anywhere in the file
 is an error.
+
+Not checked, so the skill checks it by reading: whether the items that name a requirement check all
+of what it says.
+
+## The header comment
+
+This comment stands above `features` in every file, with the product's name for Wordy, so a reader
+of the YAML knows the forms of the sentences. No check sees it.
+
+```yaml
+# Requirements and acceptance items follow one sentence shape each.
+# R<n>. When <something happens>, Wordy <does this>. Or: Wordy always / never <does this>.
+# Or: Wordy <does this> only when <something happens>.
+# A<n> (R<n>, test | manual). Given <the situation>, when <action>, then <what you can see>.
+# `test` is a check a command decides, `manual` one a person has to look at.
+# R3 is a requirement of the same feature, and F01 R3 one of another feature.
+# A term with a special sense is defined where it is first used.
+# One behaviour per requirement, and at least one acceptance item that checks all of it.
+# A requirement joins its conditions with OR and AND, read from left to right, and is split when it
+# cannot be written that way. It may end with its reason, as "because ...", and it holds no example:
+# an example goes in a comment beside it.
+# A dropped number stays empty, and a new item takes the next free number.
+# Features are built in this order. An acceptance item that needs a later feature has to pass only
+# once that feature is built too.
+```
 
 ## Marks
 
@@ -83,4 +121,5 @@ is an error.
 never appears in an adopted file.
 
 Free text goes in `|` blocks or quotes, because ` #` starts a YAML comment and a `: ` in a plain
-value breaks it. Every value is strict, so quote a value that must stay text.
+value breaks it. A comment goes on its own line between two items, since inside a `|` block a `#`
+is text. `PRD.md` does not show comments. Every value is strict, so quote a value that must stay text.

@@ -961,27 +961,27 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         "gaps: []\nextra_sections: []\nchanging: A PR.\n"
     )
     good_prd = (
-        "schema: prd/v1\nstatus: draft\nupdated: 2026-11-22\nfeatures:\n"
-        "  - {id: F01, name: Count words, user: A writer, requirements: [Prints the count.],"
-        " acceptance: [An empty file prints 0.], depends_on: [], status: todo, plans: []}\n"
+        "schema: prd/v2\nstatus: draft\nupdated: 2026-11-22\nfeatures:\n"
+        "  - {id: F01, name: Count words, user: A writer, requirements: [R1. Wordy always prints the count.],"
+        ' acceptance: ["A1 (R1, test). Given an empty file, then it prints 0."], depends_on: [], status: todo, plans: []}\n'
         "non_functional: []\nnon_goals: []\n"
     )
     good_fa = (
         "schema: functional-architecture/v1\nstatus: draft\nupdated: 2026-12-13\n"
-        "summary: Wordy counts words.\n"
+        "product: Wordy\nsummary: What Wordy does.\n"
         'system: {how_to_read: Top to bottom., diagram: "flowchart TD\\n  you --> F01",'
         " not_drawn: []}\n"
         "features:\n  - {id: F01, name: Count words, summary: Counts the words.,"
-        " takes_in: A file., does: Counts., passes_on: The count., user_steps_in: Nowhere.,"
+        " takes_in: A file., does: Counts., passes_on: The count., user_steps_in: nowhere.,"
         " cases: []}\n"
-        "states: []\nquestions: []\n"
+        "states: []\n"
     )
     # F02 replaced F03, so the file renders its history section.
     replaced_prd = (
         good_prd.replace(
             "non_functional",
-            "  - {id: F02, name: Count lines, user: A writer, requirements: [Prints the lines.],"
-            " acceptance: [An empty file prints 0.], depends_on: [], status: built, plans: []}\n"
+            "  - {id: F02, name: Count lines, user: A writer, requirements: [R1. Wordy always prints the lines.],"
+            ' acceptance: ["A1 (R1, test). Given an empty file, then it prints 0."], depends_on: [], status: built, plans: []}\n'
             "non_functional",
         )
         + "replaced:\n  - {id: F03, name: Count pages, date: 2026-11-22, replaced_by: [F02],"
@@ -1835,7 +1835,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         # PRD is not in the hook's SPINE table, so a copy with no schema key is skipped.
         *report_fixtures("ceh-product-direction", "PRD", good_prd, good_prd.replace("status: todo", "status: planned"), "F01: status planned needs a plan", "## 01. Features"),
         *report_fixtures("ceh-product-direction", "PRD", replaced_prd, replaced_prd.replace("[F02]", "[F09]"), "F03: replaced_by names F09", "## 04. Replaced features", tag="PRD-replaced"),
-        *report_fixtures("ceh-product-direction", "FUNCTIONAL_ARCHITECTURE", good_fa, good_fa.replace("Wordy counts", "As F09, Wordy counts"), "names F09, which has no section", "## 02. The features"),
+        *report_fixtures("ceh-product-direction", "FUNCTIONAL_ARCHITECTURE", good_fa, good_fa.replace("What Wordy does", "As F09, what Wordy does"), "names F09, which has no section", "## 02. The features"),
         *report_fixtures("ceh-testing", "QA_REPORT", good_qa, good_qa.replace("bugs: []", "bugs: [B3]", 1), "charters.0.bugs", "# QA report: Wordy"),
         *report_fixtures("ceh-testing", "search", good_perf, good_perf.replace("low: 110", "low: 125"), "attempts.0", "# Performance: search"),
         *security_fixtures,

@@ -1,6 +1,7 @@
 """templates: every output template declares its versioned schema, is cited by its plugin, and has
-a cited schema file beside it; a skill whose Output section names a saved file cites a template,
-and a skill citing a template does not disallow Edit or Write.
+a cited schema file beside it; a template several skills hold is named by the SKILL.md of each,
+because a skill that only reads a format carries no template; a skill whose Output section names a
+saved file cites a template, and a skill citing a template does not disallow Edit or Write.
 A repo-local skill folder is held to the same, except for a starter template, one that opens a
 TEMPLATE-GUIDANCE comment: it starts a file this repo ships, not one a skill saves.
 That copies match is the `copies` check's job."""
@@ -9,6 +10,7 @@ from __future__ import annotations
 
 import re
 import sys
+from collections import defaultdict
 
 from common import (
     fail,
@@ -54,6 +56,7 @@ def output_section(text: str) -> str:
 
 def check() -> None:
     repo_dirs = repo_skill_dirs()
+    holders = defaultdict(list)
     for d in plugin_dirs() + repo_dirs:
         templates = sorted(t for s in SUFFIXES for t in d.rglob("*" + s))
         cited = "\n".join(
@@ -68,6 +71,7 @@ def check() -> None:
             body = t.read_text(encoding="utf-8")
             if d in repo_dirs and TEMPLATE_MARKER in body:
                 continue
+            holders[t.name].append(t)
             for bad in LONG_PLACEHOLDER_PAT.findall(body) + YAML_COMMENT_PAT.findall(
                 body
             ):
@@ -93,6 +97,20 @@ def check() -> None:
                 fail(
                     rel(schema),
                     "no skill, agent, or other reference file in its plugin cites it",
+                )
+
+    for name, held in holders.items():
+        # The lookbehind keeps business-plan.template.yaml from counting as plan.template.yaml.
+        named = re.compile(r"(?<![\w-])" + re.escape(name))
+        for t in held if len(held) > 1 else []:
+            skill = t.parent.parent / "SKILL.md"
+            if not (
+                skill.is_file() and named.search(skill.read_text(encoding="utf-8"))
+            ):
+                fail(
+                    rel(t),
+                    "held by several skills and not named by this SKILL.md: a skill that only "
+                    "reads the format carries no template",
                 )
 
     for skill in skill_files() + repo_skill_files():

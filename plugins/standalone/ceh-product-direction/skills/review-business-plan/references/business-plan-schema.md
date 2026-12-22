@@ -13,7 +13,7 @@ deepen named sections with one subsection, listed under [Specialist subsections]
 
 ## Template
 
-A new plan is a copy of `../assets/business-plan.template.md`, relative to this file: its
+`business-plan.template.md` shows the `v2` layout, which the Markdown of a `v3` plan keeps: its
 frontmatter, the contents list, and the 13 section headings. The `schema: business-plan/v2` line
 stays as written. Two older forms move up on the next revision:
 
@@ -161,11 +161,15 @@ Three rules keep the writers apart:
 ## business-plan/v3: YAML with generated Markdown
 
 A `business-plan/v3` plan is `.agents_workspace/product/business/BUSINESS_PLAN.yaml`, a copy of
-`../assets/business-plan.template.yaml`, with `BUSINESS_PLAN.md` generated beside it in the `v2`
+`business-plan.template.yaml`, with `BUSINESS_PLAN.md` generated beside it in the `v2`
 layout above. Every skill reads and edits the YAML, never the Markdown, which opens with
 `generated_from: BUSINESS_PLAN.yaml` and a do-not-edit `generated_note`. The renderer writes every
 `§` number and the `**Contents**` list, so nobody numbers a heading by hand, and the HTML build
-keeps reading the Markdown. The format in code is `business-plan-model.py` beside this file, and
+keeps reading the Markdown.
+The templates named here are in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from them. A skill without one does not need it: this file and the
+model hold the whole format.
+The format in code is `business-plan-model.py` beside this file, and
 `scripts/artifact.py` in each skill checks and renders it through uv.
 
 **Every skill, every run:**

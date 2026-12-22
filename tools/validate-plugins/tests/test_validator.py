@@ -349,11 +349,51 @@ class RepoSkillsTests(unittest.TestCase):
                 {"demo/SKILL.md": ok, "demo/references/out-model.py": "MODEL = None\n"},
                 "no out-schema.md beside it",
             ),
+            (
+                "artifact_models",
+                {
+                    "demo/SKILL.md": ok,
+                    "demo/references/out-model.py": "MODEL = None\n",
+                    "demo/references/out-schema.md": "x",
+                },
+                "no skill holds out.template.yaml",
+            ),
         )
         for module, files, want in cases:
             with self.subTest(check=module, want=want):
                 found = self.problems(module, files)
                 self.assertEqual(len([e for e in found if want in e]), 1, found)
+
+    def test_model_may_sit_in_a_reader_without_its_template(self):
+        files = {
+            "writer/SKILL.md": FRONTMATTER.replace("demo", "writer"),
+            "writer/references/out-model.py": "MODEL = None\n",
+            "writer/references/out-schema.md": "x",
+            "writer/assets/out.template.yaml": "schema: out/v1\n",
+            "demo/SKILL.md": FRONTMATTER,
+            "demo/references/out-model.py": "MODEL = None\n",
+            "demo/references/out-schema.md": "x",
+        }
+        self.assertEqual(self.problems("artifact_models", files), [])
+
+    def test_template_copy_fails_in_a_skill_that_does_not_name_it(self):
+        writer = FRONTMATTER.replace("demo", "writer")
+        files = {
+            "writer/SKILL.md": writer + "`out.template.md`, `out-schema.md`",
+            "demo/SKILL.md": FRONTMATTER + "`out-schema.md`",
+        }
+        for skill in ("writer", "demo"):
+            files[f"{skill}/references/out-schema.md"] = "`out.template.md`"
+            files[f"{skill}/assets/out.template.md"] = "---\nschema: out/v1\n---\n"
+        copy = ".claude/skills/demo/assets/out.template.md: held by several skills"
+        # The reader names nothing, or only a template whose name ends the same way.
+        for extra in ("", " `other-out.template.md`"):
+            with self.subTest(extra=extra):
+                files["demo/SKILL.md"] += extra
+                found = self.problems("templates", files)
+                self.assertEqual([e.startswith(copy) for e in found], [True], found)
+        files["demo/SKILL.md"] += " `assets/out.template.md`"
+        self.assertEqual(self.problems("templates", files), [])
 
     def test_template_is_compared_with_its_model(self):
         uv = shutil.which("uv")

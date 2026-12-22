@@ -1,8 +1,9 @@
 schema: functional-architecture/v1
 status: <draft | adopted>
 updated: YYYY-MM-DD
+product: <name>
 summary: |
-  <what the product does>
+  <what the document covers>
 system:
   how_to_read: |
     <how to read the diagram>
@@ -10,10 +11,10 @@ system:
     <Mermaid flowchart source>
   not_drawn:
     - id: <F00>
-      reason: <why it is not in the diagram>
+      reason: <ends "is not drawn, because">
 features:
   - id: <F00>
-    name: <name as in the PRD>
+    name: <short name>
     summary: |
       <one or two sentences>
     mirrors: <F00>
@@ -29,9 +30,27 @@ features:
       - when: <the case>
         then: |
           <what happens>
+        after: <takes_in | does | passes_on | user_steps_in>
 states:
   - item: <an item the product keeps>
     note: |
+      <optional>
+    kinds:
+      - kind: <kind>
+        asks: |
+          <what is asked>
+        no_answer: |
+          <what a no or no answer does>
+        features:
+          - <F00>
+    answers:
+      note: |
+        <the sentence before the table>
+      rows:
+        - answer: <what the user answers with>
+          taken_as: |
+            <what the product takes it as>
+    rows_note: |
       <optional>
     rows:
       - state: <state>
@@ -39,11 +58,3 @@ states:
           <how it gets there>
         next: |
           <what happens next>
-questions:
-  - kind: <kind>
-    asks: |
-      <what is asked>
-    no_answer: |
-      <what no answer means>
-    features:
-      - <F00>

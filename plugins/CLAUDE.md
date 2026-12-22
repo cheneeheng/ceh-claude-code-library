@@ -10,7 +10,8 @@ The authoring decisions live in `.claude/rules/`, scoped to `plugins/**` and `.c
 ## Skills
 
 `validate.py` (the `templates` check) rejects a template without its schema line or its schema
-file, a template that carries explanation, a template or schema no file in its plugin cites, and a
+file, a template that carries explanation, a template or schema no file in its plugin cites, a
+template several skills hold that one of their `SKILL.md` files does not name, and a
 skill whose `## Output` names a saved `.agents_workspace/` file but cites no template. The
 `artifact-paths` check rejects a root `product/` path, and a `.md` path of a format with a YAML
 source, anywhere under `plugins/standalone/` outside its allowlist, because every product artifact

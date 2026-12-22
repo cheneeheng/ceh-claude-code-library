@@ -36,9 +36,9 @@ when the new work touches what it built, so finished plans stay cheap to keep.
 
 ## Template
 
-A new plan is a copy of `../assets/plan.template.md`, relative to this file: its frontmatter, then
-its sections in that order. The `schema: plan/v1` line stays as written, so a reader can tell which
-version of the format a plan follows.
+`plan.template.md` shows the `plan/v1` layout, which the Markdown of a `plan/v2` plan keeps: its
+frontmatter, then its sections in that order. The `schema: plan/v1` line stays as written, so a
+reader can tell which version of the format a plan follows.
 
 **Frontmatter:**
 
@@ -71,7 +71,7 @@ version of the format a plan follows.
 ## plan/v2: YAML with generated Markdown
 
 A `plan/v2` plan is `.agents_workspace/product/plan/<YYYYMMDD-HHMMSS>-<slug>.yaml`, a copy of
-`../assets/plan.template.yaml`, and its Markdown is generated from it and saved beside it. The YAML is the
+`plan.template.yaml`, and its Markdown is generated from it and saved beside it. The YAML is the
 source: agents read and edit it, and nobody edits the Markdown, which opens with
 `generated_from: <slug>.yaml` and a `generated_note` saying not to edit it. The skill that edits the
 YAML re-renders the Markdown. The body sits between `prettier-ignore-start` and
@@ -79,6 +79,9 @@ YAML re-renders the Markdown. The body sits between `prettier-ignore-start` and
 `plan/v1` layout above, so a reader of it sees no change. A `plan/v1` plan with no YAML beside it
 is still edited in place.
 
+The templates named here are in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from them. A skill without one does not need it: this file and the
+model hold the whole format.
 The format in code is `plan-model.py` beside this file: its pydantic model checks every key, type
 and rule below, and its renderer writes the Markdown. `scripts/artifact.py` in the skill, beside this
 file's `references/`, runs both through uv, and the plugin's render hook runs its own copy:

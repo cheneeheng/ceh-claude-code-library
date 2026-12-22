@@ -59,6 +59,11 @@ description by hand against the trigger cases, which do work there. The hill-cli
 deleted a finished round and paid for it again on every relaunch. No plugin version changes for
 this.
 
+A skill that only reads or edits a file format no longer carries that format's template. A template
+is used only to start a new file, so 88 of the 95 registered copies were files to keep in step that
+nothing opened. Each such skill keeps the format's schema and, for a YAML format, its model, which
+is what checks a file. The 7 copies left are the ones the `SKILL.md` beside them names.
+
 The repo-local `/model-audit` skill is now `/audit-plugin-against-prompting-guides`, because the old
 name read as if it audited models. Its settings, flags, prompts and reports now say shared files (no
 `model:` of their own) and pinned files (one fixed `model:`), which its README defines. What an audit
@@ -74,12 +79,35 @@ the workers included, an orchestrator that may not edit files. A new skill,
 for you to type land. A trial started, reopened and closed real workers this way. Landing uses the
 GitHub REST API and has not been run end to end yet.
 
+A PRD now numbers its requirements and acceptance items, and each acceptance item names the
+requirements it checks: `A2 (R3, test). Given ..., when ..., then ...`. The check refuses a
+requirement no item names. A number alone does not prove that an item checks all of what a
+requirement says, so `write-product-requirements` also lists, in its reply, which case checks each
+condition and each option of every requirement it added or changed. The format is `prd/v2`. A
+`prd/v1` file is no longer checked, and its `PRD.md` no longer rendered, until
+`write-product-requirements` converts it, which it does the next time it changes the file. Update
+`ceh-product-direction`, `ceh-build-plan` and `ceh-every-session` together, because all three read
+the format.
+
 ### Plugin versions
 
-| Plugin                      | Version |
-| --------------------------- | ------- |
-| `ceh-git-workflow`          | 3.0.23  |
-| `ceh-session-orchestration` | 1.1.0   |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.22  |
+| `ceh-build-plan`               | 2.1.23  |
+| `ceh-check-build-against-plan` | 1.1.31  |
+| `ceh-codebase-explanation`     | 1.3.32  |
+| `ceh-coding-conduct`           | 2.5.28  |
+| `ceh-competitor-analysis`      | 1.2.26  |
+| `ceh-documentation`            | 1.0.21  |
+| `ceh-every-session`            | 2.11.31 |
+| `ceh-git-workflow`             | 3.0.23  |
+| `ceh-product-direction`        | 2.2.2   |
+| `ceh-python-service`           | 1.1.20  |
+| `ceh-security-audit`           | 1.1.26  |
+| `ceh-session-orchestration`    | 1.1.0   |
+| `ceh-testing`                  | 2.0.9   |
+| `ceh-usability`                | 2.0.7   |
 
 ### Added
 
@@ -94,6 +122,16 @@ GitHub REST API and has not been run end to end yet.
 - `ceh-session-orchestration`: `load-orchestrator` does nothing when `CLAUDE_CODE_REMOTE` is `true`, so a
   cloud session becomes an orchestrator only when you ask. From then on `orchestrator-scope-guard`
   denies its edits and subagents there too, apart from a handoff, the decision log and the backlog.
+- `ceh-product-direction`: `PRD.yaml` is `prd/v2`, with numbered requirements and acceptance items in
+  fixed sentence forms, a comment at its top that explains them, and a coverage list in the reply.
+  `write-product-requirements` converts a `prd/v1` file and leaves it `draft` until you confirm it. Until
+  then the file is not checked. Update the three plugins together.
+- `ceh-build-plan` and `ceh-every-session`: read `prd/v2`.
+- `ceh-product-direction`: the rendered `FUNCTIONAL_ARCHITECTURE.md` opens with a sentence per
+  section, shows a twin as what differs from the other feature, gives a question to the user its
+  tables of kinds and answers, and turns `§[an item's name]` into that section's number. The format
+  stays `functional-architecture/v1`. A file written before today needs `product`, and its
+  `questions` list moves into the item that is a question.
 - `ceh-session-orchestration`: `orchestrate-worker-sessions` asks one short question per waiting
   worker. `accept w<n>`, `reject w<n>` and `keep w<n>` are gone, and typing one changes nothing. A
   closed worker takes new tasks. A task's status is `sent`, `reported` or `answered`, and
@@ -101,6 +139,14 @@ GitHub REST API and has not been run end to end yet.
 - `.claude/skills/evaluate-plugin`: needs Claude Code v2.1.299 or later, pins the model and the judge
   model in every paid run, and records both in the report. On native Windows it tunes a description
   by hand and never starts skill-creator's loop, which `decision-evaluation.md` now also says.
+- 13 plugins (all in the table above except `ceh-git-workflow` and `ceh-session-orchestration`): the
+  schemas of 19 formats name their template by file name, not by a path, and say which skill holds
+  it. The schemas of the build plan, the business plan and the handoff no longer call a new file a
+  copy of the older Markdown template. The 88 template copies that the `SKILL.md` beside them does
+  not name are gone, and `decision-output-templates.md` states the rule.
+- Validator: the `templates` check fails on a template several skills hold when one of their
+  `SKILL.md` files does not name it. The `artifact-models` check accepts a model in a skill without
+  the template, as long as some skill holds it.
 - `.claude/skills/audit-plugin-against-prompting-guides`, formerly `model-audit`, with its workflow
   and `tools/` pointer: `--model` and `--effort` are now `--shared-files-model` and
   `--shared-files-effort`, and `--tune-model` and `--tune-effort` are `--pinned-files-model` and
