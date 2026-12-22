@@ -71,6 +71,12 @@ checked now sits in a `prompting-guide-audit.yaml` per plugin, checked before an
 old `tuning.json` files stay in place but nothing reads them, so every plugin counts as never
 audited, and auditing all 20 takes 49 billed runs. No plugin version changes for this.
 
+The same skill can now audit this repo's own four skills in `.claude/skills/`, which it could not
+see. `--plugins .claude` audits them together in 2 billed runs, and an audit with no `--plugins`
+includes them when a new guide makes them stale, so a full audit is 51 runs. `--apply` never edits
+them, because Claude Code protects `.claude/`: you make the edits you keep by hand. No plugin version
+changes for this.
+
 `ceh-session-orchestration` now works in a Claude Code cloud session. There `claude --bg --worktree`
 stops at "Workspace not trusted", and the plugin's start hook would have made every cloud session,
 the workers included, an orchestrator that may not edit files. A new skill,
@@ -116,6 +122,10 @@ the format.
 - `.claude/skills/evaluate-plugin`: `claude plugin test` for mods, `--disallow-tools`, and mock
   replays, plus a `README.md` for a person, with the Windows limits and the commands that would
   settle what is still unverified.
+- `.claude/skills/audit-plugin-against-prompting-guides`: `--plugins .claude` audits the repo-local
+  skills as one unit, `repo-skills`, with its state in `.claude/prompting-guide-audit.yaml`.
+- `docs/IDEAS.md`: the idea of a plugin that runs this audit in other repositories, and what it
+  waits on.
 
 ### Changed
 

@@ -1,9 +1,9 @@
 ---
 name: audit-plugin-against-prompting-guides
 description: >-
-  Audit the ceh-* plugins against Claude's per-model prompting guides and open the results as a
-  draft PR. Trigger on "/audit-plugin-against-prompting-guides", "audit the plugins for the new
-  model". User-invoked only: every audit is a billed model call.
+  Audit the ceh-* plugins and this repo's own skills against Claude's per-model prompting guides and
+  open the results as a draft PR. Trigger on "/audit-plugin-against-prompting-guides", "audit the
+  plugins for the new model". User-invoked only: every audit is a billed model call.
 argument-hint: "[budget] | [--plugins plugins/standalone/ceh-a ...] [--shared-files-model M --shared-files-effort E] [--pinned-files-model M --pinned-files-effort E] [--apply]"
 disable-model-invocation: true
 user-invocable: true
@@ -20,7 +20,8 @@ Run the audit scripts and hand the results over as one draft PR, so the user rev
 nothing else. The scripts, their arguments, and their state files are in
 `${CLAUDE_SKILL_DIR}/README.md`.
 
-`$ARGUMENTS` passes to `audit.py` unchanged.
+`$ARGUMENTS` passes to `audit.py` unchanged. This repo's own skills, `.claude/skills/`, count as one
+more plugin: the scripts call it `repo-skills`, and `--plugins .claude` names it.
 
 ## Procedure
 
@@ -38,8 +39,9 @@ nothing else. The scripts, their arguments, and their state files are in
    `.agents_workspace/product/audit/prompting-guide/<date>/SUMMARY.md`. A non-zero exit means a
    plugin errored or failed validation: the summary says which. Carry on to the PR anyway, so the failure
    is reviewed with everything else.
-4. **Commit.** Stage `${CLAUDE_SKILL_DIR}/assets/known-model-guides.yaml` and `plugins/`. The
-   reports stay in the git-ignored workspace, and the summary rides in the PR body. Commit with
+4. **Commit.** Stage `${CLAUDE_SKILL_DIR}/assets/known-model-guides.yaml`, `plugins/`, and
+   `.claude/prompting-guide-audit.yaml` when it exists. Never stage all of `.claude/`, which may hold
+   the user's untracked files. The reports stay in the git-ignored workspace, and the summary rides in the PR body. Commit with
    `chore(prompting-guide-audit): audit reports for <date>` plus the attribution line. If the pre-commit hook reformats files and aborts, stage them again and commit again.
 5. **Open the PR.** Chain with `&&`:
    `git push -u origin HEAD && gh pr create --draft --title "chore(prompting-guide-audit): audit <date>" --body-file <body>`.
@@ -65,7 +67,8 @@ edits, steps 5 and 6 when no edit was kept.
    started from. The summary links the newest report of a plugin audited twice that day.
 2. **Keep or drop edits.** With `--apply`, revert the hunks under `plugins/` you reject. Without
    it, apply the ones you keep by hand before merging: `prompting-guide-audit.yaml` already records
-   the guides as checked, so the next run will not propose them again.
+   the guides as checked, so the next run will not propose them again. Edits to `repo-skills` are
+   always made by hand, with `--apply` too.
 3. **Accept or reject the edits to pinned files.** For each accepted file, set
    `edits-accepted-for` to its `runs-on` in the plugin's
    `.claude-plugin/prompting-guide-audit.yaml`, laid out as in
@@ -77,7 +80,7 @@ edits, steps 5 and 6 when no edit was kept.
    `docs/CROSS_REFERENCES.md`, apply it to every copy in the same PR.
 5. **Bump versions.** Each plugin with a kept edit gets a PATCH bump in both its `plugin.json` and
    `.claude-plugin/marketplace.json`, and its `docs/PLUGIN_VERSIONS.md` row. A plugin whose only
-   change is `prompting-guide-audit.yaml` gets none.
+   change is `prompting-guide-audit.yaml` gets none, and `repo-skills` has no version.
 6. **Changelog.** Add the PR's entry under the date it was opened, per
    `.claude/rules/decision-changelog-sections.md`, with a `### Plugin versions` table if anything was bumped.
 7. **Handle failures.** For an errored plugin or a failed validation, fix the cause, then re-run
