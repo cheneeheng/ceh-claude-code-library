@@ -45,7 +45,9 @@ you closed the worker. Orchestration files from earlier versions stay readable.
   step as waiting for you. A close, a stopped landing or a typed change deletes the worker's queued
   landings, and a close or change also stops a running one before its merge. A worker closed while
   it prepares a landing no longer blocks later landings once it wakes. A session that ends right
-  after a merge no longer offers to land the merged branch again.
+  after a merge no longer offers to land the merged branch again. A command the permission check
+  refuses now pauses the landing instead of ending it. A new orchestrator session no longer pushes on
+  a land word given in an earlier one, or resumes a worker you closed.
 
 ## 2026-12-19
 
