@@ -89,12 +89,10 @@ Each required unless marked optional, and no other key allowed:
     started replaces the worker's
     `session_id`. Absent on a task recorded before this key, and on a task in a start prompt
     until the skill's step 4.6 learns its session's id.
-  - `status`: `sent`, `reported` (a report came back), `accepted` or `rejected` (the user's
-    verdict on the report, which the user may switch), or `answered` (the user replied to a
-    `blocked` report, and the reply went to the worker as its next task).
-  - `kept` (optional): `true` only, set when the user keeps the worker open after this report,
-    so the worker reads as kept and no longer waits for an answer. Absent otherwise and on older
-    tasks.
+  - `status`: `sent`, `reported` (a report came back), or `answered` (the user answered about the
+    report, or the orchestrator settled it itself). A file written up to plugin version 1.0.37 may
+    also hold `accepted`, `rejected` and `kept: true`: the model still reads them, and nothing
+    writes them.
   - `report` (optional): `received` (time), and the report block's `status` (`done`, `blocked` or
     `failed`), `summary`, `files` (paths changed, `[]` when none), `checks` (each `command` and
     `result`, `[]` when none) and `needs_user` (the question or approval only the user can give,
@@ -106,7 +104,8 @@ Each required unless marked optional, and no other key allowed:
     is named `sent`.
   - `model` (optional): the model the user named for the task.
   - `effort` (optional): the effort the user named for the task.
-  - `worker` (optional): the worker it is queued for, a land or the next task of its chain.
+  - `worker` (optional): the worker it is queued for: a land, the next task of its chain, or a
+    new task for a closed worker.
   - `follows` (optional): `true` only, for a task that goes to the same worker as the entry
     before it, in a chain held before its worker started.
   - `repo` (optional): as on a worker, the repository a fresh or waiting entry's worker starts

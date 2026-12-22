@@ -85,38 +85,44 @@ undo it.
 2. The worker does the task in `.claude/worktrees/<worker>` of its repository and sends back a
    YAML report: status,
    summary, files changed, checks run, and anything only you can answer.
-3. The orchestrator relays the report with two questions. The first is your verdict on the work,
-   which changes nothing else and which you can switch while the worker is in the file:
-   - **accept**: "The work is OK. Nothing else changes: the worker stays open and holds a slot
-     until you land, keep or close it. Switch with reject w<n>."
-   - **reject**: "The work is not OK. Nothing else changes: reply with what to change, or keep or
-     close it. Switch with accept w<n>."
+3. The orchestrator relays the report with at most one question about the worker. To change
+   something, type it instead of picking an option, and it goes to the worker as its next task.
 
-   The second is what happens to the worker. Land answers both questions:
-   - **land**, when the branch has new commits and a remote: "Pushes `<branch>`, opens a pull
-     request, merges it into `<default>` once CI is green, updates your local `<default>` when it
-     is checked out, then removes the worker and its local branch. Accepts the work. Undo: revert
-     the merge commit." A remote that is not on GitHub gets "Merges `<branch>` into `<default>`
-     and pushes it, with no pull request, then removes the worker and its local branch. Accepts
-     the work. Undo: revert the merge commit." [Landing a branch](#landing-a-branch) goes through
-     it step by step. Land is offered only on the last task of a chain.
-   - **reply**, in place of land for a blocked or failed report: "Your answer goes to the worker
-     and it continues." New work you send instead of an answer also settles the report, and
-     counts as no verdict. A worker whose start found no `.agents_workspace` copy reports blocked
-     before any work, because nothing it wrote there would reach your main workspace.
-   - **keep**: "Keeps the worker open as it is, holding a slot, ready for a new task. Nothing is
-     published or deleted. Later, type land w<n>, close w<n> or remove w<n>, here or in a new
-     orchestrator session."
-   - **close**: "Stops the worker and frees its slot. It takes no new task. No code is published
-     and no code or branch is deleted, and its workspace notes join your main workspace branch.
-     Later, type land w<n> or remove w<n>, here or in a new orchestrator session." A worker with tasks queued adds
-     "Drops its queued tasks: <their goals>." A closed worker that lands later is
-     resumed.
+   | The report                                   | What you are asked                                                                                   |
+   | -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+   | A question only you can answer               | That question alone. Your answer goes to the worker and it continues                                 |
+   | Blocked or failed, with no question          | Try again or close                                                                                   |
+   | Done, with a next task queued for the worker | Next task or close                                                                                   |
+   | Done, with new commits that can land         | Land or close                                                                                        |
+   | Done, with nothing to land                   | Nothing. The orchestrator closes the worker and says so, with the reason when the branch has commits |
+   - Land pushes the branch, opens a pull request, merges it once CI is green, updates your local
+     default branch and removes the worker and its branch. You can still undo this after the merge,
+     by reverting it. [Landing a branch](#landing-a-branch) goes through it step by step.
+   - Close stops the worker and frees its slot. Nothing is published and its branch stays. Its
+     workspace notes join your main workspace branch, and its queued tasks and landings are
+     dropped and named to you. You can land or remove it later, and a new task wakes it with its
+     conversation.
+   - A worker whose start found no `.agents_workspace` copy reports blocked before any work,
+     because nothing it wrote there would reach your main workspace.
 
-   `w<n>` is the worker's number, as in `land w101`. Type `accept w<n>`, `reject w<n>`,
-   `land w<n>`, `keep w<n>`, `close w<n>` or `remove w<n>` in the orchestrator session, a new one
-   included. `remove w<n>` deletes the worker's branch and worktree: it cannot be undone, and it
-   is refused while the worktree has uncommitted changes.
+   A report on finished work looks like this:
+
+   ```markdown
+   To change something, type it instead.
+
+   **Decision 1: Land the CSV order export of shop-api-w4 (export orders as CSV)?**
+
+   1. Land: push, open a pull request, merge into `main` on green CI, update your local `main`, remove the worker and its branch. You can still undo this after the merge, by reverting it. (recommended)
+   2. Close: stop the worker and free its slot. Nothing is published. Its branch stays, to land, remove or continue later.
+   ```
+
+   With several workers waiting, answer with one line per question, such as `1: 1` and `2: 2`, or
+   name the worker with a change, such as `w4 add the customer's email as a column`.
+
+   `w<n>` is the worker's number, as in `land w101`. You can also type `land w<n>`, `close w<n>` or
+   `remove w<n>` in the orchestrator session, a new one included. `remove w<n>` deletes the
+   worker's branch and worktree: it cannot be undone, and it is refused while the worktree has
+   uncommitted changes.
 
 ### Landing a branch
 
@@ -144,11 +150,13 @@ the workspace branch was deleted or kept.
 
 Your word covers one landing. When a step fails, such as red CI or a refused merge, the orchestrator
 stops, tells you what is already public, and pushes or merges nothing again until you say so. The
-worker then waits for you again, with keep, close and **land again**: "The worker fixes the
-failure and I retry. The branch or pull request already on GitHub is reused." With no pull
-request: "The worker fixes the failure and I retry the merge and push." When the permission check
-refuses a command, it asks you to type one sentence that names the push, the pull request and
-the merge, and then tries that command again. A new orchestrator session that takes over a
+worker then waits for you again, with two options. Land again has the worker fix the failure, and
+the orchestrator retries with the branch and pull request already on GitHub. Close stops the
+worker and leaves both there. When one worker's work lands as several branches, a failed one also
+calls off the ones after it, and land again queues them anew. Closing the worker or typing a change
+before the merge also calls the landing off. When the permission check refuses a command, the
+landing waits: the orchestrator asks you to type one sentence that names the push, the pull request
+and the merge, and then tries that command again. A new orchestrator session that takes over a
 landing asks for your word again.
 
 A remote that is not on GitHub gets no pull request: the orchestrator merges the branch in the
@@ -185,7 +193,7 @@ workers that finish together are landed one after the other.
 
 Each reply that relays a report lists every worker still waiting for you, oldest first, so
 reports from several workers never scatter across the session. A worker leaves the list once you
-land, keep or close it, or send it a reply or a new task: a verdict alone keeps it listed. When
+land or close it, or send it an answer, a change or its next task. When
 the last report of a request split over several workers is in, the orchestrator says the request
 is complete and sums up each task.
 
@@ -274,7 +282,8 @@ running when the next session starts, which would make that session refuse the r
 ### Reusing a worker
 
 A follow-up in the same area, such as a change you ask for before answering a report, goes to the
-same worker while it is idle. A new unrelated task still gets a fresh worker.
+same worker while it is idle, closed or preparing a landing. A closed one wakes with its
+conversation when a slot is free, and until then the task waits in the file. A new unrelated task still gets a fresh worker.
 
 A worker idle for 55 minutes with at least 200,000 tokens in its conversation is compacted by the
 [idle compaction](#hooks) hook, so a later follow-up reads a short summary rather than writing
@@ -287,23 +296,18 @@ after its one-hour prompt cache expires writes its conversation to the cache onc
 that moves it, with what becomes of its slot, session, branch and queued tasks. The Status line
 of each worker in the orchestration file's Markdown view uses these words:
 
-- **starting**: the orchestrator is starting the worker's session.
-- **working on t1**: the worker is doing task t1.
-- **waiting for you**: the worker reported, and you have not yet landed, kept or closed it. Your
-  verdict, accepted or rejected, shows here once you give it.
-- **kept**: you kept the worker open as it is. It can take a new task, and you can still land,
-  close or remove it.
+- **working on t1**: the worker is starting on or doing task t1.
+- **waiting for you**: the worker reported, and its question waits for your answer.
 - **landing**: the orchestrator is merging the worker's branch, and needs no answer while its
-  session runs.
-- **closed**: the worker's session is stopped and takes no new task. Its branch waits for land or
-  remove.
+  session runs. **landing queued** means another landing goes first.
+- **closed**: the worker's session is stopped and holds no slot. You can land it, remove it or
+  give it a new task.
 - **lost**: the worker's session is gone.
 
 A worker that lands or is removed leaves the file.
 
-A task's own status is `sent` (out to the worker), `reported` (its report came back),
-`accepted` or `rejected` (your verdict on the work, which you can switch), or `answered` (you
-replied to a blocked report and the reply went to the worker).
+A task's own status is `sent` (out to the worker), `reported` (its report came back) or
+`answered` (you answered about it, or the orchestrator settled it without needing you).
 
 ## Not this plugin
 
