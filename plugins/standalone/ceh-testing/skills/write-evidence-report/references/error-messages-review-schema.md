@@ -4,7 +4,7 @@ The review `review-error-messages` writes to
 `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-error-messages/ERROR_MESSAGES.yaml`,
 with its `.md` rendered beside it. The time comes from one `date +%Y%m%d-%H%M%S` call when the
 folder is first made and never changes. A reference to it names the `.yaml`. Its layout is
-`../assets/error-messages-review.template.md`, relative to this file.
+`error-messages-review.template.md`.
 
 **Lookup:** a later run of the skill on the same target finds the newest folder in
 `.agents_workspace/product/review/ux/` whose name matches
@@ -42,10 +42,14 @@ its `.md`.
 ## error-messages-review/v1: YAML with generated Markdown
 
 An `error-messages-review/v1` report is `ERROR_MESSAGES.yaml`, a copy of
-`../assets/error-messages-review.template.yaml`, and `ERROR_MESSAGES.md` is generated from it in
+`error-messages-review.template.yaml`, and `ERROR_MESSAGES.md` is generated from it in
 the layout above, beside it. The YAML is the source: agents read and edit it, and nobody edits the
 Markdown, which opens with `generated_from: ERROR_MESSAGES.yaml` and a do-not-edit
-`generated_note`. The format in code is `error-messages-review-model.py` beside this file, and
+`generated_note`.
+The templates named here are in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from them. A skill without one does not need it: this file and the
+model hold the whole format.
+The format in code is `error-messages-review-model.py` beside this file, and
 `scripts/artifact.py` in the skill checks and renders it through uv:
 
 ```bash

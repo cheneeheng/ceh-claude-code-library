@@ -7,8 +7,8 @@ it, unless the repo's `CLAUDE.md` names another path. A reference to it names th
 diagrams settled before the build, and `ceh-build-plan:implement-from-plan` appends Key Decisions
 to it and edits a Technical Design entry the build changed. This file is
 copied word for word into every skill that reads or writes the file. A new file is a copy of
-`../assets/architecture.template.yaml`, relative to this file, per the `architecture/v3` section
-below. `../assets/architecture.template.md` is the layout its Markdown is rendered in, and its
+`architecture.template.yaml`, per the `architecture/v3` section
+below. `architecture.template.md` is the layout its Markdown is rendered in, and its
 `schema: architecture/v2` line names that layout. A `v1` or `v2` Markdown file with no YAML
 beside it is moved on its next update, as that section says.
 
@@ -55,10 +55,14 @@ beside it is moved on its next update, as that section says.
 ## architecture/v3: YAML with generated Markdown
 
 An `architecture/v3` document is `ARCHITECTURE.yaml` beside the `ARCHITECTURE.md` it renders, a
-copy of `../assets/architecture.template.yaml`. The Markdown is generated in the `v2` layout above
+copy of `architecture.template.yaml`. The Markdown is generated in the `v2` layout above
 and saved beside it: nobody edits it, and it opens with `schema: architecture/v3`,
 `generated_from: ARCHITECTURE.yaml` and a do-not-edit `generated_note`. The renderer writes the section numbers, the Contents list and
-every anchor, so the YAML holds none of them. The format in code is `architecture-model.py` beside
+every anchor, so the YAML holds none of them.
+The templates named here are in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from them. A skill without one does not need it: this file and the
+model hold the whole format.
+The format in code is `architecture-model.py` beside
 this file, and `scripts/artifact.py` in the skill checks and renders it through uv:
 
 ```bash

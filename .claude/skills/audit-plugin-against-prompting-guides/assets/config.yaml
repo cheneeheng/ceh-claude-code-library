@@ -1,0 +1,13 @@
+# Shared files name no model of their own, so an edit must suit every model in use.
+shared-files:
+  model: sonnet
+  effort: medium
+
+# Pinned files fix one model in their frontmatter, so an edit suits only that one.
+# A new generation, such as opus-6, gives the shared files this pair too.
+pinned-files:
+  model: opus
+  effort: high
+
+# Every run shares one account rate limit.
+parallel-plugins: 3

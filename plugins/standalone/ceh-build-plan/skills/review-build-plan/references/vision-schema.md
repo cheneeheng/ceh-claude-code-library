@@ -5,7 +5,7 @@ settle a decision. It goes in `.agents_workspace/product/VISION.yaml`, with its 
 beside it, because later sessions and other stages read it, and users of the product do not. A
 reference to it names the `.yaml`. An existing file at `VISION.md`, `docs/VISION.md`, or a path the
 repo's `CLAUDE.md` names stays there. The `v1` layout below is what the Markdown keeps. A `v1` file
-is a copy of `../assets/vision.template.md`, relative to this file, and its `schema: vision/v1`
+is a copy of `vision.template.md`, and its `schema: vision/v1`
 line stays as written.
 
 ## Frontmatter
@@ -40,9 +40,13 @@ and it never appears in an adopted file.
 ## vision/v2: YAML with generated Markdown
 
 A `vision/v2` file is `VISION.yaml` beside the `VISION.md` it renders, a copy of
-`../assets/vision.template.yaml`. The Markdown is generated in the `v1` layout above and saved
+`vision.template.yaml`. The Markdown is generated in the `v1` layout above and saved
 beside it: nobody edits it, and it opens with `generated_from: VISION.yaml` and a do-not-edit
-`generated_note`. The format in code is `vision-model.py` beside this file, and
+`generated_note`.
+The templates named here are in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from them. A skill without one does not need it: this file and the
+model hold the whole format.
+The format in code is `vision-model.py` beside this file, and
 `scripts/artifact.py` in the skill checks and renders it through uv (`check <file>`, then
 `render <file>`). Exit `0` is valid, `1` lists each error with its field path, `2` is any other
 failure, and `3` means no model for that version.

@@ -1,0 +1,14 @@
+schema: prompting-guide-audit/v1
+shared-files-checked-against:
+  - <guide>
+shared-files-last-audited: YYYY-MM-DD
+shared-files-model: <model>
+shared-files-effort: <low | medium | high | xhigh | max>
+claude-code-version: <version>
+pinned-files:
+  - file: <agent or skill file>
+    runs-on: <guide or alias>
+    edits-accepted-for: <guide | null>
+    edits-proposed-for: <guide | null>
+    edits-proposed-by-model: <model | null>
+    edits-proposed-by-effort: <effort | null>

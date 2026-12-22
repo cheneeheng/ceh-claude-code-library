@@ -29,15 +29,15 @@ splitting are in `decision-plugin-boundaries.md`, `decision-no-bundles.md`,
 ```
 .agents_workspace/            # Session artifacts, git-ignored in full, laid out per decision-artifact-locations.md
 .claude/rules/                # Project decisions, one decision-<topic>.md each
-.claude/skills/               # Repo-local skills — add-plugin-component and its templates (assets/), model-audit (scripts/, references/, assets/), evaluate-plugin (scripts/, references/, assets/), find-unstructured-outputs (scripts/, references/, assets/)
+.claude/skills/               # Repo-local skills — add-plugin-component and its templates (assets/), audit-plugin-against-prompting-guides (scripts/, references/, assets/), evaluate-plugin (scripts/, references/, assets/), find-unstructured-outputs (scripts/, references/, assets/)
 .claude-plugin/               # Marketplace manifest (marketplace.json)
 archive/                      # Retired plugins or plugin contents — unpublished, not validated
-.github/workflows/            # validate.yml — runs validate.py on push and PR; model-audit.yml — weekly audit draft PR
+.github/workflows/            # validate.yml — runs validate.py on push and PR; audit-plugin-against-prompting-guides.yml — weekly audit draft PR
 docs/                         # GETTING_STARTED.md (user-facing install guide), CATALOG.md (every skill and agent), and maintainer docs — VISION.md, STRATEGY.md, CROSS_REFERENCES.md, PLUGIN_DEPENDENCIES.md, ENVIRONMENT_VARIABLES.md, TESTING_WORKFLOW.md, RETRO_WORKFLOW.md, REVIEW_AND_AUDIT_SKILLS.md, PLUGIN_VERSIONS.md, IDEAS.md
 plugins/                      # All plugins — one directory per plugin, no stage subfolders
 └── standalone/
     └── ceh-<plugin-name>/
-        ├── .claude-plugin/           # plugin.json — version and dependencies live here; tuning.json — model-audit state
+        ├── .claude-plugin/           # plugin.json — version and dependencies live here; prompting-guide-audit.yaml — audit-plugin-against-prompting-guides state
         ├── agents/                   # Optional — subagents, one <name>.md each
         ├── docs/                     # Optional — maintainer docs for this plugin (architecture, test records), not loaded by any skill
         ├── hooks/                    # Optional — hooks.json wiring scripts via ${CLAUDE_PLUGIN_ROOT}, and a mod's hooks module under `modules`
@@ -50,7 +50,7 @@ plugins/                      # All plugins — one directory per plugin, no sta
                 ├── SKILL.md               # Required — frontmatter + full body, all content inline
                 └── references/            # Sparingly — see Skills below (same for assets/, scripts/); every file the skill uses lives here, copies included
 tools/
-├── model-audit/               # README.md pointer only — the tools live in .claude/skills/model-audit/
+├── audit-plugin-against-prompting-guides/ # README.md pointer only — the tools live in the .claude/skills/ folder of the same name
 ├── setup/                     # setup.py — installs the tools, plugins and settings a machine needs, after asking; own README.md
 ├── skills-sync/               # Copies skills into a project's .claude/skills/ — py/sh/ps1/html, own README.md
 └── validate-plugins/          # The CI gate — stdlib-only Python, own README.md
