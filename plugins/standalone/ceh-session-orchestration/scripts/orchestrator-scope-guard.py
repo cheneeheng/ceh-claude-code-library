@@ -18,8 +18,9 @@ other session is left alone.
 
 In a cloud session no lock is written at session start. The session becomes the orchestrator when it
 loads orchestrate-cloud-workers, by a Skill call or a typed command, and this hook then writes its
-lock. A worker, known by the start prompt the skill gives it, gets none. A reopened session has a new container with no lock, so each prompt also looks for that load
-in the transcript. There it edits no file of any git repository but the ones listed for the
+lock. A worker, known by the start prompt the skill gives it, gets none. A new container has no
+lock, so its first event, each Skill call and each prompt also look for that load in the
+transcript. There it edits no file of any git repository but the ones listed for the
 workspace repository, which is a clone of its own that `.agents_workspace` links to.
 
 Fails open: anything unexpected allows the call, because a guard that blocked ordinary sessions
@@ -35,21 +36,24 @@ import tempfile
 import time
 from pathlib import Path
 
+OFF = (
+    "The user can turn this guard off with CEH_DISABLED_HOOKS=orchestrator-scope-guard."
+)
+# A running cloud session cannot be given a variable.
+CLOUD_OFF = "To work without this guard, the user starts a new session."
 REASON = (
     "This session is the orchestrator of this repository, so it edits no project file and starts "
     "no subagent. Start a worker for this work, as step 4 of the orchestration skill says. A "
     "worker may start subagents for its own task, so a request for subagents, such as a review on "
-    "another model, goes into the worker's brief. To do the work in this session anyway, the user "
-    "sets CEH_DISABLED_HOOKS=orchestrator-scope-guard. With no user present, start no worker: "
-    "stop and report this."
+    "another model, goes into the worker's brief. With no user present, start no worker: "
+    f"stop and report this. {OFF}"
 )
 COPY_REASON = (
     "This session is the orchestrator, and the scope guard already denied {name} in the repository "
     "on this message. Writing it outside the repository is the same work in another place, so it "
     "is denied too. Stop this work and start a worker for it, as step 4 of the "
     "orchestration skill says. A worker's prompt file takes a name of its own. With no user present, start no "
-    "worker: stop and report this. The user can turn this guard off with "
-    "CEH_DISABLED_HOOKS=orchestrator-scope-guard."
+    f"worker: stop and report this. {OFF}"
 )
 
 # Set from 124 turns of 13 past orchestrator sessions: every turn that did a worker's task
@@ -62,8 +66,7 @@ COUNT_REASON = (
     "Stop, and start a worker with what you have found so far, as step 4 of the "
     "orchestration skill says. Run a call again only when it is a worker start or the orchestrator's own "
     "bookkeeping: the same call run again passes once. With no user present, start no worker: "
-    "stop and report this. The user can turn this guard off with "
-    "CEH_DISABLED_HOOKS=orchestrator-scope-guard."
+    f"stop and report this. {OFF}"
 )
 
 
@@ -124,18 +127,15 @@ CLOUD_WORKER = "You are a worker session in an orchestrator setup"
 
 def loads_cloud_skill(payload: dict) -> bool:
     """Whether this event, or an earlier one in the transcript, makes this session the orchestrator
-    by loading the cloud skill. A worker that loads it stays a worker."""
+    by loading the cloud skill. A worker that loads it stays a worker. With no transcript to read,
+    as on a session's first prompt, the event alone decides."""
     loaded = False
     if payload.get("tool_name") == "Skill":
         name = payload["tool_input"].get("skill")
-        if not re.fullmatch(CLOUD_SKILL, str(name)):
-            return False
-        loaded = True
+        loaded = bool(re.fullmatch(CLOUD_SKILL, str(name)))
     elif payload.get("hook_event_name") == "UserPromptSubmit":
         prompt = str(payload.get("prompt"))
         loaded = bool(re.match(rf"\s*/{CLOUD_SKILL}(\s|$)", prompt))
-    else:
-        return False
     try:
         lines = Path(payload["transcript_path"]).read_text(encoding="utf-8").split("\n")
     except (KeyError, TypeError, OSError, ValueError):
@@ -168,17 +168,18 @@ def loads_cloud_skill(payload: dict) -> bool:
 
 
 def cloud_places(target: Path) -> tuple[bool, Path]:
-    """Whether the file is in a git repository, and the workspace folder it is judged by."""
-    repo = next((d for d in target.parents if (d / ".git").exists()), None)
-    if repo is None:
-        return False, target
-    # less-code: finds a workspace clone beside the code repository, where the skill puts it. One
-    # elsewhere is not recognised, so its files are denied too.
-    if repo.name == ".agents_workspace" or any(
-        (d / ".agents_workspace").resolve() == repo for d in repo.parent.iterdir()
-    ):
-        return True, repo
-    return True, repo / ".agents_workspace"
+    """Whether the file is in a git repository or the workspace, and the workspace folder it is
+    judged by."""
+    for d in target.parents:
+        # less-code: finds a workspace beside the code repository, where the skill puts it, cloned
+        # or not. One elsewhere is not recognised, so its files are denied too.
+        if d.parent.is_dir() and any(
+            (c / ".agents_workspace").resolve() == d for c in d.parent.iterdir()
+        ):
+            return True, d
+        if (d / ".git").exists():
+            return True, d if d.name == ".agents_workspace" else d / ".agents_workspace"
+    return False, target
 
 
 def inside(path: str, folder: str) -> bool:
@@ -206,10 +207,22 @@ def main() -> None:
     sid = payload.get("session_id") or ""
     cloud = os.environ.get("CLAUDE_CODE_REMOTE") == "true"
     cloud_lock = folder / f"cloud-{sid}.json"
-    if cloud and sid and not payload.get("agent_id") and not cloud_lock.exists():
+    scanned = folder / f"scanned-{sid}"
+    if (
+        cloud
+        and sid
+        and not payload.get("agent_id")
+        and not cloud_lock.exists()
+        and (
+            payload.get("tool_name") == "Skill"
+            or payload.get("hook_event_name") == "UserPromptSubmit"
+            or not scanned.exists()
+        )
+    ):
         try:
+            folder.mkdir(parents=True, exist_ok=True)
+            scanned.touch()
             if loads_cloud_skill(payload):
-                folder.mkdir(parents=True, exist_ok=True)
                 cloud_lock.write_text(json.dumps({"sessionId": sid}), encoding="utf-8")
         except OSError:  # a temp folder that cannot be written never stops the reset
             pass
@@ -311,6 +324,8 @@ def main() -> None:
 
 
 def deny(reason: str) -> None:
+    if os.environ.get("CLAUDE_CODE_REMOTE") == "true":
+        reason = reason.replace(OFF, CLOUD_OFF)
     print(
         json.dumps(
             {

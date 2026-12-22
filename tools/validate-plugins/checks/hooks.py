@@ -2163,12 +2163,13 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         transcript: dict | None = None,
         remote: str = "true",
         linked: bool = True,
+        cloned: bool = True,
     ) -> list[dict]:
         """Two runs in one session: the event that loads the skill, then one tool call. The cwd is
         the folder above a code repository and the workspace repository its .agents_workspace
         links to, as in a cloud container. load None is the Skill call."""
         home = orc / f"guard-{name}"
-        for repo in ("code", "ws"):
+        for repo in ("code", "ws") if cloned else ("code",):
             (home / repo / ".git").mkdir(parents=True)
         log = home / "transcript.jsonl"
         # A line that names the skill and is no JSON, as one half written, never ends the scan.
@@ -2264,6 +2265,14 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         *cloud_guard("cloud-real-log", None, "", target="ws/DECISION_LOG.md"),
         *cloud_guard("cloud-scratch", None, "", target="scratch/body.md"),
         *cloud_guard("cloud-agent", None, deny, tool="Agent"),
+        # A restart in the middle of a turn: the first event is a tool call, not a prompt.
+        *cloud_guard("cloud-midturn", {"tool_name": "Read", "tool_input": {}}, deny, transcript=skill_call),
+        *cloud_guard("cloud-midturn-worker", {"tool_name": "Read", "tool_input": {}}, "", transcript=worker_start),
+        *cloud_guard("cloud-typed-short", {"hook_event_name": "UserPromptSubmit", "prompt": "/orchestrate-cloud-workers x"}, deny),
+        *cloud_guard("cloud-reason", None, "the user starts a new session"),
+        # A workspace link whose target is not cloned yet is still the workspace.
+        *cloud_guard("cloud-dangling-plan", None, deny, target="code/.agents_workspace/product/plan/x.yaml", cloned=False),
+        *cloud_guard("cloud-dangling-log", None, "", target="code/.agents_workspace/DECISION_LOG.md", cloned=False),
         *cloud_guard("cloud-orchestration", None, deny, target="ws/orchestration/m.yaml"),
         *cloud_guard("cloud-folder-plan", None, deny, target="code/.agents_workspace/product/plan/x.yaml", linked=False),
         *cloud_guard("cloud-folder-log", None, "", target="code/.agents_workspace/DECISION_LOG.md", linked=False),

@@ -50,15 +50,16 @@ here are the `claude-code-remote` MCP tools. Load a deferred one through `ToolSe
 ### 2. Find the workers that already exist
 
 Do this when the skill loads, after compaction, when the session is reopened, and before starting a
-worker.
+worker. After a reopen, check the workspace of step 1 again first: a clone made here is gone.
 
 1. `list_sessions` with `children: true` lists this session's workers. Read on with `after_id` while
    `has_more` is true, also past an empty page. `session_status` is `SESSION_STATUS_ARCHIVED` for a
    closed one.
-2. Unless this session already did it, list once more with `mine: true` and keep the titles
-   `<repo>-cloud-w<n> (<label>)`. They give the highest n so far, and a worker that is not archived
-   and not this session's own belongs to an earlier orchestrator, its `parent_session_id`.
-3. For such workers, ask the user once whether this session takes them over, and say whether the
+2. List once more with `mine: true` and keep the titles `<repo>-cloud-w<n> (<label>)`. They give the
+   highest n so far. One that is not archived and has another `parent_session_id` is this session's
+   too when the last `Handover:` message in its transcript names this session. Otherwise it belongs
+   to that earlier orchestrator.
+3. For the workers of an earlier orchestrator, ask the user once whether this session takes them over, and say whether the
    earlier orchestrator is archived. While it still runs, both would steer the same workers. On a
    yes, read the handoff the user names, then each worker's task and report, as
    [reading a transcript](#5-read-a-report) says, and send each worker:
@@ -66,14 +67,15 @@ worker.
 4. Look for a landing that stopped halfway:
 
    ```bash
-   gh api "repos/<owner>/<repo>/pulls?state=open&per_page=100" --jq '.[] | select(.head.ref | startswith("claude/<repo>-cloud-w")) | "\(.number) \(.head.ref) \(.head.sha)"'
+   gh api "repos/<owner>/<repo>/pulls?state=all&per_page=100" --jq '.[] | select(.head.ref | startswith("claude/<repo>-cloud-w")) | select(.state == "open" or .merged_at) | "\(.number) \(.head.ref) \(.head.sha) \(if .merged_at then "merged" else "open" end)"'
    ```
 
-   A restart ends a background wait. Go on at step 6.3 only when all three hold, and otherwise ask
-   for the land word again:
+   A restart ends a background wait. For a `merged` one whose worker is not archived, go on at step
+   6.5 without asking. For an `open` one, go on at step 6.3 only when all three hold, and otherwise
+   ask for the land word again:
    - The user's land word for that branch is in this conversation.
-   - Nothing ended that landing since: no failed step, no close, no change, no stop. A word is spent
-     once its landing ended, even though the pull request stays open.
+   - Nothing ended that landing since, as step 6 says. A word is spent once its landing ended, even
+     though the pull request stays open.
    - The commit listed is the one the worker's last report gives in `pushed`.
 
 ### 3. Get the push allowed, once
@@ -100,7 +102,7 @@ first when the repository's rules say so, or when it builds, writes or reviews a
 1. A worker clones from GitHub, so it lacks work from before this skill loaded that is only here.
    Look with `git status --short` and `git log --oneline origin/<default>..HEAD`, and in the
    workspace clone with `origin/<workspace branch>..HEAD`. When the task needs any of it, ask the
-   user whether to commit it and push this session's own branch, never the shared or default one.
+   user whether to commit it and push the branch this session is on, never a default one.
    After a yes, the task names that branch. For a workspace file it says to run `git fetch origin
 <branch>` and `git show FETCH_HEAD:<path>` in the workspace clone.
 2. Call `create_session` with:
@@ -110,7 +112,7 @@ first when the repository's rules say so, or when it builds, writes or reviews a
    - `source_revision`: only when the task builds on a pushed branch other than the default one
    - `outcome_branch`: `claude/<repo>-cloud-w<n>-<label in kebab case>`
    - `model`, `effort`, and `prompt`: the start prompt below. When the call refuses `effort`, call
-     it again without one and tell the user.
+     it again without one, leave it out from then on, and tell the user once.
 3. Tell the user which workers started, on which model, and that a worker's permission prompt shows
    in that worker's own session in the Claude app.
 
@@ -126,16 +128,18 @@ else new. Start no other session. You may start subagents for your own task.
 
 A. What you may push. This allows it: <the user's words in quotes, or the rule file and its sentence>
 Push your own branch <outcome_branch>, and in the workspace repository the branch
-<workspace branch>. Never push a default branch, never force-push, open no pull request and merge
-nothing into a default branch: the orchestrator does that. Do nothing else that is irreversible or
+<workspace branch>. Never push the code repository's default branch or merge into it, never
+force-push, and open no pull request: the orchestrator does that. Do nothing else that is irreversible or
 outward-facing unless the task quotes the user's own words for it. When a permission check refuses
 a step, do not get around it: report the refusal.
 
 B. Before any other work, and again whenever the folder is missing, such as after a reopen:
-attach <workspace owner>/<workspace repo> with the add_repo tool, access push, then
+attach <workspace owner>/<workspace repo> with the add_repo tool, access push. In the code
+repository's root, when .agents_workspace is no link, first run
+ln -s ../<workspace repo> .agents_workspace
+Then run
 git clone --single-branch --branch <workspace branch> <its URL> "$(readlink -m .agents_workspace)"
-from the code repository's root. When .agents_workspace is no link there, clone beside the code
-repository and link it. No hook commits or pushes that repository here, so commit only your own
+No hook commits or pushes that repository here, so commit only your own
 files in it and push them before each report. On a rejected push, fetch, merge and push again. On a
 conflict you cannot settle, abort the merge and report blocked.
 
@@ -271,8 +275,9 @@ and one merge. One landing runs at a time.
    fix record in the workspace, send the worker a task to add the pull request to it and push. Then
    close the worker.
 
-A failed step ends the landing: say what is already public, and ask land again or close. Land again
-is a new word. When the permission check refuses a command, never reword it, split it or hand it to
+A failed step ends the landing: say what is already public, and ask land again or close. A close, a
+change or a stop from the user ends it too, also during the wait: stop the wait, and ignore a green
+result that still arrives. Landing again needs a new word. When the permission check refuses a command, never reword it, split it or hand it to
 a worker: ask the user to type `Open a pull request for <branch> and merge it into <default>`, then
 run the same command again.
 
@@ -282,7 +287,9 @@ run the same command again.
   last report's `pushed` hashes pass the check of step 5, its `uncommitted` is `none`, and
   `get_session` does not show `unpushed_work: true`. That field covers only the first repository,
   so it never replaces the report. When any of the three fails, have the worker push, or ask the
-  user before the loss.
+  user before the loss. A landed branch that GitHub deleted is safe when
+  `gh api repos/<owner>/<repo>/pulls/<number> --jq '.merged, .head.sha'` prints `true` and its hash:
+  never have it pushed again.
 - **Reopen**, for a new task in the same area: `unarchive_session`, then send the task, which opens
   with "Your container is new: do part B of your start prompt first." when it has a part B. The
   conversation and the pushed work are there.
@@ -301,11 +308,13 @@ run the same command again.
 - With no workspace repository, write none of the three: put the same text in the reply, for the user
   to keep or paste into the next session.
 - Those three files are lost with this container unless they are pushed. After writing one, commit
-  it, ask the user once for the push of this session's own workspace branch, and name that branch,
-  since it still has to be merged into `<workspace branch>`.
+  it, and ask the user once for the push of the workspace branch this session is on, by name. When
+  that is not `<workspace branch>`, the next worker's task also says to merge it into that one.
 - Name a worker by its title in every reply, never by its session id alone.
 - When the user moves to a new session, first write the held tasks and any landing under way into a
-  handoff, because they exist only in this conversation. Give the user its branch and path for the
+  handoff, because they exist only in this conversation. `ceh-every-session:hand-off-session` writes
+  it when installed. Otherwise it is `handoff/<YYYYMMDD-HHMMSS>-<session id>-handoff.md`, with each
+  held task as its task block, each open worker with its session id, and the landing's step. Give the user its branch and path for the
   new session to read.
 
 ## Output
