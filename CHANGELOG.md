@@ -26,11 +26,17 @@ the file's Markdown view showed it as landing and hid its question. Closing a wo
 a change, now also calls off its queued landings, so a later branch of a split cannot land after
 you closed the worker. Orchestration files from earlier versions stay readable.
 
+Idle compaction no longer compacts a second time right after another compaction. When Claude Code's
+own idle compaction or `/compact` had just run, the session reported no size until the next
+response, so the plugin used the size of the last turn and compacted the summary again. In one
+orchestrator session that took 41 seconds and freed nothing. Claude Code's own idle compaction stays
+on.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
-| `ceh-session-orchestration` | 1.0.38  |
+| `ceh-session-orchestration` | 1.0.39  |
 
 ### Changed
 
@@ -48,6 +54,8 @@ you closed the worker. Orchestration files from earlier versions stay readable.
   after a merge no longer offers to land the merged branch again. A command the permission check
   refuses now pauses the landing instead of ending it. A new orchestrator session no longer pushes on
   a land word given in an earlier one, or resumes a worker you closed.
+- `ceh-session-orchestration`: idle compaction compacts nothing while the session's size is unknown,
+  and another compaction of the main conversation cancels its timer until the next turn ends.
 
 ## 2026-12-21
 
