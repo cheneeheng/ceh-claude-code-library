@@ -2546,7 +2546,9 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         checkpoint(before=branch_checkpoint),
         checkpoint(before=replay_checkpoint, committed=False),
         checkpoint(refs=(12, 13)),
-        checkpoint(refs=tuple(range(100, 112))),
+        # Three long numbers pass the 72-character subject. More refs mean more gh calls, and the
+        # hook leaves what its 12 s deadline cuts off for the next Stop.
+        checkpoint(refs=(1000000001, 1000000002, 1000000003)),
         checkpoint(state="OPEN", committed=False, kept=True),
         checkpoint(state="CLOSED", committed=False),
         checkpoint(merged_age=1, committed=False),
