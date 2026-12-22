@@ -27,8 +27,9 @@ keep their catalog files, a new catalog skill argues its own exception in its PR
 script bundles a skill executes or copies are allowed (`ceh-ag-ui`, `ceh-product-direction`,
 `ceh-competitor-analysis:analyze-competitor`'s `scripts/render-page.py`,
 `ceh-session-orchestration:orchestrate-worker-sessions`'s `scripts/last-reply.py`, and
-`scripts/artifact.py` in each skill that carries a YAML format's model, and the scripts of the
-repo-local skills `audit-plugin-against-prompting-guides`, `evaluate-plugin` and
+`scripts/artifact.py` in each skill that carries a YAML format's model, except a format only
+scripts read, which the script that loads it checks (`decision-output-templates.md`), and the
+scripts of the repo-local skills `audit-plugin-against-prompting-guides`, `evaluate-plugin` and
 `find-unstructured-outputs`).
 
 Why: a model can skip a link and never see it, so only what a run reads in part leaves the body.

@@ -4,12 +4,13 @@ description: >-
   Audit the ceh-* plugins against Claude's per-model prompting guides and open the results as a
   draft PR. Trigger on "/audit-plugin-against-prompting-guides", "audit the plugins for the new
   model". User-invoked only: every audit is a billed model call.
-argument-hint: "[budget] | [--plugins plugins/standalone/ceh-a ...] [--model M --effort E] [--tune-model M --tune-effort E] [--apply]"
+argument-hint: "[budget] | [--plugins plugins/standalone/ceh-a ...] [--shared-files-model M --shared-files-effort E] [--pinned-files-model M --pinned-files-effort E] [--apply]"
 disable-model-invocation: true
 user-invocable: true
 compatibility: >-
-  Needs python 3, git, gh (authenticated), and Claude Code v2.1.283+ for `/doctor prompt-audit`.
-  The bundled `/claude-api` skill must stay enabled. Without them audit.py errors out.
+  Needs python 3, uv 0.4.19+, git, gh (authenticated), and Claude Code v2.1.283+ for
+  `/doctor prompt-audit`. The bundled `/claude-api` skill must stay enabled. Without uv neither
+  detect.py nor audit.py starts, and without the rest audit.py errors out.
 license: Apache-2.0
 ---
 
@@ -28,17 +29,17 @@ nothing else. The scripts, their arguments, and their state files are in
    plugins that cost the most, and stop: no model call, no PR. The table shows what each
    plugin's descriptions and context-injecting hooks add to every session, prompt, and subagent.
 2. **Detect.** Check the working tree is clean apart from untracked files, then run
-   `python "${CLAUDE_SKILL_DIR}/scripts/detect.py" --write`. It prints JSON. If `stale` is empty
+   `uv run --script "${CLAUDE_SKILL_DIR}/scripts/detect.py" --write`. It prints JSON. If `stale` is empty
    and `--plugins` was not passed, report "nothing stale" and stop. Otherwise tell the user which
    plugins are stale and how many runs that makes: two per plugin with missing guides (`/doctor`
    plus the filter pass), plus one per pinned file with `"stale": true`.
-3. **Audit.** Run `python "${CLAUDE_SKILL_DIR}/scripts/audit.py" $ARGUMENTS` in the background and
-   wait for it to exit. Read only `.agents_workspace/product/audit/model/<date>/SUMMARY.md`. A non-zero exit means a plugin
+3. **Audit.** Run `uv run --script "${CLAUDE_SKILL_DIR}/scripts/audit.py" $ARGUMENTS` in the
+   background and wait for it to exit. Read only `.agents_workspace/product/audit/model/<date>/SUMMARY.md`. A non-zero exit means a plugin
    errored or failed validation: the summary says which. Carry on to the PR anyway, so the failure
    is reviewed with everything else.
-4. **Commit.** Stage `${CLAUDE_SKILL_DIR}/assets/known-model-guides.json` and `plugins/`. The
-   reports stay in the git-ignored workspace, and the summary rides in the PR body. Commit with `chore(prompting-guide-audit): audit reports for <date>` plus the attribution
-   line. If the pre-commit hook reformats files and aborts, stage them again and commit again.
+4. **Commit.** Stage `${CLAUDE_SKILL_DIR}/assets/known-model-guides.yaml` and `plugins/`. The
+   reports stay in the git-ignored workspace, and the summary rides in the PR body. Commit with
+   `chore(prompting-guide-audit): audit reports for <date>` plus the attribution line. If the pre-commit hook reformats files and aborts, stage them again and commit again.
 5. **Open the PR.** Chain with `&&`:
    `git push -u origin HEAD && gh pr create --draft --title "chore(prompting-guide-audit): audit <date>" --body-file <body>`.
    `<body>` is a scratch copy of `SUMMARY.md` with the PR attribution line appended.
@@ -61,21 +62,25 @@ kept.
    cites a guide that actually backs it. `<plugin>.doctor.md` is the raw `/doctor` output it
    started from.
 2. **Keep or drop edits.** With `--apply`, revert the hunks under `plugins/` you reject. Without
-   it, apply the ones you keep by hand before merging: `tuning.json` already records the guides as
-   checked, so the next run will not propose them again.
-3. **Accept or reject pinned tuning.** For each accepted file, set `tuned-for` to its `model` in
-   the plugin's `tuning.json`. For a rejected one, revert the edit and leave `tuned-for` alone:
-   `proposed-for` stops the same proposal from coming back.
+   it, apply the ones you keep by hand before merging: `prompting-guide-audit.yaml` already records
+   the guides as checked, so the next run will not propose them again.
+3. **Accept or reject the edits to pinned files.** For each accepted file, set
+   `edits-accepted-for` to its `runs-on` in the plugin's
+   `.claude-plugin/prompting-guide-audit.yaml`, laid out as in
+   `${CLAUDE_SKILL_DIR}/assets/prompting-guide-audit.template.yaml`. For a rejected one, revert the
+   edit and leave the key alone: `edits-proposed-for` stops the same proposal from coming back.
+   Then run `uv run --script "${CLAUDE_SKILL_DIR}/scripts/detect.py"`, which refuses a malformed
+   file and names the key to fix.
 4. **Mirror shared content.** If a kept edit touches a section listed in
    `docs/CROSS_REFERENCES.md`, apply it to every copy in the same PR.
 5. **Bump versions.** Each plugin with a kept edit gets a PATCH bump in both its `plugin.json` and
    `.claude-plugin/marketplace.json`, and its `docs/PLUGIN_VERSIONS.md` row. A plugin whose only
-   change is `tuning.json` gets none.
+   change is `prompting-guide-audit.yaml` gets none.
 6. **Changelog.** Add the PR's entry under the date it was opened, per
    `.claude/rules/decision-changelog-sections.md`, with a `### Plugin versions` table if anything was bumped.
 7. **Handle failures.** For an errored plugin or a failed validation, fix the cause, then re-run
-   `/audit-plugin-against-prompting-guides --plugins <plugin-path>`. A report that looks weak can be re-run with
-   `--model opus`.
+   `/audit-plugin-against-prompting-guides --plugins <plugin-path>`. A report that looks weak can
+   be re-run with `--shared-files-model opus`.
 8. **Verify and merge.** Run `python tools/validate-plugins/validate.py`, optionally
    `claude plugin eval` from a plugin root, tick the PR checklist, mark it ready, and merge with a
    merge commit per the root `CLAUDE.md` "Landing a branch".

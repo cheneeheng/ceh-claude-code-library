@@ -37,7 +37,7 @@ docs/                         # GETTING_STARTED.md (user-facing install guide), 
 plugins/                      # All plugins — one directory per plugin, no stage subfolders
 └── standalone/
     └── ceh-<plugin-name>/
-        ├── .claude-plugin/           # plugin.json — version and dependencies live here; tuning.json — audit-plugin-against-prompting-guides state
+        ├── .claude-plugin/           # plugin.json — version and dependencies live here; prompting-guide-audit.yaml — audit-plugin-against-prompting-guides state
         ├── agents/                   # Optional — subagents, one <name>.md each
         ├── docs/                     # Optional — maintainer docs for this plugin (architecture, test records), not loaded by any skill
         ├── hooks/                    # Optional — hooks.json wiring scripts via ${CLAUDE_PLUGIN_ROOT}, and a mod's hooks module under `modules`
