@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -732,7 +733,144 @@ class CutOffWorkspaceCopyTests(unittest.TestCase):
             self.run_main("subagent-end", "SubagentStop")
         self.assertIn("end-worker", self.detach.call_args_list[0].args)
         self.assert_main_unchanged()
-        self.assertEqual(run_git(self.path, "status", "--porcelain"), "")
+        self.assertFalse(self.hold().exists())
+
+    def main_commit(self, name, text):
+        (self.workspace / name).write_text(text)
+        run_git(self.workspace, "add", "-A")
+        run_git(self.workspace, "commit", "-q", "-m", "main edit")
+
+    def test_a_copy_cut_off_by_an_older_version_stays_held_after_its_removal(self):
+        self.cut_off(age=120)
+        self.commit_by_hand()  # no hold: the older version wrote none
+        self.assertFalse(self.hold().exists())
+        self.run_main("start", "SessionStart", self.workspace.parent)
+        run_git(self.workspace, "worktree", "remove", "-f", "-f", str(self.path))
+        self.run_main("start", "SessionStart", self.workspace.parent)
+        self.assert_main_unchanged()
+
+    def test_an_edit_in_the_main_workspace_never_counts_as_the_copys_own(self):
+        self.cut_off(age=120)
+        self.commit_by_hand()  # b.md short, c.md deleted
+        self.run_main("commit", "Stop")
+        run_git(self.workspace, "worktree", "remove", "-f", "-f", str(self.path))
+        self.main_commit("a.md", "main rewrote\n")
+        self.run_main("start", "SessionStart")  # a new copy, with main merged in
+        os.utime(self.hold(), (1, 1))
+        out = json.loads(self.run_main("commit", "Stop"))["systemMessage"]
+        self.assertIn("b.md, c.md", out)
+        self.assertNotIn("a.md", out)
+        # Follow the message: restore each named file from the version it shows.
+        base = re.search(r"git show ([0-9a-f]{40}):", out)[1]
+        for name in ("b.md", "c.md"):
+            text = run_git(self.path, "show", f"{base}:{name}") + "\n"
+            (self.path / name).write_text(text)
+        self.commit_by_hand()
+        self.run_main("end-worker", "SessionEnd")
+        self.assertFalse(self.hold().exists())
+        self.assertEqual((self.workspace / "a.md").read_text(), "main rewrote\n")
+        self.assertEqual((self.workspace / "c.md").read_text(), "plan c.md\n" * 3)
+
+    def test_a_repair_cut_off_after_it_took_in_main_is_finished(self):
+        self.cut_off(age=120)
+        (self.path / "note.md").write_text("worker note\n")
+        self.main_commit("a.md", "main rewrote\n")
+        real = sync.take_in
+
+        def killed(*args):
+            real(*args)
+            return False
+
+        with patch.object(sync, "take_in", killed):
+            self.run_main("start", "SessionStart")
+        self.assertTrue(self.hold().exists())
+        for file in (self.hold(), self.record() / "locked"):
+            os.utime(file, (1, 1))
+        self.run_main("end-worker", "SessionEnd")
+        self.assertFalse(self.hold().exists())
+        self.assertEqual((self.workspace / "a.md").read_text(), "main rewrote\n")
+        self.assertIn("note.md", self.main_files())
+
+    def test_a_copy_of_another_branch_is_not_repaired(self):
+        self.cut_off(age=120)
+        tip = self.tip()
+        run_git(self.workspace, "switch", "-q", "-c", "other")
+        self.main_commit("other.md", "other\n")
+        out = json.loads(self.run_main("commit", "Stop"))["systemMessage"]
+        self.assertIn(self.branch, out)
+        self.assertEqual(self.tip(), tip)
+        self.assertTrue((self.record() / "locked").exists())
+
+    def test_a_folder_in_the_place_of_a_missing_file_holds_the_copy(self):
+        self.cut_off(age=120)
+        (self.path / "c.md").mkdir()
+        (self.path / "c.md" / "note.md").write_text("worker note\n")
+        out = json.loads(self.run_main("commit", "Stop"))["systemMessage"]
+        self.assertIn("c.md", out)
+        self.run_main("end-worker", "SessionEnd")
+        self.assert_main_unchanged()
+
+    def test_an_unfinished_merge_in_a_held_copy_can_be_aborted(self):
+        self.cut_off(age=120)
+        run_git(self.path, "read-tree", "HEAD")
+        record = self.record()
+        (record / "MERGE_HEAD").write_text(self.tip() + "\n")
+        (record / "index.lock").touch()
+        os.utime(record / "index.lock", (1, 1))
+        out = json.loads(self.run_main("commit", "Stop"))["systemMessage"]
+        self.assertIn("merge is in progress", out)
+        self.assertFalse((record / "index.lock").exists())
+
+    def test_a_failing_git_command_is_named_with_a_way_out_that_works(self):
+        self.cut_off(age=120)
+        self.hold().parent.mkdir(exist_ok=True)
+        self.hold().write_text("")
+        os.utime(self.hold(), (1, 1))
+        out = json.loads(self.run_main("commit", "Stop"))["systemMessage"]
+        self.assertIn("git merge-base or diff failed", out)
+        self.assertIn("worktree remove -f -f", out)
+        run_git(self.workspace, "worktree", "remove", "-f", "-f", str(self.path))
+        self.assertIn("commit them in it", self.run_main("start", "SessionStart"))
+        self.assertFalse(self.hold().exists())
+
+    def test_a_held_folder_git_no_longer_knows_says_to_move_it_away(self):
+        self.cut_off(age=120)
+        self.run_main("commit", "Stop")
+        self.hold().parent.mkdir(exist_ok=True)
+        self.hold().write_text(self.tip())
+        shutil.rmtree(self.record())
+        for event, hook in (("start", "SessionStart"), ("commit", "Stop")):
+            self.assertIn("Move that folder", self.run_main(event, hook))
+        self.path.rename(self.top / "moved")
+        self.assertIn("commit them in it", self.run_main("start", "SessionStart"))
+
+    def test_two_starts_at_once_leave_no_hold_on_a_whole_copy(self):
+        real = sync.prune
+
+        def other_start_first(main_ws):
+            real(main_ws)
+            run_git(main_ws, "worktree", "add", "-q", "-b", self.branch, str(self.path))
+
+        with patch.object(sync, "prune", other_start_first):
+            out = self.run_main("start", "SessionStart")
+        self.assertIn("commit them in it", out)
+        self.assertFalse(self.hold().exists())
+
+    def test_a_main_workspace_with_a_separate_git_folder_gets_copies(self):
+        git_folder = Path(self.scratch.name) / "separate.git"
+        run_git(self.workspace, "init", "-q", f"--separate-git-dir={git_folder}")
+        self.assertIn("commit them in it", self.run_main("start", "SessionStart"))
+        self.assertTrue((self.path / "a.md").exists())
+
+    def test_a_slow_repair_leaves_the_commit_to_a_later_event(self):
+        self.cut_off(age=120)
+        (self.path / "note.md").write_text("worker note\n")
+        before = self.tip()
+        with patch.object(sync, "MERGE_TIME", 1000, create=True):
+            self.run_main("commit", "Stop")
+        self.assertEqual(self.tip(), before)
+        self.run_main("commit", "Stop")
+        self.assertNotEqual(self.tip(), before)
 
     def test_a_removed_half_made_copy_frees_its_branch(self):
         self.cut_off(age=120)

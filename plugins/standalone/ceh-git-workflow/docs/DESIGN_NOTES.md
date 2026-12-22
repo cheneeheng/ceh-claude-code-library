@@ -165,7 +165,9 @@ What the script does now:
   half made while its hold exists, or when git still locks it as `initializing` or it has no index,
   which covers copies cut off by older versions. No event commits or merges from one, and
   `catch_up()` holds its branch back. Filling the index, clearing git's lock, or removing the
-  worktree does not release the branch.
+  worktree does not release the branch. An older version wrote no hold, so the first event that sees
+  such a copy writes it: one in the worktree, or a start in the main checkout when the branch has
+  commits not merged yet.
 - `repair()` runs before each event in the worktree, so at the next Stop too, once the locks and
   the hold are 60 s old, longer than any hook runs. It reads the index from `HEAD`, writes the files
   that are missing or cut short, and takes in what the main workspace committed since. The last
@@ -177,8 +179,14 @@ What the script does now:
   written over a missing file. Putting the lines or files back releases the copy at the next event.
   The message also gives the command that releases it as it is. The missing files are written
   first, or the next commit after a release would delete them.
-- After a repair, `subagent-end` leaves a late merge to a detached `end-worker`, so Claude Code's
-  30 s stop cannot land inside a merge into the main workspace.
+- The check of commits counts only what the branch would change in the main workspace. Once the main
+  branch was merged into the copy, the main workspace's own edits are not the copy's, and the
+  message names the version that holds them.
+- A copy on another branch than the main workspace expects is not repaired. A git command that keeps
+  failing is named together with a way to start over.
+- After a repair that used up the time, Stop leaves the commit to the next event, and `subagent-end`
+  leaves commit and merge to a detached `end-worker`. Claude Code's 30 s stop then cannot land
+  inside either one.
 - `prune()` unlocks a cut-off record whose folder is gone, so `git branch -d` works again.
 - The add uses `checkout.workers=8`. In throwaway repos on the busy machine, 1,540 files took 26.3 s
   with one worker and 14.9 s with eight, and 500 files took 9.1 and 15.8 s against 5.8 and 3.7 s.
@@ -187,9 +195,13 @@ The first version of this fix, never released, trusted git's lock and compared f
 beginning. A review on 2026-12-22 reproduced four ways that could still delete or empty a file in
 the main workspace: a missing file committed as a rename, a short file committed by hand, text
 appended to a missing or short file, and a removed worktree whose branch was then merged. The hold
-and the two checks above close them.
+and the two checks above close them. A second review the same day found two more, both reached by
+following the script's own message: removing a copy that an older version left, and restoring files
+the main workspace had changed since.
 
-Not covered: a worker that removes the end of a file within 60 s of the add gets it back.
+Not covered: a worker that removes the end of a file within 60 s of the add or of a repair gets it
+back. A copy an older version left is not held if its worktree is removed before any hook of this
+version ran there or in the main checkout.
 
 ### A worktree with no workspace copy
 
