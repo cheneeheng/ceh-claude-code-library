@@ -618,7 +618,7 @@ when a copy differs from the canonical file.
 | `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/prd-schema.md` | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/prd-model.py`  | whole file | none     |
 
-**Shared:** the `prd/v1` format. `write-product-requirements` owns the file.
+**Shared:** the `prd/v2` format. `write-product-requirements` owns the file.
 `write-build-plan` reads the feature it plans and links the plan back, and `implement-from-plan`
 sets a feature `built`, so each carries a copy to check `PRD.yaml` before reading it and to render
 it after its edit. `whats-next` only reads it, to name the next feature to plan, and
@@ -906,12 +906,12 @@ the body, failing at all three in a visible tool call is a hook candidate.
 
 **Canonical:** `plugins/standalone/ceh-ui-design/skills/design-ui/SKILL.md` — § Finishing recipes, Diagrams (the four bullets from "Chain subgraphs" to "pass the CLI")
 
-| Copy                                                                                                                                | Section                                | Diverges                                                                             |
-| ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ |
-| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/business-plan-schema.md` (and its eight copies) | § Diagrams                             | the page-only rules live in the page shell's code                                    |
-| `plugins/standalone/ceh-documentation/skills/write-api-reference/references/docs-standard.md` (and its three copies)                | § 5, after the list                    | none                                                                                 |
-| `plugins/standalone/ceh-codebase-explanation/skills/document-architecture/SKILL.md`                                                 | § Rules, after the list                | its render rule points to the last bullet and adds "say so when no renderer can run" |
-| `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/SKILL.md`                                            | § Rules, The diagram, last two bullets | the gantt and xychart rules are left out, the skill draws only a flowchart           |
+| Copy                                                                                                                                | Section                                | Diverges                                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/business-plan-schema.md` (and its eight copies) | § Diagrams                             | the page-only rules live in the page shell's code                                                                                                    |
+| `plugins/standalone/ceh-documentation/skills/write-api-reference/references/docs-standard.md` (and its three copies)                | § 5, after the list                    | none                                                                                                                                                 |
+| `plugins/standalone/ceh-codebase-explanation/skills/document-architecture/SKILL.md`                                                 | § Rules, after the list                | its render rule points to the last bullet and adds "say so when no renderer can run"                                                                 |
+| `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/SKILL.md`                                            | § Rules, The diagram, last two bullets | the gantt and xychart rules are left out, the skill draws only a flowchart. Chaining is only for boxes no arrow joins, and the command adds `-e png` |
 
 **Shared:** the four rules that hold wherever a Mermaid diagram renders: chain subgraphs with `~~~`
 and `direction LR`, gantt `tickInterval`, `xychart-beta` height in front matter, and validate with

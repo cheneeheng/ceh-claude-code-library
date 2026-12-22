@@ -71,20 +71,30 @@ checked now sits in a `prompting-guide-audit.yaml` per plugin, checked before an
 old `tuning.json` files stay in place but nothing reads them, so every plugin counts as never
 audited, and auditing all 20 takes 49 billed runs. No plugin version changes for this.
 
+A PRD now numbers its requirements and acceptance items, and each acceptance item names the
+requirements it checks: `A2 (R3, test). Given ..., when ..., then ...`. The check refuses a
+requirement no item names. A number alone does not prove that an item checks all of what a
+requirement says, so `write-product-requirements` also lists, in its reply, which case checks each
+condition and each option of every requirement it added or changed. The format is `prd/v2`. A
+`prd/v1` file is no longer checked, and its `PRD.md` no longer rendered, until
+`write-product-requirements` converts it, which it does the next time it changes the file. Update
+`ceh-product-direction`, `ceh-build-plan` and `ceh-every-session` together, because all three read
+the format.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-blog-and-seo`             | 2.0.22  |
-| `ceh-build-plan`               | 2.1.22  |
+| `ceh-build-plan`               | 2.1.23  |
 | `ceh-check-build-against-plan` | 1.1.31  |
 | `ceh-codebase-explanation`     | 1.3.32  |
 | `ceh-coding-conduct`           | 2.5.28  |
 | `ceh-competitor-analysis`      | 1.2.26  |
 | `ceh-documentation`            | 1.0.21  |
-| `ceh-every-session`            | 2.11.30 |
+| `ceh-every-session`            | 2.11.31 |
 | `ceh-git-workflow`             | 3.0.23  |
-| `ceh-product-direction`        | 2.2.1   |
+| `ceh-product-direction`        | 2.2.2   |
 | `ceh-python-service`           | 1.1.20  |
 | `ceh-security-audit`           | 1.1.26  |
 | `ceh-session-orchestration`    | 1.0.40  |
@@ -99,6 +109,16 @@ audited, and auditing all 20 takes 49 billed runs. No plugin version changes for
 
 ### Changed
 
+- `ceh-product-direction`: `PRD.yaml` is `prd/v2`, with numbered requirements and acceptance items in
+  fixed sentence forms, a comment at its top that explains them, and a coverage list in the reply.
+  `write-product-requirements` converts a `prd/v1` file and leaves it `draft` until you confirm it. Until
+  then the file is not checked. Update the three plugins together.
+- `ceh-build-plan` and `ceh-every-session`: read `prd/v2`.
+- `ceh-product-direction`: the rendered `FUNCTIONAL_ARCHITECTURE.md` opens with a sentence per
+  section, shows a twin as what differs from the other feature, gives a question to the user its
+  tables of kinds and answers, and turns `§[an item's name]` into that section's number. The format
+  stays `functional-architecture/v1`. A file written before today needs `product`, and its
+  `questions` list moves into the item that is a question.
 - `ceh-session-orchestration`: `orchestrate-worker-sessions` asks one short question per waiting
   worker. `accept w<n>`, `reject w<n>` and `keep w<n>` are gone, and typing one changes nothing. A
   closed worker takes new tasks. A task's status is `sent`, `reported` or `answered`, and
