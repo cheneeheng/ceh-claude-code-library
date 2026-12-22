@@ -154,9 +154,9 @@ worker then waits for you again, with two options. Land again has the worker fix
 the orchestrator retries with the branch and pull request already on GitHub. Close stops the
 worker and leaves both there. When one worker's work lands as several branches, a failed one also
 calls off the ones after it, and land again queues them anew. Closing the worker or typing a change
-before the merge also calls the landing off. When the permission check
-refuses a command, it asks you to type one sentence that names the push, the pull request and
-the merge, and then tries that command again. A new orchestrator session that takes over a
+before the merge also calls the landing off. When the permission check refuses a command, the
+landing waits: the orchestrator asks you to type one sentence that names the push, the pull request
+and the merge, and then tries that command again. A new orchestrator session that takes over a
 landing asks for your word again.
 
 A remote that is not on GitHub gets no pull request: the orchestrator merges the branch in the

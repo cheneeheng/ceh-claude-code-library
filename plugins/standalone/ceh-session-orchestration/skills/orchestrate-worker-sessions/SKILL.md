@@ -86,9 +86,9 @@ lowercased. With no such file, skip this step.
    one, the other is the worker: set `session_id` to it, and the same value on its newest task
    when that task has no `session_id`. Step 7's `claude rm` removes every session under the name.
 
-5. Message only a worker whose newest task is `sent`, because an `idle` worker whose task is
-   `reported` only awaits the user's answer, and a message would start a turn that answer has not
-   asked for. Resume a stopped one first, from its repository, the worker's `repo`:
+5. Message only a `starting`, `busy` or `idle` worker whose newest task is `sent`, because
+   one whose task is `reported` only awaits the user's answer, and a message would start a turn that
+   answer has not asked for. Resume a stopped one first, from its repository, the worker's `repo`:
 
    ```bash
    (cd "<repo>" && claude --bg --resume <full sessionId>)
@@ -348,8 +348,9 @@ Ready to build, or its fix check still blocks and the report asks the user". Nev
 "a done verdict with every finding fixed", because only another review round can show that
 verdict, and that wording set off every extra round workers started on their own.
 
-First, before any task goes to an existing worker, a prepare or record task included, read this
-session's name as the Rules say, and when the worker's `reports_to` differs, send it the handover message
+First, before any task goes to an existing worker, a prepare or record task included, resume it as
+step 2.5 says when `claude agents --json --all` lists it without a `pid`, read this session's name
+as the Rules say, and when the worker's `reports_to` differs, send it the handover message
 of step 2 and set `reports_to` first. Record the task in the worker's `tasks` with `sent` and
 `status: sent` and `session_id` set to the worker's `session_id`, and set the worker `busy`,
 before sending it. After sending it, subscribe again
@@ -365,8 +366,8 @@ one idle notice, and tell the user again that an approval request may arrive fro
   without asking the user. A report from a `closed` worker, or on a task that is no longer its
   worker's newest, leaves the worker's `status` as it is, sets the task `answered` and starts no
   landing: tell the user what it says. Then read this session's name as the Rules say, and send the
-  handover message to each other worker whose newest task is `sent` and whose `reports_to` differs, setting its
-  `reports_to`.
+  handover message to each other worker, no `closed` one, whose newest task is `sent` and
+  whose `reports_to` differs, setting its `reports_to`.
 - A `blocked` report saying the worker has no `.agents_workspace` copy always goes to the user, never
   answered by this session. Its item says in plain words that the sync hook could not add the worker's workspace worktree, so no plan, record or log entry the
   worker writes reaches the main workspace, and that removing the worker deletes any file it wrote
@@ -381,8 +382,8 @@ one idle notice, and tell the user again that an approval request may arrive fro
   is relayed to the user as a progress note with the error, and the task stays `sent`.
 - Any other message from a worker is a progress note: relay it if it helps the user, and record
   only the worker's `last_active`.
-- An idle notice with no report means the worker's turn ended without one. First read
-  `claude agents --json --all` for the worker's state. Not listed at all, its session is gone: set
+- An idle notice with no report, from a worker that is not `closed`, means its turn ended without
+  one. First read `claude agents --json --all` for the worker's state. Not listed at all, its session is gone: set
   it `lost` and handle it as step 7 says. Listed without a `pid`, it is stopped: resume it as step
   2.5 says. Then read this session's name as the Rules say. When it differs from the worker's
   `reports_to`, the report went to the old name: send the handover message, which asks for the
@@ -399,7 +400,8 @@ Relay reports as one list of the workers waiting for the user: each `idle` worke
 
 - Landing: its newest task is a prepare or record task (step 7) that is `sent`, or `reported` as
   `done` with `needs_user: none`. List it as "landing, no answer needed", with its step. While
-  **Run the landing** asks whether to merge, list it among the waiting workers with that question.
+  that landing waits for the user (whether to merge, the land word again, a sentence or command to
+  type), list it among the waiting workers with that question.
 - Queued: not Landing, `held` has a prepare task for it, and none of its prepare or record tasks is
   `reported` as `blocked`, `failed` or with a question. List it as "landing queued, no answer
   needed".
@@ -475,13 +477,12 @@ Every answer about a worker, and this session's own close of it, sets its `repor
 `reported` reads as `answered`.
 
 - **Close**, by the user or on step 6's last row: cut off its landing as below, stop the worker with
-  `claude stop <id>`, run **The worker's workspace branch** below, and set it `closed`, its code
-  branch and worktree left as they are. In the same write delete all its `held` entries, prepare
+  `claude stop <id>` if it runs, run **The worker's workspace branch** below, and set it `closed`,
+  its code branch and worktree left as they are. In the same write delete all its `held` entries, prepare
   tasks included, so nothing lands after a close. Name each dropped task and called-off branch
   before any decision block.
-- **Remove**, only on `remove w<n>`: cut off its landing as below, stop the worker if it runs, run
-  **The worker's workspace branch** below, then `claude rm` as its item below says. It cannot be
-  undone.
+- **Remove**, only on `remove w<n>`: run the steps of **Close**, then `claude rm` as its item below
+  says. It cannot be undone.
 - **A landing cut off**, when its worker is closed, removed or set `lost`, or gets a change, while
   the landing is in progress: run no further step of it, whatever its CI wait returns, and name the
   pushed branch and open pull request that stay. When its merge command has already run, or an
@@ -496,8 +497,8 @@ Every answer about a worker, and this session's own close of it, sets its `repor
 - **Next task**: send the worker's next `held` chain task, as step 5 says.
 - **Reply**, which is an answer to a report's question, **try again**, or a change or new work typed
   for a worker that waits or has a landing queued or running: send it as a follow-up task, as step 5 says, an
-  answer quoted in its `goal`. Ask which worker is meant when that is unclear. When an answer leaves
-  nothing to do, send no task and pick the worker's next question from step 6's table at once.
+  answer quoted in its `goal`. Ask which worker is meant when that is unclear. When an
+  answer about a work task leaves nothing to do, send no task and pick the worker's next question from step 6's table at once.
   - A change or new work deletes the worker's prepare tasks from `held` in the same write, because
     the branch changes first, and cuts off a running landing as above. When the prepare task is
     still `sent`, the new task's `scope` says it is called off. Name each called-off branch, with
@@ -543,7 +544,8 @@ Every answer about a worker, and this session's own close of it, sets its `repor
     procedure rebases, the `scope` wins and the worker merges.
   - On the route with no pull request, leave the title and the body file out of `scope` and
     `done_when`.
-  - A `done` report with `needs_user: none` starts **Run the landing**. Relay any other report
+  - A `done` report with `needs_user: none` starts **Run the landing**, or **Pick up a landing** when
+    the user's word was given in an earlier session. Relay any other report
     with its question from step 6's table. When it asks how to solve a conflict, say before its
     decision block that the landing goes on once the user answers, as **Reply** says.
   - When the user asks for one worker's work as several pull requests, each branch gets its own
@@ -622,20 +624,20 @@ Every answer about a worker, and this session's own close of it, sets its `repor
   The abort covers a default branch that moved and now conflicts: without it, git refuses the
   checkout back to `<branch>` and leaves the worker's folder in the middle of a merge.
 
-- **When the landing stops**: a failed step, or a refusal by Claude Code's permission check, ends
-  the landing. Set the prepare task `answered` at once, so the worker waits for the user again, and
-  in the same write delete its other prepare tasks from `held`, so no later branch of a split lands
+- **When the landing stops**: a failed step ends the landing. Set the prepare task `answered`
+  at once, so the worker waits for the user again, and in the same write delete its other prepare tasks from `held`, so no later branch of a split lands
   before the failed one. Relay the step with its output, name what is already public (the pushed
   branch, the open pull request) and each branch called off, and ask **land again** or **close**.
   - Land again is a new word. Send a new prepare task whose `scope` adds the failure, such as the
     failing CI job and its run id, for the worker to fix, and queue the called-off branches again
     behind it.
-  - When the permission check refuses a command, never reword it, split it or hand it to a worker.
+  - A refusal by Claude Code's permission check is no failed step: the landing waits for the user,
+    its prepare task still `reported`. Never reword the command, split it or hand it to a worker.
     Ask the user to type `Push <branch>, open a pull request and merge it into <default>` in this
     session, or `Merge <branch> into <default> and push it to origin` on the route with no pull
     request, because the check clears an action the user's own message names. Then run the same
     command again. On a second refusal, give the user the remaining commands, each starting with
-    `!`, and wait.
+    `!`, and wait. Run the merge check once the user says they ran.
 
 - **Pick up a landing** whose prepare task is still `reported` as `done` with `needs_user: none`,
   after compaction, when the user's word still holds, or in a new session, which asks for it again
