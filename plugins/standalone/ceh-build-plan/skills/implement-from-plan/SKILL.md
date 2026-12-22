@@ -44,8 +44,9 @@ reason recorded.
    and `evidence`, the reason or failure the steps below put in a Status goes in its `note`, and a
    Record line is a `record` entry, with `phase` set on a Built Phase entry.
 
-2. **Read the whole plan before any edit.** Design is binding. An Open item marked as blocking
-   stops the run before it starts.
+2. **Read the whole plan before any edit.** Design is binding. A plan with `status: draft`, or an
+   Open item whose question opens with `Blocks building:`, stops the run before it starts. Name
+   what blocks it.
 3. **Build each targeted phase in order.** The target is the named phase, or by default every
    `todo` phase. Skip `done` phases. At an `unplanned` phase, stop: it needs planning first.
    For each phase:
@@ -120,7 +121,8 @@ status after the run, when there is one.
 
 ## Stop conditions
 
-- An Open item blocks building, or the next phase is `unplanned` → stop and name it.
+- The plan is `draft`, an Open item opens with `Blocks building:`, or the next phase is
+  `unplanned` → stop and name it.
   `ceh-build-plan:write-build-plan` plans it.
 - A Check needs a secret, a service, or a device the session cannot reach → stop at that phase,
   record what it needs, leave it `todo`, and report.

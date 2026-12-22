@@ -1,0 +1,17 @@
+schema: prompting-guide-audit/v1
+shared-files-checked-against:
+- fable-5
+- fable-5-1
+- fable-5-2
+- haiku-5-5
+- opus-5
+- opus-5-5
+- opus-5-6
+- sonnet-5
+- sonnet-5-5
+- sonnet-5-6
+shared-files-last-audited: 2026-12-22
+shared-files-model: haiku-5-5
+shared-files-effort: medium
+claude-code-version: 2.1.356
+pinned-files: []

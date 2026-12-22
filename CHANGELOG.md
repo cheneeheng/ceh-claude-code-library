@@ -89,12 +89,17 @@ condition and each option of every requirement it added or changed. The format i
 `ceh-product-direction`, `ceh-build-plan` and `ceh-every-session` together, because all three read
 the format.
 
+`ceh-build-plan` was audited against Anthropic's current prompting guides, and its skills no longer
+contradict each other on plans that must not be built yet. `implement-from-plan` now stops on a
+`draft` plan. A blocking review finding on a plan already being built goes under Open as
+`Blocks building: ...`, because the format does not let such a plan return to `draft`.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-blog-and-seo`             | 2.0.22  |
-| `ceh-build-plan`               | 2.1.23  |
+| `ceh-build-plan`               | 2.1.24  |
 | `ceh-check-build-against-plan` | 1.1.31  |
 | `ceh-codebase-explanation`     | 1.3.32  |
 | `ceh-coding-conduct`           | 2.5.28  |
@@ -127,6 +132,11 @@ the format.
   `write-product-requirements` converts a `prd/v1` file and leaves it `draft` until you confirm it. Until
   then the file is not checked. Update the three plugins together.
 - `ceh-build-plan` and `ceh-every-session`: read `prd/v2`.
+- `ceh-build-plan`: `review-build-plan` reports minor and uncertain findings too, and grades them
+  afterwards. A finding that repeats a fixed one is added as a new finding instead of reopening the
+  old one. The verdict is set again after a finding is dropped, and a plan returns to `ready` once
+  nothing blocks it. `review-build-plan` and `write-build-plan` accept a reference that the repo or
+  a named `ARCHITECTURE.yaml` entry defines.
 - `ceh-product-direction`: the rendered `FUNCTIONAL_ARCHITECTURE.md` opens with a sentence per
   section, shows a twin as what differs from the other feature, gives a question to the user its
   tables of kinds and answers, and turns `§[an item's name]` into that section's number. The format
