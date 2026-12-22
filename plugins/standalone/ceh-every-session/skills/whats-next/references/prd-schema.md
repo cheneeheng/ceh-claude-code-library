@@ -14,10 +14,14 @@ word for word into every skill that reads a PRD.
 ## prd/v1: YAML with generated Markdown
 
 A `prd/v1` file is `PRD.yaml` beside the `PRD.md` it renders, a copy of
-`../assets/prd.template.yaml`, relative to this file. The Markdown is generated and saved beside
+`prd.template.yaml`. The Markdown is generated and saved beside
 it: nobody edits it, and it opens with `generated_from: PRD.yaml` and a do-not-edit
 `generated_note`. The renderer writes the section numbers, the Contents list, the feature table
-and every anchor, so the YAML holds none of them. The format in code is `prd-model.py` beside this
+and every anchor, so the YAML holds none of them.
+The template named here is in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from it. A skill without one does not need it: this file and the
+model hold the whole format.
+The format in code is `prd-model.py` beside this
 file, and `scripts/artifact.py` in the skill checks and renders it through uv:
 
 ```bash

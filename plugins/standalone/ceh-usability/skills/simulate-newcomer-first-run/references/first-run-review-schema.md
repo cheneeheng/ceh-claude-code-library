@@ -4,7 +4,7 @@ The review `simulate-newcomer-first-run` writes to
 `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-first-run/UX_REVIEW.yaml`, with
 its `.md` rendered beside it and the raw walker transcripts beside the report. The time comes from
 one `date +%Y%m%d-%H%M%S` call when the folder is first made and never changes. A reference to it
-names the `.yaml`. Its layout is `../assets/first-run-review.template.md`, relative to this file.
+names the `.yaml`. Its layout is `first-run-review.template.md`.
 
 **Lookup:** a later run of the skill on the same target finds the newest folder in
 `.agents_workspace/product/review/ux/` whose name matches `^\d{8}-\d{6}-<target>-first-run$`, and
@@ -53,13 +53,15 @@ reader takes its `.md`.
 
 ## first-run-review/v1: YAML with generated Markdown
 
-A `first-run-review/v1` report is `UX_REVIEW.yaml`, a copy of
-`../assets/first-run-review.template.yaml`, and `UX_REVIEW.md` is generated from it in the layout
-above, beside it. The YAML is the source: agents read and edit it, and nobody edits the Markdown,
-which opens with `generated_from: UX_REVIEW.yaml` and a do-not-edit `generated_note`. The format
-in code is `first-run-review-model.py` beside this file, and `scripts/artifact.py` in the skill
-checks and renders it through uv, picking the model by the file's `schema:` key, since the
-interface review saves a `UX_REVIEW.yaml` too:
+A `first-run-review/v1` report is `UX_REVIEW.yaml`, a copy of `first-run-review.template.yaml`, and
+`UX_REVIEW.md` is generated from it in the layout above, beside it. The YAML is the source: agents
+read and edit it, and nobody edits the Markdown, which opens with `generated_from: UX_REVIEW.yaml`
+and a do-not-edit `generated_note`. The templates named here are in the `assets/` folder of the
+skill that owns this format, and of any other skill that starts a file from them. A skill without
+one does not need it: this file and the model hold the whole format. The format in code is
+`first-run-review-model.py` beside this file, and `scripts/artifact.py` in the skill checks and
+renders it through uv, picking the model by the file's `schema:` key, since the interface review
+saves a `UX_REVIEW.yaml` too:
 
 ```bash
 uv run --script scripts/artifact.py check <dir>/UX_REVIEW.yaml   # errors, or a stale .md

@@ -59,6 +59,11 @@ description by hand against the trigger cases, which do work there. The hill-cli
 deleted a finished round and paid for it again on every relaunch. No plugin version changes for
 this.
 
+A skill that only reads or edits a file format no longer carries that format's template. A template
+is used only to start a new file, so 88 of the 95 registered copies were files to keep in step that
+nothing opened. Each such skill keeps the format's schema and, for a YAML format, its model, which
+is what checks a file. The 7 copies left are the ones the `SKILL.md` beside them names.
+
 The repo-local `/model-audit` skill is now `/audit-plugin-against-prompting-guides`, because the old
 name read as if it audited models. Its settings, flags, prompts and reports now say shared files (no
 `model:` of their own) and pinned files (one fixed `model:`), which its README defines. What an audit
@@ -68,10 +73,23 @@ audited, and auditing all 20 takes 49 billed runs. No plugin version changes for
 
 ### Plugin versions
 
-| Plugin                      | Version |
-| --------------------------- | ------- |
-| `ceh-git-workflow`          | 3.0.23  |
-| `ceh-session-orchestration` | 1.0.40  |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.22  |
+| `ceh-build-plan`               | 2.1.22  |
+| `ceh-check-build-against-plan` | 1.1.31  |
+| `ceh-codebase-explanation`     | 1.3.32  |
+| `ceh-coding-conduct`           | 2.5.28  |
+| `ceh-competitor-analysis`      | 1.2.26  |
+| `ceh-documentation`            | 1.0.21  |
+| `ceh-every-session`            | 2.11.30 |
+| `ceh-git-workflow`             | 3.0.23  |
+| `ceh-product-direction`        | 2.2.1   |
+| `ceh-python-service`           | 1.1.20  |
+| `ceh-security-audit`           | 1.1.26  |
+| `ceh-session-orchestration`    | 1.0.40  |
+| `ceh-testing`                  | 2.0.9   |
+| `ceh-usability`                | 2.0.7   |
 
 ### Added
 
@@ -88,6 +106,14 @@ audited, and auditing all 20 takes 49 billed runs. No plugin version changes for
 - `.claude/skills/evaluate-plugin`: needs Claude Code v2.1.299 or later, pins the model and the judge
   model in every paid run, and records both in the report. On native Windows it tunes a description
   by hand and never starts skill-creator's loop, which `decision-evaluation.md` now also says.
+- 13 plugins (all in the table above except `ceh-git-workflow` and `ceh-session-orchestration`): the
+  schemas of 19 formats name their template by file name, not by a path, and say which skill holds
+  it. The schemas of the build plan, the business plan and the handoff no longer call a new file a
+  copy of the older Markdown template. The 88 template copies that the `SKILL.md` beside them does
+  not name are gone, and `decision-output-templates.md` states the rule.
+- Validator: the `templates` check fails on a template several skills hold when one of their
+  `SKILL.md` files does not name it. The `artifact-models` check accepts a model in a skill without
+  the template, as long as some skill holds it.
 - `.claude/skills/audit-plugin-against-prompting-guides`, formerly `model-audit`, with its workflow
   and `tools/` pointer: `--model` and `--effort` are now `--shared-files-model` and
   `--shared-files-effort`, and `--tune-model` and `--tune-effort` are `--pinned-files-model` and

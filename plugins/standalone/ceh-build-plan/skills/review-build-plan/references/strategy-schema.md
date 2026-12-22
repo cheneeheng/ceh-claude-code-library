@@ -5,9 +5,9 @@ next piece of work is chosen. It goes in `.agents_workspace/product/STRATEGY.yam
 Markdown rendered beside it, because later sessions and other stages read it, and users of the
 product do not. A reference to it names the `.yaml`. An existing file at `STRATEGY.md`,
 `docs/STRATEGY.md`, or a path the repo's `CLAUDE.md` names stays there. The `v1` layout below is
-what the Markdown keeps. A `v1` file is a copy of `../assets/strategy.template.md`, relative to
-this file, and its `schema: strategy/v1` line stays as written. Where this file and the vision
-disagree, the vision wins until it is changed on purpose.
+what the Markdown keeps. A `v1` file is a copy of `strategy.template.md`, and its
+`schema: strategy/v1` line stays as written. Where this file and the vision disagree, the vision wins until
+it is changed on purpose.
 
 ## Frontmatter
 
@@ -41,9 +41,13 @@ and it never appears in an adopted file.
 ## strategy/v2: YAML with generated Markdown
 
 A `strategy/v2` file is `STRATEGY.yaml` beside the `STRATEGY.md` it renders, a copy of
-`../assets/strategy.template.yaml`. The Markdown is generated in the `v1` layout above and
+`strategy.template.yaml`. The Markdown is generated in the `v1` layout above and
 saved beside it: nobody edits it, and it opens with `generated_from: STRATEGY.yaml` and a
-do-not-edit `generated_note`. The format in code is `strategy-model.py` beside this file, and
+do-not-edit `generated_note`.
+The templates named here are in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from them. A skill without one does not need it: this file and the
+model hold the whole format.
+The format in code is `strategy-model.py` beside this file, and
 `scripts/artifact.py` in the skill checks and renders it through uv (`check <file>`, then
 `render <file>`). Exit `0` is valid, `1` lists each error with its field path, `2` is any other
 failure, and `3` means no model for that version.

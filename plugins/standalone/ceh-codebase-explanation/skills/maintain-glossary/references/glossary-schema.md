@@ -2,7 +2,7 @@
 
 The committed glossary that `maintain-glossary` keeps. A new glossary is a `glossary/v2` YAML (see
 the last section), and its `GLOSSARY.md` is rendered in the `v1` layout of
-`../assets/glossary.template.md`, relative to this file, described below. A `v1` file's
+`glossary.template.md`, described below. A `v1` file's
 `schema: glossary/v1` line stays as written.
 
 ## Entries
@@ -16,11 +16,15 @@ the last section), and its `GLOSSARY.md` is rendered in the `v1` layout of
 ## glossary/v2: YAML with generated Markdown
 
 A `glossary/v2` glossary is `GLOSSARY.yaml` at the repo root, or `docs/GLOSSARY.yaml` when the
-repo keeps its docs there, a copy of `../assets/glossary.template.yaml`, and `GLOSSARY.md` beside
+repo keeps its docs there, a copy of `glossary.template.yaml`, and `GLOSSARY.md` beside
 it is generated from it in the `v1` layout above. The YAML is the source: agents read and edit it,
 and nobody edits the Markdown, which opens with `generated_from: GLOSSARY.yaml` and a do-not-edit
 `generated_note`. A `v1` `GLOSSARY.md` with no `GLOSSARY.yaml` beside it is still read as `v1`,
-and converted before anything amends it. The format in code is `glossary-model.py` beside this
+and converted before anything amends it.
+The templates named here are in the `assets/` folder of the skill that owns this format, and of any
+other skill that starts a file from them. A skill without one does not need it: this file and the
+model hold the whole format.
+The format in code is `glossary-model.py` beside this
 file, and `scripts/artifact.py` in the skill checks and renders it through uv:
 
 ```bash
