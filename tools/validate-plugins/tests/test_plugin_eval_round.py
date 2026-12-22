@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -48,8 +49,8 @@ class PluginEvalRoundTests(unittest.TestCase):
         text = (self.out / file).read_text("utf-8")
         return [json.loads(line) for line in text.splitlines()]
 
-    def convert(self, *runs, name="case"):
-        aggregate = {"cases": [{"name": name, "arms": {"with": list(runs)}}]}
+    def convert(self, *runs, name="case", **top):
+        aggregate = {"cases": [{"name": name, "arms": {"with": list(runs)}}], **top}
         with contextlib.redirect_stderr(io.StringIO()) as err:
             counts = mod.convert(aggregate, self.out)
         return counts, err.getvalue()
@@ -130,19 +131,77 @@ class PluginEvalRoundTests(unittest.TestCase):
         self.assertEqual(len(self.rows()), 1)
         (self.out / "traces" / "stale_rep9.json").write_text("[]", "utf-8")
 
-        self.assertEqual(self.main(run_eval=lambda *a: 1), 2)
+        self.assertEqual(self.main("--rerun", run_eval=lambda *a: 1), 2)
         self.assertFalse((self.out / "results.jsonl").exists())
         self.assertFalse((self.out / "traces" / "stale_rep9.json").exists())
 
-    def test_summary_records_the_target_kind(self):
+    def test_a_relaunch_keeps_the_paid_round_unless_told_to_rerun(self):
+        calls = []
+
+        def finished(args, raw, extra):
+            calls.append(raw)
+            raw.mkdir(parents=True)
+            run = {"graders": GRADERS}
+            aggregate = {"cases": [{"name": "old", "arms": {"with": [run]}}]}
+            (raw / "aggregate-result.json").write_text(json.dumps(aggregate), "utf-8")
+            return 0
+
+        self.assertEqual(self.main(run_eval=finished), 0)
+        self.assertEqual(self.main(run_eval=finished), 2)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(self.rows()), 1)
+        self.assertEqual(self.main("--rerun", run_eval=finished), 0)
+        self.assertEqual(len(calls), 2)
+
+    def test_summary_names_the_target_in_the_guides_terms(self):
         def finished(args, raw, extra):
             raw.mkdir(parents=True)
             (raw / "aggregate-result.json").write_text('{"cases": []}', "utf-8")
             return 0
 
-        self.assertEqual(self.main("--target", "hook", run_eval=finished), 0)
-        summary = json.loads((self.out / "summary.json").read_text("utf-8"))
-        self.assertEqual(summary["target"], "hook")
+        for kind, target in (
+            ("skill", "skill"),
+            ("hook", "code"),
+            ("agent", "system_prompt"),
+            ("mcp", "tools"),
+        ):
+            with self.subTest(kind):
+                (self.out / "summary.json").unlink(missing_ok=True)
+                argv = ("--target", kind, "--rerun")
+                self.assertEqual(self.main(*argv, run_eval=finished), 0)
+                summary = json.loads((self.out / "summary.json").read_text("utf-8"))
+                self.assertEqual(summary["target"], target)
+
+    def test_convert_counts_an_aborted_run_as_a_fail(self):
+        aborted = {"server": "tracker", "tool": "create_issue", "reason": "expect"}
+        run = {"score": 0, "error": None, "aborted": aborted}
+        for graders in ([], GRADERS):
+            with self.subTest(graders=len(graders)):
+                (rows, errors, _), _ = self.convert({**run, "graders": graders})
+                self.assertEqual((rows, errors), (1, 0))
+                row = self.rows()[0]
+                self.assertEqual((row["grade"]["pass"], row["grade"]["score"]), (0, 0))
+                self.assertIn("create_issue", row["explanation"]["aborted"])
+
+    def test_convert_keeps_a_run_with_skipped_graders_out_of_the_score(self):
+        run = {"graders": GRADERS, "passed": True, "score": 1, "costUsd": 0.5}
+        (rows, errors, _), _ = self.convert(run, {**run, "skippedPaidGraders": True})
+        self.assertEqual((rows, errors), (1, 1))
+        error = self.rows("errors.jsonl")[0]
+        self.assertEqual(error["failure_class"], "cost_ceiling")
+        self.assertEqual(error["cost_usd"], 0.5)
+
+    def test_convert_adds_judge_calls_to_the_row_cost_once(self):
+        run = {"graders": GRADERS, "costUsd": 0.75, "judgeCostUsd": 0.5}
+        for name, total in (("apart", 1.25), ("already included", 0.75)):
+            with self.subTest(name):
+                (_, _, cost), _ = self.convert(run, costUsd=total)
+                self.assertEqual(self.rows()[0]["cost_usd"], total)
+                self.assertEqual(cost, total)
+
+    def test_convert_records_the_cost_of_an_errored_run(self):
+        self.convert({"graders": [], "error": "api", "costUsd": 0.5})
+        self.assertEqual(self.rows("errors.jsonl")[0]["cost_usd"], 0.5)
 
     def run_eval(self, which, extra=(), timeout=None, effect=None):
         args = mod.argparse.Namespace(
@@ -154,15 +213,13 @@ class PluginEvalRoundTests(unittest.TestCase):
             max_cost_usd=None,
             timeout_s=timeout,
         )
-        done = subprocess.CompletedProcess([], 0)
         with (
             patch.object(mod.shutil, "which", return_value=which),
-            patch.object(
-                mod.subprocess, "run", return_value=done, side_effect=effect
-            ) as run,
+            patch.object(mod.subprocess, "Popen") as run,
             contextlib.redirect_stdout(io.StringIO()),
             contextlib.redirect_stderr(io.StringIO()),
         ):
+            run.return_value.wait.side_effect = [effect, 0] if effect else [0]
             code = mod.run_eval(args, self.out / "raw", list(extra))
         return code, run
 
@@ -171,7 +228,7 @@ class PluginEvalRoundTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(run.call_args.args[0][0], "/bin/claude")
         self.assertFalse(run.call_args.kwargs.get("shell"))
-        self.assertEqual(run.call_args.kwargs.get("timeout"), 5)
+        run.return_value.wait.assert_called_once_with(5)
 
     def test_run_eval_reports_a_missing_claude(self):
         code, run = self.run_eval(None)
@@ -187,6 +244,39 @@ class PluginEvalRoundTests(unittest.TestCase):
         expired = subprocess.TimeoutExpired("claude", 5)
         code, _ = self.run_eval("/bin/claude", timeout=5, effect=expired)
         self.assertEqual(code, 124)
+
+    def child(self, body, timeout):
+        script = self.top / "child.py"
+        script.write_text(body, "utf-8")
+        with contextlib.redirect_stderr(io.StringIO()):
+            return mod.wait_or_interrupt([sys.executable, str(script)], timeout)
+
+    def test_a_child_that_finishes_keeps_its_exit_code(self):
+        self.assertEqual(self.child("raise SystemExit(3)", 60), 3)
+
+    def test_a_timeout_lets_the_eval_write_its_partial_result(self):
+        partial = self.top / "partial.txt"
+        body = f"""
+import signal, sys, time
+def stop(*_):
+    with open({str(partial)!r}, "w") as f:
+        f.write("partial")
+    sys.exit(130)
+signal.signal(getattr(signal, "SIGBREAK", signal.SIGINT), stop)
+while True:
+    time.sleep(0.05)
+"""
+        self.assertEqual(self.child(body, 3), 124)
+        self.assertEqual(partial.read_text("utf-8"), "partial")
+
+    def test_a_timeout_ends_a_child_that_ignores_the_interrupt(self):
+        body = """
+import signal, time
+signal.signal(getattr(signal, "SIGBREAK", signal.SIGINT), signal.SIG_IGN)
+time.sleep(120)
+"""
+        with patch.object(mod, "GRACE_S", 1):
+            self.assertEqual(self.child(body, 3), 124)
 
 
 if __name__ == "__main__":
