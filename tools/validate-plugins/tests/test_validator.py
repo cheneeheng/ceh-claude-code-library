@@ -349,11 +349,32 @@ class RepoSkillsTests(unittest.TestCase):
                 {"demo/SKILL.md": ok, "demo/references/out-model.py": "MODEL = None\n"},
                 "no out-schema.md beside it",
             ),
+            (
+                "artifact_models",
+                {
+                    "demo/SKILL.md": ok,
+                    "demo/references/out-model.py": "MODEL = None\n",
+                    "demo/references/out-schema.md": "x",
+                },
+                "no skill holds out.template.yaml",
+            ),
         )
         for module, files, want in cases:
             with self.subTest(check=module, want=want):
                 found = self.problems(module, files)
                 self.assertEqual(len([e for e in found if want in e]), 1, found)
+
+    def test_model_may_sit_in_a_reader_without_its_template(self):
+        files = {
+            "writer/SKILL.md": FRONTMATTER.replace("demo", "writer"),
+            "writer/references/out-model.py": "MODEL = None\n",
+            "writer/references/out-schema.md": "x",
+            "writer/assets/out.template.yaml": "schema: out/v1\n",
+            "demo/SKILL.md": FRONTMATTER,
+            "demo/references/out-model.py": "MODEL = None\n",
+            "demo/references/out-schema.md": "x",
+        }
+        self.assertEqual(self.problems("artifact_models", files), [])
 
     def test_template_is_compared_with_its_model(self):
         uv = shutil.which("uv")
