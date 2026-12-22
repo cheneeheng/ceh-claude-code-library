@@ -160,20 +160,35 @@ What the script does now:
 - It counts `HOOK_BUDGET` (20 s) from its own start. Past it, it kills git's process tree and still
   has time to tell the session. It keeps the half-made copy, so a slow machine does not start over.
   In a run with the add slowed down, a budget of 22 s ended the hook after 27.2 s, hence 20.
-- `cut_off()` calls a copy half made when its git folder is locked as `initializing` or has no
-  index. No event commits or merges from one, and `catch_up()` holds its branch back.
-- `repair()` runs before each event in the worktree, so at the next Stop too. It reads the index
-  from `HEAD`, writes the files that are missing, and rewrites a file whose content is only the
-  beginning of the committed one, because the last file written can be cut short (0 bytes in w123
-  and w124). Every other file stays. It waits until the locks are 60 s old, longer than any hook
-  runs, and stops when a commit made in the copy deleted files.
+- `create()` writes a hold, `.git/ceh-held/<branch hash>` in the main workspace, before the add and
+  removes it once the copy is whole. The hold names the commit the copy started from. A copy is
+  half made while its hold exists, or when git still locks it as `initializing` or it has no index,
+  which covers copies cut off by older versions. No event commits or merges from one, and
+  `catch_up()` holds its branch back. Filling the index, clearing git's lock, or removing the
+  worktree does not release the branch.
+- `repair()` runs before each event in the worktree, so at the next Stop too, once the locks and
+  the hold are 60 s old, longer than any hook runs. It reads the index from `HEAD`, writes the files
+  that are missing or cut short, and takes in what the main workspace committed since. The last
+  file written can be cut short (0 bytes in w123 and w124). A file counts as cut short when it is
+  the beginning of the committed one and was written within 60 s of the start of an add or repair.
+- The copy stays held, with the files named to the session, in two cases: a commit made in it
+  changed or deleted a file that existed before, or a file lacks lines the committed version has.
+  The second also catches a worker's own deletion of lines, because it looks the same as text
+  written over a missing file. Putting the lines or files back releases the copy at the next event.
+  The message also gives the command that releases it as it is.
+- After a repair, `subagent-end` leaves a late merge to a detached `end-worker`, so Claude Code's
+  30 s stop cannot land inside a merge into the main workspace.
 - `prune()` unlocks a cut-off record whose folder is gone, so `git branch -d` works again.
 - The add uses `checkout.workers=8`. In throwaway repos on the busy machine, 1,540 files took 26.3 s
   with one worker and 14.9 s with eight, and 500 files took 9.1 and 15.8 s against 5.8 and 3.7 s.
 
-Not covered: a copy whose index was filled again and whose lock was cleared by hand while files are
-still missing looks like a worker's own deletions. The process-group kill on Linux and macOS runs
-only in CI.
+The first version of this fix, never released, trusted git's lock and compared files only by their
+beginning. A review on 2026-12-22 reproduced four ways that could still delete or empty a file in
+the main workspace: a missing file committed as a rename, a short file committed by hand, text
+appended to a missing or short file, and a removed worktree whose branch was then merged. The hold
+and the two checks above close them.
+
+Not covered: a worker that removes the end of a file within 60 s of the add gets it back.
 
 ### A worktree with no workspace copy
 

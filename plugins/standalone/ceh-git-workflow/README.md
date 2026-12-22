@@ -84,6 +84,8 @@ does nothing without one, on a detached `HEAD`, or in a bare repository.
   hook merges a file written there and removing the worktree deletes it. On a slow machine the
   copy can be cut off partway. The hook then commits and merges nothing from it, tells the agent,
   and finishes it at the end of a later turn or at the next start, keeping files written there.
+  When files written or committed there may have replaced older notes, it names them and waits
+  until they are put back or you release the copy with the command it gives.
 - After a `gh pr merge` that GitHub confirms, it adds an empty commit naming the PR, such as
   `chore(workspace): checkpoint source pr #123`. Merges made only in a browser are not recorded.
 - Each commit ends with your `attribution.commit` line from the Claude Code settings.

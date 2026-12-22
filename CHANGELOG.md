@@ -76,8 +76,10 @@ workers, which was about 2 to 3 times faster in most measured runs.
   asks for the report of one that is not working.
 - `ceh-git-workflow`: workspace sync refuses to commit or merge from a workspace copy whose checkout
   was cut off, tells the session, and finishes the copy later. Files that are missing or cut short
-  are restored, and files a worker wrote stay. A main checkout holds back a branch committed from
-  such a copy and says so at session start.
+  are restored, and files a worker wrote stay. When a commit made in such a copy changed or deleted
+  older files, or a file there lacks committed lines, the copy stays held and the session is told
+  which files to check. A main checkout holds back such a branch, also after its worktree was
+  removed, and says so at session start.
 
 ## 2026-12-21
 
