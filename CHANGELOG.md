@@ -9,7 +9,7 @@ before this repo live in
 
 ---
 
-## 2026-12-21
+## 2026-12-22
 
 A worker's report now brings at most one question about its worker. Until now each report asked
 twice: accept or reject the work, then land, keep or close the worker. In one session's transcript
@@ -48,6 +48,27 @@ you closed the worker. Orchestration files from earlier versions stay readable.
   after a merge no longer offers to land the merged branch again. A command the permission check
   refuses now pauses the landing instead of ending it. A new orchestrator session no longer pushes on
   a land word given in an earlier one, or resumes a worker you closed.
+
+## 2026-12-21
+
+Saving a handoff now takes care of the older ones. Load reads only the newest handoff, so an item
+left open in an older file was never seen again, and old files piled up until someone asked for a
+cleanup. A save now copies every older open item, unfinished in-flight entry and pending decision
+into the new handoff, unless it can name what settled it, and notes which handoff each came from.
+Then it asks once whether to delete the older files. It offers only files git holds a committed
+copy of, and deletes nothing when no user is present, in a worker session, or at the usage limit.
+This is a step in the skill and not a hook, because a hook cannot judge whether an item is settled.
+
+### Plugin versions
+
+| Plugin              | Version |
+| ------------------- | ------- |
+| `ceh-every-session` | 2.11.29 |
+
+### Changed
+
+- `ceh-every-session`: `hand-off-session` save carries the open work of older handoffs into the new
+  one, then asks once before it deletes the older files. A save with `--file` does neither.
 
 ## 2026-12-19
 
