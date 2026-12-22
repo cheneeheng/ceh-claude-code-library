@@ -175,7 +175,8 @@ What the script does now:
   changed or deleted a file that existed before, or a file lacks lines the committed version has.
   The second also catches a worker's own deletion of lines, because it looks the same as text
   written over a missing file. Putting the lines or files back releases the copy at the next event.
-  The message also gives the command that releases it as it is.
+  The message also gives the command that releases it as it is. The missing files are written
+  first, or the next commit after a release would delete them.
 - After a repair, `subagent-end` leaves a late merge to a detached `end-worker`, so Claude Code's
   30 s stop cannot land inside a merge into the main workspace.
 - `prune()` unlocks a cut-off record whose folder is gone, so `git branch -d` works again.

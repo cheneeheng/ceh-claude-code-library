@@ -676,22 +676,6 @@ def repair(path, record, hold, x, deadline):
     index_lock.unlink(missing_ok=True)
     if run_until(deadline, path, "read-tree", "HEAD")[0]:
         return later
-    release = (
-        "To keep the files as they are instead, release the copy: "
-        f'git -C "{path}" worktree unlock "{path}"; rm "{hold}"'
-    )
-    code, changed = git(
-        path, "diff", "--no-renames", "--name-only", "--diff-filter=DMT", base, "HEAD"
-    )
-    if code:
-        return later
-    if changed:
-        os.utime(hold, (since, since))
-        return (
-            f"Commits made there changed or deleted files that existed before: "
-            f"{some(changed.splitlines())}. Compare each with `git show {base}:<file>`, restore "
-            f"what is missing and commit it. {later} {release}"
-        )
     code, listed = run_until(deadline, path, "ls-files", "-m", "-z")
     if code:
         return later
@@ -722,13 +706,32 @@ def repair(path, record, hold, x, deadline):
         deadline, path, "checkout-index", "-u", "-q", "-z", "--stdin", stdin=names
     )[0]:
         return later
+    # Only after the missing files are back: releasing the copy without them would commit them as
+    # deleted.
+    code, changed = git(
+        path, "diff", "--no-renames", "--name-only", "--diff-filter=DMT", base, "HEAD"
+    )
+    if code:
+        return later
+    reasons = []
+    if changed:
+        reasons.append(
+            f"Commits made there changed or deleted files that existed before: "
+            f"{some(changed.splitlines())}. Compare each with `git show {base}:<file>`, restore "
+            "what is missing and commit it."
+        )
     if doubtful:
+        reasons.append(
+            f"These files lack lines the committed version has: {some(doubtful)}. They may have "
+            "been written while the committed file was missing. Compare each with "
+            "`git show HEAD:<file>` and put back what is missing."
+        )
+    if reasons:
         os.utime(hold, (since, since))
         return (
-            f"Every missing file is back, but these lack lines the committed version has: "
-            f"{some(doubtful)}. They may have been written while the committed file was missing. "
-            f"Compare each with `git show HEAD:<file>` and put back what is missing. {later} "
-            f"{release}"
+            f"Every file the last commit has is back. {' '.join(reasons)} {later} To keep the files as they "
+            f'are instead, release the copy: git -C "{path}" worktree unlock "{path}"; '
+            f'rm "{hold}"'
         )
     if not take_in(path, x, deadline):
         return later

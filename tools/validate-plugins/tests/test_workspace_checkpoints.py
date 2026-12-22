@@ -693,6 +693,24 @@ class CutOffWorkspaceCopyTests(unittest.TestCase):
         self.run_main("end-worker", "SessionEnd")
         self.assertFalse(self.hold().exists())
 
+    def test_releasing_a_held_copy_never_commits_its_missing_files_as_deleted(self):
+        self.cut_off(age=120)
+        run_git(self.path, "read-tree", "HEAD")
+        (self.path / "a.md").write_text("reworked plan\n")
+        run_git(self.path, "add", "a.md")
+        run_git(self.path, "commit", "-q", "-m", "worker commit")
+        (self.path / "b.md").write_text("new entry\n")
+        out = json.loads(self.run_main("commit", "Stop"))["systemMessage"]
+        self.assertIn("a.md", out)
+        self.assertIn("b.md", out)
+        # The release command of the message.
+        run_git(self.path, "worktree", "unlock", str(self.path))
+        self.hold().unlink()
+        self.run_main("end-worker", "SessionEnd")
+        self.assertEqual(self.main_files(), self.names)
+        self.assertEqual((self.workspace / "a.md").read_text(), "reworked plan\n")
+        self.assertEqual((self.workspace / "c.md").read_text(), "plan c.md\n" * 3)
+
     def test_a_repaired_copy_takes_in_what_the_main_workspace_committed_since(self):
         self.cut_off(age=120)
         (self.workspace / "later.md").write_text("later plan\n")
