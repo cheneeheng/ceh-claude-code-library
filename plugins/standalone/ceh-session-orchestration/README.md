@@ -134,7 +134,8 @@ you say land:
    landing steps, such as a changelog entry, and writes the pull request text.
 2. The orchestrator pushes the branch, opens the pull request, waits for CI in the background, so
    you can keep talking, and merges. When a check outside the required ones fails or is still
-   running, it asks you before merging.
+   running, it asks you before merging. When CI is green, it first ticks the pull request's "All CI
+   checks pass" box, if the body has one.
 3. Once a merge check confirms the branch is in, it fast-forwards the default branch in your
    checkout of the repository. When your checkout is on another branch, or the fast-forward fails,
    it leaves the checkout as it is and tells you why and to pull.
@@ -260,6 +261,11 @@ and sends it a handover message, so later reports come to the new session, then 
 workers it took over. A worker that is gone is marked lost, and it offers to send that worker's
 unfinished task to a fresh worker. A worker leaves the file once it is removed or reported lost,
 so the file holds only workers that still exist.
+
+An orchestrator that restarts under the same name takes no worker over, but a report sent while it
+was away never reached it. So it subscribes again to each worker that still has a task out, and
+asks for the report of each one that is not working or holding a permission prompt. The same check
+runs after compaction.
 
 The file also records which orchestrator session took it over last. When that was another
 session and its transcript is on this machine, the new orchestrator opens its take-over list with

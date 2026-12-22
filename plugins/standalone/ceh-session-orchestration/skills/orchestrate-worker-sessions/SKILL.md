@@ -72,11 +72,12 @@ lowercased. With no such file, skip this step.
    entry's `sessionId`, and with it the `held` entries naming it, telling the user which. One that
    a waiting entry's `after` names is set `lost` instead, and step 7 handles it.
 4. For each `starting`, `busy` or `idle` worker whose `reports_to` is not this session's name,
-   match it by `session_id`, or by `name` when it has none and fill the full `sessionId` in, also
-   into its newest task when that task has no `session_id`.
+   or whose newest task is `sent`, match it by `session_id`, or by `name` when it has none and
+   fill the full `sessionId` in, also into its newest task when that task has no `session_id`.
    - Listed with a `pid`: running, keep it as it is.
    - Listed without a `pid`: stopped, keep it as it is, and resume it only as item 5 says.
-   - Not listed: set it `lost`.
+   - Not listed: set it `lost`, except a `starting` worker whose `reports_to` is this name, which
+     step 4 may still be starting: leave it.
 
    An earlier version of this standard could give a worker a second session under the same name,
    in the same worktree, stopping the first. The stopped one stays listed with no `pid`, and
@@ -88,7 +89,11 @@ lowercased. With no such file, skip this step.
 
 5. Message only a `starting`, `busy` or `idle` worker whose newest task is `sent`, because
    one whose task is `reported` only awaits the user's answer, and a message would start a turn that
-   answer has not asked for. Resume a stopped one first, from its repository, the worker's `repo`:
+   answer has not asked for. A worker whose `reports_to` already is this name may have finished
+   while no session here could take its report, and an earlier process's subscription may be gone.
+   When it has a `pid` and shows `state` `working`, or `status` `waiting` (a prompt is open in
+   it), only subscribe, as below, and send no message. Otherwise treat it like any other.
+   Resume a stopped one first, from its repository, the worker's `repo`:
 
    ```bash
    (cd "<repo>" && claude --bg --resume <full sessionId>)
@@ -104,7 +109,8 @@ lowercased. With no such file, skip this step.
 6. First, when item 2 ran the script, give the user the earlier orchestrator's last replies,
    quoted as printed, in the printed order, under one line naming its session id, or the one line saying it could not
    be read, because the user returns for the thread they left. Then tell the user, in one short list, each worker that did not report to this session's current
-   name, marked handed over or not yet, and each worker set `lost`, handled as step 7 says. When
+   name, marked handed over or not yet, each worker of this name asked for its report again, and
+   each worker set `lost`, handled as step 7 says. When
    this is the same session under a new name, say it was renamed. An `idle` worker's newest task
    that is a prepare task `reported` as `done` with `needs_user: none` is a landing that was under way: step 7's **Pick up a landing** says how to go on. A record task `reported` that way goes on with
    step 7's **A record task's report**. When `held` has entries,
@@ -118,9 +124,9 @@ The handover message, plain text and not a task block, with the names filled in:
 Handover: the orchestrator session for <hub> on this machine is now "<this session's name>". Send every later report to it and take your tasks from it, and send again the report of your newest task unless this session has already answered it.
 ```
 
-On the same session after compaction, the name is kept, every `reports_to` matches and nothing is
-sent. A `claude --resume` can change the name, and this step's `reports_to` check then hands the
-workers over.
+On the same session after compaction, the name is kept and every `reports_to` matches, so a
+worker still at work gets a subscription and no message. A `claude --resume` can change the
+name, and this step's `reports_to` check then hands the workers over.
 
 ### 3. Create the file
 
@@ -600,6 +606,19 @@ close of it, sets its `reported` tasks `answered`, in the write that records it.
      working it out: read it once more. `UNSTABLE` is a check outside the required ones that
      failed or is still running. On `UNSTABLE`, or an `UNKNOWN` that stays, ask the user whether
      to merge anyway. Any other value, or a no to either question, is a failed step.
+
+     When the wait printed run ids and the state read `CLEAN` or `HAS_HOOKS`, tick the pull
+     request's CI box before step 5:
+
+     ```bash
+     (cd "<repo>" && gh pr view <number> --json body -q '.body | split("- [ ] All CI") | join("- [x] All CI")' > "<scratchpad>/pr-<number>.md" &&
+      gh pr edit <number> --body-file "<scratchpad>/pr-<number>.md")
+     ```
+
+     `<scratchpad>` is the session's scratchpad folder. A body with no such line stays as it was.
+     After `runs: none`, or a merge the user allowed without a green check, leave the box as it
+     is, because it says all CI checks pass. A tick that fails or is refused is no failed step:
+     go on to step 5 and say the box stayed empty.
 
   5. `(cd "<repo>" && gh pr merge <number> --merge --match-head-commit "<sha>")`. The last flag
      makes GitHub refuse when the branch is no longer the prepared commit. Use another merge
