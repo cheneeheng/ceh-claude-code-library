@@ -282,8 +282,8 @@ running when the next session starts, which would make that session refuse the r
 ### Reusing a worker
 
 A follow-up in the same area, such as a change you ask for before answering a report, goes to the
-same worker while it is idle or closed. A closed one wakes with its conversation when a slot is
-free, and until then the task waits in the file. A new unrelated task still gets a fresh worker.
+same worker while it is idle, closed or preparing a landing. A closed one wakes with its
+conversation when a slot is free, and until then the task waits in the file. A new unrelated task still gets a fresh worker.
 
 A worker idle for 55 minutes with at least 200,000 tokens in its conversation is compacted by the
 [idle compaction](#hooks) hook, so a later follow-up reads a short summary rather than writing

@@ -54,32 +54,33 @@ stateDiagram-v2
 
 Set by the plan `20261221-210051-one-question-per-worker-report`:
 
-| From                      | Event                                                                                  | To                                          | Holds a slot |
-| ------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------- | ------------ |
-| (none)                    | a task starts a worker, or a held task starts as a slot frees (4)                      | Working                                     | yes          |
-| Working                   | a report arrives that you can answer (6)                                               | Waiting for you                             | yes          |
-| Working                   | a `done` report arrives with no question, no queued task and nothing to land (6)       | Closed, and you are told                    | no           |
-| Working                   | a progress note, a handover to a new orchestrator, or a resume (2, 5, 6)               | Working                                     | yes          |
-| Working                   | an idle notice with no report: the worker is asked once for it (6)                     | Working                                     | yes          |
-| Working                   | a later idle notice still with no report, the worker not running (6)                   | Working; you are offered ask again or close | yes          |
-| Waiting for you           | an answer, try again, a change you type, or next task (7)                              | Working                                     | yes          |
-| Waiting for you           | an answer that leaves the worker nothing to do (7)                                     | Waiting for you, or Closed, by step 6       | by state     |
-| Any state but Lost        | close (7)                                                                              | Closed                                      | no           |
-| Waiting for you           | land, or land again (7)                                                                | Landing, or queued behind another landing   | yes          |
-| Waiting for you           | an answer on a prepare or record task (7)                                              | Landing                                     | yes          |
-| Queued landing or Landing | a change or new work you type before the merge: its landing is called off (7)          | Working                                     | yes          |
-| Landing                   | a change or close you type once the branch is in: a change goes to a fresh worker (7)  | Landing                                     | yes          |
-| Landing                   | a check outside the required ones is not green: you are asked whether to merge (7)     | Landing                                     | yes          |
-| Queued landing            | the landing before it ends (7)                                                         | Landing                                     | yes          |
-| Landing                   | the prepare report, the merge, the record task (7)                                     | Landing                                     | yes          |
-| Landing                   | the merge stops, such as on red CI, or a landing task comes back needing an answer (7) | Waiting for you                             | yes          |
-| Landing                   | the merge succeeds and is recorded (7)                                                 | out of the file                             | no           |
-| Closed                    | a new task or land, with a slot free (7)                                               | Working, or Landing                         | yes          |
-| Closed                    | a new task or land at the worker limit (7)                                             | Closed, the task queued                     | no           |
-| Closed                    | its session list no longer holds it, seen by a new orchestrator (2)                    | out of the file                             | no           |
-| Any state but Lost        | remove (7)                                                                             | out of the file                             | no           |
-| Any state with a session  | the session disappears, or never starts (4, 6)                                         | Lost                                        | no           |
-| Lost                      | you are told, with a re-brief offered when its task was unfinished (7)                 | out of the file                             | no           |
+| From                      | Event                                                                                     | To                                          | Holds a slot |
+| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------- | ------------ |
+| (none)                    | a task starts a worker, or a held task starts as a slot frees (4)                         | Working                                     | yes          |
+| Working                   | a report arrives that you can answer (6)                                                  | Waiting for you                             | yes          |
+| Working                   | a `done` report arrives with no question, no queued task and nothing to land (6)          | Closed, and you are told                    | no           |
+| Working                   | a progress note, a handover to a new orchestrator, or a resume (2, 5, 6)                  | Working                                     | yes          |
+| Working                   | an idle notice with no report: the worker is asked once for it (6)                        | Working                                     | yes          |
+| Working                   | a later idle notice still with no report, the worker not running (6)                      | Working; you are offered ask again or close | yes          |
+| Waiting for you           | an answer, try again, a change you type, or next task (7)                                 | Working                                     | yes          |
+| Waiting for you           | an answer that leaves the worker nothing to do (7)                                        | Waiting for you, or Closed, by step 6       | by state     |
+| Any state but Lost        | close, unless the worker's last branch is in (7)                                          | Closed                                      | no           |
+| Waiting for you           | land, or land again (7)                                                                   | Landing, or queued behind another landing   | yes          |
+| Waiting for you           | an answer on a prepare or record task (7)                                                 | Landing                                     | yes          |
+| Queued landing or Landing | a change or new work you type before its last branch is in: its landing is called off (7) | Working                                     | yes          |
+| Landing                   | a change you type once its last branch is in: it goes to a fresh worker (7)               | Landing                                     | yes          |
+| Landing                   | a close you type once its last branch is in: the landing is finished (7)                  | out of the file                             | no           |
+| Landing                   | a check outside the required ones is not green: you are asked whether to merge (7)        | Landing                                     | yes          |
+| Queued landing            | the landing before it ends (7)                                                            | Landing                                     | yes          |
+| Landing                   | the prepare report, the merge, the record task (7)                                        | Landing                                     | yes          |
+| Landing                   | the merge stops, such as on red CI, or a landing task comes back needing an answer (7)    | Waiting for you                             | yes          |
+| Landing                   | the merge succeeds and is recorded (7)                                                    | out of the file                             | no           |
+| Closed                    | a new task or land, with a slot free (7)                                                  | Working, or Landing                         | yes          |
+| Closed                    | a new task or land at the worker limit, or a land while another landing runs (7)          | Closed, the task queued                     | no           |
+| Closed                    | its session list no longer holds it, seen by a new orchestrator (2)                       | out of the file                             | no           |
+| Any state but Lost        | remove (7)                                                                                | out of the file                             | no           |
+| Any state with a session  | the session disappears, or never starts (4, 6)                                            | Lost                                        | no           |
+| Lost                      | you are told, with a re-brief offered when its task was unfinished (7)                    | out of the file                             | no           |
 
 ## What else each event changes
 
@@ -108,21 +109,22 @@ keep it waiting (only while the worker is closed in the file) or drop it.
 
 A task's `status` records whether its report came back and was answered.
 
-| From       | Event                                                                         | To         |
-| ---------- | ----------------------------------------------------------------------------- | ---------- |
-| `sent`     | the worker's report parses and names this task (6)                            | `reported` |
-| `sent`     | a report that does not parse, or one the file check blocks (6)                | `sent`     |
-| `reported` | you answer about it: land, close, next task, try again, a reply, a change (7) | `answered` |
-| `reported` | the orchestrator closes the worker with no question (6)                       | `answered` |
-| `reported` | prepare task: the branch is in, the landing stops, or you answer it (7)       | `answered` |
-| `reported` | record task: `done` with no question, or you answer it (7)                    | `answered` |
+| From       | Event                                                                                 | To         |
+| ---------- | ------------------------------------------------------------------------------------- | ---------- |
+| `sent`     | the worker's report parses and names this task (6)                                    | `reported` |
+| `sent`     | a report that does not parse, or one the file check blocks (6)                        | `sent`     |
+| `sent`     | a report from a closed worker, or on a task that is no longer its worker's newest (6) | `answered` |
+| `reported` | you answer about it: land, close, next task, try again, a reply, a change (7)         | `answered` |
+| `reported` | the orchestrator closes the worker with no question (6)                               | `answered` |
+| `reported` | prepare task: the branch is in, the landing stops, or you answer it (7)               | `answered` |
+| `reported` | record task: `done` with no question, or you answer it (7)                            | `answered` |
 
 A landing that stops sets its prepare task `answered` at once, so the worker reads as Waiting for
 you again, with land again and close as its answers. A landing cut short because the
 orchestrator's session ended keeps its prepare task `reported`, so a new orchestrator still reads
 it as Landing and picks it up (step 7, Pick up a landing). A prepare task still `sent` when its
-worker is closed stays `sent`, and holds up no other landing: only a worker's newest task counts,
-and a new task wakes the worker.
+worker is closed stays `sent` until a late report comes, and holds up no other landing: only a
+worker's newest task counts, and the worker is woken only for a task that can be sent at once.
 
 A file written up to plugin version 1.0.37 may hold other task statuses. They read as `answered`,
 and an idle worker with one waits for you.

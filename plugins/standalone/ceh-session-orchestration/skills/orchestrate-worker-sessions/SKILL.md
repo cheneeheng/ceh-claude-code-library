@@ -105,8 +105,8 @@ lowercased. With no such file, skip this step.
    quoted as printed, in the printed order, under one line naming its session id, or the one line saying it could not
    be read, because the user returns for the thread they left. Then tell the user, in one short list, each worker that did not report to this session's current
    name, marked handed over or not yet, and each worker set `lost`, handled as step 7 says. When
-   this is the same session under a new name, say it was renamed. A prepare task `reported`
-   as `done` with `needs_user: none` is a landing that was under way: step 7's **Pick up a landing** says how to go on. A record task `reported` that way goes on with
+   this is the same session under a new name, say it was renamed. An `idle` worker's newest task
+   that is a prepare task `reported` as `done` with `needs_user: none` is a landing that was under way: step 7's **Pick up a landing** says how to go on. A record task `reported` that way goes on with
    step 7's **A record task's report**. When `held` has entries,
    name them, start the fresh ones as slots allow, never a waiting one, and send each entry with
    a `worker` when that worker may take it, as step 4 says. Last, when any worker waits for the
@@ -182,9 +182,9 @@ Entries in `held`:
 
 - A **fresh** entry has none of `worker`, `follows` and `after`. When a slot frees, start the
   oldest entry by `held` time that may start, fresh or naming a closed worker (step 7, **Wake a
-  closed worker**), skipping a waiting entry, and a fresh entry with `repo: .` while a worker with
-  `worktree: none` runs. Delete it from `held` in the same write as the new worker. When a fresh
-  entry starts a worker, set `worker` on the `follows` entries after it and remove their
+  closed worker**), skipping a waiting entry, a prepare task while a landing is in progress, and a
+  fresh entry with `repo: .` while a worker with `worktree: none` runs. Delete it from `held` in
+  the same write as the new worker. When a fresh entry starts a worker, set `worker` on the `follows` entries after it and remove their
   `follows`, and set `after` to the new worker's name on an `after: true` entry waiting for it,
   in the same write.
 - A **waiting entry** has `after`: it waits for that worker to land and never starts when a slot
@@ -362,10 +362,10 @@ one idle notice, and tell the user again that an approval request may arrive fro
   the done signal. Copy its fields into that task's `report` with `received`, set the task
   `reported`, the worker `idle` and its `last_active`, and relay it in the list below, unless it
   is a `done` report on a prepare or record task with `needs_user: none`, which step 7 handles
-  without asking the user. A report from a `closed` worker leaves it `closed`, and one on a prepare
-  task that is no longer its worker's newest task starts no landing: tell the user what either
-  says. Then read this session's name as the Rules say, and send the handover message to
-  each other worker whose newest task is `sent` and whose `reports_to` differs, setting its
+  without asking the user. A report from a `closed` worker, or on a task that is no longer its
+  worker's newest, leaves the worker's `status` as it is, sets the task `answered` and starts no
+  landing: tell the user what it says. Then read this session's name as the Rules say, and send the
+  handover message to each other worker whose newest task is `sent` and whose `reports_to` differs, setting its
   `reports_to`.
 - A `blocked` report saying the worker has no `.agents_workspace` copy always goes to the user, never
   answered by this session. Its item says in plain words that the sync hook could not add the worker's workspace worktree, so no plan, record or log entry the
@@ -484,10 +484,15 @@ Every answer about a worker, and this session's own close of it, sets its `repor
   undone.
 - **A landing cut off**, when its worker is closed, removed or set `lost`, or gets a change, while
   the landing is in progress: run no further step of it, whatever its CI wait returns, and name the
-  pushed branch and open pull request that stay. When its merge command has already run, run the
-  merge check first. On a pass the branch is in: go on with **After the merge** instead and say the
-  close, removal or change came too late. A change then goes to a fresh worker. A `lost` worker gets
-  no record task, so say that the landing is not in the plan's record.
+  pushed branch and open pull request that stay. When its merge command has already run, or an
+  earlier session may have run it, run the merge check first. On a pass the branch is in. With more
+  of the worker's prepare tasks in `held`, bring the checkout up to date as **After the merge**
+  says, set the prepare task `answered`, and carry out the close, removal, change or loss, which
+  calls those off. Otherwise go on with **After the merge** and say the close, removal or change
+  came too late. A change then goes to a fresh worker, and a `lost` worker gets no record task. Once
+  the record task is sent, a change goes to a fresh worker too, and a close runs the removal steps of
+  **A record task's report**. Whenever no record was made, say that the landing is not in the plan's
+  record.
 - **Next task**: send the worker's next `held` chain task, as step 5 says.
 - **Reply**, which is an answer to a report's question, **try again**, or a change or new work typed
   for a worker that waits or has a landing queued or running: send it as a follow-up task, as step 5 says, an
@@ -496,8 +501,7 @@ Every answer about a worker, and this session's own close of it, sets its `repor
   - A change or new work deletes the worker's prepare tasks from `held` in the same write, because
     the branch changes first, and cuts off a running landing as above. When the prepare task is
     still `sent`, the new task's `scope` says it is called off. Name each called-off branch, with
-    `land w<n>` to start it again. While a record task runs, the branch is in, so the change goes to
-    a fresh worker.
+    `land w<n>` to start it again.
   - An answer about a prepare task's report carries the landing on: send a new prepare task with
     the same `goal` and the answer in its `scope`, and leave the ones in `held`. It needs no new
     word, because this landing has pushed nothing yet.
@@ -512,8 +516,8 @@ Every answer about a worker, and this session's own close of it, sets its `repor
   - The word covers one landing: one push, one pull request and one merge of the branch as prepared.
   - A landing is in progress while its prepare task is its worker's newest task and not yet
     `answered`, and the worker is not `closed` or `lost`. One landing runs at a time.
-  - When `held` has a non-landing entry for the worker, name those tasks and ask before preparing,
-    because the removal after the merge drops them.
+  - When `held` has a non-landing entry for the worker, name those tasks and ask before preparing.
+    A yes deletes them from `held`, because the landing removes the worker.
 
   On the word, go on with **Prepare the branch**. A closed worker goes through **Wake a closed
   worker** below first. Before landing a called-off split again, read its branches from git and the
@@ -697,11 +701,11 @@ Every answer about a worker, and this session's own close of it, sets its `repor
   same steps, and **reply**. The branch is in either way.
 
 - **Wake a closed worker** when the user lands it or gives it a new task: when a slot is free,
-  resume it as step 2.5 says, set it `idle`, and send the task. When a task of it is still `sent`,
-  the new one's `scope` says that one is called off. At the limit, including the one
-  worker in a hub folder that is no git repository, append the task to `held` with `worker` set,
-  and step 4 starts it when a slot frees, because a resumed worker counts against the limit. A
-  closed worker its session list no longer holds is `lost`.
+  and for a land no other landing is in progress, resume it as step 2.5 says, set it `idle`, and
+  send the task. When a task of it is still `sent`, the new one's `scope` says that one is called
+  off. Otherwise, the limit of one worker in a hub folder that is no git repository included, append the task to
+  `held` with `worker` set and leave the worker `closed`: step 4 starts it once it may, because a
+  resumed worker counts against the limit. A closed worker its session list no longer holds is `lost`.
 
 - **The worker's workspace branch**: run after every `claude stop <id>` in this step, before any
   `claude rm <id>`, because it reads the worker's entry and its folder. It is the orchestrator's
@@ -764,7 +768,8 @@ Every answer about a worker, and this session's own close of it, sets its `repor
   which ones were dropped. Until every `claude rm` has succeeded, keep it `closed`, with
   `session_id` set to a session still listed.
 - A worker set `lost`, at load or mid-session: tell the user its repository, worktree and
-  branch. Cut off its landing as **A landing cut off** says. When its newest task is `sent`, offer a re-brief and wait for the answer, and on yes
+  branch. Cut off its landing as **A landing cut off** says. When its newest task is `sent` and no
+  prepare or record task, offer a re-brief and wait for the answer, and on yes
   start a fresh worker as step 4 says with the same task block as its `t1`, the same `repo`, and
   the lost worker's `model` and `effort`, read as step 4's **An older entry** says, its `inputs`
   naming the old branch when it exists. When its newest task is `reported`, its
@@ -835,8 +840,8 @@ Every answer about a worker, and this session's own close of it, sets its `repor
 - **The file is the orchestrator's memory.** After compaction, read it before acting on any
   worker.
 - **A new task gets a fresh worker.** A follow-up, such as a change the user asks for before
-  answering a report, goes to an existing worker when that worker is `idle` or `closed` and the
-  follow-up is in the same area as its last task.
+  answering a report, goes to an existing worker when that worker is `idle`, `closed` or
+  preparing a landing, and the follow-up is in the same area as its last task.
 - **Never poll.** Wait for the worker's message or the idle notice. Do not call `ListAgents` in a
   loop.
 - **Deleting a worker's uncommitted work is the user's act.** Never force a removal.
