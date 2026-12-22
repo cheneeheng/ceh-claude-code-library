@@ -101,7 +101,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "^(?!(Explore|Plan|.*(bulk-reader|newcomer-simulator|competitor-analyst|transcript-analyst|-reviewer))$)",
+        "matcher": "^(?!(Explore|Plan|.*(bulk-reader|newcomer-simulator|competitor-analyst|transcript-analyst|independent-reader|-reviewer))$)",
         "hooks": [
           {
             "type": "command",

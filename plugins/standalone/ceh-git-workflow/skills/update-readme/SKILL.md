@@ -15,7 +15,8 @@ license: Apache-2.0
 # Update README
 
 Keep the project's README.md accurate after a significant change. Prefer surgical edits over
-rewrites. Do nothing when nothing material changed.
+rewrites. Do nothing when nothing material changed. Done means every section the diff touches matches
+the current code, and no name the diff removed is left in the README.
 
 ## Procedure
 
@@ -69,8 +70,6 @@ against the current code.
 
 ## Rules
 
-- **Surgical edits.** Update only sections affected by the change. Never rewrite the whole README
-  when a few edits suffice.
 - **Match existing voice.** Preserve tone, heading style, formatting conventions, and keep the prose
   plain and technical.
 - **Update in place.** No "Recent changes" section: that is `CHANGELOG.md`.

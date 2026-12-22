@@ -17,7 +17,8 @@ license: Apache-2.0
 # Release
 
 Ships vX.Y.Z: the bump lands on `main` through a reviewed PR, and the tag and GitHub release
-happen only after the merge, pointing at the merge commit, never at the feature branch.
+happen only after the merge, pointing at the merge commit, never at the feature branch. Done means
+the GitHub release is published, or a stop condition was reported with what is left.
 
 ## Procedure
 
@@ -40,7 +41,8 @@ Pick the path, then run it top to bottom. Each step gates the next.
    skill="ceh-git-workflow:update-readme" to refresh the README. Refresh CLAUDE.md if project
    facts changed. Otherwise, or when `update-readme` replies
    `No README update needed — change is internal/minor.`, record "no update needed".
-6. **Commit** with the [release commit message](#release-commit-message). Tree clean.
+6. **Commit:** invoke the Skill tool with skill="ceh-git-workflow:commit", using the
+   [release commit message](#release-commit-message). Tree clean.
 7. **Land** the branch: invoke the Skill tool with skill="ceh-git-workflow:pull-request" and run
    its Open and Merge sections. Gate: CI
    green, approvals met, merged to `main`.
@@ -64,8 +66,9 @@ gh release create vX.Y.Z --title "vX.Y.Z" --notes-file notes.md && rm notes.md
 
 The [Full release](#full-release) with these differences:
 
-1. Branch `fix/critical-<description>` from `main`, and commit the fix itself as
-   `fix(<scope>): <description>`. Minimal scope: nothing unrelated rides along.
+1. Branch `fix/critical-<description>` from `main`, then invoke the Skill tool with
+   skill="ceh-git-workflow:commit" to commit the fix itself as `fix(<scope>): <description>`.
+   Minimal scope: nothing unrelated rides along.
 2. The bump is PATCH. It may commit on the same branch after the fix.
 3. Review is fast-tracked to 1 approval, but CI must pass. A broken hotfix is worse than a delayed
    one.
@@ -92,8 +95,9 @@ Tags are `v<major>.<minor>.<patch>`.
 | New backward-compatible feature                         | MINOR |
 | Fixes, chores, docs, refactors                          | PATCH |
 
-When in doubt, PATCH. Versions only increase. Pre-releases take a suffix (`v1.4.0-rc.1`,
-`v1.4.0-beta.1`) and sort below the final `v1.4.0`.
+When in doubt between PATCH and MINOR, PATCH. Doubt about MAJOR follows the
+[Stop conditions](#stop-conditions). Versions only increase. Pre-releases take a suffix
+(`v1.4.0-rc.1`, `v1.4.0-beta.1`) and sort below the final `v1.4.0`.
 
 ### Gates
 

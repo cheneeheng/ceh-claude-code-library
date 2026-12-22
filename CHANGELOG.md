@@ -95,6 +95,17 @@ details and push them into the text, although the post speaks as its author, and
 asked every format to deliver the post's value while its newsletter blurb must hold the key insight
 back.
 
+`ceh-coding-conduct` was audited against the prompting guides of the models in use, now including
+Fable 5.2, Opus 5.6 and Sonnet 5.6. The contract no longer asks for narrated steps on a trivial task,
+and it says when a subagent is worth its cost. `write-less-code` now builds all of what was asked, in
+its simplest form, where it used to ship a smaller version and question the rest.
+
+`ceh-git-workflow` was checked against Claude's current prompting guides, and all 17 proposed edits
+were kept. Most close a gap between two skills. `release` starts `pull-request` to land the bump,
+and `pull-request` used to stop on any branch with a version bump and send it back to `release`. It
+now carries on when `release` started it. `release` also starts the `commit` skill where it only
+said to commit.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -103,11 +114,11 @@ back.
 | `ceh-build-plan`               | 2.1.23  |
 | `ceh-check-build-against-plan` | 1.1.31  |
 | `ceh-codebase-explanation`     | 1.3.32  |
-| `ceh-coding-conduct`           | 2.5.28  |
+| `ceh-coding-conduct`           | 2.5.29  |
 | `ceh-competitor-analysis`      | 1.2.26  |
 | `ceh-documentation`            | 1.0.21  |
 | `ceh-every-session`            | 2.11.31 |
-| `ceh-git-workflow`             | 3.0.23  |
+| `ceh-git-workflow`             | 3.0.24  |
 | `ceh-product-direction`        | 2.2.2   |
 | `ceh-python-service`           | 1.1.20  |
 | `ceh-security-audit`           | 1.1.26  |
@@ -133,6 +144,10 @@ back.
   `write-product-requirements` converts a `prd/v1` file and leaves it `draft` until you confirm it. Until
   then the file is not checked. Update the three plugins together.
 - `ceh-build-plan` and `ceh-every-session`: read `prd/v2`.
+- `ceh-git-workflow`: `release`, `update-changelog` and `update-readme` say when they are done,
+  `update-changelog` takes the version from the skill that called it, and the two-reviewer gate of
+  `write-code-review` keeps to five blocking comments and names the rest in its summary. Its example
+  comments now quote the code they are about.
 - `ceh-product-direction`: the rendered `FUNCTIONAL_ARCHITECTURE.md` opens with a sentence per
   section, shows a twin as what differs from the other feature, gives a question to the user its
   tables of kinds and answers, and turns `§[an item's name]` into that section's number. The format
@@ -163,9 +178,15 @@ back.
   `edit-post` applies its padding test to every section of a very long draft. `write-llms-txt`,
   `write-project-listing-text` and `draft-post` lose a sentence or rule that added nothing or
   repeated another. `prompting-guide-audit.yaml` records the guides checked.
+- `ceh-coding-conduct`: `agent-coding-contract` delegates only sizeable independent subtasks, and asks
+  for a report of what ran instead of listing what not to claim. `write-less-code` writes the one
+  check for non-trivial logic as part of the change, and no longer caps the closing note at three
+  lines. `shrink-diff` says when its pass is done.
 
 ### Fixed
 
+- `ceh-coding-conduct`: the subagent start hook skips `independent-reader`, a read-only agent, as it
+  already did the other read-only agents.
 - `ceh-blog-and-seo`: `edit-post` takes a missing detail only from the draft, earlier posts or the
   author, and never invents one. `draft-post` says where its questions go when the interview is
   skipped, and interviews when notes are genuinely incomplete. `repurpose-post` exempts the

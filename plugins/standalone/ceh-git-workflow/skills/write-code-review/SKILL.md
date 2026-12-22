@@ -96,8 +96,9 @@ round costs two reviews. Use it when no human will review the change before it l
 background subagents in parallel on the session's own model, with the identical brief Panel mode
 uses, each returning the gate return block. Neither sees this session or the other's report, so
 one reviewer's miss is not the other's. The verdict is **Approve** only when both blocks say
-`verdict: Approve`. Otherwise it is **Request changes** with every `blocking` finding either one
-raised, each re-read against the file first. After the author fixes them
+`verdict: Approve`. Otherwise it is **Request changes** with the `blocking` findings either one
+raised, each re-read against the file first. The five-`[blocking]` cap of step 6 applies: past
+five, keep the five that matter most and name the rest in the summary. After the author fixes them
 (`ceh-git-workflow:address-review-comments`), gate again with two fresh reviewers given the same
 brief with `confirm` listing the findings to confirm resolved. A `confirm` item either reviewer
 marks `resolved: false` stays open and goes into the next round's `confirm`. Stop after three
@@ -240,19 +241,18 @@ uv, read the blocks by key unchecked and say so in the reply.
 Examples:
 
 ```
-[blocking] This query is not parameterized — SQL injection risk on line 47.
+[blocking] app/orders/repo.py:41 `cur.execute(f"SELECT * FROM orders WHERE id = {order_id}")`: SQL injection risk. Resolve: pass order_id as a bound parameter.
 
-[advisory] This helper could be extracted to a utility function for reuse.
+[advisory] app/orders/api.py:22 `def _format_total(cents):`: app/invoices/api.py has the same helper. One shared function would do.
 
-[question] Why is this retry limit set to 3?
+[question] app/orders/client.py:9 `MAX_RETRIES = 3`: Why 3?
 ```
 
 ## Rules
 
-- Do not comment on style a linter would catch.
 - Do not re-litigate decisions already recorded in the repo's decision records unless new risk
   is identified.
-- Do not review from memory — verify against current file contents.
+- Verify each finding against the current file contents.
 - **Quote or suppress.** Every finding quotes the code it is about, as `path:line` plus the line
   itself. A finding you cannot anchor to quoted code goes in the Dismissed list as unverified,
   never in a line comment.
