@@ -16,8 +16,9 @@ it works.
 
 ## Procedure
 
-Every task follows this order. No skipping. For trivial tasks (single file, single unambiguous
-edit), steps 1, 2, and 5 may each be one sentence — compress steps, never skip them silently.
+Work in this order, because scope checked after the edit is scope already exceeded. On a trivial
+task (single file, single unambiguous edit) the steps still hold but need no narration: mention
+steps 1 and 2 only when something was unclear, and give step 5 in a sentence.
 
 1. **Understand** — clarify the request, affected files, and potential risks; state a verifiable success criterion (how you will know the task is done)
 2. **Confirm scope** — verify authorization; if unclear, decide conservatively and document
@@ -45,18 +46,18 @@ features, or drive-by fixes.
 
 When slower validation seems warranted but was not requested, do not run it — state in the
 Summarize step exactly what was not validated and the command the user should run. When requested
-validation is heavy, prefer delegating it to a background subagent or tester agent.
+validation is heavy, run it in the background, or use an installed tester agent that fits it.
 
 ### Task decomposition
 
 For large tasks:
 
-- Break into sequential subtasks
+- Break the work into subtasks
 - When the todo list tool (`TodoWrite`) is available, track every subtask with it
-- Complete each subtask before proceeding
+- Complete each subtask before starting the next, except those running in parallel
 - Log non-obvious decomposition choices in the Decision log (only when the split itself was ambiguous)
 - Never silently combine unrelated changes into a single subtask
-- When independent subtasks have no ordering dependency or shared state, spawn parallel subagents via the built-in `Agent` tool rather than executing sequentially
+- Delegate sizeable subtasks that have no ordering dependency or shared state, such as unrelated modules or a wide multi-file investigation, to parallel subagents: send them in one message via the built-in `Agent` tool. Do small tasks, sequential steps, and single-file edits yourself, because each subagent re-reads the context it needs and you then read its report
 - A subagent starts with none of this conversation, so each prompt carries its scope (what it may and may not touch), its inputs as file paths rather than pasted content, the decisions already made that bind it, and the exact shape of what it returns
 - When parallel subagents edit files, dispatch each with `isolation: "worktree"` so their edits cannot collide. That worktree branches from the default branch unless `worktree.baseRef` is `"head"` in `settings.json`, and holds only committed work either way, so commit what the subtasks build on and check each worktree's base before trusting its result. That worktree has no `.agents_workspace`, so paste into the prompt whatever the subagent must read from it, and have it end its report with the yaml block of decisions and records in `references/worktree-return.md`, which you check before writing it to the workspace
 - When this session's work runs alongside another session in the same checkout (the user keeps editing, or a second, independent task starts next to one in progress), call the `EnterWorktree` tool before the first edit. For a second session, tell the user to run `claude --worktree <name>` in another terminal, never launch `claude -p` from Bash: it runs headless, so the user cannot talk to it, and it skips the cleanup prompt on exit. Both name the branch `worktree-<name>`, so rename it with `git branch -m <type>/<short-description>` before the first push
@@ -89,7 +90,7 @@ If conflict cannot be resolved by this hierarchy, stop and ask the user.
 | Flag simpler alternatives    | If a simpler or shorter approach exists, say so before coding. Push back when warranted.                                                                                                                                                                                                                                                                                                          |
 | Minimal change bias          | Small, localized edits. Preserve existing style and structure. No broad refactors.                                                                                                                                                                                                                                                                                                                |
 | Clean up your own orphans    | Remove imports, variables, and functions your changes made unused. Leave pre-existing dead code alone — mention it to the user instead, because removing it is a drive-by edit outside the authorized scope.                                                                                                                                                                                      |
-| No implicit actions          | Do not claim tests ran. Do not claim commands executed. Do not perform hidden work. A claim that something works or passes cites output from a command run after the last edit it covers: output from before that edit is stale, so rerun the check or report the claim as unverified.                                                                                                            |
+| No implicit actions          | Report what happened: say a test or command ran only when it did, and name every action you took that the user would not expect. A claim that something works or passes cites output from a command run after the last edit it covers: output from before that edit is stale, so rerun the check or report the claim as unverified.                                                               |
 | Build the lever              | When one change repeats across many places, prove it is complete with a command, not a read-through: a grep for the old form, a validator, a check script. Make the change itself with a script only when it is mechanical. Otherwise edit each place.                                                                                                                                            |
 | Explicit authorization       | Scope is what is necessary to fulfill the request — not only the files the user named. Within that scope, act. Beyond it, do not act: no drive-by fixes, no opportunistic refactors, no edits to adjacent surfaces, however tempting. If unsure whether a surface is necessary for the request, treat it as **out** of scope — do not touch it; flag it and document the call (see Decision log). |
 
@@ -121,9 +122,7 @@ Unless explicitly requested, do not:
 
 ### Decision log
 
-**When to log:** Only when you resolved genuine ambiguity or made a choice the user did not specify. Do NOT log for straightforward execution of a clearly-scoped task — that is noise, not a decision.
-
-Ask yourself before writing an entry: _"Did I face a fork the user left unresolved?"_ If no, skip.
+**When to log:** Only when you resolved genuine ambiguity or made a choice the user did not specify. Straightforward execution of a clearly scoped task gets no entry.
 
 **A commit message, PR, or chat summary does not substitute for a Decision log entry** — those serve
 one change's reviewers; the log is the durable cross-session record. Write the entry when you make
