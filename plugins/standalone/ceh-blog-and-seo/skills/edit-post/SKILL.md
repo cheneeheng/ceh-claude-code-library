@@ -9,8 +9,9 @@ argument-hint: "[draft file or pasted draft]"
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  Uses uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check the
-  voice profile YAML before reading it. Without uv it is read unchecked.
+  Uses uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check
+  the draft and voice profile YAML before reading them, and to check and render the revision.
+  Without uv they are read or written unchecked, and the revision's Markdown is not rendered.
 license: Apache-2.0
 ---
 
@@ -92,7 +93,7 @@ checklist:
 
 **Title**: if it could describe hundreds of posts, make it specific: a concrete claim or non-obvious framing. Don't sensationalize; don't be clever at the cost of clarity.
 
-**Vague claims**: flag "many", "often", "some", "significant". Surface a number, name, or example if one exists or can be inferred; otherwise mark `[specific needed]`.
+**Vague claims**: flag "many", "often", "some", "significant". Surface a number, name, or example when the draft, the earlier posts, or the author supplies one; otherwise mark `[specific needed]`.
 
 **Tone consistency**: match the author's most natural register. Watch for corporate hedging, passive voice avoiding first person, formality spikes in casual prose.
 
@@ -202,9 +203,9 @@ Wait for their answers, then address what they raise specifically.
 - **Personal voice, not influencer style**: the house voice is first-person, reflective, and quiet: the reader overhears reasoning rather than being taught. Never edit _toward_ influencer tells: punchy standalone one-liner paragraphs, aphoristic closers, imperative lessons aimed at the reader, "If you're building X, then Y" prescriptions, bold pseudo-headers as section labels, tidy meta-takeaway sign-offs, CTA endings. Diagnose these when present and never introduce them. An open or reserved ending is valid, so don't "fix" it into a conviction closer. If the target repo's `CLAUDE.md` defines a blog voice, it overrides the structures above.
 - **When the two conflict**: the author's vocabulary, register, and perspective are kept, and the banned tells are quieted even when the author wrote them. Say so in the diagnosis so the author can push back. A blog voice defined in the target repo's `CLAUDE.md` overrides both.
 - **Fix real problems only**: if the draft is already good, say so. Don't manufacture edits to justify the skill being invoked.
-- **Specifics over generalities**: push concrete details into every abstraction that could hold one.
+- **Specifics over generalities**: replace an abstraction with a concrete detail the draft, the earlier posts, or the author supplies. Never invent a scene, feeling, number, or claim, because the post speaks as the author.
 - **Draft in another language**: edit in that language with the same framework. Don't translate unless asked.
-- **Very long draft (3,000+ words)**: same process, and be especially aggressive about padding. Flag if it would be stronger as two pieces.
+- **Very long draft (3,000+ words)**: same process, with the Padding test applied to every section. Flag if it would be stronger as two pieces.
 - **No identifiable thesis**: name it in the diagnosis, offer your best inference as a question with options, and confirm before editing, because editing toward the wrong thesis polishes the wrong post.
 - **Already published**: treat the same as unpublished. Updating a live post or learning for the next one is the same editing work.
 
