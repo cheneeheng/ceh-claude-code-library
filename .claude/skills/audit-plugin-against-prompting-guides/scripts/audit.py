@@ -1,17 +1,25 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pydantic>=2,<3", "pyyaml>=6,<7"]
+# ///
 """Audit stale ceh-* plugins with headless Claude Code runs and record the results.
 
 Run from anywhere:
-  python .claude/skills/model-audit/scripts/audit.py [--plugins plugins/standalone/ceh-a ...] [--model M --effort E] [--apply]
+  uv run --script .claude/skills/audit-plugin-against-prompting-guides/scripts/audit.py
+    [--plugins plugins/standalone/ceh-a ...] [--shared-files-model M --shared-files-effort E]
+    [--pinned-files-model M --pinned-files-effort E] [--jobs N] [--apply]
 
 Per plugin, at most `parallel-plugins` plugins at a time because every run shares one rate limit:
   1. `/doctor prompt-audit <plugin>`, saved raw to <out>/<plugin>.doctor.md, where <out> is
-     .agents_workspace/product/audit/model/<date>/.
-  2. A filter pass that keeps general-guide fixes, defects, and model-guide changes that help
+     .agents_workspace/product/audit/prompting-guide/<date>/.
+  2. A shared-files pass that keeps general-guide fixes, defects, and model-guide changes that help
      at least one in-use model without hurting the others.
-  3. A tuning pass for each stale pinned agent or skill, with the tuning model.
-Then it writes <out>/<plugin>.md, updates tuning.json (never `tuned-for`), runs
-`claude plugin validate <plugin> --strict`, and writes <out>/SUMMARY.md.
+  3. A pinned-files pass for each stale pinned agent or skill, with the `pinned-files` pair.
+After pass 2 and each run of pass 3 it writes <out>/<plugin>.md and the plugin's
+prompting-guide-audit.yaml (never `edits-accepted-for`), so a later failure keeps them. Then it runs
+`claude plugin validate <plugin> --strict` and writes <out>/SUMMARY.md. A second audit of a plugin
+on the same day writes <plugin>-2.md and <plugin>-2.doctor.md.
 Plugin files are edited only with --apply.
 """
 
@@ -30,18 +38,11 @@ import detect
 
 REPO = detect.REPO
 CLAUDE = shutil.which("claude") or "claude"
-CONFIG = detect.ASSETS / "config.json"
+CONFIG = detect.ASSETS / "config.yaml"
 PROMPTS = detect.SKILL_DIR / "references"
 READ_TOOLS = ["Read", "Glob", "Grep", "WebFetch(domain:platform.claude.com)"]
-TUNING_KEYS = [
-    "targets",
-    "checked-against",
-    "pinned",
-    "last-audited",
-    "audited-with",
-    "audit-model",
-    "audit-model-effort",
-]
+EFFORTS = detect.STATE.EFFORTS
+PAIRS = ("shared-files", "pinned-files")
 
 
 RUNS: list[dict] = []  # one cost row per headless run, for SUMMARY.md
@@ -114,32 +115,95 @@ def guide_list(slugs: list[str]) -> str:
     return "\n".join(f"- {detect.guide_url(s)}" for s in slugs)
 
 
-def audit_plugin(state: dict, run: dict) -> dict:
+def load_config() -> dict:
+    """config.yaml. A value a later run would fail on ends the run here, before any billed call."""
+    cfg = detect.load_yaml(CONFIG, CONFIG.name)
+    cfg = cfg if isinstance(cfg, dict) else {}
+    for pair in PAIRS:
+        values = cfg.get(pair)
+        values = values if isinstance(values, dict) else {}
+        model, effort = values.get("model"), values.get("effort")
+        if not (isinstance(model, str) and model.strip()):
+            sys.exit(
+                f"FAIL: {CONFIG.name}: {pair}.model: {model!r} is not a model name"
+            )
+        if effort not in EFFORTS:
+            sys.exit(
+                f"FAIL: {CONFIG.name}: {pair}.effort: {effort!r} is not one of "
+                f"{', '.join(EFFORTS)}"
+            )
+    jobs = cfg.setdefault("parallel-plugins", 3)
+    if type(jobs) is not int or jobs < 1:
+        sys.exit(
+            f"FAIL: {CONFIG.name}: parallel-plugins: {jobs!r} is not a whole number above 0"
+        )
+    return cfg
+
+
+def free_stem(out_dir: Path, name: str) -> str:
+    """The plugin's report name, numbered when an earlier audit of the day already used it."""
+    stem, n = name, 1
+    while (out_dir / f"{stem}.md").exists() or (out_dir / f"{stem}.doctor.md").exists():
+        n += 1
+        stem = f"{name}-{n}"
+    return stem
+
+
+def audit_plugin(state: dict, run: dict, stem: str) -> dict:
     name = state["plugin"]
     rel = state["path"]
     pdir = REPO / rel
-    tuning = detect.load_tuning(pdir)
+    audit = detect.load_audit(pdir)
     if run["apply"]:
         apply_note = f"Apply each kept edit with the Edit tool, editing only files under `{rel}`."
         tools = READ_TOOLS + [f"Edit(./{rel}/**)"]
     else:
         apply_note, tools = "Do not edit any file.", READ_TOOLS
     parts = [
-        f"# Model audit: {name}",
+        f"# Prompting-guide audit: {name}",
         "",
         f"- Date: {run['date']}",
-        f"- {run['cc_version']}",
+        f"- claude-code {run['cc_version']}",
         f"- Edits applied: {'yes' if run['apply'] else 'no'}",
     ]
     denied = 0
-    tuned = []
+    edited = []
+
+    def save() -> None:
+        """Report and state so far, so a later failure keeps every finished pass."""
+        warning = f"- WARNING: {denied} tool call(s) were denied, so the report may be incomplete."
+        lines = parts[:5] + ([warning] if denied else []) + parts[5:]
+        (run["out_dir"] / f"{stem}.md").write_text(
+            "\n".join(lines) + "\n", encoding="utf-8"
+        )
+        detect.save_audit(pdir, audit)
+
+    # Every pinned file as it stands before its run, so a save between two runs is a whole state.
+    old = {p["file"]: p for p in audit["pinned-files"]}
+    audit["pinned-files"] = [
+        {
+            "file": p["file"],
+            "runs-on": p["target"] or p["frontmatter-model"],
+            **{
+                k: old.get(p["file"], {}).get(k)
+                for k in (
+                    "edits-accepted-for",
+                    "edits-proposed-for",
+                    "edits-proposed-by-model",
+                    "edits-proposed-by-effort",
+                )
+            },
+        }
+        for p in state["pinned"]
+    ]
 
     guides = state["guides"]
     if guides:
         # A new model generation (a slug with no minor version, e.g. opus-6) gets the stronger
         # pair. Only the triggering slugs count, not the predecessors pulled in with them.
         new_gen = any(len(detect.version(s)[1]) == 1 for s in state["missing"])
-        model, effort = run["tuning"] if new_gen and not run["forced"] else run["audit"]
+        stronger = new_gen and not run["forced"]
+        model, effort = run["pinned-files"] if stronger else run["shared-files"]
         print(f"[{name}] /doctor prompt-audit with {model}/{effort}", file=sys.stderr)
         # A global CLAUDE.md that asks for findings to be saved made /doctor write stray copies to
         # .agents_workspace/prompt-audit/. audit.py saves the reply itself.
@@ -150,12 +214,12 @@ def audit_plugin(state: dict, run: dict) -> dict:
             f"{name} /doctor",
             system="Do not save the audit to a file. Reply with it only: the caller saves it.",
         )
-        raw_path = run["out_dir"] / f"{name}.doctor.md"
+        raw_path = run["out_dir"] / f"{stem}.doctor.md"
         raw_path.write_text(raw + "\n", encoding="utf-8")
         pinned = ", ".join(f"`{p['file']}`" for p in state["pinned"]) or "none"
         text, used, n = claude(
             render(
-                "filter.md",
+                "edit-shared-files.md",
                 raw_report=raw_path.relative_to(REPO).as_posix(),
                 plugin_dir=rel,
                 general_page=detect.GUIDES_PAGE,
@@ -166,97 +230,78 @@ def audit_plugin(state: dict, run: dict) -> dict:
             ),
             model,
             effort,
-            f"{name} filter",
+            f"{name} shared files",
             tools,
         )
         denied += n
         parts += [
             "",
-            f"## Unpinned audit against {', '.join(guides)}",
+            f"## Shared files checked against {', '.join(guides)}",
             "",
-            f"Audit model: {used}, effort: {effort}. Raw output: [{raw_path.name}]({raw_path.name}).",
+            f"Model: {used}, effort: {effort}. Raw output: [{raw_path.name}]({raw_path.name}).",
             "",
             text,
         ]
-        tuning["checked-against"] = sorted(
-            set(tuning["checked-against"]) | set(guides), key=detect.version
-        )
-        tuning.update(
-            {
-                "last-audited": run["date"],
-                "audited-with": run["cc_version"],
-                "audit-model": used,
-                "audit-model-effort": effort,
-            }
-        )
+        checked = set(audit["shared-files-checked-against"]) | set(guides)
+        audit = {
+            "schema": f"{detect.STATE.NAME}/v{detect.STATE.VERSION}",
+            "shared-files-checked-against": sorted(checked, key=detect.version),
+            "shared-files-last-audited": run["date"],
+            "shared-files-model": used,
+            "shared-files-effort": effort,
+            "claude-code-version": run["cc_version"],
+            "pinned-files": audit["pinned-files"],
+        }
+        save()
 
-    old = tuning.get("pinned", {})
-    tuning["pinned"] = {}
-    for p in state["pinned"]:
-        prev = old.get(p["file"], {})
-        entry = {
-            "model": p["target"] or p["frontmatter-model"],
-            "tuned-for": prev.get("tuned-for"),
-        }
-        entry |= {
-            k: prev[k]
-            for k in ("proposed-for", "tuned-by-model", "tuned-by-model-effort")
-            if k in prev
-        }
+    for p, entry in zip(state["pinned"], audit["pinned-files"]):
         if p["stale"]:
-            model, effort = run["tuning"]
-            print(f"[{name}] tuning {p['file']} with {model}/{effort}", file=sys.stderr)
+            model, effort = run["pinned-files"]
+            print(
+                f"[{name}] editing {p['file']} with {model}/{effort}", file=sys.stderr
+            )
             text, used, n = claude(
                 render(
-                    "tune.md",
+                    "edit-pinned-files.md",
                     file=f"{rel}/{p['file']}",
                     target=p["target"],
                     frontmatter_model=p["frontmatter-model"],
-                    tuned_for=p["tuned-for"] or "never",
+                    edits_accepted_for=p["edits-accepted-for"] or "never",
                     guide_urls=f"- {detect.GUIDES_PAGE}\n" + guide_list(p["chain"]),
                     apply_instruction=apply_note,
                 ),
                 model,
                 effort,
-                f"{name} tune {p['file']}",
+                f"{name} pinned file {p['file']}",
                 tools,
             )
             denied += n
-            entry |= {
-                "proposed-for": p["target"],
-                "tuned-by-model": used,
-                "tuned-by-model-effort": effort,
-            }
-            tuned.append(p["file"])
+            entry.update(
+                {
+                    "edits-proposed-for": p["target"],
+                    "edits-proposed-by-model": used,
+                    "edits-proposed-by-effort": effort,
+                }
+            )
+            edited.append(p["file"])
             parts += [
                 "",
-                f"## Pinned tuning: `{p['file']}` for {p['target']}",
+                f"## Pinned file: `{p['file']}` for {p['target']}",
                 "",
-                f"Tuning model: {used}, effort: {effort}. Last tuned for: {p['tuned-for'] or 'never'}.",
+                f"Model: {used}, effort: {effort}. Edits last accepted for: {p['edits-accepted-for'] or 'never'}.",
                 "",
                 text,
             ]
+            save()
         elif p["target"] is None:
             parts += [
                 "",
-                f"## Pinned: `{p['file']}`",
+                f"## Pinned file: `{p['file']}`",
                 "",
-                f"No prompting guide exists for `{p['frontmatter-model']}`, so it was not tuned.",
+                f"No prompting guide exists for `{p['frontmatter-model']}`, so no edits were proposed.",
             ]
-        tuning["pinned"][p["file"]] = entry
 
-    if denied:
-        parts.insert(
-            5,
-            f"- WARNING: {denied} tool call(s) were denied, so the report may be incomplete.",
-        )
-    (run["out_dir"] / f"{name}.md").write_text(
-        "\n".join(parts) + "\n", encoding="utf-8"
-    )
-    ordered = {k: tuning[k] for k in TUNING_KEYS if k in tuning}
-    (pdir / ".claude-plugin/tuning.json").write_text(
-        json.dumps(ordered, indent=2) + "\n", encoding="utf-8"
-    )
+    save()  # again, for the notes on pinned files with no guide
     v = subprocess.run(
         [CLAUDE, "plugin", "validate", rel, "--strict"],
         capture_output=True,
@@ -266,21 +311,27 @@ def audit_plugin(state: dict, run: dict) -> dict:
     )
     return {
         "plugin": name,
+        "report": f"{stem}.md",
         "guides": guides,
-        "tuned": tuned,
+        "edited": edited,
         "valid": v.returncode == 0,
         "validate-output": (v.stdout + v.stderr).strip(),
     }
 
 
 def safe_audit(state: dict, run: dict) -> dict:
+    stem = free_stem(run["out_dir"], state["plugin"])
     try:
-        return audit_plugin(state, run)
-    except Exception as e:  # one failed plugin must not sink the others
-        return {"plugin": state["plugin"], "error": str(e)}
+        return audit_plugin(state, run, stem)
+    # One failed plugin must not sink the others. load_audit exits on a file broken mid-run.
+    except (Exception, SystemExit) as e:
+        report = f"{stem}.md" if (run["out_dir"] / f"{stem}.md").exists() else None
+        return {"plugin": state["plugin"], "report": report, "error": str(e)}
 
 
-def earlier_rows(lines: list[str], first_cell: str, skip: set[str]) -> list[list[str]]:
+def earlier_rows(
+    lines: list[str], first_cell: str, skip: set[str] = frozenset()
+) -> list[list[str]]:
     """Body rows of the table headed by `first_cell` in an earlier same-day SUMMARY.md, minus the
     rows whose plugin (the first word of the first cell) is in `skip` and the total row."""
     rows, inside = [], False
@@ -297,29 +348,33 @@ def earlier_rows(lines: list[str], first_cell: str, skip: set[str]) -> list[list
 
 
 def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
-    # A second run on the same day keeps the earlier run's rows for plugins it did not re-audit.
+    # A second run on the same day keeps the earlier run's rows for plugins it did not re-audit, and
+    # every earlier cost row, because those runs were billed too.
     path = run["out_dir"] / "SUMMARY.md"
     earlier = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
     audited = {r["plugin"] for r in results}
     lines = [
-        f"# Model audit {run['date']}",
+        f"# Prompting-guide audit {run['date']}",
         "",
-        f"{run['cc_version']}. Edits applied: {'yes' if run['apply'] else 'no'}.",
+        f"claude-code {run['cc_version']}. Edits applied: {'yes' if run['apply'] else 'no'}.",
         "",
-        "| Plugin | Report | Guides audited | Pinned files tuned | Strict validate |",
+        "| Plugin | Report | Shared files checked against | Pinned files with proposed edits | Strict validate |",
         "| --- | --- | --- | --- | --- |",
     ]
     rows = earlier_rows(earlier, "Plugin", audited)
     for r in results:
+        report = f"[{r['report']}]({r['report']})" if r["report"] else "-"
         if "error" in r:
-            rows.append([r["plugin"], "-", "-", "-", f"ERROR: {r['error'][:200]}"])
+            # One line, because a table row cannot hold a line break.
+            error = " ".join(r["error"].split())[:200]
+            rows.append([r["plugin"], report, "-", "-", f"ERROR: {error}"])
             continue
         rows.append(
             [
                 r["plugin"],
-                f"[{r['plugin']}.md]({r['plugin']}.md)",
+                report,
                 ", ".join(r["guides"]) or "-",
-                ", ".join(r["tuned"]) or "-",
+                ", ".join(r["edited"]) or "-",
                 "pass" if r["valid"] else "FAIL",
             ]
         )
@@ -346,7 +401,7 @@ def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
             "cost": float(c[-1]),
             **{k: int(v.replace(",", "")) for k, v in zip(keys, c[1:-1])},
         }
-        for c in earlier_rows(earlier, "Run", audited)
+        for c in earlier_rows(earlier, "Run")
     ]
     total = {"label": "**all**", "cost": sum(r["cost"] for r in runs)}
     total |= {k: sum(r[k] for r in runs) for k in keys}
@@ -361,8 +416,9 @@ def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
         "- For each plugin whose edits you keep: PATCH-bump `plugin.json` and `marketplace.json`, "
         "and update its `docs/PLUGIN_VERSIONS.md` row.",
         "- Before merging, add this PR's `CHANGELOG.md` entry under the date it was opened.",
-        "- For each pinned file whose tuning you accept: set its `tuned-for` to its `model` in "
-        "`tuning.json`.",
+        "- For each pinned file whose edits you accept: set its `edits-accepted-for` to its "
+        "`runs-on` in the plugin's `prompting-guide-audit.yaml`, then run `detect.py`, which "
+        "refuses a malformed file.",
         "- Optional: run `claude plugin eval` from a plugin root before merging.",
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -376,25 +432,29 @@ def main() -> int:
         nargs="+",
         help="audit these plugins even if not stale, as paths from the repo root",
     )
-    ap.add_argument("--model", help="unpinned-audit model (default from config.json)")
-    ap.add_argument("--effort", help="unpinned-audit effort")
-    ap.add_argument(
-        "--tune-model", help="pinned-tuning model (tuning pair in config.json)"
-    )
-    ap.add_argument("--tune-effort", help="pinned-tuning effort")
+    for pair in PAIRS:
+        ap.add_argument(
+            f"--{pair}-model",
+            help=f"model for the {pair} runs (default: {pair} in config.yaml)",
+        )
+        ap.add_argument(
+            f"--{pair}-effort",
+            choices=EFFORTS,
+            help=f"effort for the same runs (default: {pair} in config.yaml)",
+        )
     ap.add_argument("--jobs", type=int, help="plugins audited in parallel")
     ap.add_argument(
         "--apply", action="store_true", help="apply proposed edits to plugin files"
     )
     args = ap.parse_args()
 
-    cfg = detect.load_json(CONFIG, {})
-    known = detect.load_json(detect.KNOWN, [])
+    cfg = load_config()
+    known = detect.load_known()
     if not known:
-        sys.exit("FAIL: known-model-guides.json is empty - run detect.py --write first")
+        sys.exit("FAIL: known-model-guides.yaml is empty - run detect.py --write first")
     using = detect.in_use(known)
     if args.plugins:
-        states = []
+        states = {}  # by folder, so a plugin named twice is billed once
         for path in args.plugins:
             pdir = (REPO / path.replace("\\", "/")).resolve()
             if not (pdir / ".claude-plugin/plugin.json").is_file():
@@ -402,7 +462,8 @@ def main() -> int:
                     f"FAIL: no plugin at {path} (give its path from the repo root)"
                 )
             # A named plugin is always re-audited against every in-use generation.
-            states.append(detect.plugin_state(pdir, known, using, force=True))
+            states[pdir] = detect.plugin_state(pdir, known, using, force=True)
+        states = list(states.values())
     else:
         states = detect.stale_plugins(known)
     if not states:
@@ -412,28 +473,29 @@ def main() -> int:
     version = subprocess.run(
         [CLAUDE, "--version"], capture_output=True, text=True
     ).stdout.split()
+    today = datetime.date.today()
     run = {
-        "date": datetime.date.today().isoformat(),
-        "cc_version": f"claude-code {version[0] if version else 'unknown'}",
+        "date": today,
+        "cc_version": version[0] if version else "unknown",
         "apply": args.apply,
-        "forced": bool(args.model or args.effort),
-        "audit": (
-            args.model or cfg["audit"]["model"],
-            args.effort or cfg["audit"]["effort"],
+        "forced": bool(args.shared_files_model or args.shared_files_effort),
+        "shared-files": (
+            args.shared_files_model or cfg["shared-files"]["model"],
+            args.shared_files_effort or cfg["shared-files"]["effort"],
         ),
-        "tuning": (
-            args.tune_model or cfg["tuning"]["model"],
-            args.tune_effort or cfg["tuning"]["effort"],
+        "pinned-files": (
+            args.pinned_files_model or cfg["pinned-files"]["model"],
+            args.pinned_files_effort or cfg["pinned-files"]["effort"],
         ),
         "out_dir": REPO
         / ".agents_workspace"
         / "product"
         / "audit"
-        / "model"
-        / datetime.date.today().isoformat(),
+        / "prompting-guide"
+        / today.isoformat(),
     }
     run["out_dir"].mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(args.jobs or cfg.get("parallel-plugins", 3)) as pool:
+    with ThreadPoolExecutor(args.jobs or cfg["parallel-plugins"]) as pool:
         results = list(pool.map(lambda s: safe_audit(s, run), states))
     repo_valid = (
         subprocess.run(

@@ -1,5 +1,0 @@
-{
-  "audit": { "model": "sonnet", "effort": "medium" },
-  "tuning": { "model": "opus", "effort": "high" },
-  "parallel-plugins": 3
-}
