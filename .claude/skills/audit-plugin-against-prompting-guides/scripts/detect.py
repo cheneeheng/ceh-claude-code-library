@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["pydantic>=2,<3", "pyyaml>=6,<7"]
 # ///
-"""Find the ceh-* plugins that are stale against Claude's per-model prompting guides.
+"""Find the ceh-* plugins and repo-local skills stale against Claude's per-model prompting guides.
 
 No LLM. Run from anywhere:
 `uv run --script .claude/skills/audit-plugin-against-prompting-guides/scripts/detect.py [--write]`.
@@ -15,6 +15,8 @@ Prints JSON: the guide slugs new since the last run, the in-use slugs, and every
   3. A plugin is stale when `shared-files-checked-against` in its
      `.claude-plugin/prompting-guide-audit.yaml` misses an in-use slug, or a pinned agent/skill's
      resolved model differs from its `edits-accepted-for`.
+  4. The repo's own skills in `.claude/skills/` count as one more plugin, `repo-skills`, with its
+     state in `.claude/prompting-guide-audit.yaml`.
 
 A malformed state or asset file ends the run with one FAIL line per error.
 """
@@ -146,6 +148,15 @@ def plugin_dirs() -> list[Path]:
     )
 
 
+def is_repo_skills(folder: Path) -> bool:
+    """Whether `folder` is `.claude`, the root of the repo's own skills. It has no plugin.json."""
+    return folder == REPO / ".claude"
+
+
+def state_path(folder: Path) -> Path:
+    return folder / (Path(STATE_FILE).name if is_repo_skills(folder) else STATE_FILE)
+
+
 def frontmatter_model(path: Path) -> str | None:
     m = re.match(r"---\r?\n(.*?)\r?\n---", path.read_text(encoding="utf-8"), re.S)
     found = m and re.search(r"^model:[ \t]*['\"]?([^'\"\r\n]+)", m.group(1), re.M)
@@ -167,7 +178,7 @@ def pinned_files(plugin_dir: Path) -> dict[str, str]:
 
 def load_audit(plugin_dir: Path) -> dict:
     """The plugin's checked state. No file means nothing was checked, a malformed one ends the run."""
-    path = plugin_dir / STATE_FILE
+    path = state_path(plugin_dir)
     if not path.exists():
         return {"shared-files-checked-against": [], "pinned-files": []}
     shown = path.relative_to(REPO).as_posix()
@@ -187,7 +198,7 @@ def load_audit(plugin_dir: Path) -> dict:
 def save_audit(plugin_dir: Path, audit: dict) -> None:
     """Write the state. Raises ValidationError, never exits, so one plugin's failure stays its own."""
     STATE.MODEL.model_validate(audit)
-    (plugin_dir / STATE_FILE).write_text(
+    state_path(plugin_dir).write_text(
         yaml.safe_dump(audit, sort_keys=False), encoding="utf-8", newline="\n"
     )
 
@@ -232,7 +243,8 @@ def plugin_state(
     same-generation predecessors, minus what is checked, the guides to act on. `other-guides`: the
     in-use generations of the other families, which a shared-file change must not hurt. `force`
     ignores what was checked and proposes edits again for pinned files whose last proposal is still
-    unreviewed.
+    unreviewed. `audited`: the folder a run is pointed at, `path` except for the repo's own skills:
+    `.claude` also holds rules and, in the main checkout, worktrees, full copies of the repo.
     """
     audit = load_audit(plugin_dir)
     recorded = {p["file"]: p for p in audit["pinned-files"]}
@@ -262,9 +274,11 @@ def plugin_state(
                 "chain": guide_chain(accepted, target, known) if target else [],
             }
         )
+    path, local = plugin_dir.relative_to(REPO).as_posix(), is_repo_skills(plugin_dir)
     return {
-        "plugin": plugin_dir.name,
-        "path": plugin_dir.relative_to(REPO).as_posix(),
+        "plugin": "repo-skills" if local else plugin_dir.name,
+        "path": path,
+        "audited": f"{path}/skills" if local else path,
         "missing": missing,
         "guides": sorted(guides, key=version),
         "other-guides": sorted(others, key=version),
@@ -274,7 +288,10 @@ def plugin_state(
 
 def stale_plugins(known: list[str]) -> list[dict]:
     using = in_use(known)
-    states = [plugin_state(d, known, using) for d in plugin_dirs()]
+    folders = plugin_dirs()
+    if any((REPO / ".claude/skills").glob("*/SKILL.md")):
+        folders.append(REPO / ".claude")
+    states = [plugin_state(d, known, using) for d in folders]
     return [s for s in states if s["missing"] or any(p["stale"] for p in s["pinned"])]
 
 

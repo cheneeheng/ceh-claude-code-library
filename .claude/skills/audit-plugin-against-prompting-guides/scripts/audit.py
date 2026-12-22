@@ -21,6 +21,10 @@ prompting-guide-audit.yaml (never `edits-accepted-for`), so a later failure keep
 `claude plugin validate <plugin> --strict` and writes <out>/SUMMARY.md. A second audit of a plugin
 on the same day writes <plugin>-2.md and <plugin>-2.doctor.md.
 Plugin files are edited only with --apply.
+
+`--plugins .claude` audits the repo's own skills in `.claude/skills/` as one unit, `repo-skills`,
+and so does a run without --plugins when they are stale. Their files are never edited, because
+Claude Code protects `.claude/` from a headless run.
 """
 
 from __future__ import annotations
@@ -152,9 +156,15 @@ def free_stem(out_dir: Path, name: str) -> str:
 def audit_plugin(state: dict, run: dict, stem: str) -> dict:
     name = state["plugin"]
     rel = state["path"]
+    audited = state["audited"]
     pdir = REPO / rel
     audit = detect.load_audit(pdir)
-    if run["apply"]:
+    local = detect.is_repo_skills(pdir)
+    apply = run["apply"] and not local
+    applied = "yes" if apply else "no"
+    if local:
+        applied += ", edits to the local skills are always made by hand"
+    if apply:
         apply_note = f"Apply each kept edit with the Edit tool, editing only files under `{rel}`."
         tools = READ_TOOLS + [f"Edit(./{rel}/**)"]
     else:
@@ -164,7 +174,7 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
         "",
         f"- Date: {run['date']}",
         f"- claude-code {run['cc_version']}",
-        f"- Edits applied: {'yes' if run['apply'] else 'no'}",
+        f"- Edits applied: {applied}",
     ]
     denied = 0
     edited = []
@@ -208,7 +218,7 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
         # A global CLAUDE.md that asks for findings to be saved made /doctor write stray copies to
         # .agents_workspace/prompt-audit/. audit.py saves the reply itself.
         raw, _, _ = claude(
-            f"/doctor prompt-audit {rel}",
+            f"/doctor prompt-audit {audited}",
             model,
             effort,
             f"{name} /doctor",
@@ -221,7 +231,7 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
             render(
                 "edit-shared-files.md",
                 raw_report=raw_path.relative_to(REPO).as_posix(),
-                plugin_dir=rel,
+                plugin_dir=audited,
                 general_page=detect.GUIDES_PAGE,
                 guide_urls=guide_list(guides),
                 other_guide_urls=guide_list(state["other-guides"]) or "- none",
@@ -303,7 +313,7 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
 
     save()  # again, for the notes on pinned files with no guide
     v = subprocess.run(
-        [CLAUDE, "plugin", "validate", rel, "--strict"],
+        [CLAUDE, "plugin", "validate", audited, "--strict"],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -353,10 +363,13 @@ def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
     path = run["out_dir"] / "SUMMARY.md"
     earlier = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
     audited = {r["plugin"] for r in results}
+    applied = "yes" if run["apply"] and audited != {"repo-skills"} else "no"
+    if applied == "yes" and "repo-skills" in audited:
+        applied = "yes, except repo-skills"
     lines = [
         f"# Prompting-guide audit {run['date']}",
         "",
-        f"claude-code {run['cc_version']}. Edits applied: {'yes' if run['apply'] else 'no'}.",
+        f"claude-code {run['cc_version']}. Edits applied: {applied}.",
         "",
         "| Plugin | Report | Shared files checked against | Pinned files with proposed edits | Strict validate |",
         "| --- | --- | --- | --- | --- |",
@@ -414,7 +427,7 @@ def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
         "",
         "- Keep or drop each proposed edit. Without `--apply`, apply the kept ones from the reports.",
         "- For each plugin whose edits you keep: PATCH-bump `plugin.json` and `marketplace.json`, "
-        "and update its `docs/PLUGIN_VERSIONS.md` row.",
+        "and update its `docs/PLUGIN_VERSIONS.md` row. `repo-skills` has no version.",
         "- Before merging, add this PR's `CHANGELOG.md` entry under the date it was opened.",
         "- For each pinned file whose edits you accept: set its `edits-accepted-for` to its "
         "`runs-on` in the plugin's `prompting-guide-audit.yaml`, then run `detect.py`, which "
@@ -430,7 +443,8 @@ def main() -> int:
     ap.add_argument(
         "--plugins",
         nargs="+",
-        help="audit these plugins even if not stale, as paths from the repo root",
+        help="audit these plugins even if not stale, as paths from the repo root, or .claude for "
+        "the repo's own skills",
     )
     for pair in PAIRS:
         ap.add_argument(
@@ -444,7 +458,9 @@ def main() -> int:
         )
     ap.add_argument("--jobs", type=int, help="plugins audited in parallel")
     ap.add_argument(
-        "--apply", action="store_true", help="apply proposed edits to plugin files"
+        "--apply",
+        action="store_true",
+        help="apply proposed edits to plugin files, never to the repo's own skills",
     )
     args = ap.parse_args()
 
@@ -457,9 +473,11 @@ def main() -> int:
         states = {}  # by folder, so a plugin named twice is billed once
         for path in args.plugins:
             pdir = (REPO / path.replace("\\", "/")).resolve()
-            if not (pdir / ".claude-plugin/plugin.json").is_file():
+            manifest = pdir / ".claude-plugin/plugin.json"
+            if not (manifest.is_file() or detect.is_repo_skills(pdir)):
                 sys.exit(
-                    f"FAIL: no plugin at {path} (give its path from the repo root)"
+                    f"FAIL: no plugin at {path} (give its path from the repo root, or `.claude` "
+                    "for the repo's own skills)"
                 )
             # A named plugin is always re-audited against every in-use generation.
             states[pdir] = detect.plugin_state(pdir, known, using, force=True)

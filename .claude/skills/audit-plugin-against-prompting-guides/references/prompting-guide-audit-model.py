@@ -1,8 +1,8 @@
-"""prompting-guide-audit/v1: the model of a plugin's audit state.
+"""prompting-guide-audit/v1: the model of the audit state of a plugin or the repo's own skills.
 
 The format in code, per prompting-guide-audit-schema.md beside this file: `detect.py` checks every
-`.claude-plugin/prompting-guide-audit.yaml` with `MODEL` when it reads one and when it writes one.
-Only those scripts read the file, so it has no Markdown renderer, per
+`.claude-plugin/prompting-guide-audit.yaml` in a plugin, and `.claude/prompting-guide-audit.yaml`,
+with `MODEL` when it reads one and when it writes one. Only those scripts read the file, so it has no Markdown renderer, per
 `.claude/rules/decision-output-templates.md`.
 """
 
