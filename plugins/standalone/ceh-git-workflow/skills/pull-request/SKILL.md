@@ -315,7 +315,8 @@ Report the same when auto-merge is only queued: the branch outlives the queue ei
 ## Stop conditions
 
 - CI red or approvals missing → surface the failing run and wait. Never merge around it.
-- The branch needs a version bump or tag → stop and switch to `ceh-git-workflow:release`.
+- The branch needs a version bump or tag, and `ceh-git-workflow:release` did not start this run →
+  stop and switch to `ceh-git-workflow:release`.
 
 ## Hands off to
 
