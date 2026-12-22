@@ -90,6 +90,11 @@ which it does the next time it changes the file. Update `ceh-product-direction`,
   fixed sentence forms, a comment at its top that explains them, and a coverage list in the reply.
   `write-product-requirements` converts a `prd/v1` file and leaves it `draft` until you confirm it.
 - `ceh-build-plan` and `ceh-every-session`: read `prd/v2`.
+- `ceh-product-direction`: the rendered `FUNCTIONAL_ARCHITECTURE.md` opens with a sentence per
+  section, shows a twin as what differs from the other feature, gives a question to the user its
+  tables of kinds and answers, and turns `§[an item's name]` into that section's number. The format
+  stays `functional-architecture/v1`. A file written before today needs `product`, and its
+  `questions` list moves into the item that is a question.
 - `ceh-session-orchestration`: `orchestrate-worker-sessions` asks one short question per waiting
   worker. `accept w<n>`, `reject w<n>` and `keep w<n>` are gone, and typing one changes nothing. A
   closed worker takes new tasks. A task's status is `sent`, `reported` or `answered`, and

@@ -94,10 +94,11 @@ the file's `replaced` list.
 - One diagram of the whole system, with your actions in one colour and the product's steps in
   another.
 - One section per feature: what it takes in, what it does, what it passes on, and where you step
-  in.
+  in. A feature that works like another shows only what differs.
 - One table per item the product keeps, with every state, how the item gets there, and what
   happens next.
-- One table of the questions the product asks you, with what no answer means.
+- For the questions the product asks you, one table of the kinds with what a "no" does, and one of
+  the ways to answer, no answer included.
 
 It then looks for gaps, such as a state nothing leads out of or an answer nothing reads, and asks
 you only about the features where a choice is open, one feature at a time. When your answer

@@ -30,18 +30,23 @@ change the user never hears of. Done means the file passes the tests below and i
    document drafted from a broken PRD carries the error. On a stale `.md` alone, read the YAML
    instead. On exit 2 or 3, or without uv, say in the reply that the file went unchecked, and go
    on. An existing `FUNCTIONAL_ARCHITECTURE.yaml` is checked the same way and revised in place:
-   change only what the request, a PRD change or a finding needs.
+   change only what the request, a PRD change or a finding needs. A
+   `FUNCTIONAL_ARCHITECTURE.md` that does not open with `generated_from`, with no YAML beside it,
+   was written by hand. Read it, and rename it to `FUNCTIONAL_ARCHITECTURE.v0.md` before you write
+   the YAML, because the first write of the YAML renders over it. Then draft the YAML from it.
 2. **Read** the PRD, the README and `CLAUDE.md`. Read no business plan: its dated tests would
    become the features' behaviour.
 3. **Draft the whole file now,** with `status: draft`, because a draft on disk survives an
    interrupted session and the owner corrects a concrete document faster than they answer
    questions about an empty one.
    - One section per feature in the PRD's `features` list, in the order the data flows, not by
-     number. A feature that is the twin of another sets `mirrors` and lists only what differs.
+     number. A feature that is the twin of another sets `mirrors`, its `summary` opens "The twin
+     of F01:", and its `does` holds what differs.
    - One state table per item the product keeps: every state, how the item gets there, and what
      happens next.
-   - One row in `questions` per kind of question the product asks its user, with what no answer
-     means.
+   - When the product asks its user something, one item for the question: its `kinds`, with what a
+     "no" does, the ways to answer with what the product takes each as, no answer included, and its
+     states from asked to used.
    - The diagram, per The diagram below.
    - Mark every statement no source backs with `[assumed]`.
 4. **Walk the draft for gaps,** with the questions under The gap check. Each gap becomes an open
@@ -88,16 +93,32 @@ Ask these of every state, every question and every feature:
 - One Mermaid `flowchart`, never split. A feature map is read as one path from the user through
   the features and back, and a split cuts that path. A diagram of built components is another
   matter, and `ceh-codebase-explanation:document-architecture` splits one past a dozen edges.
-- The user's actions have one colour and the product's steps another. A box shows what is kept
-  where.
-- A feature that is a step of another is drawn inside it, as a subgraph.
+- The user's actions are `([ ])` boxes whose labels start with "You". The product's steps are
+  `[ ]` boxes, inside a subgraph named by its feature's id. What is kept is `[( )]`, and one
+  subgraph around it is the place it is kept in.
+- A feature that is a step of another is drawn inside it, as a subgraph. A feature and its twin
+  share one box, labelled with both ids, such as `F01 and F02 Count words or lines`.
+- Copy the lines that colour the boxes, and put your own box names in the last four:
+
+  ```
+  classDef you fill:#dbe7fb,stroke:#2e5aa8,color:#1b2a41
+  classDef feature fill:#ffffff,stroke:#2d3142,color:#2d3142
+  classDef kept fill:#ffffff,stroke:#5a6580,color:#2d3142
+  class run,answer you
+  class F01,count,ask feature
+  class counts kept
+  style folder fill:#e6e7ea,stroke:#5a6580,color:#2d3142
+  ```
+
+- `how_to_read` explains the colours, a feature drawn inside another, a box two features share, the
+  place things are kept in, and the numbered path. Leave out what the diagram does not have.
 - Number the steps of the one path that goes to the user and back.
 - Labels are plain words that say what passes, such as "saves a clean copy".
 - Name every feature by its id in the diagram, or list it in `not_drawn` with the reason.
 - Look at the rendered image after each change. An arrow that runs behind a box reads as
   connected to it, and a longer arrow (`--->`) moves it.
-- Chain subgraphs with invisible links (`A ~~~ B`) and give each `direction LR`, or Mermaid lays
-  them out in an arbitrary order.
+- Where no arrow joins two subgraphs, chain them with an invisible link (`A ~~~ B`), or Mermaid
+  lays them out in an arbitrary order.
 - Validate every diagram with the Mermaid CLI,
   `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md`, then look at the rendered
   result, because overflowing labels and a diagram scaled down to unreadable text both pass the
@@ -105,13 +126,13 @@ Ask these of every state, every question and every feature:
 
 ### The tests
 
-| Test     | Ask                                                                                                      | Fails when                                                               |
-| -------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Covers   | Does every feature in the PRD's `features` have exactly one section, and no section an id the PRD lacks? | One is missing, doubled or unknown                                       |
-| Agrees   | Does each section say what the feature's requirements say?                                               | A sentence contradicts a requirement                                     |
-| No build | Does the file name a component, library, file, field or code?                                            | It does. A saved value appears only when the user sees it, in code style |
-| Ways out | Does each state have a way in and a way out, or is it a wanted end?                                      | A state is a dead end nobody chose                                       |
-| Read     | Does a feature read every answer in the questions table, no answer included?                             | An answer is read by nothing                                             |
+| Test     | Ask                                                                                                      | Fails when                                                                                                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Covers   | Does every feature in the PRD's `features` have exactly one section, and no section an id the PRD lacks? | One is missing, doubled or unknown                                                                                                                     |
+| Agrees   | Does each section say what the feature's requirements say?                                               | A sentence contradicts a requirement                                                                                                                   |
+| No build | Does the file name a component, a library, code, an internal field, or a file the user never sees?       | It does. A command, flag, file or saved value the user types, opens or reads may be named, in code style, and so may the two files `summary` points to |
+| Ways out | Does each state have a way in and a way out, or is it a wanted end?                                      | A state is a dead end nobody chose                                                                                                                     |
+| Read     | Does a feature read every answer in `kinds` and `answers`, no answer included?                           | An answer is read by nothing                                                                                                                           |
 
 ### What always holds
 
@@ -120,10 +141,11 @@ Ask these of every state, every question and every feature:
   itself.
 - States and paths are in the user's words. The exact fields, values and routes are
   `ceh-build-plan:write-technical-design`'s.
-- Name a feature by its id and an item by its name, never by a section number, because the
-  renderer numbers the sections and the numbers move. A feature the PRD retired is named by its
+- Name a feature by its id and an item as `§[its name]`, which the renderer turns into its number,
+  never by a number you type, because the numbers move. A feature the PRD retired is named by its
   name, since it has no section.
-- Write `Nowhere.` or `Nothing.` where that is the answer, so a reader can tell it from a gap.
+- Write `nowhere.` when the user does nothing, and `Nothing.` in another key with nothing to say,
+  which leaves its bullet out, so a reader of the YAML can tell it from a gap.
 - Write the YAML only. `FUNCTIONAL_ARCHITECTURE.md` is rendered from it.
 - The file carries no pricing, unit economics, contacts, a home path, or any test, stage or date
   from a business plan.
