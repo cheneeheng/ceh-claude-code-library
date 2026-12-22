@@ -29,6 +29,8 @@ once its landing is recorded, or it is removed or lost.
 - **A worker ignores this standard.** A session whose start prompt says it is a worker session
   follows its start prompt instead, starts no worker, and never reads or writes the orchestration
   file.
+- **A cloud session does not use this standard.** When `CLAUDE_CODE_REMOTE` is `true`, invoke the
+  Skill tool with skill="ceh-session-orchestration:orchestrate-cloud-workers" instead.
 - **When no user is present**, start no worker: a worker's approval request, and its report,
   would reach nobody. A headless `claude -p` run never loads this standard, because the plugin's
   loader skips it. Any other session with no user present, because the prompt or the caller says

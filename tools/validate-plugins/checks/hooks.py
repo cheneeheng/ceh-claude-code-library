@@ -1958,6 +1958,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
                 # CLAUDE_CODE_SESSION_ATTENDED=0 would make every case exit silently.
                 "CLAUDE_CODE_SESSION_ATTENDED": "",
                 "CLAUDE_CODE_ENTRYPOINT": "",
+                # A cloud session sets it to true, which would silence every case there.
+                "CLAUDE_CODE_REMOTE": "",
                 # Blank, so a developer who sets them does not change the default cases.
                 "CEH_ORCHESTRATION_DEFAULT_MODEL": "",
                 "CEH_ORCHESTRATION_DEFAULT_EFFORT": "",
@@ -2009,6 +2011,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         # A headless `claude -p` run is marked CLAUDE_CODE_SESSION_ATTENDED=0: no standard, no lock.
         orc_case("headless", env={"CLAUDE_CODE_SESSION_ATTENDED": "0"}, out="", after=lambda: "headless run wrote a lock" if orc_lock(orc / "headless").exists() else None),
         orc_case("attended", env={"CLAUDE_CODE_SESSION_ATTENDED": "1"}, out=loads),
+        # A cloud session, orchestrator or worker: no standard, and no lock for the scope guard to act on.
+        orc_case("cloud", env={"CLAUDE_CODE_REMOTE": "true"}, out="", after=lambda: "cloud session wrote a lock" if orc_lock(orc / "cloud").exists() else None),
         # Session 3dd0f958 moved to the background as the fork fb5f016c: the old session is no
         # longer listed, and the role follows to the new one.
         orc_case("moved", [moved], other, env=background, source="fork", out=loads, after=fork_wired),

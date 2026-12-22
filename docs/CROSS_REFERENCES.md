@@ -1217,6 +1217,18 @@ guard nothing. Each hook is a standalone script run with `-I -S`, so the code is
 role label, a hooks module, reads the same folder and the lock's `sessionId`, so a change to the
 folder or that key makes it show no `orchestrator` label.
 
+## Worker report and task blocks
+
+**Canonical:** `plugins/standalone/ceh-session-orchestration/skills/orchestrate-worker-sessions/SKILL.md` — steps 4 to 6
+
+| Copy                                                                                     | Section       | Diverges                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-session-orchestration/skills/orchestrate-cloud-workers/SKILL.md` | steps 4 and 5 | the report adds `pushed` and `uncommitted`, because a cloud container is deleted at close, and the task drops `commit`, because every worker commits and pushes. Default model, effort and the limit of 5 are stated, because no hook passes the settings on. A landing that stops asks the same land again or close |
+
+**Shared:** the other `kind: report` and `kind: task` keys, the single-quoting rule, the choice of model
+and effort, and which one question each report brings the user. Each skill loads alone, so the text
+is duplicated.
+
 ## Update protocol
 
 When changing a shared block:

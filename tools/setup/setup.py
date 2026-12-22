@@ -550,13 +550,13 @@ PLUGINS = {
     "ceh-session-orchestration": {
         "group": "later",
         "dependencies": [],
-        "skills": ["orchestrate-worker-sessions"],
+        "skills": ["orchestrate-cloud-workers", "orchestrate-worker-sessions"],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
             "uv": ["hooks", "orchestrate-worker-sessions"],
             "git": ["orchestrate-worker-sessions"],
-            "gh": ["orchestrate-worker-sessions"],
+            "gh": ["orchestrate-cloud-workers", "orchestrate-worker-sessions"],
         },
         "min_claude": {"2.1.236": ["orchestrate-worker-sessions"]},
     },
