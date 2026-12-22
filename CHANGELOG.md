@@ -37,10 +37,20 @@ A landing by the orchestrator now ticks the pull request's "All CI checks pass" 
 #570 showed it empty. An orchestrator that restarts under the same name now asks for the reports it
 missed. Until now it messaged only workers that reported to another name.
 
+A worktree's `.agents_workspace` copy that was cut off partway can no longer delete files in the main
+workspace. On a busy machine Claude Code stopped the start hook at its 30 s limit while git was still
+writing the copy. Git then showed every file not yet written as deleted, and only a leftover
+`index.lock` kept the hook from committing that. Once someone removed the lock, the hook committed
+and merged the deletion of 205 files on 2026-12-20. The hook now stops the copy itself at 20 s, so it
+can still tell the session. It commits and merges nothing from a half-made copy, and it finishes the
+copy at the end of a later turn or at the next start. It also writes the copy with eight checkout
+workers, which was about 2 to 3 times faster in most measured runs.
+
 ### Plugin versions
 
 | Plugin                      | Version |
 | --------------------------- | ------- |
+| `ceh-git-workflow`          | 3.0.23  |
 | `ceh-session-orchestration` | 1.0.40  |
 
 ### Changed
@@ -64,6 +74,10 @@ missed. Until now it messaged only workers that reported to another name.
 - `ceh-session-orchestration`: a landing ticks the CI box once CI is green, before the merge. An
   orchestrator that loads again under the same name subscribes to each worker with a task out, and
   asks for the report of one that is not working.
+- `ceh-git-workflow`: workspace sync refuses to commit or merge from a workspace copy whose checkout
+  was cut off, tells the session, and finishes the copy later. Files that are missing or cut short
+  are restored, and files a worker wrote stay. A main checkout holds back a branch committed from
+  such a copy and says so at session start.
 
 ## 2026-12-21
 
