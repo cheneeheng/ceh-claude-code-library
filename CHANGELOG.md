@@ -37,6 +37,11 @@ A landing by the orchestrator now ticks the pull request's "All CI checks pass" 
 #570 showed it empty. An orchestrator that restarts under the same name now asks for the reports it
 missed. Until now it messaged only workers that reported to another name.
 
+One validator check, the checkpoint fixture for a long commit subject, now queues 3 pull requests
+instead of 12. The sync hook gives its `gh` calls 12 seconds per run and leaves the rest for the
+next one, while the fixture expected a single run to clear them all. It failed once that way. The
+hook is unchanged, and no plugin version changes for this.
+
 ### Plugin versions
 
 | Plugin                      | Version |
@@ -64,6 +69,8 @@ missed. Until now it messaged only workers that reported to another name.
 - `ceh-session-orchestration`: a landing ticks the CI box once CI is green, before the merge. An
   orchestrator that loads again under the same name subscribes to each worker with a task out, and
   asks for the report of one that is not working.
+- Validator: the hook fixture for a checkpoint subject over 72 characters queues fewer pull requests,
+  so a slow machine is much less likely to fail it.
 
 ## 2026-12-21
 
