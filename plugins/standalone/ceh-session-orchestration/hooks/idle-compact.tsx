@@ -11,9 +11,6 @@ const role = atom({ plugin: 'ceh-session-orchestration', key: 'role' } as const,
 // conversation to the cache. Module state starts over at a reload, which drops a pending timer:
 // the next turn end starts a new one.
 let timer: Timer | undefined
-// The input side of the last main-loop turn, the size when the status line has none.
-// less-code: a turn's usage may sum several requests, overstating the size; fine for a threshold.
-let turnTokens: number | undefined
 
 // An environment value as a number, or the fallback when it is unset or not what isValid accepts.
 // The caller reads it, since $.env.get takes only a literal name.
@@ -25,7 +22,9 @@ function setting(raw: string | undefined, fallback: number, isValid: (n: number)
 async function fire($: EngineInterface, minutes: number, minTokens: number) {
   timer = undefined
   if (!(await read($, role))) return
-  const tokens = (await $.session.usage()).context.tokens ?? turnTokens
+  // No fallback to an earlier turn's size: the session has none right after a compaction, when the
+  // old size is the wrong one.
+  const tokens = (await $.session.usage()).context.tokens
   if (tokens === undefined || tokens < minTokens) {
     $.ui.log(`idle compaction skipped: ${tokens ?? 'unknown'} tokens, below ${minTokens}`, { to: 'debug' })
     return
@@ -36,7 +35,6 @@ async function fire($: EngineInterface, minutes: number, minTokens: number) {
       $.ui.log(`idle compaction vetoed: ${result.skip}`, { to: 'debug' })
       return
     }
-    turnTokens = undefined
     $.ui.log(`idle compaction after ${minutes} idle minutes: ${result.tokensBefore} -> ${result.tokensAfter} tokens`)
   } catch (error) {
     $.ui.log(`idle compaction failed: ${error instanceof Error ? error.message : String(error)}`)
@@ -64,10 +62,20 @@ export function registerIdleCompact(on: On) {
       200_000,
       n => Number.isInteger(n) && n >= 1,
     )
-    const used = result.usage
-    if (used) turnTokens = used.input_tokens + used.cache_read_input_tokens + used.cache_creation_input_tokens
     timer?.cancel()
     timer = $.clock.after(minutes * 60_000, () => void fire($, minutes, minTokens))
+    return result
+  })
+
+  // A compaction from anywhere, such as Claude Code's own idle one or /compact, runs no turn, so
+  // only this cancels the timer. The next turn end starts a new one. A precompute installs
+  // nothing, and a skip leaves the conversation as it was.
+  on('session.compact', async ($, e, next) => {
+    const result = await next(e)
+    if (e.agentId === undefined && e.trigger !== 'precompute' && result.skip === undefined) {
+      timer?.cancel()
+      timer = undefined
+    }
     return result
   })
 }
