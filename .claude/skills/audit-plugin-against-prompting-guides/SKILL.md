@@ -62,7 +62,7 @@ edits, steps 5 and 6 when no edit was kept.
 1. **Review the reports.** Read each
    `.agents_workspace/product/audit/prompting-guide/<date>/<plugin>.md` and check that every kept
    change cites a guide that actually backs it. `<plugin>.doctor.md` is the raw `/doctor` output it
-   started from.
+   started from. The summary links the newest report of a plugin audited twice that day.
 2. **Keep or drop edits.** With `--apply`, revert the hunks under `plugins/` you reject. Without
    it, apply the ones you keep by hand before merging: `prompting-guide-audit.yaml` already records
    the guides as checked, so the next run will not propose them again.

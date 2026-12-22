@@ -100,15 +100,18 @@ pinned-files:
     edits-proposed-by-effort: high
 ```
 
-A plugin is stale when `shared-files-checked-against` misses a guide in use, or when a pinned file's
-`runs-on` differs from both its `edits-accepted-for` and its `edits-proposed-for`, and has a guide.
-`edits-accepted-for` is the one key you set, after accepting the edits to a pinned file, and
-`audit.py` never changes it. Every key is explained in
+A plugin is stale when `shared-files-checked-against` misses a guide in use, or when the guide a
+pinned file's `model:` resolves to now differs from both its `edits-accepted-for` and its
+`edits-proposed-for`. `runs-on` records what it resolved to at the last audit. `edits-accepted-for`
+is the one key you set, after accepting the edits to a pinned file, and `audit.py` never changes it.
+Every key is explained in
 [`references/prompting-guide-audit-schema.md`](references/prompting-guide-audit-schema.md), and the
 layout is [`assets/prompting-guide-audit.template.yaml`](assets/prompting-guide-audit.template.yaml).
 
 Both scripts refuse a malformed file and name the key, before any billed call, so run `detect.py`
-after editing one by hand. The file passes `claude plugin validate <plugin-dir> --strict`.
+after editing one by hand. They refuse an unusable `known-model-guides.yaml` or `models-in-use.yaml`
+the same way, and `audit.py` an unusable `config.yaml`. The state file passes
+`claude plugin validate <plugin-dir> --strict`.
 
 The `tuning.json` files that some plugins still hold are the record of audits made before this file
 existed: no script reads them, and they can be deleted once each of those plugins has a
@@ -131,6 +134,9 @@ to an older generation and is treated as superseded. Guides already in
    model's guides, and model-specific wording is allowed there.
 4. `claude plugin validate <plugin-dir> --strict`, then `validate.py` once for the repo.
 
+The report and the state file are written after step 2 and after each pinned file, so when a run
+fails, the next audit repeats only what did not finish.
+
 To audit a plugin again whose Sonnet report looked weak, use
 `--plugins <plugin-path> --shared-files-model opus`. The effort levels are those `claude --help`
 lists. Which levels each model honours is not checked here.
@@ -138,7 +144,8 @@ lists. Which levels each model honours is not checked here.
 Calibrate before trusting the default. Audit the same 2–3 plugins with both models, using
 `--plugins ... --shared-files-model sonnet` and then `--shared-files-model opus`, and compare the
 issues Opus finds that Sonnet misses against the edits Sonnet proposes that you would reject. If
-they are close, keep Sonnet. Otherwise change `config.yaml`.
+they are close, keep Sonnet. Otherwise change `config.yaml`. A second audit of a plugin on the same
+day is saved beside the first, as `<plugin>-2.md` and `<plugin>-2.doctor.md`.
 
 ## Reviewing the PR
 
@@ -147,7 +154,10 @@ carries the checklist: keep or drop edits, bump versions and write the changelog
 set `edits-accepted-for` for accepted edits to pinned files, and optionally run
 `claude plugin eval`. Its Run cost table lists every headless run with its turns, input, output, cache read and cache write tokens, and
 cost, plus a total, so you can see where the usage went. A second run on the same day merges into
-that day's `SUMMARY.md`: rows for the plugins it re-audits are replaced, all other rows stay, and
-the total covers both.
+that day's `SUMMARY.md`: the row of a plugin it re-audits is replaced and links the newer report,
+all other rows stay, and the Run cost table and its total cover both.
+
+The workflow uploads the report folder as an artifact of its run, which the PR body links, because
+the folder is git-ignored. It stops before any billed call when `audit/<date>` already exists.
 
 Reports from before the skill was renamed stay in `.agents_workspace/product/audit/model/<date>/`.

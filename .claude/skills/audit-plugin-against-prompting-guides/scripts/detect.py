@@ -16,7 +16,7 @@ Prints JSON: the guide slugs new since the last run, the in-use slugs, and every
      `.claude-plugin/prompting-guide-audit.yaml` misses an in-use slug, or a pinned agent/skill's
      resolved model differs from its `edits-accepted-for`.
 
-A malformed state file ends the run with one FAIL line per error.
+A malformed state or asset file ends the run with one FAIL line per error.
 """
 
 from __future__ import annotations
@@ -74,10 +74,38 @@ def fetch_slugs() -> set[str]:
     return slugs
 
 
-def load_yaml(path: Path, default):
-    return (
-        yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else default
-    )
+class Loader(yaml.SafeLoader):
+    """SafeLoader that leaves an impossible date as text, so the model can name its key."""
+
+    def timestamp(self, node):
+        try:
+            return self.construct_yaml_timestamp(node)
+        except ValueError:
+            return node.value
+
+
+Loader.add_constructor("tag:yaml.org,2002:timestamp", Loader.timestamp)
+
+
+def load_yaml(path: Path, shown: str):
+    """The file's content, None when it is missing or empty. One that is not YAML ends the run."""
+    if not path.exists():
+        return None
+    try:
+        return yaml.load(path.read_text(encoding="utf-8"), Loader)
+    except (yaml.YAMLError, ValueError) as e:
+        sys.exit(f"FAIL: {shown}: not YAML: {' '.join(str(e).split())}")
+
+
+def load_known() -> list[str]:
+    """known-model-guides.yaml, [] when missing or empty. A bad name ends the run, because the
+    state of an audit already billed could not be saved with it."""
+    known = load_yaml(KNOWN, KNOWN.name) or []
+    if not isinstance(known, list):
+        sys.exit(f"FAIL: {KNOWN.name}: not a list of guide names")
+    if bad := [s for s in known if not (isinstance(s, str) and SLUG.match(s))]:
+        sys.exit(f"FAIL: {KNOWN.name}: not guide names such as opus-5-5: {bad}")
+    return known
 
 
 def version(slug: str) -> tuple[str, tuple[int, ...]]:
@@ -99,9 +127,11 @@ def resolve(model: str, known: list[str]) -> str | None:
 
 def in_use(known: list[str]) -> list[str]:
     """models-in-use.yaml entries are slugs or family aliases; absent means every guide."""
-    entries = load_yaml(IN_USE, None)
-    if entries is None:
+    if not IN_USE.exists():
         return sorted(known)
+    entries = load_yaml(IN_USE, IN_USE.name) or []
+    if not (isinstance(entries, list) and all(isinstance(e, str) for e in entries)):
+        sys.exit(f"FAIL: {IN_USE.name}: not a list of guide names or aliases")
     using = sorted({s for e in entries if (s := resolve(e, known))})
     if not using:
         sys.exit(f"FAIL: {IN_USE.name}: no entry matches a known guide: {entries}")
@@ -141,11 +171,9 @@ def load_audit(plugin_dir: Path) -> dict:
     if not path.exists():
         return {"shared-files-checked-against": [], "pinned-files": []}
     shown = path.relative_to(REPO).as_posix()
+    audit = load_yaml(path, shown)
     try:
-        audit = yaml.safe_load(path.read_text(encoding="utf-8"))
         STATE.MODEL.model_validate(audit)
-    except (yaml.YAMLError, UnicodeDecodeError) as e:
-        sys.exit(f"FAIL: {shown}: not YAML: {' '.join(str(e).split())}")
     except ValidationError as e:
         sys.exit(
             "\n".join(
@@ -257,7 +285,7 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    known = load_yaml(KNOWN, [])
+    known = load_known()
     fetched = fetch_slugs()
     new = sorted(fetched - set(known))
     known = sorted(fetched | set(known), key=lambda s: version(s))

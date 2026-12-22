@@ -16,8 +16,10 @@ Per plugin, at most `parallel-plugins` plugins at a time because every run share
   2. A shared-files pass that keeps general-guide fixes, defects, and model-guide changes that help
      at least one in-use model without hurting the others.
   3. A pinned-files pass for each stale pinned agent or skill, with the `pinned-files` pair.
-Then it writes <out>/<plugin>.md, updates the plugin's prompting-guide-audit.yaml (never
-`edits-accepted-for`), runs `claude plugin validate <plugin> --strict`, and writes <out>/SUMMARY.md.
+After pass 2 and each run of pass 3 it writes <out>/<plugin>.md and the plugin's
+prompting-guide-audit.yaml (never `edits-accepted-for`), so a later failure keeps them. Then it runs
+`claude plugin validate <plugin> --strict` and writes <out>/SUMMARY.md. A second audit of a plugin
+on the same day writes <plugin>-2.md and <plugin>-2.doctor.md.
 Plugin files are edited only with --apply.
 """
 
@@ -40,6 +42,7 @@ CONFIG = detect.ASSETS / "config.yaml"
 PROMPTS = detect.SKILL_DIR / "references"
 READ_TOOLS = ["Read", "Glob", "Grep", "WebFetch(domain:platform.claude.com)"]
 EFFORTS = detect.STATE.EFFORTS
+PAIRS = ("shared-files", "pinned-files")
 
 
 RUNS: list[dict] = []  # one cost row per headless run, for SUMMARY.md
@@ -112,7 +115,41 @@ def guide_list(slugs: list[str]) -> str:
     return "\n".join(f"- {detect.guide_url(s)}" for s in slugs)
 
 
-def audit_plugin(state: dict, run: dict) -> dict:
+def load_config() -> dict:
+    """config.yaml. A value a later run would fail on ends the run here, before any billed call."""
+    cfg = detect.load_yaml(CONFIG, CONFIG.name)
+    cfg = cfg if isinstance(cfg, dict) else {}
+    for pair in PAIRS:
+        values = cfg.get(pair)
+        values = values if isinstance(values, dict) else {}
+        model, effort = values.get("model"), values.get("effort")
+        if not (isinstance(model, str) and model.strip()):
+            sys.exit(
+                f"FAIL: {CONFIG.name}: {pair}.model: {model!r} is not a model name"
+            )
+        if effort not in EFFORTS:
+            sys.exit(
+                f"FAIL: {CONFIG.name}: {pair}.effort: {effort!r} is not one of "
+                f"{', '.join(EFFORTS)}"
+            )
+    jobs = cfg.setdefault("parallel-plugins", 3)
+    if type(jobs) is not int or jobs < 1:
+        sys.exit(
+            f"FAIL: {CONFIG.name}: parallel-plugins: {jobs!r} is not a whole number above 0"
+        )
+    return cfg
+
+
+def free_stem(out_dir: Path, name: str) -> str:
+    """The plugin's report name, numbered when an earlier audit of the day already used it."""
+    stem, n = name, 1
+    while (out_dir / f"{stem}.md").exists() or (out_dir / f"{stem}.doctor.md").exists():
+        n += 1
+        stem = f"{name}-{n}"
+    return stem
+
+
+def audit_plugin(state: dict, run: dict, stem: str) -> dict:
     name = state["plugin"]
     rel = state["path"]
     pdir = REPO / rel
@@ -132,6 +169,34 @@ def audit_plugin(state: dict, run: dict) -> dict:
     denied = 0
     edited = []
 
+    def save() -> None:
+        """Report and state so far, so a later failure keeps every finished pass."""
+        warning = f"- WARNING: {denied} tool call(s) were denied, so the report may be incomplete."
+        lines = parts[:5] + ([warning] if denied else []) + parts[5:]
+        (run["out_dir"] / f"{stem}.md").write_text(
+            "\n".join(lines) + "\n", encoding="utf-8"
+        )
+        detect.save_audit(pdir, audit)
+
+    # Every pinned file as it stands before its run, so a save between two runs is a whole state.
+    old = {p["file"]: p for p in audit["pinned-files"]}
+    audit["pinned-files"] = [
+        {
+            "file": p["file"],
+            "runs-on": p["target"] or p["frontmatter-model"],
+            **{
+                k: old.get(p["file"], {}).get(k)
+                for k in (
+                    "edits-accepted-for",
+                    "edits-proposed-for",
+                    "edits-proposed-by-model",
+                    "edits-proposed-by-effort",
+                )
+            },
+        }
+        for p in state["pinned"]
+    ]
+
     guides = state["guides"]
     if guides:
         # A new model generation (a slug with no minor version, e.g. opus-6) gets the stronger
@@ -149,7 +214,7 @@ def audit_plugin(state: dict, run: dict) -> dict:
             f"{name} /doctor",
             system="Do not save the audit to a file. Reply with it only: the caller saves it.",
         )
-        raw_path = run["out_dir"] / f"{name}.doctor.md"
+        raw_path = run["out_dir"] / f"{stem}.doctor.md"
         raw_path.write_text(raw + "\n", encoding="utf-8")
         pinned = ", ".join(f"`{p['file']}`" for p in state["pinned"]) or "none"
         text, used, n = claude(
@@ -187,24 +252,9 @@ def audit_plugin(state: dict, run: dict) -> dict:
             "claude-code-version": run["cc_version"],
             "pinned-files": audit["pinned-files"],
         }
+        save()
 
-    old = {p["file"]: p for p in audit["pinned-files"]}
-    audit["pinned-files"] = []
-    for p in state["pinned"]:
-        prev = old.get(p["file"], {})
-        entry = {
-            "file": p["file"],
-            "runs-on": p["target"] or p["frontmatter-model"],
-            **{
-                k: prev.get(k)
-                for k in (
-                    "edits-accepted-for",
-                    "edits-proposed-for",
-                    "edits-proposed-by-model",
-                    "edits-proposed-by-effort",
-                )
-            },
-        }
+    for p, entry in zip(state["pinned"], audit["pinned-files"]):
         if p["stale"]:
             model, effort = run["pinned-files"]
             print(
@@ -226,11 +276,13 @@ def audit_plugin(state: dict, run: dict) -> dict:
                 tools,
             )
             denied += n
-            entry |= {
-                "edits-proposed-for": p["target"],
-                "edits-proposed-by-model": used,
-                "edits-proposed-by-effort": effort,
-            }
+            entry.update(
+                {
+                    "edits-proposed-for": p["target"],
+                    "edits-proposed-by-model": used,
+                    "edits-proposed-by-effort": effort,
+                }
+            )
             edited.append(p["file"])
             parts += [
                 "",
@@ -240,6 +292,7 @@ def audit_plugin(state: dict, run: dict) -> dict:
                 "",
                 text,
             ]
+            save()
         elif p["target"] is None:
             parts += [
                 "",
@@ -247,17 +300,8 @@ def audit_plugin(state: dict, run: dict) -> dict:
                 "",
                 f"No prompting guide exists for `{p['frontmatter-model']}`, so no edits were proposed.",
             ]
-        audit["pinned-files"].append(entry)
 
-    if denied:
-        parts.insert(
-            5,
-            f"- WARNING: {denied} tool call(s) were denied, so the report may be incomplete.",
-        )
-    (run["out_dir"] / f"{name}.md").write_text(
-        "\n".join(parts) + "\n", encoding="utf-8"
-    )
-    detect.save_audit(pdir, audit)
+    save()  # again, for the notes on pinned files with no guide
     v = subprocess.run(
         [CLAUDE, "plugin", "validate", rel, "--strict"],
         capture_output=True,
@@ -267,6 +311,7 @@ def audit_plugin(state: dict, run: dict) -> dict:
     )
     return {
         "plugin": name,
+        "report": f"{stem}.md",
         "guides": guides,
         "edited": edited,
         "valid": v.returncode == 0,
@@ -275,13 +320,18 @@ def audit_plugin(state: dict, run: dict) -> dict:
 
 
 def safe_audit(state: dict, run: dict) -> dict:
+    stem = free_stem(run["out_dir"], state["plugin"])
     try:
-        return audit_plugin(state, run)
-    except Exception as e:  # one failed plugin must not sink the others
-        return {"plugin": state["plugin"], "error": str(e)}
+        return audit_plugin(state, run, stem)
+    # One failed plugin must not sink the others. load_audit exits on a file broken mid-run.
+    except (Exception, SystemExit) as e:
+        report = f"{stem}.md" if (run["out_dir"] / f"{stem}.md").exists() else None
+        return {"plugin": state["plugin"], "report": report, "error": str(e)}
 
 
-def earlier_rows(lines: list[str], first_cell: str, skip: set[str]) -> list[list[str]]:
+def earlier_rows(
+    lines: list[str], first_cell: str, skip: set[str] = frozenset()
+) -> list[list[str]]:
     """Body rows of the table headed by `first_cell` in an earlier same-day SUMMARY.md, minus the
     rows whose plugin (the first word of the first cell) is in `skip` and the total row."""
     rows, inside = [], False
@@ -298,7 +348,8 @@ def earlier_rows(lines: list[str], first_cell: str, skip: set[str]) -> list[list
 
 
 def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
-    # A second run on the same day keeps the earlier run's rows for plugins it did not re-audit.
+    # A second run on the same day keeps the earlier run's rows for plugins it did not re-audit, and
+    # every earlier cost row, because those runs were billed too.
     path = run["out_dir"] / "SUMMARY.md"
     earlier = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
     audited = {r["plugin"] for r in results}
@@ -312,15 +363,16 @@ def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
     ]
     rows = earlier_rows(earlier, "Plugin", audited)
     for r in results:
+        report = f"[{r['report']}]({r['report']})" if r["report"] else "-"
         if "error" in r:
             # One line, because a table row cannot hold a line break.
             error = " ".join(r["error"].split())[:200]
-            rows.append([r["plugin"], "-", "-", "-", f"ERROR: {error}"])
+            rows.append([r["plugin"], report, "-", "-", f"ERROR: {error}"])
             continue
         rows.append(
             [
                 r["plugin"],
-                f"[{r['plugin']}.md]({r['plugin']}.md)",
+                report,
                 ", ".join(r["guides"]) or "-",
                 ", ".join(r["edited"]) or "-",
                 "pass" if r["valid"] else "FAIL",
@@ -349,7 +401,7 @@ def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
             "cost": float(c[-1]),
             **{k: int(v.replace(",", "")) for k, v in zip(keys, c[1:-1])},
         }
-        for c in earlier_rows(earlier, "Run", audited)
+        for c in earlier_rows(earlier, "Run")
     ]
     total = {"label": "**all**", "cost": sum(r["cost"] for r in runs)}
     total |= {k: sum(r[k] for r in runs) for k in keys}
@@ -380,7 +432,7 @@ def main() -> int:
         nargs="+",
         help="audit these plugins even if not stale, as paths from the repo root",
     )
-    for pair in ("shared-files", "pinned-files"):
+    for pair in PAIRS:
         ap.add_argument(
             f"--{pair}-model",
             help=f"model for the {pair} runs (default: {pair} in config.yaml)",
@@ -396,19 +448,13 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    cfg = detect.load_yaml(CONFIG, {})
-    for pair in ("shared-files", "pinned-files"):
-        if cfg[pair]["effort"] not in EFFORTS:
-            sys.exit(
-                f"FAIL: {CONFIG.name}: {pair}.effort: {cfg[pair]['effort']!r} is not one of "
-                f"{', '.join(EFFORTS)}"
-            )
-    known = detect.load_yaml(detect.KNOWN, [])
+    cfg = load_config()
+    known = detect.load_known()
     if not known:
         sys.exit("FAIL: known-model-guides.yaml is empty - run detect.py --write first")
     using = detect.in_use(known)
     if args.plugins:
-        states = []
+        states = {}  # by folder, so a plugin named twice is billed once
         for path in args.plugins:
             pdir = (REPO / path.replace("\\", "/")).resolve()
             if not (pdir / ".claude-plugin/plugin.json").is_file():
@@ -416,7 +462,8 @@ def main() -> int:
                     f"FAIL: no plugin at {path} (give its path from the repo root)"
                 )
             # A named plugin is always re-audited against every in-use generation.
-            states.append(detect.plugin_state(pdir, known, using, force=True))
+            states[pdir] = detect.plugin_state(pdir, known, using, force=True)
+        states = list(states.values())
     else:
         states = detect.stale_plugins(known)
     if not states:
@@ -448,7 +495,7 @@ def main() -> int:
         / today.isoformat(),
     }
     run["out_dir"].mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(args.jobs or cfg.get("parallel-plugins", 3)) as pool:
+    with ThreadPoolExecutor(args.jobs or cfg["parallel-plugins"]) as pool:
         results = list(pool.map(lambda s: safe_audit(s, run), states))
     repo_valid = (
         subprocess.run(

@@ -27,12 +27,13 @@ Every key is required, and no other key is allowed.
 - `claude-code-version`: the Claude Code version that ran it, such as `2.1.355`.
 - `pinned-files`: one item per pinned file, `[]` when the plugin has none, each file once:
   - `file`: `agents/<name>.md` or `skills/<name>/SKILL.md`, relative to the plugin.
-  - `runs-on`: the guide its frontmatter `model:` resolves to. An alias such as `sonnet` resolves to
-    the newest `sonnet-*` guide, so a new Sonnet guide makes the file stale. A model with no guide
-    keeps its alias, and no edits are proposed for it.
+  - `runs-on`: the guide its frontmatter `model:` resolved to at the last audit. An alias such as
+    `sonnet` resolves to the newest `sonnet-*` guide. A model with no guide keeps its alias, and no
+    edits are proposed for it. Both scripts resolve `model:` again on every run and never read this
+    key, so a new Sonnet guide makes the file stale.
   - `edits-accepted-for`: the guide whose edits the user last accepted, or `null`. Only the user
     sets it, to the value of `runs-on`. `audit.py` never changes it.
-  - `edits-proposed-for`: the guide of the last proposal, or `null`. A file whose value equals its
-    `runs-on` is not stale, so a proposal the user rejected or has not reviewed is not made again.
+  - `edits-proposed-for`: the guide of the last proposal, or `null`. A file whose value equals the
+    guide its `model:` resolves to now is not stale, so a proposal the user rejected or has not reviewed is not made again.
   - `edits-proposed-by-model` and `edits-proposed-by-effort`: the model that ran and the effort
     passed for that proposal, or `null`. The three `edits-proposed-*` keys are all set or all `null`.

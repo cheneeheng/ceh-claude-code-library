@@ -85,6 +85,9 @@ parallel-plugins: 1
             self.demo = self.plugin("ceh-demo")
             self.published = list(KNOWN)
             self.calls: list[dict] = []
+            self.on_call = None  # called with each run's label, may raise
+            self.denied = 0  # denied tool calls each run reports
+            self.failing = None  # a word of the command line that makes it exit 1
             for target, name, value in (
                 (detect, "REPO", self.repo),
                 (audit, "REPO", self.repo),
@@ -115,18 +118,24 @@ parallel-plugins: 1
 
         def fake_claude(self, prompt, model, effort, label, tools=(), system=""):
             self.calls.append(
-                {"prompt": prompt, "model": model, "effort": effort, "label": label}
-            )
+                {"prompt": prompt, "model": model, "effort": effort, "label": label,
+                 "tools": list(tools)}
+            )  # fmt: skip
+            if self.on_call:
+                self.on_call(label)
             tokens = ("inputTokens", "outputTokens", "cacheReadInputTokens",
                       "cacheCreationInputTokens")  # fmt: skip
             audit.RUNS.append(
                 {"label": label, "turns": 1, "cost": 0.5, **dict.fromkeys(tokens, 1000)}
             )
             used = "" if label.startswith("ceh-broken") else f"{model}-5-5"
-            return f"reply to {label}", used, 0
+            return f"reply to {label}", used, self.denied
 
         def fake_run(self, cmd, **_):
-            return subprocess.CompletedProcess(cmd, 0, "2.1.355 (Claude Code)", "")
+            failed = self.failing is not None and self.failing in cmd
+            return subprocess.CompletedProcess(
+                cmd, int(failed), "2.1.355 (Claude Code)", ""
+            )
 
         def state(self, pdir: Path) -> Path:
             return pdir / ".claude-plugin/prompting-guide-audit.yaml"
@@ -176,6 +185,61 @@ parallel-plugins: 1
             code, _ = self.run_main(detect)
             self.assertRegex(str(code), r"^FAIL: .*models-in-use\.yaml")
 
+        def test_unusable_asset_file_stops_both_scripts_before_a_billed_call(self):
+            for path, text in (
+                (self.in_use, ""),
+                (self.in_use, "# opus\n"),
+                (self.in_use, "opus\n"),
+                (self.in_use, "[5]\n"),
+                (self.in_use, "x: [\n"),
+                (self.known, "opus-5\n"),
+                (self.known, "[opus, opus-5-5, sonnet-5-5]\n"),
+                (self.known, "[opus-5.6]\n"),
+                (self.known, "x: [\n"),
+                (self.known, "\xff"),
+            ):
+                with self.subTest(file=path.name, text=text):
+                    before = path.read_bytes()
+                    path.write_text(text, encoding="latin-1")
+                    for module, args in ((detect, ["--write"]), (audit, [])):
+                        code, _ = self.run_main(module, *args)
+                        self.assertRegex(str(code), f"^FAIL: {re.escape(path.name)}: ")
+                    self.assertEqual(path.read_text(encoding="latin-1"), text)
+                    self.assertEqual(self.calls, [])
+                    path.write_bytes(before)
+
+        def test_unusable_config_stops_before_a_billed_call(self):
+            for text, field in (
+                ("", "shared-files.model"),
+                ("[sonnet]\n", "shared-files.model"),
+                ("shared-files: { model: sonnet, effort: medium }\n", "pinned-files.model"),
+                (CONFIG.replace("model: opus", "model:"), "pinned-files.model"),
+                (CONFIG.replace("model: opus", "model: 5"), "pinned-files.model"),
+                (CONFIG.replace("model: opus", 'model: " "'), "pinned-files.model"),
+                (CONFIG.replace("plugins: 1", "plugins: many"), "parallel-plugins"),
+                ("x: [\n", "config.yaml"),
+            ):  # fmt: skip
+                with self.subTest(text):
+                    self.config.write_text(text, encoding="utf-8")
+                    code, _ = self.run_main(audit)
+                    self.assertRegex(str(code), r"^FAIL: config\.yaml: ")
+                    self.assertIn(field, str(code))
+                    self.assertEqual(self.calls, [])
+
+        def test_write_fills_an_empty_known_guides_file(self):
+            self.known.write_text("# none yet\n", encoding="utf-8")
+            code, _ = self.run_main(audit)
+            self.assertRegex(str(code), "run detect.py --write first")
+            code, _ = self.run_main(detect, "--write")
+            self.assertEqual(code, 0)
+            self.assertEqual(
+                yaml.safe_load(self.known.read_text(encoding="utf-8")), KNOWN
+            )
+
+        def test_without_models_in_use_every_known_guide_counts(self):
+            self.in_use.unlink()
+            self.assertEqual(self.stale()["ceh-demo"]["missing"], KNOWN)
+
         # The state file
 
         def test_malformed_state_file_is_refused_with_its_field(self):
@@ -194,6 +258,8 @@ parallel-plugins: 1
                  CURRENT.replace("by-effort: high", "by-effort: null"), "pinned-files.0"),
                 ("not YAML", CURRENT + "x: [\n", "prompting-guide-audit.yaml"),
                 ("empty", "", "(top level)"),
+                ("no such date", CURRENT.replace("2026-12-01", "2026-13-45"),
+                 "shared-files-last-audited"),
             ):  # fmt: skip
                 with self.subTest(name):
                     self.state(self.demo).write_text(text, encoding="utf-8")
@@ -374,6 +440,147 @@ parallel-plugins: 1
                     code, _ = self.run_main(audit, *args)
                     self.assertNotIn(code, (0, 1, None))
                     self.assertEqual(self.calls, [])
+
+        def test_a_failed_pinned_run_keeps_the_shared_files_result(self):
+            def fail_pinned(label):
+                if "pinned file" in label:
+                    raise RuntimeError("rate limit")
+
+            self.on_call = fail_pinned
+            code, _ = self.run_main(audit)
+            self.assertEqual((code, len(self.calls)), (1, 3))
+            day = self.reports()
+            self.assertIn(
+                "reply to ceh-demo shared files",
+                (day / "ceh-demo.md").read_text(encoding="utf-8"),
+            )
+            self.assertRegex(
+                (day / "SUMMARY.md").read_text(encoding="utf-8"),
+                r"\| ceh-demo \| \[ceh-demo\.md\].*ERROR: rate limit",
+            )
+            # The next run bills only the pinned file.
+            self.on_call = None
+            self.calls.clear()
+            code, _ = self.run_main(audit)
+            self.assertEqual(code, 0)
+            self.assertEqual(
+                [c["label"] for c in self.calls],
+                ["ceh-demo pinned file agents/pinned.md"],
+            )
+
+        def test_a_state_file_broken_during_the_run_still_gets_a_summary(self):
+            other = self.plugin("ceh-other")
+            self.on_call = lambda _: self.state(other).write_text("x", encoding="utf-8")
+            code, _ = self.run_main(audit)
+            self.assertEqual(code, 1)
+            summary = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
+            self.assertRegex(summary, r"\| ceh-demo \|.*\| pass \|")
+            self.assertRegex(summary, r"\| ceh-other \|.*ERROR: FAIL: ")
+
+        def test_a_same_day_rerun_keeps_the_first_reports_and_costs(self):
+            for model in ("sonnet", "opus"):
+                audit.RUNS.clear()  # each real run is its own process
+                code, _ = self.run_main(
+                    audit, "--plugins", "plugins/standalone/ceh-demo",
+                    "--shared-files-model", model,
+                )  # fmt: skip
+                self.assertEqual(code, 0)
+            day = self.reports()
+            for name, model in (("ceh-demo", "sonnet"), ("ceh-demo-2", "opus")):
+                self.assertTrue((day / f"{name}.doctor.md").is_file())
+                self.assertIn(
+                    f"Model: {model}-5-5, effort: medium. "
+                    f"Raw output: [{name}.doctor.md]({name}.doctor.md).",
+                    (day / f"{name}.md").read_text(encoding="utf-8"),
+                )
+            summary = (day / "SUMMARY.md").read_text(encoding="utf-8")
+            self.assertEqual(summary.count("| ceh-demo | ["), 1)
+            self.assertIn("| ceh-demo | [ceh-demo-2.md](ceh-demo-2.md) |", summary)
+            self.assertEqual(summary.count("| ceh-demo shared files |"), 2)
+            self.assertIn("| **all** | 6 |", summary)
+
+        def test_a_plugin_named_twice_is_audited_once(self):
+            path = "plugins/standalone/ceh-demo"
+            code, _ = self.run_main(audit, "--plugins", path, f"{path}/")
+            self.assertEqual((code, len(self.calls)), (0, 3))
+
+        def test_named_plugin_is_audited_again_though_nothing_is_stale(self):
+            self.state(self.demo).write_text(CURRENT, encoding="utf-8")
+            code, out = self.run_main(audit)
+            self.assertEqual((code, out, self.calls), (0, "Nothing stale.\n", []))
+            text = CURRENT.replace("accepted-for: sonnet-5-5", "accepted-for: sonnet-5")
+            self.state(self.demo).write_text(text, encoding="utf-8")
+            self.assertEqual(self.stale(), {}, "the proposal is still unreviewed")
+            code, _ = self.run_main(audit, "--plugins", "plugins/standalone/ceh-demo")
+            self.assertEqual((code, len(self.calls)), (0, 3))
+
+        def test_an_unreviewed_proposal_is_kept_and_not_made_again(self):
+            text = CURRENT.replace("[opus-5, opus-5-5, ", "[").replace(
+                "accepted-for: sonnet-5-5", "accepted-for: sonnet-5"
+            )
+            self.state(self.demo).write_text(text, encoding="utf-8")
+            before = detect.load_audit(self.demo)["pinned-files"]
+            code, _ = self.run_main(audit)
+            self.assertEqual((code, len(self.calls)), (0, 2))
+            self.assertEqual(detect.load_audit(self.demo)["pinned-files"], before)
+
+        def test_a_pinned_file_gets_only_the_guides_after_the_accepted_one(self):
+            text = CURRENT.replace("ted-for: sonnet-5-5", "ted-for: sonnet-5").replace(
+                "sed-for: sonnet-5-5", "sed-for: sonnet-5"
+            )
+            self.state(self.demo).write_text(text, encoding="utf-8")
+            code, _ = self.run_main(audit)
+            self.assertEqual((code, len(self.calls)), (0, 1))
+            urls = re.findall(r"^- .*prompting-claude-(\S+)$", self.calls[0]["prompt"], re.M)  # fmt: skip
+            self.assertEqual(urls, ["sonnet-5-5"])
+
+        def test_only_apply_lets_a_run_edit_and_only_its_plugin(self):
+            edit = "Edit(./plugins/standalone/ceh-demo/**)"
+            for args, want in (([], []), (["--apply"], [edit])):
+                with self.subTest(args):
+                    self.calls.clear()
+                    self.state(self.demo).unlink(missing_ok=True)
+                    self.run_main(audit, *args)
+                    doctor, *others = self.calls
+                    self.assertEqual(doctor["tools"], [])
+                    self.assertEqual(len(others), 2)
+                    for call in others:
+                        writes = [t for t in call["tools"] if t.startswith(("Edit", "Write", "Bash"))]  # fmt: skip
+                        self.assertEqual(writes, want)
+
+        def test_a_failed_validation_fails_the_run_and_shows_in_the_summary(self):
+            for word, line in (
+                ("--strict", r"\| ceh-demo \|.*\| FAIL \|"),
+                ("tools/validate-plugins/validate.py", r"`validate\.py`: FAIL\."),
+            ):
+                with self.subTest(word):
+                    self.failing = word
+                    self.state(self.demo).unlink(missing_ok=True)
+                    code, _ = self.run_main(audit)
+                    self.assertEqual(code, 1)
+                    self.assertRegex(
+                        (self.reports() / "SUMMARY.md").read_text(encoding="utf-8"),
+                        line,
+                    )
+
+        def test_denied_tool_calls_are_counted_in_the_report(self):
+            self.denied = 2
+            self.run_main(audit)
+            self.assertIn(
+                "- WARNING: 4 tool call(s) were denied, so the report may be incomplete.",
+                (self.reports() / "ceh-demo.md")
+                .read_text(encoding="utf-8")
+                .splitlines(),
+            )
+
+        def test_jobs_wins_over_the_config(self):
+            for args, want in (([], 1), (["--jobs", "4"], 4)):
+                self.state(self.demo).unlink(missing_ok=True)
+                with mock.patch.object(
+                    audit, "ThreadPoolExecutor", wraps=audit.ThreadPoolExecutor
+                ) as pool:
+                    self.run_main(audit, *args)
+                pool.assert_called_once_with(want)
 
         def test_a_failed_save_is_that_plugins_error_row_only(self):
             broken = self.plugin("ceh-broken")
