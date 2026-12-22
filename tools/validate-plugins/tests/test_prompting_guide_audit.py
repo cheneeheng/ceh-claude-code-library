@@ -117,6 +117,11 @@ parallel-plugins: 1
             self.calls.append(
                 {"prompt": prompt, "model": model, "effort": effort, "label": label}
             )
+            tokens = ("inputTokens", "outputTokens", "cacheReadInputTokens",
+                      "cacheCreationInputTokens")  # fmt: skip
+            audit.RUNS.append(
+                {"label": label, "turns": 1, "cost": 0.5, **dict.fromkeys(tokens, 1000)}
+            )
             used = "" if label.startswith("ceh-broken") else f"{model}-5-5"
             return f"reply to {label}", used, 0
 
@@ -258,6 +263,75 @@ parallel-plugins: 1
                         "edits-proposed-by-effort": "high",
                     }
                 ],
+            )
+
+        def reports(self) -> Path:
+            [day] = self.repo.glob(
+                ".agents_workspace/product/audit/prompting-guide/*-*-*"
+            )
+            return day
+
+        def test_labels_headings_and_report_folder(self):
+            code, _ = self.run_main(audit)
+            self.assertEqual(code, 0)
+            self.assertEqual(
+                [c["label"] for c in self.calls],
+                [
+                    "ceh-demo /doctor",
+                    "ceh-demo shared files",
+                    "ceh-demo pinned file agents/pinned.md",
+                ],
+            )
+            self.assertIn(
+                "edits were last accepted for: never", self.calls[2]["prompt"]
+            )
+            day = self.reports()
+            self.assertTrue((day / "ceh-demo.doctor.md").is_file())
+            report = (day / "ceh-demo.md").read_text(encoding="utf-8")
+            for line in (
+                "# Prompting-guide audit: ceh-demo",
+                "## Shared files checked against opus-5, opus-5-5, sonnet-5, sonnet-5-5",
+                "Model: sonnet-5-5, effort: medium. Raw output: "
+                "[ceh-demo.doctor.md](ceh-demo.doctor.md).",
+                "## Pinned file: `agents/pinned.md` for sonnet-5-5",
+                "Model: opus-5-5, effort: high. Edits last accepted for: never.",
+            ):
+                self.assertIn(line, report.splitlines())
+            summary = (day / "SUMMARY.md").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(summary[0], f"# Prompting-guide audit {day.name}")
+            self.assertIn(
+                "| Plugin | Report | Shared files checked against "
+                "| Pinned files with proposed edits | Strict validate |",
+                summary,
+            )
+
+        def test_a_pinned_file_with_no_guide_gets_no_edits(self):
+            (self.demo / "agents/pinned.md").write_text(
+                "---\nname: pinned\nmodel: haiku\n---\n", encoding="utf-8"
+            )
+            code, _ = self.run_main(audit)
+            self.assertEqual((code, len(self.calls)), (0, 2))
+            report = (self.reports() / "ceh-demo.md").read_text(encoding="utf-8")
+            self.assertIn("## Pinned file: `agents/pinned.md`", report.splitlines())
+            self.assertIn(
+                "No prompting guide exists for `haiku`, so no edits were proposed.",
+                report.splitlines(),
+            )
+
+        def test_a_second_summary_of_the_day_keeps_the_first_ones_rows(self):
+            self.plugin("ceh-other")
+            for name in ("ceh-demo", "ceh-other"):
+                audit.RUNS.clear()  # each real run is its own process
+                code, _ = self.run_main(
+                    audit, "--plugins", f"plugins/standalone/{name}"
+                )
+                self.assertEqual(code, 0)
+            rows = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
+            for name in ("ceh-demo", "ceh-other"):
+                self.assertEqual(rows.count(f"[{name}.md]({name}.md)"), 1)
+                self.assertEqual(rows.count(f"| {name} shared files |"), 1)
+            self.assertIn(
+                "| **all** | 6 | 6,000 | 6,000 | 6,000 | 6,000 | 3.00 |", rows
             )
 
         def test_model_pairs(self):

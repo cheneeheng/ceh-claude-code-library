@@ -12,10 +12,10 @@ Run from anywhere:
 
 Per plugin, at most `parallel-plugins` plugins at a time because every run shares one rate limit:
   1. `/doctor prompt-audit <plugin>`, saved raw to <out>/<plugin>.doctor.md, where <out> is
-     .agents_workspace/product/audit/model/<date>/.
-  2. A filter pass that keeps general-guide fixes, defects, and model-guide changes that help
+     .agents_workspace/product/audit/prompting-guide/<date>/.
+  2. A shared-files pass that keeps general-guide fixes, defects, and model-guide changes that help
      at least one in-use model without hurting the others.
-  3. A tuning pass for each stale pinned agent or skill, with the `pinned-files` pair.
+  3. A pinned-files pass for each stale pinned agent or skill, with the `pinned-files` pair.
 Then it writes <out>/<plugin>.md, updates the plugin's prompting-guide-audit.yaml (never
 `edits-accepted-for`), runs `claude plugin validate <plugin> --strict`, and writes <out>/SUMMARY.md.
 Plugin files are edited only with --apply.
@@ -123,14 +123,14 @@ def audit_plugin(state: dict, run: dict) -> dict:
     else:
         apply_note, tools = "Do not edit any file.", READ_TOOLS
     parts = [
-        f"# Model audit: {name}",
+        f"# Prompting-guide audit: {name}",
         "",
         f"- Date: {run['date']}",
         f"- claude-code {run['cc_version']}",
         f"- Edits applied: {'yes' if run['apply'] else 'no'}",
     ]
     denied = 0
-    tuned = []
+    edited = []
 
     guides = state["guides"]
     if guides:
@@ -154,7 +154,7 @@ def audit_plugin(state: dict, run: dict) -> dict:
         pinned = ", ".join(f"`{p['file']}`" for p in state["pinned"]) or "none"
         text, used, n = claude(
             render(
-                "filter.md",
+                "edit-shared-files.md",
                 raw_report=raw_path.relative_to(REPO).as_posix(),
                 plugin_dir=rel,
                 general_page=detect.GUIDES_PAGE,
@@ -165,15 +165,15 @@ def audit_plugin(state: dict, run: dict) -> dict:
             ),
             model,
             effort,
-            f"{name} filter",
+            f"{name} shared files",
             tools,
         )
         denied += n
         parts += [
             "",
-            f"## Unpinned audit against {', '.join(guides)}",
+            f"## Shared files checked against {', '.join(guides)}",
             "",
-            f"Audit model: {used}, effort: {effort}. Raw output: [{raw_path.name}]({raw_path.name}).",
+            f"Model: {used}, effort: {effort}. Raw output: [{raw_path.name}]({raw_path.name}).",
             "",
             text,
         ]
@@ -207,20 +207,22 @@ def audit_plugin(state: dict, run: dict) -> dict:
         }
         if p["stale"]:
             model, effort = run["pinned-files"]
-            print(f"[{name}] tuning {p['file']} with {model}/{effort}", file=sys.stderr)
+            print(
+                f"[{name}] editing {p['file']} with {model}/{effort}", file=sys.stderr
+            )
             text, used, n = claude(
                 render(
-                    "tune.md",
+                    "edit-pinned-files.md",
                     file=f"{rel}/{p['file']}",
                     target=p["target"],
                     frontmatter_model=p["frontmatter-model"],
-                    tuned_for=p["edits-accepted-for"] or "never",
+                    edits_accepted_for=p["edits-accepted-for"] or "never",
                     guide_urls=f"- {detect.GUIDES_PAGE}\n" + guide_list(p["chain"]),
                     apply_instruction=apply_note,
                 ),
                 model,
                 effort,
-                f"{name} tune {p['file']}",
+                f"{name} pinned file {p['file']}",
                 tools,
             )
             denied += n
@@ -229,21 +231,21 @@ def audit_plugin(state: dict, run: dict) -> dict:
                 "edits-proposed-by-model": used,
                 "edits-proposed-by-effort": effort,
             }
-            tuned.append(p["file"])
+            edited.append(p["file"])
             parts += [
                 "",
-                f"## Pinned tuning: `{p['file']}` for {p['target']}",
+                f"## Pinned file: `{p['file']}` for {p['target']}",
                 "",
-                f"Tuning model: {used}, effort: {effort}. Last tuned for: {p['edits-accepted-for'] or 'never'}.",
+                f"Model: {used}, effort: {effort}. Edits last accepted for: {p['edits-accepted-for'] or 'never'}.",
                 "",
                 text,
             ]
         elif p["target"] is None:
             parts += [
                 "",
-                f"## Pinned: `{p['file']}`",
+                f"## Pinned file: `{p['file']}`",
                 "",
-                f"No prompting guide exists for `{p['frontmatter-model']}`, so it was not tuned.",
+                f"No prompting guide exists for `{p['frontmatter-model']}`, so no edits were proposed.",
             ]
         audit["pinned-files"].append(entry)
 
@@ -266,7 +268,7 @@ def audit_plugin(state: dict, run: dict) -> dict:
     return {
         "plugin": name,
         "guides": guides,
-        "tuned": tuned,
+        "edited": edited,
         "valid": v.returncode == 0,
         "validate-output": (v.stdout + v.stderr).strip(),
     }
@@ -301,11 +303,11 @@ def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
     earlier = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
     audited = {r["plugin"] for r in results}
     lines = [
-        f"# Model audit {run['date']}",
+        f"# Prompting-guide audit {run['date']}",
         "",
         f"claude-code {run['cc_version']}. Edits applied: {'yes' if run['apply'] else 'no'}.",
         "",
-        "| Plugin | Report | Guides audited | Pinned files tuned | Strict validate |",
+        "| Plugin | Report | Shared files checked against | Pinned files with proposed edits | Strict validate |",
         "| --- | --- | --- | --- | --- |",
     ]
     rows = earlier_rows(earlier, "Plugin", audited)
@@ -320,7 +322,7 @@ def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
                 r["plugin"],
                 f"[{r['plugin']}.md]({r['plugin']}.md)",
                 ", ".join(r["guides"]) or "-",
-                ", ".join(r["tuned"]) or "-",
+                ", ".join(r["edited"]) or "-",
                 "pass" if r["valid"] else "FAIL",
             ]
         )
@@ -442,7 +444,7 @@ def main() -> int:
         / ".agents_workspace"
         / "product"
         / "audit"
-        / "model"
+        / "prompting-guide"
         / today.isoformat(),
     }
     run["out_dir"].mkdir(parents=True, exist_ok=True)

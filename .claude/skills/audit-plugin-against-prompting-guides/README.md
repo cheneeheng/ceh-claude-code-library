@@ -41,8 +41,8 @@ Paths are relative to `.claude/skills/audit-plugin-against-prompting-guides/`.
 | `assets/prompting-guide-audit.template.yaml` | Layout of the state file each plugin gets.                                                                                   |
 | `references/prompting-guide-audit-schema.md` | What each key of that state file means.                                                                                      |
 | `references/prompting-guide-audit-model.py`  | The same format in code, which both scripts check every state file with.                                                     |
-| `references/filter.md`                       | Prompt for the shared files: general-page fixes, defects, and changes that help one model and hurt none.                     |
-| `references/tune.md`                         | Prompt for one pinned file, covering the guides from the last one whose edits were accepted up to the one its model runs on. |
+| `references/edit-shared-files.md`            | Prompt for the shared files: general-page fixes, defects, and changes that help one model and hurt none.                     |
+| `references/edit-pinned-files.md`            | Prompt for one pinned file, covering the guides from the last one whose edits were accepted up to the one its model runs on. |
 
 ```bash
 uv run --script .claude/skills/audit-plugin-against-prompting-guides/scripts/detect.py [--write]
@@ -122,13 +122,12 @@ to an older generation and is treated as superseded. Guides already in
 `shared-files-checked-against` are skipped.
 
 1. `/doctor prompt-audit plugins/standalone/<plugin>`, saved raw as `<plugin>.doctor.md`.
-2. The filter pass, on the shared files, starts from that report, adds anything it missed, and
-   keeps a change only when the general page backs it, or a model guide says it benefits that model
-   and no other in-use guide says it hurts theirs, or it fixes a missing reference or
-   contradiction. Changes written for one model only are left out. General-page techniques are
+2. The shared-files pass starts from that report, adds anything it missed, and keeps a change only
+   when the general page backs it, or a model guide says it benefits that model and no other
+   in-use guide says it hurts theirs, or it fixes a missing reference or contradiction. Changes written for one model only are left out. General-page techniques are
    added only where the file's task needs them, and where a page disagrees with the `/doctor`
    report on the same instruction, the report wins. The report lists kept changes only.
-3. A tuning pass for each stale pinned file. It adapts the file to the general page and to its
+3. A pinned-files pass for each stale pinned file. It adapts the file to the general page and to its
    model's guides, and model-specific wording is allowed there.
 4. `claude plugin validate <plugin-dir> --strict`, then `validate.py` once for the repo.
 
@@ -143,10 +142,12 @@ they are close, keep Sonnet. Otherwise change `config.yaml`.
 
 ## Reviewing the PR
 
-`.agents_workspace/product/audit/model/<date>/SUMMARY.md` is the PR body and carries the checklist:
-keep or drop edits, bump versions and write the changelog for kept edits, set `edits-accepted-for`
-for accepted edits to pinned files, and optionally run `claude plugin eval`. Its Run cost table
-lists every headless run with its turns, input, output, cache read and cache write tokens, and
+`.agents_workspace/product/audit/prompting-guide/<date>/SUMMARY.md` is the PR body and
+carries the checklist: keep or drop edits, bump versions and write the changelog for kept edits,
+set `edits-accepted-for` for accepted edits to pinned files, and optionally run
+`claude plugin eval`. Its Run cost table lists every headless run with its turns, input, output, cache read and cache write tokens, and
 cost, plus a total, so you can see where the usage went. A second run on the same day merges into
 that day's `SUMMARY.md`: rows for the plugins it re-audits are replaced, all other rows stay, and
 the total covers both.
+
+Reports from before the skill was renamed stay in `.agents_workspace/product/audit/model/<date>/`.

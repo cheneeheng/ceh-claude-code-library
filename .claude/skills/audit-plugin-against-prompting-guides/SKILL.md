@@ -32,10 +32,11 @@ nothing else. The scripts, their arguments, and their state files are in
    `uv run --script "${CLAUDE_SKILL_DIR}/scripts/detect.py" --write`. It prints JSON. If `stale` is empty
    and `--plugins` was not passed, report "nothing stale" and stop. Otherwise tell the user which
    plugins are stale and how many runs that makes: two per plugin with missing guides (`/doctor`
-   plus the filter pass), plus one per pinned file with `"stale": true`.
+   plus the shared-files pass), plus one per pinned file with `"stale": true`.
 3. **Audit.** Run `uv run --script "${CLAUDE_SKILL_DIR}/scripts/audit.py" $ARGUMENTS` in the
-   background and wait for it to exit. Read only `.agents_workspace/product/audit/model/<date>/SUMMARY.md`. A non-zero exit means a plugin
-   errored or failed validation: the summary says which. Carry on to the PR anyway, so the failure
+   background and wait for it to exit. Read only
+   `.agents_workspace/product/audit/prompting-guide/<date>/SUMMARY.md`. A non-zero exit means a
+   plugin errored or failed validation: the summary says which. Carry on to the PR anyway, so the failure
    is reviewed with everything else.
 4. **Commit.** Stage `${CLAUDE_SKILL_DIR}/assets/known-model-guides.yaml` and `plugins/`. The
    reports stay in the git-ignored workspace, and the summary rides in the PR body. Commit with
@@ -54,12 +55,13 @@ nothing else. The scripts, their arguments, and their state files are in
 
 ## Output
 
-Reply with the PR URL, the summary table, the Run cost total, any errors or validation failures, and these next steps,
-trimmed to what the run needs: drop step 3 when nothing was tuned, steps 5 and 6 when no edit was
-kept.
+Reply with the PR URL, the summary table, the Run cost total, any errors or validation failures,
+and these next steps, trimmed to what the run needs: drop step 3 when no pinned file has proposed
+edits, steps 5 and 6 when no edit was kept.
 
-1. **Review the reports.** Read each `audits/<date>/<plugin>.md` and check that every kept change
-   cites a guide that actually backs it. `<plugin>.doctor.md` is the raw `/doctor` output it
+1. **Review the reports.** Read each
+   `.agents_workspace/product/audit/prompting-guide/<date>/<plugin>.md` and check that every kept
+   change cites a guide that actually backs it. `<plugin>.doctor.md` is the raw `/doctor` output it
    started from.
 2. **Keep or drop edits.** With `--apply`, revert the hunks under `plugins/` you reject. Without
    it, apply the ones you keep by hand before merging: `prompting-guide-audit.yaml` already records

@@ -69,7 +69,7 @@ jobs:
         run: |
           date="$(date -u +%F)"
           branch="audit/$date"
-          out=".agents_workspace/product/audit/model/$date"
+          out=".agents_workspace/product/audit/prompting-guide/$date"
           [ -f "$out/SUMMARY.md" ] || { echo "No summary written"; exit 1; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
