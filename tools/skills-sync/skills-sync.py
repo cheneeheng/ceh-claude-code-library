@@ -342,20 +342,29 @@ def cmd_remove(args):
     if not names:
         error("--skills is required for 'remove'")
 
+    # A name is one folder under .claude/skills/. ".." or "C:" would reach outside it.
+    for name in names:
+        if any(c in name for c in "/\\:") or not name.strip(". "):
+            error(f"invalid skill name: '{name}'")
+
     skills_root = skills_dir(target)
     removed = []
     for name in names:
+        if name not in manifest.get("skills", []):
+            print(
+                f"warning: '{name}' is not in the manifest, left alone", file=sys.stderr
+            )
+            continue
         skill_path = skills_root / name
         if skill_path.exists():
             shutil.rmtree(skill_path)
-        if name in manifest.get("skills", []):
-            manifest["skills"].remove(name)
-            removed.append(name)
+        manifest["skills"].remove(name)
+        removed.append(name)
 
     manifest["skills"] = sorted(manifest.get("skills", []))
     manifest["updated"] = now_iso()
     save_manifest(target, manifest)
-    remove_gitignore_lines(target, names)
+    remove_gitignore_lines(target, removed)
 
     print(f"Removed {len(removed)} skill(s): {', '.join(removed) or '(none found)'}")
 

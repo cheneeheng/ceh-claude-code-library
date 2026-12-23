@@ -11,8 +11,9 @@ import sys
 from common import REPO, fail, main, plugin_dirs, rel
 
 INVISIBLE_PAT = re.compile("[\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u2064\\ufeff]")
+# A separator repeats because JSON and source strings double each backslash.
 USER_PATH_PAT = re.compile(
-    r"[A-Za-z]:[\\/]Users[\\/]\w|/Users/\w|/home/\w|[A-Za-z]--Users-\w"
+    r"[A-Za-z]:[\\/]+Users[\\/]+\w|/Users/\w|/home/\w|[A-Za-z]--Users-\w"
 )
 HYGIENE_ROOTS = (
     "plugins",
@@ -31,6 +32,13 @@ HYGIENE_SUFFIXES = {
     ".yaml",
     ".html",
     ".txt",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".cjs",
+    ".mjs",
+    ".css",
+    ".toml",
 }
 
 

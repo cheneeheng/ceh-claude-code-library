@@ -47,6 +47,11 @@ manifest. `remove` is the only command that deletes a skill's folder and
 untracks it. Re-syncing a skill wipes and replaces its folder under
 `.claude/skills/<name>/`.
 
+`remove` deletes only skills the manifest lists. A name it does not list, such
+as a custom skill of your own, is left alone with a warning. A name that is not
+a plain folder name (it holds `/`, `\` or `:`, or only dots) is an error, and
+nothing is deleted. The HTML page offers a remove button only for listed skills.
+
 ## Examples (Python)
 
 ```bash

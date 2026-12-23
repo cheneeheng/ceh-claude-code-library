@@ -578,20 +578,29 @@ cmd_remove() {
     err "--skills is required for 'remove'"
   fi
 
+  # A name is one folder under .claude/skills/. ".." or "C:" would reach outside it.
+  local name
+  while IFS= read -r name; do
+    if [[ "$name" == *[/\\:]* || -z "${name//[. ]/}" ]]; then
+      err "invalid skill name: '${name}'"
+    fi
+  done <<<"$names"
+
   local s_dir
   s_dir="$(skills_dir "$target")"
 
   local removed=()
-  local name skill_path
+  local skill_path
   while IFS= read -r name; do
-    [[ -z "$name" ]] && continue
+    if ! jq -e --arg n "$name" '.skills // [] | index($n) != null' <<<"$manifest_json" >/dev/null; then
+      echo "warning: '${name}' is not in the manifest, left alone" >&2
+      continue
+    fi
     skill_path="${s_dir}/${name}"
     if [[ -e "$skill_path" ]]; then
       rm -rf "${skill_path:?}"
     fi
-    if jq -e --arg n "$name" '.skills // [] | index($n) != null' <<<"$manifest_json" >/dev/null; then
-      removed+=("$name")
-    fi
+    removed+=("$name")
   done <<<"$names"
 
   # Remove the named skills from the manifest's skills array (regardless of
@@ -605,7 +614,7 @@ cmd_remove() {
     '.skills = ((.skills // []) - $remove | sort) | .updated = $updated' \
     <<<"$manifest_json" | save_manifest "$target"
 
-  remove_gitignore_lines "$target" "$names"
+  remove_gitignore_lines "$target" "$(printf '%s\n' "${removed[@]}")"
 
   local joined
   if [[ "${#removed[@]}" -eq 0 ]]; then

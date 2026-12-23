@@ -562,6 +562,13 @@ function Invoke-Remove {
         Write-ErrorAndExit "-Skills is required for 'remove'"
     }
 
+    # A name is one folder under .claude/skills/. ".." or "C:" would reach outside it.
+    foreach ($name in $names) {
+        if ($name -match '[/\\:]' -or $name -notmatch '[^. ]') {
+            Write-ErrorAndExit "invalid skill name: '$name'"
+        }
+    }
+
     $skillsRoot = Get-SkillsDir $Target
 
     $existingSkills = @()
@@ -572,21 +579,23 @@ function Invoke-Remove {
     foreach ($s in $existingSkills) { $remaining.Add($s) }
 
     foreach ($name in $names) {
+        if (-not $remaining.Contains($name)) {
+            [Console]::Error.WriteLine("warning: '$name' is not in the manifest, left alone")
+            continue
+        }
         $skillPath = Join-Path $skillsRoot $name
         if (Test-Path -LiteralPath $skillPath) {
             Remove-Item -LiteralPath $skillPath -Recurse -Force
         }
-        if ($remaining.Contains($name)) {
-            $remaining.Remove($name) | Out-Null
-            $removed += $name
-        }
+        $remaining.Remove($name) | Out-Null
+        $removed += $name
     }
 
     $manifest["skills"] = @($remaining | Sort-Object -Unique)
     $manifest["updated"] = Get-NowIso
 
     Save-Manifest -TargetDir $Target -Manifest $manifest
-    Remove-GitignoreLines -TargetDir $Target -SkillNames $names
+    Remove-GitignoreLines -TargetDir $Target -SkillNames $removed
 
     $removedStr = if ($removed.Count -gt 0) { $removed -join ", " } else { "(none found)" }
     Write-Output "Removed $($removed.Count) skill(s): $removedStr"

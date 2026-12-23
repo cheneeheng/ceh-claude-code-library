@@ -129,6 +129,43 @@ class PluginDirsTests(unittest.TestCase):
                 self.assertEqual(common.plugin_dirs(), [new])
 
 
+class HomePathTests(unittest.TestCase):
+    """The strings are joined from parts, so this file does not hold the paths it tests for."""
+
+    def problems(self, name: str, text: str) -> list[str]:
+        hygiene = importlib.import_module("hygiene")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            path = repo / "tools" / name
+            path.parent.mkdir()
+            path.write_text(text, encoding="utf-8")
+            with (
+                patch.object(common, "REPO", repo),
+                patch.object(hygiene, "REPO", repo),
+                patch.object(hygiene, "committable_files", return_value=[path]),
+                patch.object(hygiene, "plugin_dirs", return_value=[]),
+            ):
+                found = common.run_check(hygiene.check)
+        common.errors.clear()
+        return found
+
+    def test_finds_a_home_path_however_it_is_escaped(self):
+        for sep in ("\\", "\\\\", "\\\\\\\\", "/", "//"):
+            with self.subTest(sep=sep):
+                text = sep.join(("C:", "Users", "jane"))
+                self.assertEqual(len(self.problems("a.json", text)), 1)
+
+    def test_reads_every_source_suffix(self):
+        text = "/".join(("", "home", "jane"))
+        for suffix in ("ts", "tsx", "js", "cjs", "mjs", "css", "toml"):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(len(self.problems(f"a.{suffix}", text)), 1)
+
+    def test_passes_a_placeholder(self):
+        text = "\\\\".join(("C:", "Users", "<name>"))
+        self.assertEqual(self.problems("a.ts", text), [])
+
+
 FRONTMATTER = """---
 name: demo
 description: >-

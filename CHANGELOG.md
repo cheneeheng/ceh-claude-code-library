@@ -11,6 +11,12 @@ before this repo live in
 
 ## 2026-12-23
 
+A whole-repository audit found two faults in the repo tools, both fixed. `skills-sync remove` could
+delete a skill the user wrote, or a folder outside `.claude/skills/`, because it deleted the named
+folder before it looked at its manifest. The home-path check of `validate.py` missed a Windows path
+with doubled backslashes and never read TypeScript, JavaScript, CSS or TOML files. The wider check
+found no home path in the tree. No plugin version changes for this.
+
 The validator unit tests run in under half the time on Windows: 161 s instead of 352 s for
 `python -m unittest discover -s tools/validate-plugins/tests`, measured on one machine. A git or
 `uv` call is a process start of about 0.1 s there, and the tests made 1,529 git calls. The
@@ -227,6 +233,11 @@ your project, where the file does not exist.
   copies to update, or of items left to the owner, that has a sentence before its first bullet. The
   `ceh-every-session` audit of 2026-12-23 lost 32 copies this way. A section with no bullet and more
   than "None.", or with a numbered list or a table, now shows as a `WARNING` row.
+- `tools/skills-sync` (`.py`, `.sh` and `.ps1`): `remove` deletes only skills its manifest lists, and
+  leaves any other name alone with a warning. A name that is a path, such as `../../docs`, is an
+  error and nothing is deleted.
+- `tools/validate-plugins`: the `hygiene` check finds a home path written with doubled backslashes,
+  and it and `retired-names` also read `.ts`, `.tsx`, `.js`, `.cjs`, `.mjs`, `.css` and `.toml` files.
 - `tools/validate-plugins`: the `hooks` check no longer crashes on Windows when it reads the decision
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
