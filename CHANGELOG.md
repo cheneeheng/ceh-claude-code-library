@@ -93,6 +93,8 @@ that `render-page.py` never reads, and told the comparison to drop rows its form
   fix to `render-page.py`, names the parts the HTML page leaves out, uses only the evidence labels
   "claimed" and "unverified", and no longer names the `MultiEdit` tool. `compare-competitors` keeps
   the seven fixed "At a glance" rows.
+- `docs/CROSS_REFERENCES.md`, `plugins/CLAUDE.md`: say that `render-page.py` takes only the `<head>`
+  and CSS from `report-page.html`.
 - `ceh-check-build-against-plan`: the brief for each gate reviewer says what the skill-folder
   variable stands for, which a reviewer reading `SKILL.md` by path gets unfilled. The check of a
   reviewer's block no longer creates `.venv` and `uv.lock` in the user's project. The README and
