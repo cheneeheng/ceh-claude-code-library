@@ -11,8 +11,9 @@ is copied word for word into every skill that reads a functional architecture.
 ## functional-architecture/v1: YAML with generated Markdown
 
 A `functional-architecture/v1` file is `FUNCTIONAL_ARCHITECTURE.yaml` beside the
-`FUNCTIONAL_ARCHITECTURE.md` it renders, a copy of
-`../assets/functional-architecture.template.yaml`, relative to this file. The Markdown is
+`FUNCTIONAL_ARCHITECTURE.md` it renders, a copy of `functional-architecture.template.yaml`. The
+template is in the `assets/` folder of the skill that owns this format. A skill without it does not
+need it: this file and the model hold the whole format. The Markdown is
 generated and saved beside it: nobody edits it, and it opens with
 `generated_from: FUNCTIONAL_ARCHITECTURE.yaml` and a do-not-edit `generated_note`. The renderer
 writes the section numbers, the tables and the headings, so the YAML holds none of them. The format in code is `functional-architecture-model.py` beside this file, and

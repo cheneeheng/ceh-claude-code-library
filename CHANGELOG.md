@@ -27,6 +27,15 @@ A testing skill that writes tests is no longer stopped at its first test edit. T
 of `ceh-testing` did not know `close-test-risk-gaps`, `design-test-cases`, `review-test-suite` or
 `ceh-web-frontend:check-visual-parity`, and asked for another skill first.
 
+A product's functional architecture now reaches the build. `write-functional-architecture` handed
+its file to the plan skills, and none of them read it. `write-technical-design` and
+`write-build-plan` now check it and design and plan from it.
+
+The skills that review, build and check a plan now find it with one command. Each was told to take
+the newest plan with a given status, with no command for it, so the agent opened plan files one by
+one. `artifact.py list` prints every plan's file, status, creation time and title, newest first.
+Every plugin that carries `artifact.py` gets a patch version for it.
+
 The validator unit tests run in under half the time on Windows: 161 s instead of 352 s for
 `python -m unittest discover -s tools/validate-plugins/tests`, measured on one machine. A git or
 `uv` call is a process start of about 0.1 s there, and the tests made 1,529 git calls. The
@@ -146,28 +155,35 @@ your project, where the file does not exist.
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
-| `ceh-blog-and-seo`             | 2.0.25  |
+| `ceh-blog-and-seo`             | 2.0.26  |
 | `ceh-build-plan`               | 2.1.28  |
-| `ceh-product-direction`        | 2.2.4   |
-| `ceh-check-build-against-plan` | 1.1.34  |
-| `ceh-codebase-explanation`     | 1.3.35  |
-| `ceh-coding-conduct`           | 2.5.31  |
-| `ceh-competitor-analysis`      | 1.2.29  |
-| `ceh-documentation`            | 1.0.22  |
-| `ceh-every-session`            | 2.11.33 |
-| `ceh-git-workflow`             | 3.0.28  |
+| `ceh-product-direction`        | 2.2.5   |
+| `ceh-check-build-against-plan` | 1.1.35  |
+| `ceh-codebase-explanation`     | 1.3.36  |
+| `ceh-coding-conduct`           | 2.5.32  |
+| `ceh-competitor-analysis`      | 1.2.30  |
+| `ceh-documentation`            | 1.0.23  |
+| `ceh-every-session`            | 2.11.34 |
+| `ceh-git-workflow`             | 3.0.29  |
 | `ceh-python-library`           | 1.0.7   |
-| `ceh-python-service`           | 1.1.21  |
-| `ceh-security-audit`           | 1.1.28  |
-| `ceh-session-learning`         | 2.0.22  |
-| `ceh-session-orchestration`    | 1.1.1   |
+| `ceh-python-service`           | 1.1.22  |
+| `ceh-security-audit`           | 1.1.29  |
+| `ceh-session-learning`         | 2.0.23  |
+| `ceh-session-orchestration`    | 1.1.2   |
 | `ceh-testing`                  | 2.0.12  |
 | `ceh-ui-design`                | 1.0.24  |
-| `ceh-usability`                | 2.0.9   |
+| `ceh-usability`                | 2.0.10  |
 | `ceh-web-frontend`             | 1.3.12  |
 
 ### Added
 
+- `ceh-build-plan` and `ceh-check-build-against-plan`: `artifact.py list` prints each plan's file,
+  status, creation time and title, newest first, with a `--status` filter. `write-build-plan`,
+  `review-build-plan`, `implement-from-plan` and `check-build-against-plan` use it to find plans. A
+  plan whose status is not a known one is listed as `invalid`, never left out.
+- `ceh-build-plan`: `write-technical-design` and `write-build-plan` check and read
+  `FUNCTIONAL_ARCHITECTURE.yaml` when it exists. The design carries every state and hand-over in it,
+  and a plan covers its feature's cases with phase checks. The PRD wins where the two disagree.
 - `ceh-testing`: `write-evidence-report` gets the newest report per area, its check, figures, open
   issues and the commits since from one script, `collect.py`, instead of finding, checking and
   counting them by hand. Without `uv` it still reads them by hand.

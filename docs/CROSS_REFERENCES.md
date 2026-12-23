@@ -457,7 +457,8 @@ a plan, and the keys and rules of the `plan/v2` YAML. Every skill
 that reads a plan carries the schema, the model and `scripts/artifact.py` in its own folder, so the
 skill folder works on its own. Only a skill that starts a plan shares `plan.template.yaml`. Each plugin also keeps `scripts/artifact.py` and the two artifact
 hooks at its root, for its hooks. `validate.py` fails when a copy differs (the `copies` check). The
-read-time check paragraph is kept in step by hand. `ceh-product-direction:find-product-market-fit`
+read-time check paragraph is kept in step by hand, and so are the sentences in step 1 of the same
+three skills that find a plan with `artifact.py list`, where only the statuses differ. `ceh-product-direction:find-product-market-fit`
 reads plans too, but carries no copy: it reads only the plan folder and the Goal, Scope, and
 Design sections.
 
@@ -639,6 +640,23 @@ sets a feature `built`, so each carries a copy to check `PRD.yaml` before readin
 it after its edit. `whats-next` only reads it, to name the next feature to plan, and
 `write-technical-design` only reads it, for the features the design must serve, and each carries
 a copy to check it first. `validate.py` fails when a copy differs from the canonical file.
+
+## Functional architecture format
+
+**Canonical:** whole files, `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/functional-architecture-schema.md`, `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/functional-architecture-model.py`
+
+| Copy                                                                                                           | Section    | Diverges |
+| -------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/functional-architecture-schema.md`       | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/functional-architecture-model.py`        | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/functional-architecture-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/functional-architecture-model.py`  | whole file | none     |
+
+**Shared:** the `functional-architecture/v1` format. `write-functional-architecture` owns the file.
+`write-technical-design` reads it for the states and hand-overs the design must carry, and
+`write-build-plan` for how the planned feature connects, so each carries a copy to check
+`FUNCTIONAL_ARCHITECTURE.yaml` before reading it. `validate.py` fails when a copy differs from the
+canonical file.
 
 ## Fix record format
 

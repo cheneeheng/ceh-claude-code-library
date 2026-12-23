@@ -24,9 +24,13 @@ quotes the plan, and the verdict is delivered.
 
 ## Procedure
 
-1. **Find the plans.** Take the paths from the arguments, one or several, or the newest plan in
-   the plan folder whose status is `draft` or `ready`, and say which. A slug given in place of a
-   path is matched as the format's Location section says. The format is in
+1. **Find the plans.** Take the paths from the arguments, one or several. A slug given in place of a
+   path is matched as the format's Location section says. With none, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py list --status draft --status ready`,
+   naming the plan folder after `list` when the repo's `CLAUDE.md` sets one. It prints each plan's
+   file, status, creation time and title, newest first: take the first line, and say which. Name a
+   plan it lists as `invalid`, whose status is broken, in the reply and never take it. Without uv,
+   compare the status and creation time of each plan yourself. The format is in
    `${CLAUDE_SKILL_DIR}/references/plan-schema.md`. Several plans get one review: steps 2 to 7
    run once over all of them, and each plan gets its own findings, Record entry and saved review. With no plan but a spec (an issue, a PRD, a
    spec file), review the spec with the Scope lens and the gap checks of step 5, and skip what

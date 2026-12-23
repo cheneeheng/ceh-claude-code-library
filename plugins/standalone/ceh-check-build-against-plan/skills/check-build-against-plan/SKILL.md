@@ -24,8 +24,12 @@ feature that was never built. Done means every plan item has a status and the re
 ## Procedure
 
 1. **Find the plan.** Take the path from the arguments, matching a slug given in place of a path
-   as the format's Location section says, or the most recent plan in the plans folder whose
-   status is `building` or `built`, and say which. The format is in
+   as the format's Location section says. With none, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py list --status building --status built`,
+   naming the plan folder after `list` when the repo's `CLAUDE.md` sets one. It prints each plan's
+   file, status, creation time and title, newest first: take the first line, and say which. Name a
+   plan it lists as `invalid`, whose status is broken, in the reply and never take it. Without uv,
+   compare the status and creation time of each plan yourself. The format is in
    `${CLAUDE_SKILL_DIR}/references/plan-schema.md`. With no plan, use the spec the user names: an
    issue, a PRD, or a README section. With neither, stop: there is nothing to check against.
 

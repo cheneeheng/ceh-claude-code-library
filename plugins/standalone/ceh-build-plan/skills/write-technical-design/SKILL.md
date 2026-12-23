@@ -24,12 +24,12 @@ entry, diagram and answer assumed.
 
 ## Procedure
 
-1. **Check and read what exists.** For each of `ARCHITECTURE.yaml`, `PRD.yaml`, `VISION.yaml` and
-   `STRATEGY.yaml` that exists, in `.agents_workspace/product/` or at the path the repo's
-   `CLAUDE.md` names for it, run
+1. **Check and read what exists.** For each of `ARCHITECTURE.yaml`, `PRD.yaml`,
+   `FUNCTIONAL_ARCHITECTURE.yaml`, `VISION.yaml` and `STRATEGY.yaml` that exists, in
+   `.agents_workspace/product/` or at the path the repo's `CLAUDE.md` names for it, run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` before reading it
    (formats in `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`, `prd-schema.md`,
-   `vision-schema.md` and `strategy-schema.md`). On exit 1, stop and report its errors, because
+   `functional-architecture-schema.md`, `vision-schema.md` and `strategy-schema.md`). On exit 1, stop and report its errors, because
    a design built on a broken source carries the error into every plan. On a stale `.md` alone,
    read the YAML instead. On exit 2 or 3, or
    without uv, say in the reply that the file went unchecked, and go on. A vision or strategy
@@ -37,6 +37,13 @@ entry, diagram and answer assumed.
    Then read the `design` of each plan in `.agents_workspace/product/plan/`, the README, and the
    code. Read no business plan. With no PRD, take the features from the request and the vision,
    and say so. With no `ARCHITECTURE.yaml`, start one per Output.
+
+   `FUNCTIONAL_ARCHITECTURE.yaml` says what each feature passes on to which other one, and every
+   state an item the product keeps can be in. The entries store each of those states and carry each
+   of those hand-overs. A statement in it marked `[assumed]` is a question for step 3. Where it and
+   `PRD.yaml` disagree, follow the PRD, which holds the requirements, and name the difference in the
+   reply.
+
 2. **List the decisions the features need,** per What belongs here. For each, write down the
    options and the one chosen with its reason. An entry `technical_design` already holds is
    kept unless the request changes it, and a change follows step 5.
@@ -104,11 +111,13 @@ named.
 | Options    | Does each `reason` name an option rejected and why?                                                                | Only the chosen option appears                                   |
 | Exact      | Could a builder implement the topic from the entry alone?                                                          | A field, route or status the plans need is left to the builder   |
 | Covers     | Which component serves each feature in the PRD?                                                                    | A feature has none                                               |
+| States     | Which entry stores each state, and carries each hand-over, in `FUNCTIONAL_ARCHITECTURE.yaml`?                      | One has none                                                     |
 | Qualities  | Which entry answers each `non_functional` item in the PRD?                                                         | An item has none and the reply does not list it as open          |
 | Consistent | Does every diagram show only what the entries say, and does no `Accepted` entry of `key_decisions` contradict one? | A node or entity has no entry behind it, or such a decision does |
 
 With no PRD, run Covers against the features taken in step 1 and mark Qualities
-`not run: no PRD`.
+`not run: no PRD`. With no functional architecture, mark States
+`not run: no functional architecture`.
 
 ### What always holds
 

@@ -106,7 +106,8 @@ used it yet. From now on a required key that changes bumps it to `v2`.
 The skill is an interview under the vision's exception, by the user's decision: it drafts the
 whole file first, then stops only at a feature with an open choice, one feature at a time. It
 never edits `PRD.yaml` itself. It calls `write-product-requirements` for that, so the two files
-cannot disagree. No Build skill reads the file yet: that waits for the second repo.
+cannot disagree. Since 2026-12-23 `ceh-build-plan`'s `write-technical-design` and
+`write-build-plan` read the file, by the user's decision, without waiting for a second repo.
 
 ## How the business plan works
 

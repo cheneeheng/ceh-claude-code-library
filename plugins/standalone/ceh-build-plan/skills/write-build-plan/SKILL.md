@@ -7,8 +7,8 @@ description: >-
 argument-hint: "[what to build | <draft plan path>]"
 compatibility: >-
   Needs uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
-  plan/v2 plan and render its Markdown, and to check a VISION, STRATEGY, PRD or ARCHITECTURE YAML
-  before reading it. Without uv the plan is saved unchecked and unrendered, and those files are read
+  plan/v2 plan and render its Markdown, and to check a VISION, STRATEGY, PRD,
+  FUNCTIONAL_ARCHITECTURE or ARCHITECTURE YAML before reading it. Without uv the plan is saved unchecked and unrendered, and those files are read
   unchecked.
 disable-model-invocation: false
 user-invocable: true
@@ -55,10 +55,13 @@ draft: say so and write a new plan as usual.
    under Open. A plan, vision or strategy found only at the old root `product/`, in a repo whose
    `CLAUDE.md` names no location, is reported with its move (each file under root `product/` to
    the same sub-path under `.agents_workspace/product/`), never read, and never written beside,
-   because two folders split the artifacts again. Read the format file, the repo, every plan in the plans
-   folder that is not `built`, and only the frontmatter of each `built` one (read its full text
-   only when the new work touches what it built), the README, and any issue or spec the user
-   named. Read no business plan: take the goal and target user from the request, the vision and
+   because two folders split the artifacts again. Read the format file, the repo, the README, and
+   any issue or spec the user named. For the plans, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py list`, naming the plan folder after
+   `list` when the repo's `CLAUDE.md` sets one. It prints each plan's file, status, creation time
+   and title, newest first. Read every plan that is not `built`, one it lists as `invalid`
+   included, whose status is broken, and a `built` one only when its title says the new work
+   touches what it built. Without uv, read the frontmatter of each plan instead. Read no business plan: take the goal and target user from the request, the vision and
    the strategy, because a business plan's dated tests would become the plan's goal. When a
    `VISION.yaml` or `STRATEGY.yaml` sits beside its `.md`, run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` before reading it
@@ -79,6 +82,15 @@ draft: say so and write a new plan as usual.
    reply says which feature replaced it, because a `replaced` entry is history. With no match,
    plan the request as usual and say in the reply that the PRD does not list it, which
    `ceh-product-direction:write-product-requirements` can add.
+
+   **When `.agents_workspace/product/FUNCTIONAL_ARCHITECTURE.yaml` exists, read how the feature
+   connects.** Check it the same way first (format in
+   `${CLAUDE_SKILL_DIR}/references/functional-architecture-schema.md`), with the same result on
+   each exit code. Read the matched feature's entry, the entry it `mirrors`, the features it takes
+   from and passes on to, and each `states` item it moves. Each of its `cases` and each state it
+   moves an item to is covered by a phase Check, or goes under Out with its reason. A statement
+   marked `[assumed]` goes under Open. Where the file and `PRD.yaml` disagree, plan from the PRD and
+   put the difference under Open, because the PRD holds the requirements.
 
    **When `.agents_workspace/product/ARCHITECTURE.yaml` exists, read its decisions.** Check it
    the same way first (format in `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`), with

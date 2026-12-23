@@ -24,9 +24,12 @@ reason recorded.
 ## Procedure
 
 1. **Find the plan.** Take the path from the arguments, matching a slug given in place of a path
-   as the format's Location section says. Otherwise look in the plan folder for a
-   plan with `status: ready` or `building`, and when there are several, take the most recently
-   created and say which. With no plan at all, write a minimal one from the request as `plan/v2`,
+   as the format's Location section says. With none, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py list --status ready --status building`,
+   naming the plan folder after `list` when the repo's `CLAUDE.md` sets one. It prints each plan's
+   file, status, creation time and title, newest first: take the first line, and say which. Name a
+   plan it lists as `invalid`, whose status is broken, in the reply and never take it. Without uv,
+   compare the status and creation time of each plan yourself. With no plan at all, write a minimal one from the request as `plan/v2`,
    a filled copy of `${CLAUDE_SKILL_DIR}/assets/plan.template.yaml`: Goal, Scope, and phases with
    checks, every assumption under Open. Say that you did, because the user may have expected a
    plan to exist. A plan found only at the old root `product/plans/`, in a repo whose `CLAUDE.md`

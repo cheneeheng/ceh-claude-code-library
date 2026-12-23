@@ -2,21 +2,26 @@
 # requires-python = ">=3.10"
 # dependencies = ["pydantic>=2,<3", "pyyaml>=6,<7"]
 # ///
-"""Check a YAML artifact against its model, or render its Markdown.
+"""Check a YAML artifact against its model, render its Markdown, or list the build plans.
 
     uv run --script artifact.py check <file.yaml>
     uv run --script artifact.py render <file.yaml>
+    uv run --script artifact.py list [folder ...] [--status <status>]...
 
 The model is `<name>-model.py` in a `references/` folder of this plugin, matched on the file's
 `schema: <name>/v<N>` key. `check` also reports a `.md` beside the YAML that differs from its
-rendering. `render` checks, then writes that `.md`.
+rendering. `render` checks, then writes that `.md`. `list` prints one tab-separated line per plan,
+newest first: file, status, creation time, title. The folders default to `plan/` and the older
+`plans/` in `.agents_workspace/product/`. A plan whose status is no known one is `invalid`, and is
+listed whatever `--status` asks for. It checks nothing else.
 
-Exit codes: 0 valid (and rendered), 1 errors as `<path>: <where>: <error>` lines, 2 any other
+Exit codes: 0 valid (and rendered) or listed, 1 errors as `<path>: <where>: <error>` lines, 2 any other
 failure, 3 no model for the file's `<name>/v<N>`.
 """
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import os
 import re
@@ -31,6 +36,9 @@ SCHEMA = re.compile(
 )
 # A plain YAML scalar ends at ` #`, so the rest of the line is silently dropped as a comment.
 COMMENT = re.compile(r"\s+#")
+PLAN_STATUSES = ("draft", "ready", "building", "built")
+PLAN_TIME = re.compile(r"^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-")
+FRONTMATTER = re.compile(r"\A---\n(.*?)^---$", re.M | re.S)
 
 
 class NoModel(Exception):
@@ -129,9 +137,64 @@ def write_atomic(path: Path, text: str) -> None:
             os.remove(tmp)
 
 
+def plan_row(path: Path) -> tuple[str, str, str, str] | None:
+    """A plan's file, status, creation time and title, or None when the file is no plan."""
+    import yaml
+
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".md":
+        front = FRONTMATTER.match(text)
+        if path.with_suffix(".yaml").exists() or not front:
+            return None
+        text = front[1]
+    elif not (m := SCHEMA.search(text)) or m[1] != "plan":
+        return None
+
+    # less-code: a key is read from its own line, unparsed file and all, because parsing 100 plans
+    # takes seconds. A title folded over two lines would show its first one only.
+    def value(key: str) -> str:
+        line = re.search(rf"^{key}:.*$", text, re.M)
+        try:
+            return str(yaml.load(line[0], yaml.BaseLoader)[key]) if line else ""
+        except yaml.YAMLError:
+            return line[0].partition(":")[2].strip()
+
+    status = value("status")
+    if path.suffix == ".md" and not status:
+        return None
+    t = PLAN_TIME.match(path.name)
+    created = "{}-{}-{} {}:{}:{}".format(*t.groups()) if t else value("created")
+    known = status if status in PLAN_STATUSES else "invalid"
+    return path.as_posix(), known, created, value("title")
+
+
+def list_plans(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="artifact.py list")
+    parser.add_argument("folder", nargs="*", type=Path)
+    parser.add_argument("--status", action="append", choices=PLAN_STATUSES)
+    args = parser.parse_args(argv)
+    product = Path(".agents_workspace/product")
+    folders = args.folder or [
+        d for d in (product / "plan", product / "plans") if d.is_dir()
+    ]
+    # iterdir, not glob, so a named folder that does not exist is an error.
+    files = [p for d in folders for p in d.iterdir() if p.suffix in (".yaml", ".md")]
+    rows = [r for p in files if (r := plan_row(p))]
+    # A name with no time counts as older than any that has one.
+    rows.sort(
+        key=lambda r: (bool(PLAN_TIME.match(Path(r[0]).name)), r[2]), reverse=True
+    )
+    for row in rows:
+        if not args.status or row[1] in (*args.status, "invalid"):
+            print("\t".join(row))
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["list"]:
+        return list_plans(argv[1:])
     if len(argv) != 2 or argv[0] not in ("check", "render"):
-        print("usage: artifact.py check|render <file.yaml>")
+        print("usage: artifact.py check|render <file.yaml>, or list [folder ...]")
         return 2
     command, path = argv[0], Path(argv[1])
     try:
