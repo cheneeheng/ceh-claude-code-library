@@ -59,7 +59,7 @@
     {
       "name": "ceh-ui-design",
       "source": "./plugins/standalone/ceh-ui-design",
-      "version": "1.0.24",
+      "version": "1.0.25",
       "description": "CEH UI design: visual design for any UI or HTML page — layout archetypes, hierarchy, navigation placement (including in-page contents), empty/loading/error states, density, a variants board, finishing recipes, and on React with Vite, shadcn's nova components on the UI SDK base, set up by shadcn's installer, on two shadcn themes (Meridian, Tidewater)."
     },
     {
@@ -89,8 +89,8 @@
     {
       "name": "ceh-ag-ui",
       "source": "./plugins/standalone/ceh-ag-ui",
-      "version": "1.1.11",
-      "description": "CEH AG-UI: generative-UI canvases for agents that speak the AG-UI protocol — a React + Vite canvas where the agent places components from a fixed catalogue, built with UI SDK components and styled by the theme from design-ui (Meridian by default), adding catalogue components, a Claude-backed FastAPI agent server, live shared state, and human approval steps."
+      "version": "1.2.0",
+      "description": "CEH AG-UI: generative-UI canvases for agents that speak the AG-UI protocol — a React + Vite canvas where the agent places components from a fixed catalogue, built with UI SDK components and styled by a bundled theme (Meridian by default), adding catalogue components, a Claude-backed FastAPI agent server, live shared state, and human approval steps."
     },
     {
       "name": "ceh-usability",

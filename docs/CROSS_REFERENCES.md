@@ -762,6 +762,30 @@ visual choice is a semantic enum mapped to a theme class, agent output is render
 `add-human-approval` also inline code that edits the template's `useAgent.ts` and the mock's
 `respond`, so a change to the shape of the template's hook or mock goes to both skills' snippets.
 
+## AG-UI canvas theme
+
+**Canonical:** whole files, `plugins/standalone/ceh-ui-design/skills/design-ui/references/global.css`, `plugins/standalone/ceh-ui-design/skills/design-ui/references/meridian/theme.css`
+
+| Copy                                                                                        | Section    | Diverges |
+| ------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-ag-ui/skills/build-ag-ui/assets/canvas-template/web/src/global.css` | whole file | none     |
+| `plugins/standalone/ceh-ag-ui/skills/build-ag-ui/assets/canvas-template/web/src/theme.css`  | whole file | none     |
+
+**Shared:** the Meridian tokens and their Tailwind wiring, part of the canvas template, so a copied
+canvas is themed without `ceh-ui-design` installed. A theme change starts in `tokens.json`, per
+`ceh-ui-design`'s `docs/DESIGN_NOTES.md`, and goes to these copies too.
+
+## AG-UI canvas theme, Tidewater
+
+**Canonical:** whole file, `plugins/standalone/ceh-ui-design/skills/design-ui/references/tidewater/theme.css`
+
+| Copy                                                                         | Section    | Diverges |
+| ---------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-ag-ui/skills/build-ag-ui/assets/tidewater/theme.css` | whole file | none     |
+
+**Shared:** the Tidewater tokens, for a user who names that theme. A separate entry, because the
+`copies` check pairs files by name inside an entry.
+
 ## Quote or suppress (review findings)
 
 **Canonical:** `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md` — § Rules

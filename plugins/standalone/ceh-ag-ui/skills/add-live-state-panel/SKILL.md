@@ -147,7 +147,8 @@ prompt: rewriting the prompt on every run breaks the prompt cache and the append
 1. "show progress" draws the panel. `aria-valuenow` ends at the step count, and the chat says
    "Report ready."
 2. A malformed snapshot, such as `done` as a string, renders no panel and does not crash.
-3. The panel still looks right with the other theme's `theme.css`.
+3. The panel follows a changed `--card` and `--primary` in `web/src/theme.css`, which proves it uses
+   only tokens. Put the values back.
 
 ## Rules
 

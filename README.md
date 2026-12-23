@@ -125,8 +125,8 @@ core, then one plugin per stage as you reach it, every plugin at `local` scope u
 otherwise. The guide has
 the commands, and every plugin is listed in the [Plugins](#plugins) table above.
 
-Dependencies install automatically: each stack plugin brings [`ceh-testing`](plugins/standalone/ceh-testing/), and [`ceh-web-frontend`](plugins/standalone/ceh-web-frontend/),
-[`ceh-ag-ui`](plugins/standalone/ceh-ag-ui/) and [`ceh-competitor-analysis`](plugins/standalone/ceh-competitor-analysis/) bring [`ceh-ui-design`](plugins/standalone/ceh-ui-design/).
+Dependencies install automatically: each stack plugin brings [`ceh-testing`](plugins/standalone/ceh-testing/), and [`ceh-web-frontend`](plugins/standalone/ceh-web-frontend/)
+and [`ceh-competitor-analysis`](plugins/standalone/ceh-competitor-analysis/) bring [`ceh-ui-design`](plugins/standalone/ceh-ui-design/).
 
 ### Step 3 — Verify
 

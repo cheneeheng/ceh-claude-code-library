@@ -2,15 +2,14 @@
 
 Generative-UI canvases for agents that speak the [AG-UI](https://docs.ag-ui.com) protocol. The
 user types, and the agent answers by placing components from a **catalogue fixed at build time**,
-built from UI SDK components and styled only by the theme (Meridian by default, from
-`ceh-ui-design:design-ui`) through Tailwind utilities on its tokens. The agent picks
+built from UI SDK components and styled only by the theme (Meridian by default, Tidewater when you
+name it, both bundled) through Tailwind utilities on its tokens. The agent picks
 the component and fills in the content. It can never change how anything looks.
 
 ## Install
 
-See [Getting started](../../../docs/GETTING_STARTED.md). `ceh-ui-design` arrives with this plugin
-as a dependency: `build-ag-ui` and `add-canvas-component` call its `design-ui` skill on every run
-for the theme files and their shadcn token names. The app the skills build also needs:
+See [Getting started](../../../docs/GETTING_STARTED.md). The plugin needs no other plugin. The app
+the skills build needs:
 
 - **Bun (or Node.js 20+) and network access**: the canvas. `react` 19, `vite`, `tailwindcss` 4,
   `@ui-sdk/react` (beta), `zod` 4 and `@ag-ui/client` 1.x arrive as project dependencies.
@@ -52,7 +51,8 @@ inside the running app. Worked examples, prompt by prompt:
 
 ### What lands in your project
 
-`build-ag-ui` copies a default canvas (`web/`) and a no-LLM mock agent (`agent/`).
+`build-ag-ui` copies a default canvas (`web/`, its theme included) and a no-LLM mock agent
+(`agent/`).
 `build-ag-ui-agent` copies the Claude-backed AG-UI server (`main.py`, `pyproject.toml`).
 
 ## Not this plugin

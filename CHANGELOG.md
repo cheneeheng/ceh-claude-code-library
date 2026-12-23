@@ -126,10 +126,20 @@ Skills in 13 plugins now name their bundled templates, schemas and theme files b
 folder, `${CLAUDE_SKILL_DIR}`. A bare `assets/...` or `references/...` path could resolve against
 your project, where the file does not exist.
 
+`ceh-ag-ui` no longer installs `ceh-ui-design`. Its canvas needs three CSS files of `design-ui`, and
+two of its skills loaded that whole skill to get them. The files are now bundled, so the copied
+canvas is themed from the start. If you use `design-ui` for other work, install `ceh-ui-design`
+yourself.
+
+A conversation with the agent server from `build-ag-ui-agent` could fail for good after one cut-off
+reply. When Claude ran out of output tokens in the middle of a tool call, the call stayed in the
+history without a result, and the Claude API rejects such a history on every later message.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
+| `ceh-ag-ui`                    | 1.2.0   |
 | `ceh-blog-and-seo`             | 2.0.25  |
 | `ceh-build-plan`               | 2.1.27  |
 | `ceh-product-direction`        | 2.2.4   |
@@ -146,7 +156,7 @@ your project, where the file does not exist.
 | `ceh-session-learning`         | 2.0.22  |
 | `ceh-session-orchestration`    | 1.1.1   |
 | `ceh-testing`                  | 2.0.11  |
-| `ceh-ui-design`                | 1.0.24  |
+| `ceh-ui-design`                | 1.0.25  |
 | `ceh-usability`                | 2.0.9   |
 | `ceh-web-frontend`             | 1.3.12  |
 
@@ -208,9 +218,18 @@ your project, where the file does not exist.
 - `ceh-check-build-against-plan`: after a fix, a round keeps its items and verdict as found, and so
   does the plan's Checked entry. The reply gives the result of the rerun checks and says that a
   rerun of the whole check adds the round that can change the verdict.
+- `ceh-ag-ui`: the dependency on `ceh-ui-design` is gone. `build-ag-ui` bundles `global.css` and the
+  Meridian and Tidewater `theme.css`, and `add-canvas-component` builds on the canvas's own files.
+  The theme check in `add-canvas-component` and `add-live-state-panel` changes two tokens instead of
+  swapping in the other theme, which the canvas does not hold.
+- `ceh-ui-design`: `design-ui` changes only `theme.css` in a project whose template brings its own
+  theme files, such as the `ceh-ag-ui` canvas.
 
 ### Fixed
 
+- `ceh-ag-ui`: the agent server of `build-ag-ui-agent` answers every stored tool call, also when a run
+  ends early on `max_tokens`, a refusal, a full context window or a backend tool that raises. The
+  examples name Meridian as the default theme, as the skill does.
 - `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`, `ceh-coding-conduct`,
   `ceh-competitor-analysis`, `ceh-git-workflow`, `ceh-product-direction`, `ceh-security-audit`,
   `ceh-session-learning`, `ceh-testing`, `ceh-ui-design`, `ceh-usability`, `ceh-web-frontend`: a

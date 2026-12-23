@@ -44,19 +44,22 @@ the component, and returns a tool result. It then runs the agent again so it can
 The canvas starts with no components placed. It is never blank: the chat input is always there, and
 the empty state offers starter prompts built from the catalogue.
 
-### 2. Install the theme
+### 2. Set the theme
 
-Invoke the Skill tool with skill="ceh-ui-design:design-ui" and follow its _Theme layer_, with
-one override: the theme is already chosen. Only the theme layer applies to a canvas: skip
-design-ui's design pass and review pass, because the template fixes the layout, navigation and
-states, and the catalogue fixes the components. Use **Meridian** without asking, unless the user named
-Tidewater or brought their own token file with shadcn's token names. Copy `global.css` and
-`meridian/theme.css` from that skill's references directory to `web/src/global.css` and
-`web/src/theme.css`. `app.css` imports `global.css`, which imports `theme.css` first. The template
-already has Tailwind, its Vite plugin and UI SDK in `package.json`. Every colour, font and component
-style comes from the tokens, through Tailwind utilities and UI SDK components. Switching later
-means replacing `theme.css`, and no markup changes, so a canvas build never stalls on a
-look-and-feel question.
+The bundled template is already themed: `web/src/theme.css` is **Meridian**, shadcn's colour and
+font tokens, and `web/src/global.css` wires them into Tailwind. `app.css` imports `global.css`, which
+imports `theme.css` first. Keep Meridian without asking, so a canvas build never stalls on a
+look-and-feel question, except when:
+
+- **The user named Tidewater:** replace `web/src/theme.css` with
+  `${CLAUDE_SKILL_DIR}/assets/tidewater/theme.css`.
+- **The user brought their own token file** with shadcn's token names: use it as `theme.css`.
+- **The user's own template has no theme:** copy both files from the bundled template beside its
+  entry CSS and import `global.css` there. Add Tailwind, its Vite plugin and UI SDK as the bundled
+  `package.json` and `vite.config.ts` have them, where they are missing.
+
+Every colour, font and component style comes from the tokens, through Tailwind utilities and UI SDK
+components. Switching later means replacing `theme.css`, and no markup changes.
 
 ### 3. Shape the catalogue
 
@@ -141,7 +144,7 @@ of them may be removed:
 A canvas (`web/`) and a mock agent (`agent/`) in the project, or the same four seams added to the
 user's template. The work is done when:
 
-- The theme is installed from `design-ui`, and no component carries a hard-coded style.
+- `theme.css` and `global.css` are in place, per step 2, and no component carries a hard-coded style.
 - Every catalogue entry renders from the mock, rejects bad arguments, and ignores injected styling.
 - The step 4 checks pass against the mock. When step 5 was not run against a real agent, such as
   with no API key, the reply says the real-agent run was not run and gives the step 5 commands to
@@ -149,7 +152,6 @@ user's template. The work is done when:
 
 ## Hands off to
 
-- Invoke the Skill tool with skill="ceh-ui-design:design-ui" to install the theme (step 2).
 - A component beyond the seven defaults goes to `ceh-ag-ui:add-canvas-component`, and the real
   agent server to `ceh-ag-ui:build-ag-ui-agent`.
 - Later, the canvas can grow **shared state**, where the agent keeps a live value the UI mirrors
