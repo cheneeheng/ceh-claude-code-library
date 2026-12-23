@@ -9,6 +9,46 @@ before this repo live in
 
 ---
 
+## 2026-12-24
+
+Two skills now leave their figures and markup to a script. `stress-test-unit-economics` had Claude
+work out an 18-month cash series, the break-even month and the sensitivity table in its head, and
+nothing checked a figure. `compare-competitors` had Claude write the comparison page as HTML by hand
+on every run. A repository audit found both. Claude still chooses the inputs, the bad cases and the
+scores.
+
+A competitor's HTML page linked only the pages that existed when it was built, so the first page of
+a set never linked the later ones. Each run now rebuilds every page in the folder.
+
+### Plugin versions
+
+| Plugin                    | Version |
+| ------------------------- | ------- |
+| `ceh-product-direction`   | 2.2.5   |
+| `ceh-competitor-analysis` | 1.2.30  |
+
+### Added
+
+- `ceh-product-direction`: `calculate-unit-economics.py` prints the unit model, the cash series by
+  month, the lowest balance, the default-alive answer and the sensitivity table from one inputs file.
+  It refuses an input with no tag or source, an impossible value, and a bad case that is no worse than
+  the base.
+
+### Changed
+
+- `ceh-product-direction`: `stress-test-unit-economics` runs that script and copies its tables. The
+  plan's §11 now also holds the cash inputs and the 18 months. Without `uv` it writes the inputs and
+  no calculated figure.
+- `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
+  which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
+  evidence. A table of more than six competitors splits into panels with your column in each.
+
+### Fixed
+
+- `ceh-competitor-analysis`: `render-page.py` also rebuilds the other pages of the folder, each in its
+  own theme, so every page links every other and the comparison links each report's page. A page with
+  no source, or one that fails its check, stays as it was and is named.
+
 ## 2026-12-23
 
 The validator unit tests run in under half the time on Windows: 161 s instead of 352 s for
@@ -132,15 +172,6 @@ Skills in 13 plugins now name their bundled templates, schemas and theme files b
 folder, `${CLAUDE_SKILL_DIR}`. A bare `assets/...` or `references/...` path could resolve against
 your project, where the file does not exist.
 
-Two skills now leave their figures and markup to a script. `stress-test-unit-economics` had Claude
-work out an 18-month cash series, the break-even month and the sensitivity table in its head, and
-nothing checked a figure. `compare-competitors` had Claude write the comparison page as HTML by hand
-on every run. A repository audit found both. Claude still chooses the inputs, the bad cases and the
-scores.
-
-A competitor's HTML page linked only the pages that existed when it was built, so the first page of
-a set never linked the later ones. Each run now rebuilds every page in the folder.
-
 The end-to-end and system test runners no longer delete a Docker stack they did not start. Both ended
 every run with `docker compose down -v`, so a stack you had started yourself lost its volumes. The
 end-to-end runner also refuses a remote URL now when the project has a compose file. Before, any
@@ -158,11 +189,11 @@ through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
 | ------------------------------ | ------- |
 | `ceh-blog-and-seo`             | 2.0.25  |
 | `ceh-build-plan`               | 2.1.27  |
-| `ceh-product-direction`        | 2.2.5   |
+| `ceh-product-direction`        | 2.2.4   |
 | `ceh-check-build-against-plan` | 1.1.34  |
 | `ceh-codebase-explanation`     | 1.3.35  |
 | `ceh-coding-conduct`           | 2.5.31  |
-| `ceh-competitor-analysis`      | 1.2.30  |
+| `ceh-competitor-analysis`      | 1.2.29  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.33 |
 | `ceh-git-workflow`             | 3.0.30  |
@@ -186,19 +217,9 @@ through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
   other files, and every item `/doctor` left to the owner, as applied with its old and new wording or
   not applied with the reason. When applied edits come without that list, it shows a warning instead.
   Its reviewer checklist is printed as tick boxes.
-- `ceh-product-direction`: `calculate-unit-economics.py` prints the unit model, the cash series by
-  month, the lowest balance, the default-alive answer and the sensitivity table from one inputs file.
-  It refuses an input with no tag or source, an impossible value, and a bad case that is no worse than
-  the base.
 
 ### Changed
 
-- `ceh-product-direction`: `stress-test-unit-economics` runs that script and copies its tables. The
-  plan's §11 now also holds the cash inputs and the 18 months. Without `uv` it writes the inputs and
-  no calculated figure.
-- `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
-  which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
-  evidence. A table of more than six competitors splits into panels with your column in each.
 - `tools/validate-plugins/tests`: `test_workspace_checkpoints.py` builds each class's git
   repositories once and copies them for each test, which cuts its git calls from 1,529 to 946.
   `test_functional_architecture.py` and `test_prd.py` start the `artifact.py check` of every bad
@@ -252,9 +273,6 @@ through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
 
 ### Fixed
 
-- `ceh-competitor-analysis`: `render-page.py` also rebuilds the other pages of the folder, each in its
-  own theme, so every page links every other and the comparison links each report's page. A page with
-  no source, or one that fails its check, stays as it was and is named.
 - `ceh-session-orchestration`: `orchestrator-scope-guard` recognises the orchestrator by the session
   id in any lock, and guards the repository above the edited file whose lock names the session, so a
   moved working folder no longer switches it off for `Edit`, `Write` and `Agent` calls.
