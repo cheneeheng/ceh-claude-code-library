@@ -82,7 +82,7 @@ markers = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "pytest-asyncio", "pytest-timeout", "httpx", "ruff", "mypy"]
+dev = ["pytest", "pytest-asyncio", "pytest-cov", "pytest-mock", "pytest-timeout", "httpx", "ruff", "mypy", "pip-audit"]
 ```
 
 ### Secrets management

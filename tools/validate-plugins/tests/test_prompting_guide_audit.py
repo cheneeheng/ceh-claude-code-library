@@ -24,6 +24,11 @@ SKILL = (
     / ".claude/skills/audit-plugin-against-prompting-guides"
 )
 UV = shutil.which("uv")
+# The report whose list was lost. Workspace files are not committed, so CI has no copy of it.
+REAL_REPORT = (
+    SKILL.parents[2]
+    / ".agents_workspace/product/audit/prompting-guide/2026-12-23/ceh-every-session.md"
+)
 
 if not (find_spec("pydantic") and find_spec("yaml")):
 
@@ -745,6 +750,60 @@ parallel-plugins: 1
                     text = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
                     self.assertRegex(text, r"\| ceh-demo \| \[ceh-demo.*\| pass \|")
                     (self.assertRegex if warned else self.assertNotRegex)(text, warning)
+
+        def summary_of(self, report: str) -> list[str]:
+            """The lines of the SUMMARY.md written for one ceh-demo report holding `report`."""
+            (self.repo / "r.md").write_text(report, encoding="utf-8")
+            run = {"out_dir": self.repo, "date": "d", "cc_version": "v", "apply": False}
+            result = {"plugin": "ceh-demo", "report": "r.md", "guides": [], "edited": [],
+                      "valid": True}  # fmt: skip
+            path = audit.write_summary([result], run, True)
+            return path.read_text(encoding="utf-8").splitlines()
+
+        @unittest.skipUnless(REAL_REPORT.is_file(), "the workspace report is not here")
+        def test_the_report_that_lost_its_copies_lists_them_all(self):
+            lines = self.summary_of(REAL_REPORT.read_text(encoding="utf-8"))
+            self.assertIn("## Copies to update", lines)
+            copies = lines[lines.index("## Copies to update") :]
+            copies = copies[: copies.index("## Reviewer checklist")]
+            self.assertEqual(sum(r.startswith("| ceh-demo |") for r in copies), 32)
+
+        def test_bullets_after_text_under_their_heading_are_listed(self):
+            for heading in ("Items left to the owner", "Copies to update"):
+                with self.subTest(heading):
+                    lines = self.summary_of(
+                        f"## {heading}\n\nOnly the first is a rule.\n\n- one\n  more\n\n"
+                        "Then these.\n\n- two\n\n### In docs\n\n- three\n\nDone.\n\n"
+                        "## Kept changes\n\n- other\n"
+                    )
+                    self.assertEqual(
+                        [r for r in lines if r.startswith("| ceh-demo | ")][1:],
+                        [f"| ceh-demo | {t} |" for t in ("one more", "three", "two")],
+                    )
+
+        def test_a_heading_with_no_list_to_copy_gets_a_warning_row(self):
+            warning = (
+                "| ceh-demo | **WARNING:** the list under this heading in r.md could not be "
+                "read in full. Read the report. |"
+            )
+            for heading in ("Items left to the owner", "Copies to update"):
+                for name, body, warned in (
+                    ("numbered list", "1. `a.md`: old", True),
+                    ("prose only", "`a.md` needs the new wording.", True),
+                    ("nothing", "", True),
+                    ("None of", "None of these were edited:\n\n1. `a.md`", True),
+                    ("None. with an exception", "None. Only `a.md` needs it.", True),
+                    ("numbered after bullets", "- a\n\nThen:\n\n1. b", True),
+                    ("table after bullets", "- a\n\n| b |\n| --- |", True),
+                    ("None.", "None.", False),
+                    ("None", "None", False),
+                    ("nested list", "- a\n  1. b", False),
+                ):
+                    for level in ("##", "###"):
+                        with self.subTest(heading=heading, body=name, level=level):
+                            (self.repo / "SUMMARY.md").unlink(missing_ok=True)
+                            lines = self.summary_of(f"{level} {heading}\n\n{body}\n")
+                            self.assertEqual(lines.count(warning), int(warned))
 
         def test_every_line_of_the_reviewer_checklist_is_an_empty_tick_box(self):
             for copies in ("", "\n\n### Copies to update\n\n- `docs/A.md:3`: old"):
