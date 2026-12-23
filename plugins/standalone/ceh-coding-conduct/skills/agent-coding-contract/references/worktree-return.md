@@ -18,7 +18,7 @@ caller applies with Edit.
 ## Check
 
 Write the block to a scratch file outside the repo and run
-`uv run --with "pyyaml>=6,<7" python -c "<check>" <file>`, a `yaml.safe_load` check that exits 1
+`uv run --no-project --with "pyyaml>=6,<7" python -c "<check>" <file>`, a `yaml.safe_load` check that exits 1
 naming the first fault: keys other than these, a `path` not under `.agents_workspace/`, or a
 `path` that already exists. Without uv, read the block by eye for the same faults, and say in the
 summary that the parse was skipped.

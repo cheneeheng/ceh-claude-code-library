@@ -22,7 +22,7 @@ Everything else — panels, search boxes, legends, detail views — is your own 
 
 The examples pin Cytoscape.js 3.34.2.
 
-Done when the graph renders with readable labels and passes `references/checklist.md`.
+Done when the graph renders with readable labels and passes `${CLAUDE_SKILL_DIR}/references/checklist.md`.
 
 ## Procedure
 
@@ -51,11 +51,11 @@ before you consider a visualizer finished. They are listed in the order they usu
    using Cytoscape's own property names (`background-color`, `line-color`, `label`).
    CSS variables, `rgb(var(--x))`, `class` attributes from your HTML, Tailwind classes,
    and `!important` do nothing. Resolve theme colors to concrete strings in JS before
-   passing them in. See `references/theming.md`.
+   passing them in. See `${CLAUDE_SKILL_DIR}/references/theming.md`.
 
 4. **Every element needs a unique string `id`, and every edge's `source`/`target` must
    name a node that exists.** A dangling edge throws on init. Validate the data first —
-   there is a ready-made guard in `references/integration.md`.
+   there is a ready-made guard in `${CLAUDE_SKILL_DIR}/references/integration.md`.
 
 5. **`cy` is an imperative instance, never React state.** Hold it in a ref, create it
    once, and call `cy.destroy()` in cleanup. Putting it in `useState` causes infinite
@@ -90,7 +90,7 @@ l.one('layoutstop', fn); l.run();`. Use the second whenever the handler must als
 
 10. **On live or polling data, never `remove()` then `add()`.** It silently resets the
     user's zoom, pan, and selection on every refresh. Diff into the existing instance
-    with `syncGraph` (`references/integration.md`) and re-run the layout only when the
+    with `syncGraph` (`${CLAUDE_SKILL_DIR}/references/integration.md`) and re-run the layout only when the
     topology actually changed.
 
 ### 1. Classify the graph, then pick the layout
@@ -108,7 +108,7 @@ l.one('layoutstop', fn); l.run();`. Use the second whenever the handler must als
 
 Built-in layouts only: `null`, `random`, `preset`, `grid`, `circle`, `concentric`,
 `breadthfirst`, `cose`. Everything else is an extension you must load and register.
-Lifecycle, re-running, and the extension layouts are in `references/layouts.md`. Full option
+Lifecycle, re-running, and the extension layouts are in `${CLAUDE_SKILL_DIR}/references/layouts.md`. Full option
 lists are in the Cytoscape.js docs.
 
 Rule of thumb: if the user's graph is hierarchical, do not use a force layout. Force
@@ -174,7 +174,7 @@ hand-escape into a selector string.
 
 ### 3. Write the stylesheet
 
-Start from the base stylesheet in `assets/template.html`, then adjust. Every visualizer
+Start from the base stylesheet in `${CLAUDE_SKILL_DIR}/assets/template.html`, then adjust. Every visualizer
 needs at minimum: node body, node label, edge line, edge arrow, selected state, and the
 dim/highlight pair used by interactions. Look up any other property in the Cytoscape.js style
 docs.
@@ -183,17 +183,17 @@ docs.
 
 Tap-to-highlight-neighborhood is the baseline expectation for any explorer. Search,
 filter, expand/collapse, and detail panels build on the same collection primitives.
-Copy-paste-ready implementations are in `references/recipes.md`.
+Copy-paste-ready implementations are in `${CLAUDE_SKILL_DIR}/references/recipes.md`.
 
 ### 5. Verify
 
-Run through `references/checklist.md` before declaring done. It is short and catches the
+Run through `${CLAUDE_SKILL_DIR}/references/checklist.md` before declaring done. It is short and catches the
 failures that only appear at runtime.
 
 ### Minimal working skeleton
 
 This runs as-is. Use it as the starting point rather than writing init from memory. Its colours
-are literal strings: for theme colours, follow rule 3 above and `references/theming.md`.
+are literal strings: for theme colours, follow rule 3 above and `${CLAUDE_SKILL_DIR}/references/theming.md`.
 
 ```html
 <style>
@@ -399,14 +399,14 @@ trees. Any of these is better than a fitted view of unreadable specks. Set `minZ
 
 Load these as needed; do not read all of them upfront.
 
-- `references/layouts.md` — layout lifecycle, re-running without losing the user's place, which
+- `${CLAUDE_SKILL_DIR}/references/layouts.md` — layout lifecycle, re-running without losing the user's place, which
   extension to pick
-- `references/integration.md` — React, Vue, Svelte, bundlers, SSR, data validation
-- `references/theming.md` — dark mode, design tokens, resolving CSS variables to canvas
-- `references/recipes.md` — highlight, search, filter, expand/collapse, tooltips, export, context menus
-- `references/performance.md` — scaling to thousands of elements, and when to stop
-- `references/checklist.md` — pre-delivery verification
-- `assets/template.html` — a complete, working, themeable single-file visualizer
+- `${CLAUDE_SKILL_DIR}/references/integration.md` — React, Vue, Svelte, bundlers, SSR, data validation
+- `${CLAUDE_SKILL_DIR}/references/theming.md` — dark mode, design tokens, resolving CSS variables to canvas
+- `${CLAUDE_SKILL_DIR}/references/recipes.md` — highlight, search, filter, expand/collapse, tooltips, export, context menus
+- `${CLAUDE_SKILL_DIR}/references/performance.md` — scaling to thousands of elements, and when to stop
+- `${CLAUDE_SKILL_DIR}/references/checklist.md` — pre-delivery verification
+- `${CLAUDE_SKILL_DIR}/assets/template.html` — a complete, working, themeable single-file visualizer
 - `scripts/to-elements.js` — data-shape converters and the `sanitize()` guard; require it
   rather than rewriting the conversion, and surface its `warnings`
 

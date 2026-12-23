@@ -48,11 +48,11 @@ predict one observation you have not made yet that then comes true.
    also fail, or one that must pass. Run it. A cause that predicts nothing new is still a guess.
 7. **Remove the instrumentation** you added, then hand over with the Output below.
 8. **Write the fix record** when the cause is in this repo's code or config, in the
-   `fix-record/v3` format in `references/fix-record-schema.md`: one record per functionality, each
+   `fix-record/v3` format in `${CLAUDE_SKILL_DIR}/references/fix-record-schema.md`: one record per functionality, each
    bug one issue in it. When step 2 found an open record of the functionality (`status:
 diagnosed`), add the hand-over to its `issues` with `status: diagnosed`. Otherwise save a new
    record, `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<functionality-slug>.yaml` with the time
-   from one `date +%Y%m%d-%H%M%S` call, a copy of `assets/fix-record.template.yaml` holding this one
+   from one `date +%Y%m%d-%H%M%S` call, a copy of `${CLAUDE_SKILL_DIR}/assets/fix-record.template.yaml` holding this one
    issue, and set `previous:` to a closed record of the functionality, and `plan:`, as the format
    says. Set the record's `status` to the one its issues derive. Then run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <the record>.yaml`,

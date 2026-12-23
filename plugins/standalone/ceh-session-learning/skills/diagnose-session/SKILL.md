@@ -38,7 +38,7 @@ report is saved.
    using it:
 
    ```bash
-   uv run --with "pyyaml>=6,<7" python -c "import re,sys,yaml; d=yaml.safe_load(open(sys.argv[1],encoding='utf-8')); L={'instructions','tools','context','claims'}; c=lambda v: isinstance(v,str) and re.fullmatch(r'\S+:\d+',v); K={'lens','findings','other_lens','not_read'}; assert isinstance(d,dict) and K<=set(d)<=K|{'stopped'}, 'top keys must be lens, findings, other_lens, not_read and an optional stopped'; assert d['lens'] in L, 'lens must be instructions, tools, context or claims'; assert all(isinstance(d[k],list) for k in ('findings','other_lens','not_read')), 'findings, other_lens and not_read must be lists'; assert all(isinstance(f,dict) and set(f)=={'citation','finding','quote','first_wrong_turn'} and c(f['citation']) and isinstance(f['first_wrong_turn'],dict) and set(f['first_wrong_turn'])=={'citation','quote'} and c(f['first_wrong_turn']['citation']) for f in d['findings']), 'each finding needs exactly citation, finding, quote and first_wrong_turn (citation, quote), every citation <file>:<line>'; assert all(isinstance(o,dict) and set(o)=={'lens','citation','finding'} and o['lens'] in L and c(o['citation']) for o in d['other_lens']), 'each other_lens entry needs exactly lens, citation and finding'; print('ok')" <block file>
+   uv run --no-project --with "pyyaml>=6,<7" python -c "import re,sys,yaml; d=yaml.safe_load(open(sys.argv[1],encoding='utf-8')); L={'instructions','tools','context','claims'}; c=lambda v: isinstance(v,str) and re.fullmatch(r'\S+:\d+',v); K={'lens','findings','other_lens','not_read'}; assert isinstance(d,dict) and K<=set(d)<=K|{'stopped'}, 'top keys must be lens, findings, other_lens, not_read and an optional stopped'; assert d['lens'] in L, 'lens must be instructions, tools, context or claims'; assert all(isinstance(d[k],list) for k in ('findings','other_lens','not_read')), 'findings, other_lens and not_read must be lists'; assert all(isinstance(f,dict) and set(f)=={'citation','finding','quote','first_wrong_turn'} and c(f['citation']) and isinstance(f['first_wrong_turn'],dict) and set(f['first_wrong_turn'])=={'citation','quote'} and c(f['first_wrong_turn']['citation']) for f in d['findings']), 'each finding needs exactly citation, finding, quote and first_wrong_turn (citation, quote), every citation <file>:<line>'; assert all(isinstance(o,dict) and set(o)=={'lens','citation','finding'} and o['lens'] in L and c(o['citation']) for o in d['other_lens']), 'each other_lens entry needs exactly lens, citation and finding'; print('ok')" <block file>
    ```
 
    It prints `ok` on a good block and exits 1 with the error otherwise. On a failure, send that
@@ -116,7 +116,7 @@ Only when the report will leave this machine (an issue, a bug report, a message 
    SendMessage retry and hand-read fallback as Procedure step 3:
 
    ```bash
-   uv run --with "pyyaml>=6,<7" python -c "import sys,yaml; d=yaml.safe_load(open(sys.argv[1],encoding='utf-8')); assert isinstance(d,dict) and set(d)=={'hits'} and isinstance(d['hits'],list), 'the one top key must be hits, a list'; assert all(isinstance(h,dict) and set(h)=={'line','pattern','text','leak','why'} and type(h['line']) is int and type(h['leak']) is bool for h in d['hits']), 'each hit needs exactly line (an integer), pattern, text, leak (true or false) and why'; print('ok')" <block file>
+   uv run --no-project --with "pyyaml>=6,<7" python -c "import sys,yaml; d=yaml.safe_load(open(sys.argv[1],encoding='utf-8')); assert isinstance(d,dict) and set(d)=={'hits'} and isinstance(d['hits'],list), 'the one top key must be hits, a list'; assert all(isinstance(h,dict) and set(h)=={'line','pattern','text','leak','why'} and type(h['line']) is int and type(h['leak']) is bool for h in d['hits']), 'each hit needs exactly line (an integer), pattern, text, leak (true or false) and why'; print('ok')" <block file>
    ```
 
    Read each `leak: false` line yourself and fix it when you disagree, because a term such as
@@ -143,11 +143,11 @@ Save one file, creating the directory if needed:
 holding every root cause, those fixed in this repo and those left for the user, the other findings
 and the hypotheses, because the routed work reads it. Scrub and audit its root causes first, per
 the replacements and the audit of Sharing steps 1 and 2, applied to the YAML, because the
-workspace may be pushed to a remote. It fills `assets/session-retro.template.yaml`, per the
-`session-retro/v3` section of `references/session-retro-schema.md`. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`.
+workspace may be pushed to a remote. It fills `${CLAUDE_SKILL_DIR}/assets/session-retro.template.yaml`, per the
+`session-retro/v3` section of `${CLAUDE_SKILL_DIR}/references/session-retro-schema.md`. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`.
 `<diagnosed-id>` is the first 8 characters of the id of the session diagnosed. After the last
 edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which
-writes the `.md` beside it in the layout of `assets/session-retro.template.md`, and fix the YAML
+writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/session-retro.template.md`, and fix the YAML
 for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in
 the reply that the report went unchecked and unrendered.
 

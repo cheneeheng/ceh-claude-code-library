@@ -29,7 +29,7 @@ Work in this order:
    (_Theme layer_, end of this file). Never hand-roll
    colors or fonts.
 3. **Build** — apply the _Rules_ below, core rules then _Finishing recipes_, consulting only the
-   sections of `references/examples.md` that a rule names.
+   sections of `${CLAUDE_SKILL_DIR}/references/examples.md` that a rule names.
 4. **Review pass** — run the checklist before calling the UI done.
 
 Two failure modes produce almost all bad UI, and this file targets both:
@@ -57,7 +57,7 @@ them:
 
 The user asks for options ("show me a few directions", "I can't picture it"), the design pass leaves
 question 2 or 4 with two answers that both fit, or a flow's behavior is the open question: read
-`references/examples.md` § Variants board and build the board before the real UI.
+`${CLAUDE_SKILL_DIR}/references/examples.md` § Variants board and build the board before the real UI.
 
 ## Rules
 
@@ -223,17 +223,17 @@ airy (`py-8` and up between sections, larger type). Choose once per surface and 
 The core rules make a UI _correct_; these recipes make it _finished_. Apply them on the first
 build. In page order: the command dock (global state), section headers, then how data is displayed
 (tables, lifecycle colors, monograms, stat blocks, diagrams), then controls and motion. Worked markup
-for tables and diagrams lives in `references/examples.md`.
+for tables and diagrams lives in `${CLAUDE_SKILL_DIR}/references/examples.md`.
 
 A recipe that applies only when its component is present lives there too. Read only the section
 named, when its condition holds:
 
 - App-wide state exists (a current run, round, or selection) with one primary action on it:
-  `references/examples.md` § Command dock.
-- A domain state machine exists (draft → running → review → done): `references/examples.md` §
+  `${CLAUDE_SKILL_DIR}/references/examples.md` § Command dock.
+- A domain state machine exists (draft → running → review → done): `${CLAUDE_SKILL_DIR}/references/examples.md` §
   Lifecycle stepper.
-- Entity cards or rows need a visual identity: `references/examples.md` § Identity monogram.
-- A field sits inside a card, or takes free text of unpredictable length: `references/examples.md` §
+- Entity cards or rows need a visual identity: `${CLAUDE_SKILL_DIR}/references/examples.md` § Identity monogram.
+- A field sits inside a card, or takes free text of unpredictable length: `${CLAUDE_SKILL_DIR}/references/examples.md` §
   Input as recessed well.
 
 #### Section headers — eyebrow above the panel
@@ -307,7 +307,7 @@ On a page that renders Mermaid itself:
   the fallback.
 - Give every diagram the same fit rule, never a cutoff that treats some differently: fit its panel,
   do not grow past natural size, and do not draw labels below 11px. Past that, the panel scrolls
-  on screen and the diagram scales to one page in print (worked markup in `references/examples.md`).
+  on screen and the diagram scales to one page in print (worked markup in `${CLAUDE_SKILL_DIR}/references/examples.md`).
 - Past about 9 nodes or 12 edges, split the diagram into an overview and a detail before fitting it,
   or use a table if the relationships are only pairs. A bigger diagram shrinks until it is unreadable.
 - Measure each diagram's natural width against the column. Flowchart, sequence, and state labels are
@@ -411,7 +411,7 @@ Take the first that holds:
    rest of the rules still apply, built on the project's own styles. SvelteKit also has a
    `vite.config`, which is why 2 reads `package.json` for `react`. A page with no styles of its
    own, such as a plain HTML page, or a page a calling skill renders without a build, copies one
-   bundled `references/<theme>/theme.css` beside it, links it, and uses its variables in plain CSS
+   bundled `${CLAUDE_SKILL_DIR}/references/<theme>/theme.css` beside it, links it, and uses its variables in plain CSS
    (`var(--primary)`). That is still no theme layer, which means shadcn's installer on the UI SDK
    base and both theme files.
 
@@ -437,7 +437,7 @@ and `bun` is the default when it has none.
 | Tailwind    | `bun add tailwindcss @tailwindcss/vite`, `tailwindcss()` from `@tailwindcss/vite` in `vite.config.ts` `plugins`, and `@import "tailwindcss";` in the entry CSS, which `shadcn init` needs to find Tailwind                                                                                                                                                              |
 | Alias       | `bun add -d @types/node`, `"paths": { "@/*": ["./src/*"] }` under `compilerOptions` in both `tsconfig.json` and `tsconfig.app.json`, and `resolve: { alias: { "@": resolve(import.meta.dirname, "./src") } }` in `vite.config.ts`, with `import { resolve } from "node:path"`                                                                                           |
 | shadcn      | `bunx shadcn@latest init --base ui-sdk --preset nova -y` (the `ui-sdk` base needs shadcn 4.24.0 or later). It writes `components.json`, installs UI SDK, `cn`, `lucide-react` and the `shadcn` package, and rewrites the entry CSS named in `components.json` (`tailwind.css`, `src/index.css` on Vite). A project that already has a `components.json` skips this step |
-| Theme       | copy `references/global.css` and `references/<theme>/theme.css` beside the entry CSS, as `global.css` and `theme.css`, then rewrite the entry CSS per _Theme over init's tokens_ below, and `bun remove @fontsource-variable/geist`, because the theme brings its own fonts                                                                                             |
+| Theme       | copy `${CLAUDE_SKILL_DIR}/references/global.css` and `${CLAUDE_SKILL_DIR}/references/<theme>/theme.css` beside the entry CSS, as `global.css` and `theme.css`, then rewrite the entry CSS per _Theme over init's tokens_ below, and `bun remove @fontsource-variable/geist`, because the theme brings its own fonts                                                     |
 | Dark mode   | toggle `.dark` on `<html>` from a light/dark switch, per _Dark mode_ below                                                                                                                                                                                                                                                                                              |
 
 Each step is skipped when the project already has it. An existing project with a `components.json`

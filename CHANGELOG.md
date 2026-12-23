@@ -18,6 +18,10 @@ workspace-sync tests now build each class's repositories once and copy them for 
 two model tests start their per-rule checks side by side. No test was removed or skipped. No plugin
 version changes for this.
 
+The `tuning.json` files that the old audit skill left in 19 plugins are removed. No script reads
+them: what an audit checked now sits in a `prompting-guide-audit.yaml` per plugin. No plugin version
+changes for this.
+
 The repo-local `/audit-plugin-against-prompting-guides` skill can now audit this repo's own four
 skills in `.claude/skills/`, which it could not see. `--plugins .claude` audits them together in 2
 billed runs, and an audit with no `--plugins` includes them when a new guide makes them stale.
@@ -38,6 +42,11 @@ git was replacing it. An audit also reports wording it left out of date in other
 `ceh-check-build-against-plan` was audited against the same guides. Its two gate reviewers no longer
 run at the same time when a phase check uses a database or port both would share, because a clash
 there looks like a failing build.
+
+A `ceh-check-build-against-plan` report now keeps what a check found after the findings are fixed.
+The skill said to record the final round after a gated fix, which could be read as replacing a
+failing item with its fixed state. The fix is noted in the same round, and running the check again
+adds a round with the new state.
 
 `ceh-product-direction` was audited against the same guides. Its business-plan format no longer
 describes the plan as Markdown in some places and YAML in others, and `run-premortem` saves the plan
@@ -109,28 +118,37 @@ files at once shows it what a real newcomer has not reached yet.
 table example gave its rows a pointer cursor and keyboard focus but nothing to open, and two
 examples repeated styling that shadcn's components already carry.
 
+The one-line checks that skills run with `uv run ... python -c` to parse a returned or saved YAML
+block now pass `--no-project`. In a folder with a `pyproject.toml`, the old command created `.venv`
+and `uv.lock` in the user's project.
+
+Skills in 13 plugins now name their bundled templates, schemas and theme files by the skill's own
+folder, `${CLAUDE_SKILL_DIR}`. A bare `assets/...` or `references/...` path could resolve against
+your project, where the file does not exist.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-blog-and-seo`             | 2.0.25  |
-| `ceh-build-plan`               | 2.1.25  |
-| `ceh-product-direction`        | 2.2.3   |
-| `ceh-check-build-against-plan` | 1.1.32  |
-| `ceh-codebase-explanation`     | 1.3.34  |
-| `ceh-competitor-analysis`      | 1.2.27  |
+| `ceh-build-plan`               | 2.1.27  |
+| `ceh-product-direction`        | 2.2.4   |
+| `ceh-check-build-against-plan` | 1.1.34  |
+| `ceh-codebase-explanation`     | 1.3.35  |
+| `ceh-coding-conduct`           | 2.5.31  |
+| `ceh-competitor-analysis`      | 1.2.29  |
 | `ceh-documentation`            | 1.0.22  |
-| `ceh-every-session`            | 2.11.32 |
-| `ceh-git-workflow`             | 3.0.26  |
+| `ceh-every-session`            | 2.11.33 |
+| `ceh-git-workflow`             | 3.0.28  |
 | `ceh-python-library`           | 1.0.7   |
 | `ceh-python-service`           | 1.1.21  |
-| `ceh-security-audit`           | 1.1.27  |
-| `ceh-session-learning`         | 2.0.20  |
+| `ceh-security-audit`           | 1.1.28  |
+| `ceh-session-learning`         | 2.0.22  |
 | `ceh-session-orchestration`    | 1.1.1   |
-| `ceh-testing`                  | 2.0.10  |
-| `ceh-ui-design`                | 1.0.23  |
-| `ceh-usability`                | 2.0.8   |
-| `ceh-web-frontend`             | 1.3.11  |
+| `ceh-testing`                  | 2.0.11  |
+| `ceh-ui-design`                | 1.0.24  |
+| `ceh-usability`                | 2.0.9   |
+| `ceh-web-frontend`             | 1.3.12  |
 
 ### Added
 
@@ -187,9 +205,20 @@ examples repeated styling that shadcn's components already carry.
   have example reports for a pass, a failure and a run that could not start.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
+- `ceh-check-build-against-plan`: after a fix, a round keeps its items and verdict as found, and so
+  does the plan's Checked entry. The reply gives the result of the rerun checks and says that a
+  rerun of the whole check adds the round that can change the verdict.
 
 ### Fixed
 
+- `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`, `ceh-coding-conduct`,
+  `ceh-competitor-analysis`, `ceh-git-workflow`, `ceh-product-direction`, `ceh-security-audit`,
+  `ceh-session-learning`, `ceh-testing`, `ceh-ui-design`, `ceh-usability`, `ceh-web-frontend`: a
+  skill that tells the model to open, copy or run a bundled `assets/` or `references/` file now cites
+  it as `${CLAUDE_SKILL_DIR}/...`.
+- `ceh-build-plan`, `ceh-coding-conduct`, `ceh-competitor-analysis`, `ceh-every-session`,
+  `ceh-git-workflow`, `ceh-session-learning`: the `uv run ... python -c` YAML checks pass
+  `--no-project`, so they no longer create `.venv` and `uv.lock` in a Python project.
 - `.claude/skills/audit-plugin-against-prompting-guides`: a report keeps the answers of every turn,
   so its list of changes is no longer lost, and applied edits with no list fail the plugin. The state
   file names the model that was asked for, not the one that wrote the most. The `ceh-build-plan`

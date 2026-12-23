@@ -84,7 +84,7 @@ quotes the plan, and the verdict is delivered.
    where the repo's `CLAUDE.md` says, is a finding too. When a
    `VISION.yaml` or `STRATEGY.yaml` sits beside its `.md`, run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` before reading it
-   (formats in `references/vision-schema.md` and `strategy-schema.md`). On exit 1, stop and report its errors, because a review against a
+   (formats in `${CLAUDE_SKILL_DIR}/references/vision-schema.md` and `strategy-schema.md`). On exit 1, stop and report its errors, because a review against a
    broken source judges the plan by the wrong standard. On a stale `.md` alone, read the YAML
    instead. On exit 2 or 3, or without uv, say in the reply that the file went unchecked, and go
    on.
@@ -169,11 +169,11 @@ not known up front, so asking once at that point is still asking once.
 
 ## Output
 
-The review fills `assets/plan-review.template.yaml`, per the `plan-review/v3` section of
-`references/plan-review-schema.md`, one file per plan that every review of the plan adds a round
+The review fills `${CLAUDE_SKILL_DIR}/assets/plan-review.template.yaml`, per the `plan-review/v3` section of
+`${CLAUDE_SKILL_DIR}/references/plan-review-schema.md`, one file per plan that every review of the plan adds a round
 to. After the last edit, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
-`.md` beside it in the layout of `assets/plan-review.template.md`, and fix the YAML for each error
+`.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/plan-review.template.md`, and fix the YAML for each error
 it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the
 review went unchecked and unrendered.
 
@@ -199,7 +199,7 @@ later session needs the findings and which are still open. Follow the schema's R
 The main session does this, never the subagent, which returns only its block. A report with more
 than one fenced `yaml` block fails, even when one of them is right: take none of them. Before
 merging, load the block with a YAML parser, such as
-`uv run --with pyyaml python -c "import sys,yaml; print(yaml.safe_load(sys.stdin))"` with the block
+`uv run --no-project --with pyyaml python -c "import sys,yaml; print(yaml.safe_load(sys.stdin))"` with the block
 on stdin, and check that each item holds only the keys of the example and that `verdict` and
 `severity` take its values. On a report or block that fails any of these, send the subagent one
 message asking for the block again with the error, since it still holds its review. On a second
