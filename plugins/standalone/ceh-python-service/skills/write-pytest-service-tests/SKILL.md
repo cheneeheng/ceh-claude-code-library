@@ -49,7 +49,7 @@ backend/
     └── conftest.py   # Shared fixtures: test DB, async client, mock factories
 ```
 
-Test files mirror source structure. Naming: `test_<what>_<expected_behavior>.py`. One logical behavior per test.
+Test files mirror source structure, such as `test_<module>.py` for a unit test. Name each test function `test_<what>_<expected_behavior>`. One logical behavior per test.
 
 ### Unit tests: no I/O
 
@@ -65,6 +65,7 @@ class TestOrderService:
 ### Integration tests: real database, never mocked
 
 ```python
+@pytest.mark.integration  # the test runners select and exclude by this marker
 class TestOrdersAPI:
     async def test_post_order_persists_row(self, async_client: AsyncClient, test_db):
         response = await async_client.post("/orders", json={"sku": "A-1", "qty": 2})
@@ -73,7 +74,7 @@ class TestOrdersAPI:
         row = await test_db.fetchrow(
             "SELECT * FROM orders WHERE order_id = $1", order_id
         )
-        assert row is not None
+        assert (row["sku"], row["qty"]) == ("A-1", 2)
 ```
 
 Each test that writes data must run in a transaction that rolls back after the test.
