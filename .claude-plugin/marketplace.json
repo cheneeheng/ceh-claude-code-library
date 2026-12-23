@@ -23,13 +23,13 @@
     {
       "name": "ceh-codebase-explanation",
       "source": "./plugins/standalone/ceh-codebase-explanation",
-      "version": "1.3.33",
+      "version": "1.3.34",
       "description": "CEH codebase explanation: leave a codebase understood — a whole-repo walkthrough file, explaining a subsystem, design, or diff until it lands, the living architecture document, and why code is the way it is, traced through git history."
     },
     {
       "name": "ceh-git-workflow",
       "source": "./plugins/standalone/ceh-git-workflow",
-      "version": "3.0.25",
+      "version": "3.0.26",
       "description": "CEH Git workflow: branching, commits, pull requests from open to merge (with definition-of-done gate), changelog entries, README upkeep, releases including hotfixes, code review, and addressing review comments. Stack-agnostic."
     },
     {
@@ -41,13 +41,13 @@
     {
       "name": "ceh-python-service",
       "source": "./plugins/standalone/ceh-python-service",
-      "version": "1.1.20",
+      "version": "1.1.21",
       "description": "CEH Python service: FastAPI, asyncpg, PostgreSQL schema, Alembic migrations, uv, and testing (unit/integration/system) standards for web services."
     },
     {
       "name": "ceh-python-library",
       "source": "./plugins/standalone/ceh-python-library",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "description": "CEH Python library: packaging and publishing, public API surface discipline, semantic versioning, uv environment, and pytest testing standards for distributable libraries (no web dependencies)."
     },
     {
@@ -107,19 +107,19 @@
     {
       "name": "ceh-session-learning",
       "source": "./plugins/standalone/ceh-session-learning",
-      "version": "2.0.19",
+      "version": "2.0.20",
       "description": "CEH session learning: turn one Claude Code session's transcript into something durable. When the session went wrong, parallel analysts find why, every finding citing a transcript line and each root cause routed to a fix, with a scrubbed copy for sharing. When it went right, the steps that worked become a reusable SKILL.md, with the user's corrections as rules and per-run values as arguments."
     },
     {
       "name": "ceh-session-orchestration",
       "source": "./plugins/standalone/ceh-session-orchestration",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "CEH session orchestration: talk to one long-running main session per repository that starts a full worker session per task, briefs it by cross-session message, takes its report back, and keeps a checked file of its workers per machine, so the state survives compaction and a new session. In a cloud session, each worker is its own cloud session."
     },
     {
       "name": "ceh-security-audit",
       "source": "./plugins/standalone/ceh-security-audit",
-      "version": "1.1.26",
+      "version": "1.1.27",
       "description": "CEH security audit: audit a whole codebase, not one diff, by mapping the attack surface and tracing each entry point to its sinks, and report every exploitable finding with the attack it enables, its severity, and a fix."
     },
     {

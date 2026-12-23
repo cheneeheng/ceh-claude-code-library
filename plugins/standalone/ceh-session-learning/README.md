@@ -67,7 +67,8 @@ Nothing beyond the skills above.
 
 - A mistake you already understand and want never to happen again:
   `ceh-every-session:prevent-repeat-mistake`, which `diagnose-session` routes an agent mistake to.
-- A task you have not done yet, or one that needs approvals, resumption, or fan-out:
+- A task you have not done yet, or one that needs resumption, fan-out, or approvals beyond the
+  confirmation an irreversible step gets:
   `turn-session-into-skill` writes one skill from steps that ran, and stops when the steps need
   that shape.
 - Adding a skill to the ceh plugin repo itself.

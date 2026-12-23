@@ -16,7 +16,7 @@ root_causes:
       - <visible failure>
     route: '<skill | user: <where>>'
     status: <handed off | open | dropped>
-    status_detail: <artifact | why>
+    status_detail: <artifact | decision | why>
 other_findings:
   - lens: <lens>
     finding: <finding>

@@ -112,7 +112,8 @@ Lead with the pass/fail result, then list:
 <examples>
 <example>
 ```
-PASS — 9 tests added in tests/integration/test_user_service_integration.py.
+PASS — 9 tests added in tests/integration/test_user_service_integration.py, db_conn and
+async_client fixtures added in tests/integration/conftest.py.
 Boundary: POST /users -> UserService -> users table.
 Needs: TEST_DATABASE_URL pointing at a migrated test database.
 Bugs: none.
@@ -147,6 +148,9 @@ Bugs: none found by reading. Parent: provide a test database, then rerun the scr
   source changes, or tests for boundaries the parent did not name. Mention any you think would
   help at the end of the report instead.
 - Report a check you could not run as "not run" with the reason. Never imply it passed.
+- Within the output's items, name every file you created or changed, `conftest.py` included, any
+  dependency you installed, and anything you assumed. State as fact only what a file you read or
+  a command you ran shows, because the parent acts on the report without seeing your run.
 - Connect only through `TEST_DATABASE_URL`, never to the production database, because the tests
   write and roll back data.
 - Roll back every test's database changes through the transaction fixture, so no test depends on
