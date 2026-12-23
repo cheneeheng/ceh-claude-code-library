@@ -69,7 +69,7 @@ Minimal change that turns the test green. Fix only what the reproducer covers.
 The step that gets skipped, and the only one that proves the test has value:
 
 ```bash
-git stash              # remove the fix, keep the test
+git stash push -- <source files the fix changed>   # removes the fix, keeps the test
 <run the test>         # MUST fail
 git stash pop
 ```
@@ -81,7 +81,7 @@ that was already true. Rewrite it.
 
 The reported input is one member of a class. Add the siblings from the same class — if `"30"`
 failed, so will `""`, `"abc"`, `"30x"`, `"-5m"`. One test per distinct class, not per value; see
-`design-test-cases` for how to draw the classes.
+`ceh-testing:design-test-cases` for how to draw the classes.
 
 Stop there. A bug fix is not a licence to test the whole module.
 
@@ -148,11 +148,11 @@ mark commits that cannot build with `git bisect skip` rather than guessing good 
 Timing, ordering, concurrency, and environment bugs often will not fail on demand. Do not give up
 and ship untested — instead:
 
-- Run the candidate reproducer in a loop (`pytest --count=50`, `vitest --repeat 50`) or under
-  randomized order/seed. Intermittent red is still a reproduction.
+- Run the candidate reproducer in a loop (`pytest --count=50`, or `vitest run --repeats=50` on
+  Vitest 5+) or under randomized order/seed. Intermittent red is still a reproduction.
 - Force the race directly rather than waiting for it: inject the delay, fire the two calls in
-  parallel, or call the operation twice. See `close-test-risk-gaps` for the concurrency and
-  idempotency recipes.
+  parallel, or call the operation twice. See `ceh-testing:close-test-risk-gaps` for the
+  concurrency and idempotency recipes.
 - If it still will not reproduce, say so explicitly in the summary, ship the fix with the assertion
   you _can_ make, and name what remains unverified. Never claim a fix is tested when it is not.
 

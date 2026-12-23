@@ -56,6 +56,10 @@ that `render-page.py` never reads, and told the comparison to drop rows its form
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
+`ceh-testing` was audited against the same guides, and commands it gave that did not do what they
+said are fixed. The `git stash` that should remove a bug fix and keep its test also removed the test
+when it sat in a tracked file, and the mutation-testing command used an option mutmut 3 does not have.
+
 `ceh-session-learning` was audited against the same guides. `turn-session-into-skill` no longer
 refuses a task only because one of its steps asks for confirmation before something irreversible,
 which its own rules require.
@@ -82,7 +86,7 @@ off, name their bundled files by full path, and say when they are done.
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
-| `ceh-blog-and-seo`             | 2.0.24  |
+| `ceh-blog-and-seo`             | 2.0.25  |
 | `ceh-build-plan`               | 2.1.25  |
 | `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
@@ -90,12 +94,13 @@ off, name their bundled files by full path, and say when they are done.
 | `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.32 |
-| `ceh-git-workflow`             | 3.0.25  |
+| `ceh-git-workflow`             | 3.0.26  |
 | `ceh-python-library`           | 1.0.7   |
 | `ceh-python-service`           | 1.1.21  |
 | `ceh-security-audit`           | 1.1.27  |
 | `ceh-session-learning`         | 2.0.20  |
 | `ceh-session-orchestration`    | 1.1.1   |
+| `ceh-testing`                  | 2.0.10  |
 
 ### Added
 
@@ -130,6 +135,10 @@ off, name their bundled files by full path, and say when they are done.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
+- `ceh-testing`: with no test runner, `write-test-first` proves the change with one `assert` script
+  and says so, and no longer stops. `verify-behavior-preserved` asks for the old-against-new run on
+  every refactor, not only risky ones. `design-test-cases` states where a test enters without asking
+  first. `explore-app-for-bugs` allows at most 20 actions per charter, the limit its format has.
 - `ceh-python-service`: the three pytest agents name every changed file, installed dependency and
   assumption in their report. `pytest-system-tester` keeps working until every scenario is written
   and run, and `pytest-unit-tester` applies its coverage list to every function it was given. Both
@@ -180,6 +189,15 @@ off, name their bundled files by full path, and say when they are done.
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-testing`: `test-a-bug-fix` stashes only the fixed source files and names Vitest's real repeat
+  option. `review-test-suite` runs mutmut 3 on the changed modules, its example findings quote their
+  line, and report-only mode no longer needs check 2 to be done. `verify-behavior-preserved` sets its
+  path variable again after the refactor. The evidence format says when a `v1` file moves to `v2`,
+  and the test-file guard no longer names `write-test-first` for every kind of test work.
+- `ceh-blog-and-seo`: the copies of the evidence format in `draft-post` and
+  `write-project-listing-text` carry the same correction.
+- `ceh-git-workflow`: its skill-started guard gives the same message as the `ceh-testing` one, and
+  asks for the listed skill that fits the work instead of always naming the first.
 - `ceh-git-workflow`: the period retro template says that `status_detail` can name the user decision
   an open issue waits on, as `write-period-retro` already asked for.
 - `ceh-session-learning`: `turn-session-into-skill` names the session's transcript by its real id.

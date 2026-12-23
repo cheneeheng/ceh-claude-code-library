@@ -28,8 +28,7 @@ The task is done when every rung has its tests or a stated skip, and no test lac
   reads as diligence and is not — it is the same coverage at several times the maintenance cost,
   and each redundant test is another thing that breaks on a legitimate change.
 
-The second is the one you are more likely to produce. The ladder below exists as much to tell you
-**where to stop** as where to start.
+The ladder below tells you **where to stop** as much as where to start.
 
 ## Procedure
 
@@ -186,9 +185,9 @@ that the call raised — `order.status == "pending"` is the assertion that catch
 ### Before the first test
 
 - **Name the seam.** State where the test enters (the public function, endpoint, or command a
-  caller uses) and what it fakes (only what is slow, paid, or outside the process). Settle this
-  before writing, with the user when one is in the loop, because a seam picked mid-test drifts
-  inward to whatever is easiest to call.
+  caller uses) and what it fakes (only what is slow, paid, or outside the process). Decide and
+  state this before writing, because a seam picked mid-test drifts inward to whatever is easiest
+  to call.
 - **Call the code the way users do.** Go through the public entry point, not a private helper. A
   test of the helper passes while the caller's wiring is broken.
 - **See it fail first** when the behavior is new or a bug is being fixed: run the test before the

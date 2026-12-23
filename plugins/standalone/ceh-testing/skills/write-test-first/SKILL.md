@@ -60,9 +60,8 @@ state what stays unverified.
 - **Skip test-first only for what has no behavior to assert:** docs, a config value, a rename, or
   a spike the user called throwaway. Say `skip: <reason>` in the hand-over rather than skipping
   silently.
-- **No test runner in the project means stop and say so,** and do not add a framework, since a
-  new dependency waits for the user. Prove the slice with one runnable check (an `assert` script)
-  in the meantime.
+- **No test runner in the project:** do not add a framework, since a new dependency waits for the
+  user. Prove the slice with one runnable check (an `assert` script) and say so in the hand-over.
 
 ## Output
 
