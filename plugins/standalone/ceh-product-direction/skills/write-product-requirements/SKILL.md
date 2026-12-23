@@ -43,6 +43,9 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
    `strategy-schema.md`). On exit 1, stop and report its errors, because features drafted from
    a broken source carry the error. On a stale `.md` alone, read the YAML instead. On exit 2 or
    3, or without uv, say in the reply that the file went unchecked, and go on.
+   Check each plan YAML the same way (format in `${CLAUDE_SKILL_DIR}/references/plan-schema.md`),
+   but on exit 1 name the plan and its errors in the reply and leave that plan out, because one
+   broken plan does not stop a feature list.
    Read no business plan: its dated tests would become the features' requirements.
 3. **Draft the file now,** with `status: draft`, because a draft on disk survives an interrupted
    session.

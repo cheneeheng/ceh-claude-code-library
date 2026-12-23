@@ -35,7 +35,9 @@ entry, diagram and answer assumed.
    without uv, say in the reply that the file went unchecked, and go on. A vision or strategy
    kept as `.md` in `docs/`, the root, or where the repo's `CLAUDE.md` says is read as it is.
    Then read the `design` of each plan in `.agents_workspace/product/plan/`, the README, and the
-   code. Read no business plan. With no PRD, take the features from the request and the vision,
+   code. Check each plan YAML the same way first (format in
+   `${CLAUDE_SKILL_DIR}/references/plan-schema.md`), but on exit 1 name the plan and its errors in
+   the reply and leave that plan out, because one broken plan does not stop a design. Read no business plan. With no PRD, take the features from the request and the vision,
    and say so. With no `ARCHITECTURE.yaml`, start one per Output.
 
    `FUNCTIONAL_ARCHITECTURE.yaml` says what each feature passes on to which other one, and every

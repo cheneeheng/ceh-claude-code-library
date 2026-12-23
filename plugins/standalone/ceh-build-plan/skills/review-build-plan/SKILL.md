@@ -8,7 +8,7 @@ description: >-
 argument-hint: "[plan-file]"
 compatibility: >-
   Needs uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
-  plan/v2 plan and render its Markdown, and to check a VISION or STRATEGY YAML before reading it. Without uv the plan is saved unchecked and unrendered, and those files are
+  plan/v2 plan and render its Markdown, and to check a VISION, STRATEGY or ARCHITECTURE YAML before reading it. Without uv the plan is saved unchecked and unrendered, and those files are
   read unchecked.
 disable-model-invocation: false
 user-invocable: true
@@ -108,7 +108,10 @@ quotes the plan, and the verdict is delivered.
    plan nor the repo defines, and any Design item from `write-build-plan` step 5 that applies and is
    neither settled nor deferred. What the plan cites to a named `ARCHITECTURE.yaml` entry counts as
    defined and settled once you have opened the file and found that entry, because a plan names such
-   an entry instead of restating it. A cited entry that is not there is a finding.
+   an entry instead of restating it. A cited entry that is not there is a finding. Before opening
+   it, run `artifact.py check` on `ARCHITECTURE.yaml` as step 3 does for the vision (format in
+   `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`), with the same result on each exit
+   code.
 6. **Grade each finding.** **Blocking**: the build would stop, go wrong, or build the wrong thing.
    **Advisory**: the build succeeds, but worse than it could. Then give the verdict (see Output).
 7. **Fix only on request.** By default the review edits no plan content, because the plan belongs

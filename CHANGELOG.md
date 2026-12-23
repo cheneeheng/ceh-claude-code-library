@@ -36,6 +36,14 @@ the newest plan with a given status, with no command for it, so the agent opened
 one. `artifact.py list` prints every plan's file, status, creation time and title, newest first.
 Every plugin that carries `artifact.py` gets a patch version for it.
 
+A broken plan or `ARCHITECTURE.yaml` no longer passes unseen into five skills that read one. They
+had no model to check it with, so a file with a missing or misspelled field was read as if it were
+whole.
+
+`review-test-suite` no longer runs into a pytest error on a project without three add-ons. Its
+random-order, repeat and parallel runs need `pytest-randomly`, `pytest-repeat` and `pytest-xdist`,
+which it did not say and the Python plugins do not install.
+
 The validator unit tests run in under half the time on Windows: 161 s instead of 352 s for
 `python -m unittest discover -s tools/validate-plugins/tests`, measured on one machine. A git or
 `uv` call is a process start of about 0.1 s there, and the tests made 1,529 git calls. The
@@ -157,7 +165,7 @@ your project, where the file does not exist.
 | ------------------------------ | ------- |
 | `ceh-blog-and-seo`             | 2.0.26  |
 | `ceh-build-plan`               | 2.1.28  |
-| `ceh-product-direction`        | 2.2.5   |
+| `ceh-product-direction`        | 2.2.7   |
 | `ceh-check-build-against-plan` | 1.1.35  |
 | `ceh-codebase-explanation`     | 1.3.36  |
 | `ceh-coding-conduct`           | 2.5.32  |
@@ -261,6 +269,13 @@ your project, where the file does not exist.
 - `ceh-build-plan`: `implement-from-plan` runs the build check before it sets a plan and its PRD
   feature to `built`, and does so only on the verdict `Done` or when you accept the open items.
   Without `ceh-check-build-against-plan` it says the build was not checked against the plan.
+- `ceh-build-plan`, `ceh-product-direction`: `write-technical-design`, `find-product-market-fit`,
+  `write-product-requirements` and `write-vision-and-strategy` check each build plan before they
+  read it, and leave out and name one that fails. `write-vision-and-strategy` and
+  `review-build-plan` check `ARCHITECTURE.yaml` too, and the second stops when it is broken.
+- `ceh-testing`: `review-test-suite` reports a run of check 4 as not run when its pytest add-on is
+  missing, with the command that adds it. `test-a-bug-fix` repeats a test with a shell loop where
+  `pytest-repeat` is missing.
 - `ceh-testing`: the test-file guard accepts `close-test-risk-gaps`, `design-test-cases`,
   `review-test-suite` and `ceh-web-frontend:check-visual-parity` as owners of a test edit.
 - `ceh-testing`: `write-evidence-report` lists each open blocking finding of the newest

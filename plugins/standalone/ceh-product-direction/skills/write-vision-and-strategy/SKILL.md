@@ -39,7 +39,13 @@ way.
 2. **Read what the repo shows:** the README, `CLAUDE.md`, `.claude/rules/`, plans, any architecture,
    ideas, or roadmap file, the changelog, and recent `git log`. Read no business plan: the vision
    feeds it, never the reverse, because its dated tests would become the docs' goals. When what
-   the repo does and what it claims differ, what it does is the evidence.
+   the repo does and what it claims differ, what it does is the evidence. Before reading a plan YAML
+   or `ARCHITECTURE.yaml` in `.agents_workspace/product/`, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` on it (formats in
+   `${CLAUDE_SKILL_DIR}/references/plan-schema.md` and `architecture-schema.md`). On exit 1, name
+   the file and its errors in the reply and leave it out, because one broken source does not stop
+   a vision. On a stale `.md` alone, read the YAML. On exit 2 or 3, or without uv, say in the reply
+   that the file went unchecked, and go on.
 3. **Draft each doc that does not exist, now,** with `status: draft`, because a draft on disk survives
    an interrupted session. Mark every statement of intent no source backs with `[assumed]`. An
    `adopted` doc stays `adopted` and never gets an `[assumed]`: a change the owner has not confirmed

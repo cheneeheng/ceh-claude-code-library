@@ -10,7 +10,8 @@ compatibility: >-
   Requires the target project's own test runner already working (`pytest` via `uv run`, or
   `vitest` via `bun`), since every check runs the suite. Mutation testing additionally needs a
   mutation tool as a dev dependency (`mutmut` for Python, `@stryker-mutator/core` for JS/TS) plus
-  network access; without one, skip that check rather than assuming it is present. Needs uv
+  network access, and check 4 needs `pytest-randomly`, `pytest-repeat` and `pytest-xdist`; without
+  one, report that check as not run rather than assuming it is present. Needs uv
   0.4.19+ for scripts/artifact.py; without it the test review goes unchecked and unrendered.
 license: Apache-2.0
 ---
@@ -146,6 +147,12 @@ pytest -n auto                        # parallel — shared state surfaces here
 pytest tests/unit/test_one.py         # each file alone
 vitest run --sequence.shuffle
 ```
+
+The first two commands need pytest add-ons that a project may not have: `-p randomly` is
+`pytest-randomly`, `--count` is `pytest-repeat`, and `-n auto` is `pytest-xdist`. Without one, pytest
+stops with an error before any test runs, which says nothing about the suite. As in check 3, do not
+install it unprompted: report that part of the check as not run, with the command that adds it
+(`uv add --dev pytest-randomly pytest-repeat pytest-xdist`), and run the rest.
 
 Any test that passes alone and fails in a suite (or vice versa) is sharing state: module-level
 globals, a database row nobody rolled back, a patched clock, a cached singleton, `Date.now()`,

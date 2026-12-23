@@ -87,7 +87,7 @@ References that look like edges but deliberately are not:
 | `ceh-codebase-explanation:document-architecture`, `ceh-build-plan:write-technical-design` → `ceh-product-direction:write-functional-architecture`                                      | Negative routing                                                                                                                             |
 | `ceh-build-plan:write-build-plan` → `ceh-product-direction:write-functional-architecture`                                                                                              | A conditional hand-off: it fires only when a plan changes a state in `FUNCTIONAL_ARCHITECTURE.yaml`                                          |
 | `ceh-build-plan:write-technical-design` → `ceh-codebase-explanation:document-architecture`                                                                                             | Negative routing                                                                                                                             |
-| `ceh-product-direction:find-product-market-fit` → the `ceh-build-plan` plan format                                                                                                     | It reads only the plan folder and three section names (see `docs/CROSS_REFERENCES.md`, "Build plan format")                                  |
+| `ceh-product-direction:find-product-market-fit` → the `ceh-build-plan` plan format                                                                                                     | It reads plans with its own copy of the format (see `docs/CROSS_REFERENCES.md`, "Build plan format")                                         |
 
 ## Checking and changing the graph
 

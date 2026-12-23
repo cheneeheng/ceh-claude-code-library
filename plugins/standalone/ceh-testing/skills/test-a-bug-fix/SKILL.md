@@ -148,8 +148,9 @@ mark commits that cannot build with `git bisect skip` rather than guessing good 
 Timing, ordering, concurrency, and environment bugs often will not fail on demand. Do not give up
 and ship untested — instead:
 
-- Run the candidate reproducer in a loop (`pytest --count=50`, or `vitest run --repeats=50` on
-  Vitest 5+) or under randomized order/seed. Intermittent red is still a reproduction.
+- Run the candidate reproducer in a loop (`pytest --count=50` where `pytest-repeat` is installed, a
+  shell loop over the plain command where it is not, or `vitest run --repeats=50` on Vitest 5+) or
+  under randomized order/seed. Intermittent red is still a reproduction.
 - Force the race directly rather than waiting for it: inject the delay, fire the two calls in
   parallel, or call the operation twice. See `ceh-testing:close-test-risk-gaps` for the
   concurrency and idempotency recipes.
