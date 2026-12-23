@@ -36,9 +36,10 @@ Key Decisions entries, so a reader gets the reasoning without opening every plan
    then any new Key Decisions entry. A diagram marked `planned: true` that you bring in line
    with the code loses the mark, and the built entry of the same `name` that it replaces is
    deleted.
-3. **Render the Mermaid blocks** and look at the images, with the Mermaid CLI command under Rules.
-4. **Render the Markdown:** run `artifact.py` with `render`, and fix the YAML for each error it
+3. **Render the Markdown:** run `artifact.py` with `render`, and fix the YAML for each error it
    lists.
+4. **Render the Mermaid blocks** of that Markdown and look at the images, with the Mermaid CLI
+   command under Rules. After fixing a diagram in the YAML, repeat step 3.
 
 ## Rules
 
@@ -207,8 +208,8 @@ Markdown shows them as the numbered Key Decisions section at the bottom.
 `.agents_workspace/product/ARCHITECTURE.yaml` and the `ARCHITECTURE.md` rendered beside it, in the
 target repo, unless the repo's `CLAUDE.md` names another path. A new file starts as a copy of
 `assets/architecture.template.yaml`, and an older Markdown file is moved to the YAML on the next
-update. Later planning reads it, so it never lives in any folder other than
-`.agents_workspace/product/`. `.agents_workspace/product/` holds the files the people and agents
+update. Later planning reads it there, so save it nowhere else unless the repo's `CLAUDE.md` says
+so. `.agents_workspace/product/` holds the files the people and agents
 building the product read, and `docs/` is left to users of the product. When a
 `.agents_workspace/ARCHITECTURE.md` from an earlier version, or an `ARCHITECTURE.md` at the old
 root `product/` in a repo whose `CLAUDE.md` names no location, exists and

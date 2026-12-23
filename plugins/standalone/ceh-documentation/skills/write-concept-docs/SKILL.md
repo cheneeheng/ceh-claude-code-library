@@ -58,12 +58,13 @@ Collect the "why" before writing, ordered by how much to trust each source:
 | Changelog               | `CHANGELOG.md` entries that changed the behavior, and the breaking-change notes                                                                |
 | The code itself         | A constraint the code makes visible (a lock, a bounded queue, a version check) — label it as inferred                                          |
 
-When `ARCHITECTURE.yaml` sits beside `ARCHITECTURE.md`, read its `technical_design` and
-`key_decisions` from the YAML:
-first run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check ARCHITECTURE.yaml`
+When `<root>/.agents_workspace/product/ARCHITECTURE.yaml` exists, or one at the path the project's
+`CLAUDE.md` names, read its `technical_design` and `key_decisions` from the YAML. First run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <path to that ARCHITECTURE.yaml>`
 (format in `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`). On exit 1, stop and report
 its errors, unless the only error is a stale `.md`. On exit 2 or 3, or without uv, say in the
-reply that the file went unchecked, and go on.
+reply that the file went unchecked, and go on. When git ignores the file, name it in `Source:` as
+plain text, because a docs reader cannot open a link to it.
 
 ### 3. Write each page
 

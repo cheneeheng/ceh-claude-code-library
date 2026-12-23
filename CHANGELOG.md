@@ -28,17 +28,34 @@ run. One named a helper model as the auditor. One failed on a validator check th
 git was replacing it. An audit also reports wording it left out of date in other files, which the
 `ceh-git-workflow` audit had done in two places.
 
+`ceh-check-build-against-plan` was audited against the same guides. Its two gate reviewers no longer
+run at the same time when a phase check uses a database or port both would share, because a clash
+there looks like a failing build.
+
+`ceh-documentation` was audited against Anthropic's current prompting guides. A full docs run could
+stop after its first page set, because each skill it calls was told to end the reply with its results
+and nothing after them. The run now says it carries on until the front pages pass and the final
+report is written. The other edits remove places where the plugin's skills, their shared standard and
+the README contradicted each other.
+
+`ceh-codebase-explanation` was audited against the same guides, and four of its skills no longer
+contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
+could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
+
 `ceh-every-session` was audited against Anthropic's current prompting guides. Eight of its skills
 and both of its agents changed, plus the output style. They delegate a lookup or a read only when it
 is large enough to pay off, name their bundled files by full path, and say when they are done.
 
 ### Plugin versions
 
-| Plugin                 | Version |
-| ---------------------- | ------- |
-| `ceh-build-plan`       | 2.1.25  |
-| `ceh-every-session`    | 2.11.32 |
-| `ceh-session-learning` | 2.0.19  |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-build-plan`               | 2.1.25  |
+| `ceh-check-build-against-plan` | 1.1.32  |
+| `ceh-codebase-explanation`     | 1.3.33  |
+| `ceh-documentation`            | 1.0.22  |
+| `ceh-every-session`            | 2.11.32 |
+| `ceh-session-learning`         | 2.0.19  |
 
 ### Added
 
@@ -64,6 +81,9 @@ is large enough to pay off, name their bundled files by full path, and say when 
   lines. `bulk-reader` checks its answer against the question and the file list before it returns,
   and both reader agents make independent calls together. The output style asks for "a few short
   steps", "one short line" and "a short phrase" in place of limits in lines and words.
+- `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
+  folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
+  no reference section. `write-examples` cuts a tour example when its runtime is missing.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -80,6 +100,20 @@ is large enough to pay off, name their bundled files by full path, and say when 
 - `ceh-every-session`: skills cite their templates and schemas through `${CLAUDE_SKILL_DIR}`,
   `delegate-bulk-reads` names the subagent as `ceh-every-session:bulk-reader`, and `hand-off-session`
   and `whats-next` say how to read an old `.md` handoff instead of "read as before".
+- `ceh-codebase-explanation`: `explain-codebase` finds git's exclude file in a worktree too, records
+  the repo kind and the mode in places its template has, and counts excluded files the same way
+  everywhere. `document-architecture` renders the Markdown before the diagrams that are read from it,
+  and may save where the repo's `CLAUDE.md` says. `explain-until-understood` no longer stops on a
+  stale `.md` that a render repairs. The `maintain-glossary` description names `GLOSSARY.yaml`, the
+  file it writes.
+- `ceh-check-build-against-plan`: the brief for each gate reviewer says what the skill-folder
+  variable stands for, which a reviewer reading `SKILL.md` by path gets unfilled. The check of a
+  reviewer's block no longer creates `.venv` and `uv.lock` in the user's project. The README and
+  design notes say the artifact check covers saved build reports too, not only plans.
+- `ceh-documentation`: `write-project-docs` continues past each delegated skill's results, and its
+  check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
+  looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
+  not link to it when git ignores it. The README lists every need for uv and the network.
 
 ## 2026-12-22
 
