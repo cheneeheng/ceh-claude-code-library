@@ -77,9 +77,9 @@ copying Data Table, Date Picker or Typography from their docs pages.
 
 ## Why nova
 
-Nova is the only style supported, so one shape language holds across every UI the skill builds and
-the skill carries one shape table. Its shapes come from shadcn's `registry/styles/style-nova.css`,
-as read by the token port: button 32px high and `rounded-lg`, input 32px, a 3px focus ring at
+Nova is the only style supported, so one shape language holds across every UI the skill builds. The
+skill holds no shape table of its own. Nova's shapes come from shadcn's
+`registry/styles/style-nova.css`, as read by the token port: button 32px high and `rounded-lg`, input 32px, a 3px focus ring at
 `ring/50`, card `rounded-xl` with 16px padding and a muted footer, dialog 16px padding and 384px
 wide over a 10% black overlay, menu `rounded-lg`, slider track 4px and thumb 12px, accordion rows
 10px. The button classes were also checked against shadcn's registry item for nova's button on

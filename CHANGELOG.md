@@ -82,6 +82,10 @@ without seeing the run.
 and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
 off, name their bundled files by full path, and say when they are done.
 
+`ceh-ui-design` was audited against the same guides, and its examples now follow its own rules. The
+table example gave its rows a pointer cursor and keyboard focus but nothing to open, and two
+examples repeated styling that shadcn's components already carry.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -101,6 +105,7 @@ off, name their bundled files by full path, and say when they are done.
 | `ceh-session-learning`         | 2.0.20  |
 | `ceh-session-orchestration`    | 1.1.1   |
 | `ceh-testing`                  | 2.0.10  |
+| `ceh-ui-design`                | 1.0.23  |
 
 ### Added
 
@@ -189,6 +194,11 @@ off, name their bundled files by full path, and say when they are done.
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-ui-design`: `design-ui` gives one smallest label size for diagrams, 11px, where `SKILL.md`
+  said 12px and the worked CSS 11px. Its design answers belong in the final reply, no longer in the
+  final reply only. The table example opens a row on click and Enter, and the button and textarea
+  examples keep only the classes that differ from shadcn's. The design notes no longer name a shape
+  table the skill does not have.
 - `ceh-testing`: `test-a-bug-fix` stashes only the fixed source files and names Vitest's real repeat
   option. `review-test-suite` runs mutmut 3 on the changed modules, its example findings quote their
   line, and report-only mode no longer needs check 2 to be done. `verify-behavior-preserved` sets its
