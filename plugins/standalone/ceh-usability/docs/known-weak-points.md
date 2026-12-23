@@ -30,7 +30,7 @@ walked path, which remains the open half of this weakness.
 
 ## 2. `newcomer-simulator` cannot drive a browser
 
-Background subagents keep a reduced tool set, so the Chrome tools are stripped. Live web-UI walks
+Its `tools` list is Read, Glob, Grep and Bash, so it has no browser tools. Live web-UI walks
 therefore fall back to the main session, which **forfeits the cold-context guarantee** that makes
 the whole method work: the main session already knows everything the walker is supposed not to.
 

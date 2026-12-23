@@ -60,6 +60,11 @@ could not add its output file to git's local exclude file, because it used a fix
 and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
 off, name their bundled files by full path, and say when they are done.
 
+`ceh-usability` was audited against Anthropic's current prompting guides. A walk its simulated
+newcomer could not finish, because it was not allowed to run a command or ran out of turns, no longer
+counts as a defect of the product. The newcomer also takes one step at a time, since opening several
+files at once shows it what a real newcomer has not reached yet.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -74,6 +79,7 @@ off, name their bundled files by full path, and say when they are done.
 | `ceh-every-session`            | 2.11.32 |
 | `ceh-python-library`           | 1.0.7   |
 | `ceh-session-learning`         | 2.0.19  |
+| `ceh-usability`                | 2.0.8   |
 
 ### Added
 
@@ -108,6 +114,10 @@ off, name their bundled files by full path, and say when they are done.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
+- `ceh-usability`: `newcomer-simulator` takes one step per turn, and stops at about turn 32 of its 35
+  so it can still report. `review-interface` tells each walker whether it may run commands that change
+  state. `review-error-messages` and `write-plain-language` say which parts to skip when you write new
+  text instead of reviewing what exists.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -155,6 +165,10 @@ off, name their bundled files by full path, and say when they are done.
   not files, and its examples have the import and return types they lacked. `publish-python-library`
   no longer gives two rules for a bump that is unclear between MINOR and MAJOR: it asks. The README
   says the test skill loads only on test files.
+- `ceh-usability`: `simulate-newcomer-first-run` and `review-interface` list a command the walker was
+  not allowed to run under `not_covered`, and say when a run is finished even if its gate fails.
+  `simulate-newcomer-first-run` gives the walker a page's text, not a URL it cannot open.
+  `review-error-messages` no longer asks for a password or token to be quoted back in the message.
 
 ## 2026-12-22
 

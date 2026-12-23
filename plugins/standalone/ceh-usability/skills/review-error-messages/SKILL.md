@@ -23,6 +23,8 @@ defaults, and its error text; a `ValueError` with no offending value is the same
 saying "failed".
 The work is done when every harvested message has a triage row marked rewritten, or left alone with
 a stated reason, and the file under Output exists.
+When you are writing new error text rather than reviewing what exists, apply the Rules to the
+messages you write, and skip the Procedure, the report and Fixing findings.
 
 ## Procedure
 
@@ -148,7 +150,8 @@ in the message; the reader is already stuck and is not going to go and read a ma
 - Sentence case, no terminal period on short UI strings, no exclamation marks, no "Oops". The
   reader is already stuck, and cheerfulness reads as not taking that seriously.
 - Second person for what the user does; **never** second person for what went wrong.
-- The value the user gave, quoted, appears in the message. Always.
+- The value the user gave, quoted, appears in the message, except a secret such as a password or
+  token, and except on auth failures, which follow the last rule in this list.
 - One idea per sentence. The action to take is the last thing on the line: that is what gets read.
 - Do **not** simplify away precision: exact identifiers, exact numbers, the actual failing value,
   and security-relevant wording stay exact. A friendlier message that drops the offending value is

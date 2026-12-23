@@ -13,7 +13,9 @@ license: Apache-2.0
 
 Clear copy comes from a **floor you can check a word against**, and a list of the things you must
 not simplify. The work is done when every harvested string has a row in the rewrite table and the
-one-name check has passed.
+one-name check has passed. When you are writing new copy rather than rewording what exists, apply
+the Rules and the one-name check to the strings you write, and skip the harvest and the rewrite
+table.
 
 The failure is rarely that the writer chose a hard word on purpose. It is that the implementation's
 vocabulary is the vocabulary they have been living in for weeks, and it reads as ordinary to them.
