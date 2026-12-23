@@ -62,7 +62,7 @@ off, name their bundled files by full path, and say when they are done.
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
-| `ceh-blog-and-seo`             | 2.0.24  |
+| `ceh-blog-and-seo`             | 2.0.25  |
 | `ceh-build-plan`               | 2.1.25  |
 | `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
@@ -70,6 +70,7 @@ off, name their bundled files by full path, and say when they are done.
 | `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.32 |
+| `ceh-git-workflow`             | 3.0.25  |
 | `ceh-session-learning`         | 2.0.19  |
 | `ceh-testing`                  | 2.0.10  |
 
@@ -155,6 +156,10 @@ off, name their bundled files by full path, and say when they are done.
   line, and report-only mode no longer needs check 2 to be done. `verify-behavior-preserved` sets its
   path variable again after the refactor. The evidence format says when a `v1` file moves to `v2`,
   and the test-file guard no longer names `write-test-first` for every kind of test work.
+- `ceh-blog-and-seo`: the copies of the evidence format in `draft-post` and
+  `write-project-listing-text` carry the same correction.
+- `ceh-git-workflow`: its skill-started guard gives the same message as the `ceh-testing` one, and
+  asks for the listed skill that fits the work instead of always naming the first.
 
 ## 2026-12-22
 
