@@ -92,7 +92,7 @@ docs/operations/        # OP-NN — the operator's own section, never interleave
   page, so there is no `getting-started.md`. Symptom-keyed entries live in the incidents page, so
   `troubleshooting.md` is dropped too unless end users also hit errors.
 
-Numbering, prefixes, the two-page minimum for a folder, and renumbering all follow standard §3. A
+Numbering, prefixes, and renumbering follow standard §3, the two-page minimum for a folder §1. A
 **runbook page** (the multi-procedure `OP` pages) is thin when it would hold one procedure of under
 five steps: merge it into its neighbour and renumber. A one-task how-to page is never merged for
 being short, and Concept and Reference pages are never thin.
@@ -106,8 +106,9 @@ troubleshooting.md   — symptom or literal error text → cause → fix
 ```
 
 Feature and settings detail belongs in `docs/reference/` (see `write-api-reference`). Link to it
-from the how-to pages instead of copying it into an appendix. When there is no reference section,
-end the guide with a `## Reference` section on the page that needs it.
+from the how-to pages instead of copying it into an appendix. When there is no reference section, put
+it on one settings page of the guide, in Reference mode, and link to that. A single-file guide that
+needs one becomes a folder, because a page has one mode (standard §2).
 
 **Operator guide / runbook skeleton.**
 

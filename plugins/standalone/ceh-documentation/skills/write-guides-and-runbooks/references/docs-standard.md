@@ -60,7 +60,7 @@ Every page has exactly one mode. A page that needs two modes is two pages.
 | Front page | "What is this and where do I go?" | `docs/index.md`                                                          | One screen, routes only      |
 
 The "Lives in" column is where the mode usually sits, not a constraint on the folder: a runbook's
-system-overview page in `guide/operations/` is Concept mode, and a standalone guide's settings table
+system-overview page in `operations/` is Concept mode, and a standalone guide's settings table
 is Reference mode. What stays fixed is one mode per page. These seven names are the only values of
 the report's Mode column.
 
@@ -297,9 +297,9 @@ when empty. A reference coverage line, when there is one, sits above the table i
 `Reference coverage: 19 of 19 public items documented (API 12/12, CLI 4/4, configuration 1/1, errors 2/2).`
 
 **When another skill called this one**, end the reply with one fenced `yaml` block in place of the
-table, the coverage line and the open items, with nothing after it. The caller checks the block by
-key and merges every delegated result into the single report it ends its own reply with — the user
-sees one report per run, not one per skill.
+table, the coverage line and the open items, with no other report text after it. The caller then
+carries on in the same turn: it checks the block by key and merges every delegated
+result into the single report it ends its own reply with — the user sees one report per run, not one per skill.
 
 ```yaml
 generator: "<the recommended reference generator, or none>"

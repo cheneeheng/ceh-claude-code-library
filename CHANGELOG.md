@@ -36,6 +36,16 @@ there looks like a failing build.
 describes the plan as Markdown in some places and YAML in others, and `run-premortem` saves the plan
 before it asks its first question.
 
+`ceh-documentation` was audited against Anthropic's current prompting guides. A full docs run could
+stop after its first page set, because each skill it calls was told to end the reply with its results
+and nothing after them. The run now says it carries on until the front pages pass and the final
+report is written. The other edits remove places where the plugin's skills, their shared standard and
+the README contradicted each other.
+
+`ceh-codebase-explanation` was audited against the same guides, and four of its skills no longer
+contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
+could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -44,6 +54,8 @@ before it asks its first question.
 | `ceh-build-plan`               | 2.1.25  |
 | `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
+| `ceh-codebase-explanation`     | 1.3.33  |
+| `ceh-documentation`            | 1.0.22  |
 | `ceh-session-learning`         | 2.0.19  |
 
 ### Added
@@ -68,6 +80,9 @@ before it asks its first question.
 - `ceh-product-direction`: `run-premortem` asks which failure the user fears most after §12 is saved,
   inside its limit of three questions. `find-product-market-fit` revises the plan after each answer,
   no longer after a small batch.
+- `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
+  folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
+  no reference section. `write-examples` cuts a tour example when its runtime is missing.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -81,6 +96,12 @@ before it asks its first question.
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-codebase-explanation`: `explain-codebase` finds git's exclude file in a worktree too, records
+  the repo kind and the mode in places its template has, and counts excluded files the same way
+  everywhere. `document-architecture` renders the Markdown before the diagrams that are read from it,
+  and may save where the repo's `CLAUDE.md` says. `explain-until-understood` no longer stops on a
+  stale `.md` that a render repairs. The `maintain-glossary` description names `GLOSSARY.yaml`, the
+  file it writes.
 - `ceh-check-build-against-plan`: the brief for each gate reviewer says what the skill-folder
   variable stands for, which a reviewer reading `SKILL.md` by path gets unfilled. The check of a
   reviewer's block no longer creates `.venv` and `uv.lock` in the user's project. The README and
@@ -91,6 +112,10 @@ before it asks its first question.
   `find-product-market-fit` points to §09 for the channel.
 - `ceh-blog-and-seo`: the copies of the business-plan schema in `draft-post` and
   `write-project-listing-text` carry the same corrections.
+- `ceh-documentation`: `write-project-docs` continues past each delegated skill's results, and its
+  check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
+  looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
+  not link to it when git ignores it. The README lists every need for uv and the network.
 
 ## 2026-12-22
 
