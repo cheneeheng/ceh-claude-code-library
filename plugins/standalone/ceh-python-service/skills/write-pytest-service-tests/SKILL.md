@@ -21,7 +21,8 @@ license: Apache-2.0
 
 # Write pytest Tests for a Service
 
-Framework: **pytest** with **pytest-asyncio** (`asyncio_mode = "auto"` in `pyproject.toml`)
+Framework: **pytest** with **pytest-asyncio** (`asyncio_mode = "auto"` in `pyproject.toml`), and
+**pytest-cov** for the coverage command below
 
 HTTP testing: `httpx.AsyncClient` (async, preferred) or FastAPI `TestClient` (sync)
 
@@ -55,7 +56,7 @@ Test files mirror source structure, such as `test_<module>.py` for a unit test. 
 
 ```python
 class TestOrderService:
-    async def test_reserve_rejects_qty_above_stock(self):
+    async def test_reserve_rejects_qty_above_stock(self) -> None:
         service = OrderService(stock={"A-1": 1})
         result = await service.reserve("A-1", qty=2)
         assert result.is_invalid
@@ -67,7 +68,9 @@ class TestOrderService:
 ```python
 @pytest.mark.integration  # the test runners select and exclude by this marker
 class TestOrdersAPI:
-    async def test_post_order_persists_row(self, async_client: AsyncClient, test_db):
+    async def test_post_order_persists_row(
+        self, async_client: AsyncClient, test_db: asyncpg.Connection
+    ) -> None:
         response = await async_client.post("/orders", json={"sku": "A-1", "qty": 2})
         assert response.status_code == 201
         order_id = response.json()["order_id"]

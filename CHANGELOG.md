@@ -116,9 +116,11 @@ without seeing the run.
   raises when no row matched. That skill no longer says Alembic does not support asyncpg.
   `write-fastapi-endpoints` logs each request at `DEBUG`, as its own rule says.
   `write-pytest-service-tests` puts `test_<what>_<expected_behavior>` on functions, not files, marks
-  its integration example `integration`, and checks the stored values. `configure-python-service-env`
-  lists `pytest-cov`, `pytest-mock` and `pip-audit` as dev dependencies. The sample review of
-  `python-service-reviewer` no longer dismisses a finding as style only.
+  its integration example `integration`, checks the stored values, names `pytest-cov` for its coverage
+  command, and types its examples, which `mypy` in strict mode asks for.
+  `configure-python-service-env` lists `pytest-cov`, `pytest-mock` and `pip-audit` as dev
+  dependencies. The sample review of `python-service-reviewer` no longer dismisses a finding as style
+  only. The design notes say `write-pytest-service-tests` loads only on a matching file.
 
 ## 2026-12-22
 
