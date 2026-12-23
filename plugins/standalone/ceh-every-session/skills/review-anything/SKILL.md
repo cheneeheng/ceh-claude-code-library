@@ -74,7 +74,7 @@ findings checked against their cited places, and the reply gives the verdict and
    run:
 
    ```bash
-   uv run --with "pyyaml>=6,<7" python -c '
+   uv run --no-project --with "pyyaml>=6,<7" python -c '
    import sys, yaml
    d = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
    def need(ok, what):
