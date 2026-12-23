@@ -7,7 +7,7 @@ tracks which guides each plugin has been checked against. It never compares mode
 
 The entry point is this repo-local skill, `/audit-plugin-against-prompting-guides`, or the weekly
 `.github/workflows/audit-plugin-against-prompting-guides.yml`, which calls the same scripts. Both
-produce a draft PR (the workflow's is on `audit/<date>`). Nothing is merged and no eval runs
+produce a draft PR (on `audit/<date>` from the workflow, or from the skill when started on `main`). Nothing is merged and no eval runs
 without the user.
 
 ## Shared files and pinned files
@@ -146,7 +146,8 @@ to an older generation and is treated as superseded. Guides already in
 1. `/doctor prompt-audit plugins/standalone/<plugin>`, saved raw as `<plugin>.doctor.md`.
 2. The shared-files pass starts from that report, adds anything it missed, and keeps a change only
    when the general page backs it, or a model guide says it benefits that model and no other
-   in-use guide says it hurts theirs, or it fixes a missing reference or contradiction. Changes written for one model only are left out. General-page techniques are
+   in-use guide says it hurts theirs, or it fixes a missing reference or contradiction, or it cuts
+   prose that changes no behavior. Changes written for one model only are left out. General-page techniques are
    added only where the file's task needs them, and where a page disagrees with the `/doctor`
    report on the same instruction, the report wins. The report lists kept changes only.
 3. A pinned-files pass for each stale pinned file. It adapts the file to the general page and to its

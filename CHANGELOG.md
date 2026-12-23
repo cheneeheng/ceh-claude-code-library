@@ -82,6 +82,11 @@ without seeing the run.
 and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
 off, name their bundled files by full path, and say when they are done.
 
+This repo's own skills in `.claude/skills/` had their first audit against the same guides. Three of
+the four changed. `add-plugin-component` sent a new component past registrations that CI then failed
+on, and gave two opposite rules for a file that skills of one plugin share. No plugin version
+changes for this.
+
 `ceh-web-frontend` was audited against the same guides. `check-visual-parity` told Claude to update
 the baseline screenshots twice, which overwrites a difference instead of failing on it, so an
 unstable screen passed as stable. The second run now compares. The Cytoscape examples unlocked nodes
@@ -260,6 +265,16 @@ examples repeated styling that shadcn's components already carry.
   not files, and its examples have the import and return types they lacked. `publish-python-library`
   no longer gives two rules for a bump that is unclear between MINOR and MAJOR: it asks. The README
   says the test skill loads only on test files.
+- `.claude/skills/add-plugin-component`: names four more places a new component is registered:
+  `setup.py`, the description budget, the hook fixtures and the `whats-next` table. It no longer
+  says that skills of one plugin share a file at the plugin root, which `validate.py` rejects, and
+  it says when the task is done. The skill template gives the same rule for `references/`.
+- `.claude/skills/evaluate-plugin`: a negative `Δ` no longer leads to a re-run with another judge
+  model, whose scores do not compare with the earlier ones.
+- `.claude/skills/audit-plugin-against-prompting-guides`: on `main`, the skill switches to
+  `audit/<date>` before it commits, so its push cannot reach `main` without a PR.
+- `tools/validate-plugins/README.md`: no longer lists `references/` at a plugin root as a path the
+  validator accepts.
 - `ceh-web-frontend`: `check-visual-parity` puts the theme in each screenshot name and clears the
   untracked files that stop git from removing the worktree. `make-ui-accessible` gives the WCAG
   large-text sizes, 24px or bold 18.67px. `configure-bun-vite-env` installs the ESLint plugins its

@@ -47,8 +47,8 @@ Body
 - Before committing, cut every sentence that would change nothing Claude does if deleted
   ("be thorough", "use good judgment"). Say what to do rather than what not to do where both work,
   and make sure the opening sentence states when the task is done.
-- Keep content inline. Use references/ only for a schema shared by several skills, or
-  a standard too large to inline. Every file the skill uses lives in its own references/,
+- Keep content inline. Use references/ only for a schema, of an output template or used by several
+  skills, or a standard too large to inline. Every file the skill uses lives in its own references/,
   assets/ or scripts/ and is cited as ${CLAUDE_SKILL_DIR}/<path>. A file several skills need is
   copied into each one.
 - Keep SKILL.md under 500 lines.
