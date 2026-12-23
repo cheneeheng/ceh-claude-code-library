@@ -237,9 +237,9 @@ statuses must match `ceh-testing:write-evidence-report` and `docs/STRATEGY.md`.
 
 **Canonical:** `plugins/standalone/ceh-python-service/skills/configure-python-service-env/SKILL.md` — entire file
 
-| Copy                                                                                 | Section     | Diverges                                                                                                                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-python-library/skills/configure-python-library-env/SKILL.md` | entire file | drops `fastapi`/`uvicorn[standard]`/`asyncpg` from the deps example and the uvicorn dev-server command; `dependencies = []`; `known-first-party` is the library; library docstring example; omits the service-only § Secrets management; drops the naming table, the three-group imports block, and the `time.sleep` rule |
+| Copy                                                                                 | Section     | Diverges                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-python-library/skills/configure-python-library-env/SKILL.md` | entire file | drops `fastapi`/`uvicorn[standard]`/`asyncpg` from the deps example and the uvicorn dev-server command; `dependencies = []`; `known-first-party` is the library; library docstring example; omits the service-only § Secrets management; drops the naming table, the three-group imports block, and the `time.sleep` rule; `dev` group without `pytest-asyncio`, `pytest-timeout` and `httpx`; adds a pointer to the `[build-system]` table in `publish-python-library` |
 
 **Shared:** Python 3.12 + uv + `pyproject.toml`/`uv.lock` workflow, the uv command table, the ruff
 (line-length 88, `select = [E,F,I,UP,N,B]`) + mypy (`strict = true`) + pytest
@@ -256,9 +256,9 @@ linting rules. The § Pre-commit hooks block has its own entry below.
 | `plugins/standalone/ceh-python-library/skills/write-pytest-library-tests/SKILL.md` | entire file | replaces the real-database integration tier and the system tier with an `api/` tier that imports the package as a consumer; no DB or HTTP; coverage rows named `Library package` and `Public API and core logic` |
 
 **Shared:** pytest + pytest-asyncio (`asyncio_mode = "auto"`), `tests/unit/` structure,
-`test_<what>_<expected_behavior>.py` naming, the one-behavior-per-test rule, the mocking rules (mock
-external boundaries, `unittest.mock` or `pytest-mock`), and the Coverage floor block — the
-two-sentence floor-not-goal intro and two rows at 80% and 95%. The service copy names them
+test files that mirror source files, `test_<what>_<expected_behavior>` function naming, `pytest-cov`
+for coverage, the one-behavior-per-test rule, the mocking rules (mock external boundaries,
+`unittest.mock` or `pytest-mock`), and the Coverage floor block — the two-sentence floor-not-goal intro and two rows at 80% and 95%. The service copy names them
 `Python application package` and `Core business logic / domain services`.
 The service copy adds the `--cov=app` command, the library copy `--cov=your_library`.
 
