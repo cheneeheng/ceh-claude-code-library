@@ -11,6 +11,10 @@ before this repo live in
 
 ## 2026-12-23
 
+The `tuning.json` files that the old audit skill left in 19 plugins are removed. No script reads
+them: what an audit checked now sits in a `prompting-guide-audit.yaml` per plugin. No plugin version
+changes for this.
+
 The repo-local `/audit-plugin-against-prompting-guides` skill can now audit this repo's own four
 skills in `.claude/skills/`, which it could not see. `--plugins .claude` audits them together in 2
 billed runs, and an audit with no `--plugins` includes them when a new guide makes them stale.
