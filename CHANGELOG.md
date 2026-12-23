@@ -141,6 +141,11 @@ A business plan whose readiness gate drops below 8/8 no longer stays unrendered 
 `ceh-product-direction` specialist lowered the score and left the plan `validated`, which the format
 check refuses, so `BUSINESS_PLAN.md` kept showing 8/8 until the status was repaired.
 
+Asking how a product's features connect no longer stops because no feature list exists.
+`write-functional-architecture` starts `write-product-requirements`, which drafts `PRD.yaml` and asks
+its questions, and then goes on. `docs/STRATEGY.md` now says why a review or check does stop when what
+it judges, or judges by, is missing.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -247,6 +252,8 @@ check refuses, so `BUSINESS_PLAN.md` kept showing 8/8 until the status was repai
   `--no-project`, so they no longer create `.venv` and `uv.lock` in a Python project.
 - `ceh-product-direction`: the five skills that re-score the business plan's gate set `status: draft`
   in the edit that takes it below 8. `test_business_plan_gate.py` covers it.
+- `ceh-product-direction`: `write-functional-architecture` starts `write-product-requirements` when
+  there is no `PRD.yaml`, instead of stopping.
 - `.claude/skills/audit-plugin-against-prompting-guides`: a report keeps the answers of every turn,
   so its list of changes is no longer lost, and applied edits with no list fail the plugin. The state
   file names the model that was asked for, not the one that wrote the most. The `ceh-build-plan`

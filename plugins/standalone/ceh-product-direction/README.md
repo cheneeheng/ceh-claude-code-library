@@ -102,7 +102,8 @@ says so.
 
 ### The functional architecture
 
-`write-functional-architecture` needs a `PRD.yaml` and stops without one. It drafts the whole
+`write-functional-architecture` works from `PRD.yaml`. Without one it first runs
+`write-product-requirements`, which drafts it and asks you its questions. It drafts the whole
 `FUNCTIONAL_ARCHITECTURE.yaml` first, in the order the data flows through the features:
 
 - One diagram of the whole system, with your actions in one colour and the product's steps in

@@ -91,6 +91,8 @@ Three rules hold for every handoff file:
 
 1. **A missing input is drafted, not demanded.** A plugin whose input file is missing drafts one
    from what exists and marks the gaps, so it still works installed alone (vision principle 6).
+   A review or check stops instead when the thing it judges, or judges by, is missing, because a
+   plan drafted from the build would always match it.
 2. **Reading a handoff file is not a plugin dependency.** It adds no `dependencies` entry, so it
    never forces an extra install. A format two plugins share is duplicated into both and registered
    in `docs/CROSS_REFERENCES.md`, as `plan-schema.md` already is.
