@@ -42,6 +42,12 @@ and nothing after them. The run now says it carries on until the front pages pas
 report is written. The other edits remove places where the plugin's skills, their shared standard and
 the README contradicted each other.
 
+`ceh-python-library` was audited against the same guides. Its environment skill configured a project
+whose tests could not import the library and whose coverage command had no `pytest-cov`. Its
+`pyproject.toml` now lists `pytest-cov` and points to the build table that fixes the import.
+`publish-python-library` now runs `mypy` and `pytest` before it builds and stops when either fails,
+because a published version cannot be taken back. Until now it named both tools and ran neither.
+
 `ceh-competitor-analysis` was audited against Anthropic's current prompting guides, and its text now
 matches what its scripts and formats do. It sent layout fixes for a report page to template markup
 that `render-page.py` never reads, and told the comparison to drop rows its format calls fixed.
@@ -66,6 +72,7 @@ off, name their bundled files by full path, and say when they are done.
 | `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.32 |
+| `ceh-python-library`           | 1.0.7   |
 | `ceh-session-learning`         | 2.0.19  |
 
 ### Added
@@ -96,6 +103,8 @@ off, name their bundled files by full path, and say when they are done.
 - `ceh-product-direction`: `run-premortem` asks which failure the user fears most after §12 is saved,
   inside its limit of three questions. `find-product-market-fit` revises the plan after each answer,
   no longer after a small batch.
+- `ceh-python-library`: `publish-python-library` runs `uv run mypy .` and `uv run pytest` before
+  `uv build`, and stops with the failing command's output when one fails.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
@@ -141,6 +150,11 @@ off, name their bundled files by full path, and say when they are done.
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-python-library`: `configure-python-library-env` lists the `dev` dependencies and points to the
+  `[build-system]` table. `write-pytest-library-tests` applies its naming pattern to test functions,
+  not files, and its examples have the import and return types they lacked. `publish-python-library`
+  no longer gives two rules for a bump that is unclear between MINOR and MAJOR: it asks. The README
+  says the test skill loads only on test files.
 
 ## 2026-12-22
 

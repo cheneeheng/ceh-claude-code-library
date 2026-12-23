@@ -9,7 +9,7 @@ user-invocable: true
 compatibility: >-
   Requires Python 3.12+ and the `uv` package manager on PATH, plus network access to PyPI for
   resolving dependencies and for `uv publish`. Nothing is assumed to be installed globally: build
-  and publish run through `uv`, and verifying the public surface uses the project's `mypy` and
+  and publish run through `uv`, and the checks before the build use the project's `mypy` and
   `pytest` dev dependencies, which `uv sync` installs.
 license: Apache-2.0
 ---
@@ -18,17 +18,19 @@ license: Apache-2.0
 
 A library's outward surface is three things that change together: what the package exports, what
 version number that earns, and how it is built and uploaded. The public API decides the version,
-and the version decides the release. Done when the wheel and sdist build, `uvx twine check` passes,
-and a TestPyPI install imports the public API.
+and the version decides the release. Done when `mypy` and `pytest` pass, the wheel and sdist build,
+`uvx twine check` passes, and a TestPyPI install imports the public API.
 
 ## Procedure
 
 1. Define the public surface in `__init__.py` / `__all__` and decide the semver level the change
    earns.
 2. Deprecate a public symbol before removing it.
-3. Build with an explicit backend in the `src/` layout, a wheel and an sdist, with `py.typed`.
-4. Run `uv build` and `uvx twine check dist/*`, then stop if the Stop conditions say so.
-5. Publish to TestPyPI, install from it once, then publish to PyPI.
+3. Set up an explicit build backend and the `src/` layout with `py.typed`.
+4. Run `uv run mypy .` and `uv run pytest`. If either fails, stop before the build and report it.
+5. Run `uv build` for a wheel and an sdist, then `uvx twine check dist/*`, then stop if the Stop
+   conditions say so.
+6. Publish to TestPyPI, install from it once, then publish to PyPI.
 
 ## Rules
 
@@ -51,7 +53,8 @@ __all__ = ["RetryPolicy", "parse_duration"]
 
 The public API decides the level: a removed or renamed symbol, a changed signature, or changed
 behavior consumers depend on is MAJOR, a new symbol or optional parameter is MINOR, anything with no
-public effect is PATCH. When in doubt, bump the higher level. Never re-use or lower a version.
+public effect is PATCH. In doubt between PATCH and MINOR, take MINOR. In doubt between MINOR and
+MAJOR, follow the Stop conditions. Never re-use or lower a version.
 
 ### Deprecation before removal
 
@@ -59,15 +62,17 @@ Never remove or change a public symbol without a deprecation period.
 
 ```python
 import warnings
+from datetime import timedelta
 
 
-def old_name(*args, **kwargs):
+def parse_length(text: str) -> timedelta:
+    """Deprecated: use parse_duration()."""
     warnings.warn(
-        "old_name() is deprecated; use new_name(). Removed in 3.0.",
+        "parse_length() is deprecated; use parse_duration(). Removed in 2.0.",
         DeprecationWarning,
         stacklevel=2,
     )
-    return new_name(*args, **kwargs)
+    return parse_duration(text)
 ```
 
 - Emit `DeprecationWarning` with the replacement and the removal version.
@@ -118,6 +123,8 @@ Always ship `py.typed` so consumers get your type hints.
 ### Build and publish
 
 ```bash
+uv run mypy .                 # stop here if it fails
+uv run pytest                 # stop here if it fails
 uv build                      # produces dist/*.whl and dist/*.tar.gz (wheel + sdist)
 uvx twine check dist/*        # validate metadata before upload
 uv publish --publish-url https://test.pypi.org/legacy/   # TestPyPI dry run first
@@ -137,12 +144,14 @@ transport. Optional integrations go under `[project.optional-dependencies]`, nev
 
 ## Output
 
-Reply with the version and the semver level it earned, the files in `dist/`, the result of
-`twine check`, and what was published where. When the run stopped before publishing, give the two
-`uv publish` commands for a person to run.
+Reply with the version and the semver level it earned, the results of `mypy` and `pytest`, the files
+in `dist/`, the result of `twine check`, and what was published where. When the run stopped only
+because nobody authorized publishing, give the two `uv publish` commands for a person to run.
 
 ## Stop conditions
 
+- `uv run mypy .` or `uv run pytest` fails → stop before `uv build` and report the failing command
+  with its output.
 - No human authorized publishing ahead of time → stop after `uv build` and `twine check`, before
   `uv publish` to TestPyPI or PyPI, and report. A published version cannot be taken back or
   uploaded again.

@@ -51,7 +51,9 @@ config. Done when `ruff` and `mypy` pass and `pyproject.toml` matches the config
 Keep the runtime dependency set minimal — a library inherits onto every consumer. Do not add web-service
 dependencies (`fastapi`, `uvicorn`, `asyncpg`); those belong to applications, not libraries.
 
-`pyproject.toml` configuration:
+`pyproject.toml` configuration. Add the `[build-system]` table from
+`ceh-python-library:publish-python-library` to it: without one, `uv sync` does not install the
+library, so tests cannot import it from `src/`.
 
 ```toml
 [project]
@@ -78,6 +80,9 @@ ignore_missing_imports = false
 # Only when the library has async code, with pytest-asyncio as a dev dependency. Without the
 # plugin pytest warns "Unknown config option: asyncio_mode".
 # asyncio_mode = "auto"
+
+[dependency-groups]
+dev = ["pytest", "pytest-cov", "ruff", "mypy"]
 ```
 
 ### Coding style
