@@ -128,7 +128,9 @@ When a docs framework is configured, add every new page to its nav config (`nav:
 Run in order. Reference comes first because every other page links into it. The front pages come
 last because they link to everything. Links to pages planned but not yet written are fine along the
 way: step 6 checks them. Each delegated skill ends with the return block of standard §10 instead of
-its own report, and this skill checks it and merges it into the one report at the end.
+its own report, and this skill checks it and merges it into the one report at the end. A return
+block is a step of this run, not its end: go straight on to its check and the next row in the same
+turn. The run is done when row 6 passes and the final report is written.
 
 | #   | Pages                                 | Delegate to                                                                                                                           | Gate before next step                                                                                             |
 | --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -144,7 +146,7 @@ fence, to a scratch file outside `<root>`, and run this with the row number (`1`
 `<row>`:
 
 ```bash
-uv run --with "pyyaml>=6,<7" python -c "
+uv run --no-project --with "pyyaml>=6,<7" python -c "
 import sys, yaml
 b = yaml.safe_load(open(sys.argv[1], encoding='utf-8'))
 row, bad = sys.argv[2], []
@@ -229,8 +231,8 @@ page:
 <footer>
 ```
 
-Name each page `examples/EX-NN-<name>.md`, with an `examples/index.md` hub. A single example folds
-into a how-to instead.
+Name each page `examples/EX-NN-<name>.md`, with an `examples/index.md` hub. A single example is
+`docs/examples.md` instead, with no hub (standard §1).
 
 **Migration:** one section per **breaking release**, newest first: a major version, a release the
 changelog or a commit marks breaking (`BREAKING`, `!:`), or, before 1.0, a minor version whose

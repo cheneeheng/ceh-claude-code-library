@@ -28,11 +28,18 @@ run. One named a helper model as the auditor. One failed on a validator check th
 git was replacing it. An audit also reports wording it left out of date in other files, which the
 `ceh-git-workflow` audit had done in two places.
 
+`ceh-documentation` was audited against Anthropic's current prompting guides. A full docs run could
+stop after its first page set, because each skill it calls was told to end the reply with its results
+and nothing after them. The run now says it carries on until the front pages pass and the final
+report is written. The other edits remove places where the plugin's skills, their shared standard and
+the README contradicted each other.
+
 ### Plugin versions
 
 | Plugin                 | Version |
 | ---------------------- | ------- |
 | `ceh-build-plan`       | 2.1.25  |
+| `ceh-documentation`    | 1.0.22  |
 | `ceh-session-learning` | 2.0.19  |
 
 ### Added
@@ -54,6 +61,9 @@ git was replacing it. An audit also reports wording it left out of date in other
   a named `ARCHITECTURE.yaml` entry defines.
 - `ceh-build-plan`: `review-build-plan` opens `ARCHITECTURE.yaml` and checks that an entry the plan
   cites is there. A missing one is a finding.
+- `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
+  folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
+  no reference section. `write-examples` cuts a tour example when its runtime is missing.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -67,6 +77,10 @@ git was replacing it. An audit also reports wording it left out of date in other
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-documentation`: `write-project-docs` continues past each delegated skill's results, and its
+  check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
+  looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
+  not link to it when git ignores it. The README lists every need for uv and the network.
 
 ## 2026-12-22
 
