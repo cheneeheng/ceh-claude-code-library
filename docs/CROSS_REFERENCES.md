@@ -350,6 +350,8 @@ the initial backend directory tree. Add it here as a copy if `ceh-scaffolding` i
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/references/plan-model.py`                        | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/scripts/artifact.py`                             | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/scripts/artifact.py`                                                                           | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/plan-schema.md`                                           | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/plan-model.py`                                            | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/scripts/artifact.py`                                                                           | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/scripts/artifact-render-hook.py`                                                               | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/scripts/generated-md-guard.py`                                                                 | whole file                                                  | none                                                                             |
@@ -522,6 +524,19 @@ claims and area statuses, so each carries a copy to check the file before readin
 **Shared:** the `qa-report/v2` format. `explore-app-for-bugs` writes
 `QA_REPORT.yaml`, and `write-evidence-report` reads its `commit` and `bugs` by key, so it carries a
 copy to check the file first. `validate.py` fails when a copy differs from the canonical file.
+
+## Test review format
+
+**Canonical:** whole files, `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-schema.md`, `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-model.py`
+
+| Copy                                                                                           | Section    | Diverges |
+| ---------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/test-review-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/test-review-model.py`  | whole file | none     |
+
+**Shared:** the `test-review/v1` format. `review-test-suite` keeps one YAML per suite, and
+`write-evidence-report` reads its `rounds` and `findings` by key, so it carries a copy to check the
+file first. `validate.py` fails when a copy differs from the canonical file.
 
 ## Performance report format
 

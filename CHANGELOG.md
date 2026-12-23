@@ -19,6 +19,14 @@ plan `building` until a rerun reads `Done` or you accept what is left.
 The evidence report renders again in a repo with no plan in flight. `write-evidence-report` told the
 agent to write a Plan status that the report's own format rejects.
 
+The evidence report also no longer says "all tests pass" beside a suite review with an open blocking
+finding. `write-evidence-report` never opened the review that `review-test-suite` saves. Such a
+finding is now an open issue of the report, and holds back every claim about the tests.
+
+A testing skill that writes tests is no longer stopped at its first test edit. The test-file guard
+of `ceh-testing` did not know `close-test-risk-gaps`, `design-test-cases`, `review-test-suite` or
+`ceh-web-frontend:check-visual-parity`, and asked for another skill first.
+
 The validator unit tests run in under half the time on Windows: 161 s instead of 352 s for
 `python -m unittest discover -s tools/validate-plugins/tests`, measured on one machine. A git or
 `uv` call is a process start of about 0.1 s there, and the tests made 1,529 git calls. The
@@ -237,6 +245,12 @@ your project, where the file does not exist.
 - `ceh-build-plan`: `implement-from-plan` runs the build check before it sets a plan and its PRD
   feature to `built`, and does so only on the verdict `Done` or when you accept the open items.
   Without `ceh-check-build-against-plan` it says the build was not checked against the plan.
+- `ceh-testing`: the test-file guard accepts `close-test-risk-gaps`, `design-test-cases`,
+  `review-test-suite` and `ceh-web-frontend:check-visual-parity` as owners of a test edit.
+- `ceh-testing`: `write-evidence-report` lists each open blocking finding of the newest
+  `review-test-suite` review under Tests and then makes no Tests claim. It checks a plan against its
+  format before it adds the Evidence line, and renders the plan's Markdown itself. The plugin's
+  report check now covers build plans too.
 - `ceh-testing`: with no plan in flight, `write-evidence-report` writes the Plan area as `passed` with
   the result `none in flight`, where it named a status `artifact.py` rejects.
 - `.claude/skills/audit-plugin-against-prompting-guides`: `SUMMARY.md` no longer drops a list of

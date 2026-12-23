@@ -92,10 +92,43 @@ def security(commit):
     }
 
 
+def suite_review(target, *rounds):
+    """One round per (commit, verdict), each with an open and a fixed finding."""
+    findings = []
+    for n, (_, verdict) in enumerate(rounds, 1):
+        label = "advisory" if verdict == "Done" else "blocking"
+        f = {"round": n, "label": label, "location": f"t.py:{n}", "finding": "x"}
+        findings.append(f | {"status": "open"})
+        findings.append(f | {"status": "fixed", "resolution": "abc1234"})
+    shared = {"date": "DATE", "mode": "fix", "verdict_detail": "d", "unverified": []}
+    shared["commands"] = [{"command": "pytest", "verdict": "ok"}]
+    return {
+        "schema": "test-review/v1",
+        "target": target,
+        "rounds": [shared | {"commit": c, "verdict": v} for c, v in rounds],
+        "findings": findings,
+        "fixed": [],
+    }
+
+
 def plan(status, done, total, events):
-    phases = [{"status": "done"}] * done + [{"status": "todo"}] * (total - done)
-    record = [{"event": e, "details": f"details of {e}"} for e in events]
-    return {"schema": "plan/v2", "status": status, "phases": phases, "record": record}
+    phase = {"name": "n", "builds": "b", "check": "c"}
+    phases = [phase | {"status": "done", "evidence": "e"}] * done
+    phases += [phase | {"status": "todo"}] * (total - done)
+    return {
+        "schema": "plan/v2",
+        "title": "T",
+        "status": status,
+        "created": "DATE",
+        "goal": "g",
+        "scope": {"in": ["i"], "out": []},
+        "design": [{"topic": "t", "decision": "d"}],
+        "phases": phases,
+        "open": [],
+        "record": [
+            {"date": "DATE", "event": e, "details": f"details of {e}"} for e in events
+        ],
+    }
 
 
 @unittest.skipUnless(UV, "uv not on PATH")
@@ -139,10 +172,19 @@ class CollectEvidenceTests(unittest.TestCase):
             cls.write(f"audit/ux/cli/{run}/UX_AUDIT.md", "# old")
             cls.write(f"audit/ux/cli/{run}/ERROR_MESSAGES.md", "# replaced")
 
+        suite = "review/test/2026120{}-000000-{}.yaml"
+        cls.write(suite.format(1, "tests"), suite_review("tests", (c3, "Done")))
+        rounds = [(c0, "Not yet"), (c2, "Not yet")]
+        cls.write(suite.format(2, "tests"), suite_review("tests", *rounds))
+        unit = suite_review("tests-unit", (c3, "Done"))
+        cls.write(suite.format(1, "tests-unit"), unit)
+
         cls.write("plan/a.yaml", plan("building", 1, 2, ["Planned", "Checked"]))
         cls.write("plan/b.yaml", plan("built", 1, 1, ["Planned"]))
         cls.write("plan/c.yaml", plan("built", 1, 1, ["Planned", "Evidence"]))
         cls.write("plan/d.yaml", plan("ready", 0, 1, ["Planned"]))
+        # Its keys can be read, but the model rejects it: building needs a done phase.
+        cls.write("plan/f.yaml", plan("building", 0, 1, ["Planned"]))
         cls.write(
             "plan/e.md", "---\nstatus: built\n---\n\n## Record\n\n- x Planned: y\n"
         )
@@ -246,10 +288,31 @@ class CollectEvidenceTests(unittest.TestCase):
 
     def test_plans_in_flight_or_without_evidence(self):
         got = self.by_name("plan")
-        self.assertEqual(sorted(got), ["a.yaml", "b.yaml", "e.md"])
+        self.assertEqual(sorted(got), ["a.yaml", "b.yaml", "e.md", "f.yaml"])
+        self.assertEqual(got["a.yaml"]["check"], "ok")
+        self.assertEqual(got["e.md"]["check"], "no model")
         self.assertEqual(got["a.yaml"]["done"], "1/2")
         self.assertEqual(got["a.yaml"]["checked"], "details of Checked")
         self.assertIsNone(got["b.yaml"]["checked"])
+
+    def test_a_plan_the_model_rejects_gives_the_errors(self):
+        entry = self.by_name("plan")["f.yaml"]
+        self.assertEqual(entry["check"], "errors")
+        self.assertIn("at least one phase done", " ".join(entry["errors"]))
+
+    def test_suite_review_takes_the_newest_per_target_and_its_open_blocking_findings(
+        self,
+    ):
+        got = self.by_name("suite_review")
+        old, new = "20261201-000000-tests-unit.yaml", "20261202-000000-tests.yaml"
+        self.assertEqual(sorted(got), [old, new])
+        self.assertEqual((got[new]["check"], got[new]["behind"]), ("ok", 1))
+        self.assertEqual(got[new]["figures"]["verdict"], "Not yet")
+        self.assertEqual(got[new]["figures"]["open"], {"blocking": 2})
+        self.assertEqual(len(got[new]["open_issues"]), 2)
+        self.assertIn("t.py:1", got[new]["open_issues"][0])
+        self.assertEqual(got[old]["figures"]["open"], {"advisory": 1})
+        self.assertEqual(got[old]["open_issues"], [])
 
     def test_a_repo_with_no_report_gives_empty_areas(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -257,7 +320,7 @@ class CollectEvidenceTests(unittest.TestCase):
             out = self.collect(Path(tmp))
         self.assertEqual(
             {k: v for k, v in out.items() if k not in ("commit", "tree")},
-            dict.fromkeys(("qa", "performance", "security", "usability", "plan"), []),
+            {k: [] for k in self.out if k not in ("commit", "tree")},
         )
         self.assertEqual(out["tree"], "clean")
 

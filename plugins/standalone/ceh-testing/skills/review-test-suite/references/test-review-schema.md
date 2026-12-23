@@ -4,8 +4,9 @@ The review `review-test-suite` saves to
 `.agents_workspace/product/review/test/<YYYYMMDD-HHMMSS>-<target>.yaml`, with its `.md` rendered
 beside it, one file per suite, edited in place by every later review of that suite. A reference to
 it names the `.yaml`. A subagent in report-only mode returns one round and its findings as YAML
-instead, and its caller merges and renders them. Its layout is `../assets/test-review.template.md`,
-relative to this file. `<target>` is the suite's folder, named as a path: relative to the repo
+instead, and its caller merges and renders them. Its layout is `test-review.template.md`. The
+templates named here are in the `assets/` folder of the skill that owns this format. A skill
+without one does not need it: this file and the model hold the whole format. `<target>` is the suite's folder, named as a path: relative to the repo
 root, with every `/` and `.` replaced by `-`, so `tests/unit` is `tests-unit`.
 
 **Older reports** are read, never edited: a `test-audit/v1` or `/v2` report in
@@ -66,7 +67,7 @@ into each review format's schema, and only the Targets line differs.
 
 ## test-review/v1: YAML with generated Markdown
 
-A `test-review/v1` review is a copy of `../assets/test-review.template.yaml`, and the `.md` of the
+A `test-review/v1` review is a copy of `test-review.template.yaml`, and the `.md` of the
 same name is generated from it in the layout above, beside it. The YAML is the source: agents read
 and edit it, and nobody edits the Markdown, which opens with `generated_from: <file>.yaml` and a
 do-not-edit `generated_note`. The format in code is `test-review-model.py` beside this file, and

@@ -7,8 +7,8 @@
     uv run --script collect.py [product folder]
 
 Run from the repo. The folder defaults to .agents_workspace/product. Prints `commit`, `tree`, then
-the lists `qa`, `performance`, `security`, `usability` and `plan`, each empty when nothing was found.
-A report has `file` and `check`: `ok` with `commit`, `behind` (commits since, null when git does not
+the lists `suite_review`, `qa`, `performance`, `security`, `usability` and `plan`, each empty when
+nothing was found. A report has `file` and `check`: `ok` with `commit`, `behind` (commits since, null when git does not
 know the commit), `figures` and `open_issues`, `errors` with `errors`, or `no model`, a file to read
 by hand. It writes no file and sets no status: what the facts allow to be said is the skill's step.
 
@@ -24,10 +24,15 @@ from collections import Counter
 from pathlib import Path
 
 import yaml
+from pydantic import ValidationError
 
 import artifact
 
 UX_DIR = re.compile(r"^\d{8}-\d{6}-(.+)-(first-run|interface|error-messages)$")
+# The lookup of test-review-schema.md: a time, an older name's session id, then the target.
+SUITE = re.compile(
+    r"^\d{8}-\d{6}-(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-)?(.+)$"
+)
 FRONT_STATUS = re.compile(r"^status:\s*[\"']?(\w+)", re.M)
 # The C parser where PyYAML has it: a repo may keep hundreds of built plans.
 LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
@@ -49,6 +54,15 @@ def qa_behind(doc) -> int | None:
     fixes = [behind(b.fix.commit) for b in doc.bugs if b.fix]
     known = [n for n in fixes if n is not None]
     return min(known) if known else behind(doc.commit)
+
+
+def suite_facts(doc):
+    open_ = [f for f in doc.findings if f.status == "open"]
+    figures = {"target": doc.target, "verdict": doc.rounds[-1].verdict}
+    figures["open"] = dict(Counter(f.label for f in open_))
+    return figures, [
+        f"blocking: {f.finding}, {f.location}" for f in open_ if f.label == "blocking"
+    ]
 
 
 def qa_facts(doc):
@@ -91,6 +105,7 @@ def error_messages_facts(doc):
 
 
 FACTS = {
+    "test-review": suite_facts,
     "qa-report": qa_facts,
     "perf-report": perf_facts,
     "security-audit": security_facts,
@@ -113,11 +128,12 @@ def report(stem: Path) -> dict | None:
     if errors:
         return {"file": path.as_posix(), "check": "errors", "errors": errors}
     figures, open_issues = FACTS[mod.NAME](doc)
+    commit = doc.rounds[-1].commit if mod.NAME == "test-review" else doc.commit
     return {
         "file": path.as_posix(),
         "check": "ok",
-        "commit": doc.commit,
-        "behind": qa_behind(doc) if mod.NAME == "qa-report" else behind(doc.commit),
+        "commit": commit,
+        "behind": qa_behind(doc) if mod.NAME == "qa-report" else behind(commit),
         "figures": figures,
         "open_issues": open_issues,
     }
@@ -132,6 +148,14 @@ def stems(folder: Path, pattern: str) -> list[Path]:
 def newest(candidates: list[Path]) -> list[dict]:
     """The last candidate that has a report file, as a list of at most one entry."""
     return next(([e] for s in reversed(candidates) if (e := report(s))), [])
+
+
+def suite_reviews(product: Path) -> list[dict]:
+    groups = {}
+    for stem in stems(product / "review/test", "*"):
+        if m := SUITE.match(stem.name):
+            groups.setdefault(m[1], []).append(stem)
+    return [entry for found in groups.values() for entry in newest(found)]
 
 
 def usability(product: Path) -> list[dict]:
@@ -157,11 +181,10 @@ def usability(product: Path) -> list[dict]:
 
 def plans(product: Path) -> list[dict]:
     """Each plan `building`, and each `built` one whose Record has no Evidence entry."""
-    found = []
+    found, model = [], artifact.load_model("plan", 2).MODEL
     for stem in stems(product / "plan", "*") + stems(product / "plans", "*"):
-        path = stem.with_name(stem.name + ".yaml")
+        path, doc = stem.with_name(stem.name + ".yaml"), None
         if path.exists():
-            # less-code: read by key, unchecked, since this skill carries no plan model.
             try:
                 doc = yaml.load(path.read_text(encoding="utf-8"), Loader=LOADER)
                 status, record, phases = doc["status"], doc["record"], doc["phases"]
@@ -182,8 +205,28 @@ def plans(product: Path) -> list[dict]:
             status, entry = m[1] if m else None, {}
             evidence = re.search(r"^- \S+ Evidence:", text, re.M)
         if status == "building" or (status == "built" and not evidence):
-            found.append({"file": path.as_posix(), "status": status} | entry)
+            found.append(
+                {"file": path.as_posix()}
+                | checked(doc, model)
+                | {"status": status}
+                | entry
+            )
     return found
+
+
+def checked(doc: dict | None, model) -> dict:
+    """A plan's `check`, with `errors` when the model rejects it. A Markdown plan has no doc."""
+    if doc is None or doc.get("schema") != "plan/v2":
+        return {"check": "no model"}
+    # less-code: the parsed plan against the model, without artifact.validate's search for values cut
+    # at ` #`: its second and third parse took 33 s for 127 plans. The skill runs the full
+    # `artifact.py check` before it edits a plan.
+    try:
+        model.model_validate(doc)
+    except ValidationError as e:
+        errors = [f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()]
+        return {"check": "errors", "errors": errors}
+    return {"check": "ok"}
 
 
 def main(argv: list[str]) -> int:
@@ -209,6 +252,7 @@ def main(argv: list[str]) -> int:
     out = {
         "commit": head.stdout.strip(),
         "tree": f"dirty ({changed} files)" if changed else "clean",
+        "suite_review": suite_reviews(product),
         "qa": newest([d / "QA_REPORT" for d in sorted((product / "qa").glob("*"))]),
         "performance": [report(s) for s in stems(product / "perf", "*")],
         "security": newest(security),
