@@ -11,14 +11,14 @@ license: Apache-2.0
 
 The `bulk-reader` subagent reads on a small model and returns anchored claims. The file contents
 never enter this context, so its answer is all there is to work with. Its own description says when
-it is the wrong tool; this covers how to drive it and how to treat what comes back.
+it is the wrong tool; this covers how to drive it and how to treat what comes back. Done when the
+answer has passed the checks under Rules and you have read the lines you act on.
 
-**Do not override the worker's model.** The agent file pins it; the `Agent` tool's `model`
-parameter would replace that per call. Measured over six runs on a real plugin repository, a larger worker
-never wins: on enumerative questions the pinned worker already recalls every fact, so the swap buys
-nothing and costs about ten points of saving; on reasoning questions it recovers part of the
-missing detail but drops the saving from roughly 60% to 25%, and still omits silently. When an
-answer thins out, narrow the question — see below — rather than paying for a bigger reader.
+**Do not override the worker's model.** The agent file pins it, and the `Agent` tool's `model`
+parameter would replace that per call. On enumerative questions the pinned worker already recalls
+every fact, so a larger one only costs more. On reasoning questions a larger one recovers part of
+the missing detail, gives up more than half of the saving, and still omits silently. When an answer
+thins out, narrow the question, as below, rather than paying for a bigger reader.
 
 ## Procedure
 
@@ -26,18 +26,16 @@ answer thins out, narrow the question — see below — rather than paying for a
 
 Count lines, not files. The round trip is the prompt plus the reply plus the re-reads below, and
 under roughly 400 lines that costs more than reading the files yourself — ten small manifests clear
-"three or more files" easily and still lose you tokens. The floor sits near the read guards' own
-350-line threshold, which is the same judgement expressed as a hook.
+"three or more files" easily and still lose you tokens.
 
 An answer you will verify at many anchors raises the floor further, because each anchor pulls its
-own region back in. Checking nineteen anchors in one file re-reads most of that file, which is a
-long way to travel to arrive where you started.
+own region back in. Checking nineteen anchors in one file re-reads most of that file.
 
 ### Shape the call
 
 ```
 Agent(
-  subagent_type: "bulk-reader",
+  subagent_type: "ceh-every-session:bulk-reader",
   description: "Read auth flow files",
   prompt: """
   QUESTION: Which methods write to the database, and what transaction boundaries do they use?

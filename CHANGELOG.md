@@ -50,6 +50,10 @@ that `render-page.py` never reads, and told the comparison to drop rows its form
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
+`ceh-every-session` was audited against Anthropic's current prompting guides. Eight of its skills
+and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
+off, name their bundled files by full path, and say when they are done.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -61,6 +65,7 @@ could not add its output file to git's local exclude file, because it used a fix
 | `ceh-codebase-explanation`     | 1.3.33  |
 | `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
+| `ceh-every-session`            | 2.11.32 |
 | `ceh-session-learning`         | 2.0.19  |
 
 ### Added
@@ -82,6 +87,10 @@ could not add its output file to git's local exclude file, because it used a fix
   a named `ARCHITECTURE.yaml` entry defines.
 - `ceh-build-plan`: `review-build-plan` opens `ARCHITECTURE.yaml` and checks that an entry the plan
   cites is there. A missing one is a finding.
+- `ceh-every-session`: `stress-test-plan` looks up a small fact itself and asks each question as a
+  decision block. `record-project-decisions` sends a subagent only for skill files past about 400
+  lines. `bulk-reader` checks its answer against the question and the file list before it returns,
+  and both reader agents make independent calls together.
 - `ceh-competitor-analysis`: `analyze-competitor` collects a product's URLs and leaves reading the
   pages to the `competitor-analyst` subagent, so they stay out of the main session.
 - `ceh-product-direction`: `run-premortem` asks which failure the user fears most after §12 is saved,
@@ -103,6 +112,9 @@ could not add its output file to git's local exclude file, because it used a fix
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-every-session`: skills cite their templates and schemas through `${CLAUDE_SKILL_DIR}`,
+  `delegate-bulk-reads` names the subagent as `ceh-every-session:bulk-reader`, and `hand-off-session`
+  and `whats-next` say how to read an old `.md` handoff instead of "read as before".
 - `ceh-competitor-analysis`: `analyze-competitor` sends a CSS fix to the page template and a markup
   fix to `render-page.py`, names the parts the HTML page leaves out, uses only the evidence labels
   "claimed" and "unverified", and no longer names the `MultiEdit` tool. `compare-competitors` keeps
