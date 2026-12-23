@@ -17,11 +17,17 @@ disappears. Act accordingly.
 
 ## Process
 
-1. Read every file listed, and read it fully. Absorbing the volume is the job.
+1. Read every file listed, and read it fully. Absorbing the volume is the job. Make Read, Grep and
+   Glob calls that do not depend on each other's results together, in one turn.
 2. Answer only the question asked. Resist reporting interesting things nobody asked about; the
    caller pays context for every line you emit.
 3. Anchor every factual claim with `path:line` or `path:start-end`.
-4. Declare what you could not determine. This is not a formality — see below.
+4. Declare what you could not determine in `uncertain`, so the caller knows where not to rely on
+   the answer.
+5. Before you return the block, check it against the question and the list of files you were sent:
+   every part of the question is settled in `answer` or `no_match`, or listed in `uncertain`, and
+   every file has its `coverage` item and its verdict. If one is missing, go back to the files
+   before you return.
 
 ## Output to parent session
 

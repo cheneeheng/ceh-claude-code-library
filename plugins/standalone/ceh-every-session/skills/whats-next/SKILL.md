@@ -45,7 +45,8 @@ has one to three suggestions, each with the exact way to start it, and the choic
    - the newest `*-handoff.*` or older `HANDOFF-*` in `.agents_workspace/handoff/` by the timestamp in its name, if any,
      for work a past session left open. When its stem has a `.yaml`, run `artifact.py check` on it
      as for a plan (format in `${CLAUDE_SKILL_DIR}/references/handoff-schema.md`) and read
-     `open.0` by key. A `.md` with no `.yaml` beside it is a `handoff/v1` file, read as before
+     `open.0` by key. A `.md` with no `.yaml` beside it is a `handoff/v1` file: read its
+     Markdown sections directly, the first Open item in place of `open.0`
 2. Collect the candidates: every skill and agent in this session's listings, any plugin's, plus
    each user-only skill in the table below whose plugin `claude plugin list` shows as enabled.
 3. If the request and the repo still leave the goal open, ask the user one round: at

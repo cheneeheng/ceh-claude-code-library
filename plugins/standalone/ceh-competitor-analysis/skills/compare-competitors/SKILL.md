@@ -37,9 +37,9 @@ the Markdown.
    for it first. Do not compare from memory.
 2. **Measure our side fresh.** Count our components with commands (`ls`, `find`, `wc -l`) rather
    than copying numbers from our own README, which drifts. Note the date.
-3. **Pick the dimensions.** Start from the fixed rows under Output. Add rows for any axis on which
-   the competitors genuinely differ, such as philosophy, host platform, or invocation model. Drop a
-   row on which all of them are identical.
+3. **Pick the dimensions.** Keep the seven "At a glance" rows of the template named under Output.
+   Add rows for any other axis on which the competitors genuinely differ, such as philosophy or
+   host platform. Leave out an added row on which all of them are identical.
 4. **Build the capability inventory.** Make one row per capability, such as review, testing,
    security, or docs, and one column per repo, ours last. Put each repo's components in its cells,
    with `—` where it has nothing. Choose the capability rows from the union of everything every
