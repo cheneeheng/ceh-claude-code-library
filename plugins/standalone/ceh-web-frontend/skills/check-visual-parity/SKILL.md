@@ -30,13 +30,14 @@ has a diff with a written reason, and no diff is left unexplained.
    still varies (avatars, relative times, ads) with the `mask` option. Keep Playwright's default
    `animations: "disabled"`. A screen that differs between two runs of the same version cannot
    prove anything about two versions.
-3. **Write one spec over the list**, one `expect(page).toHaveScreenshot("<route>-<viewport>-<state>.png")`
-   per entry, under the project's existing Playwright setup.
+3. **Write one spec over the list**, one
+   `expect(page).toHaveScreenshot("<route>-<viewport>-<theme>-<state>.png")` per entry, under the project's existing Playwright setup.
    `ceh-web-frontend:write-vitest-playwright-tests` holds the runner conventions.
 4. **Capture the baseline from the old version.** Check it out in a worktree
    (`git worktree add ../parity-base <old-commit>`), copy the spec in, start that version, and run
-   `bunx playwright test <spec> --update-snapshots`. Run it twice: if the second run is not
-   identical, go back to step 2.
+   `bunx playwright test <spec> --update-snapshots`. Then run it again without
+   `--update-snapshots`, which would overwrite a difference instead of failing on it. If that run
+   fails, go back to step 2.
 5. **Compare the new version.** Copy the baseline snapshots into the working tree, start the new
    version, and run `bunx playwright test <spec>`. Playwright writes the expected, actual, and
    diff image of each failure under `test-results/`.
@@ -44,7 +45,9 @@ has a diff with a written reason, and no diff is left unexplained.
    naming the change that caused it, then its snapshot alone is updated with
    `--update-snapshots --grep "<test name>"`. An unintended one is a bug, fixed in the new version
    and compared again.
-7. **Remove the worktree** with `git worktree remove ../parity-base`.
+7. **Remove the worktree.** Delete the spec copy and the snapshots step 4 left in it, because git
+   refuses to remove a worktree that holds untracked files, then run
+   `git worktree remove ../parity-base`.
 
 ## Rules
 

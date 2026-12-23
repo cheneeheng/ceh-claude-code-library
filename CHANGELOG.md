@@ -60,6 +60,12 @@ could not add its output file to git's local exclude file, because it used a fix
 and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
 off, name their bundled files by full path, and say when they are done.
 
+`ceh-web-frontend` was audited against the same guides. `check-visual-parity` told Claude to update
+the baseline screenshots twice, which overwrites a difference instead of failing on it, so an
+unstable screen passed as stable. The second run now compares. The Cytoscape examples unlocked nodes
+before the layout had finished and could give two edges between the same nodes one id. The three
+tester agents now carry on past an unclear detail and report what they assumed.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -74,6 +80,7 @@ off, name their bundled files by full path, and say when they are done.
 | `ceh-every-session`            | 2.11.32 |
 | `ceh-python-library`           | 1.0.7   |
 | `ceh-session-learning`         | 2.0.19  |
+| `ceh-web-frontend`             | 1.3.11  |
 
 ### Added
 
@@ -108,6 +115,10 @@ off, name their bundled files by full path, and say when they are done.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
+- `ceh-web-frontend`: the three tester agents stop only when they cannot go on or the next step is
+  risky, name every file and dependency they changed, and finish with a failing test that shows an
+  app bug. `web-frontend-reviewer` opens independent files together. `write-sveltekit-code` drops its
+  route file table and `write-react-vite-code` its Rules of Hooks line, which Claude already knows.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -155,6 +166,12 @@ off, name their bundled files by full path, and say when they are done.
   not files, and its examples have the import and return types they lacked. `publish-python-library`
   no longer gives two rules for a bump that is unclear between MINOR and MAJOR: it asks. The README
   says the test skill loads only on test files.
+- `ceh-web-frontend`: `check-visual-parity` puts the theme in each screenshot name and clears the
+  untracked files that stop git from removing the worktree. `make-ui-accessible` gives the WCAG
+  large-text sizes, 24px or bold 18.67px. `configure-bun-vite-env` installs the ESLint plugins its
+  config imports. `write-sveltekit-code` shows the user a mapped error message, not the server's.
+  `visualize-graph-cytoscape` uses one highlight class and one minimum label size throughout, and its
+  Vue and Svelte examples update the graph in place, the Svelte one with Svelte 5 runes.
 
 ## 2026-12-22
 

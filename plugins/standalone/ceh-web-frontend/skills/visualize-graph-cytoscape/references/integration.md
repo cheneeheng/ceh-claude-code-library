@@ -38,19 +38,27 @@ export function sanitizeElements(raw) {
     }
   }
 
+  const nodeIds = new Set(seen);
   for (const el of raw) {
     const d = el.data || {};
     if (d.source == null || d.target == null) continue;
     const s = String(d.source),
       t = String(d.target);
-    if (!seen.has(s) || !seen.has(t)) {
+    if (!nodeIds.has(s) || !nodeIds.has(t)) {
       warnings.push(`edge ${s}->${t} references a missing node, dropped`);
       continue;
     }
+    let id = String(d.id ?? `${s}__${t}`);
+    if (seen.has(id)) {
+      let i = 2;
+      while (seen.has(`${id}#${i}`)) i++;
+      id = `${id}#${i}`; // parallel edges need distinct ids
+    }
+    seen.add(id);
     edges.push({
       ...el,
       group: "edges",
-      data: { ...d, id: String(d.id ?? `${s}__${t}`), source: s, target: t },
+      data: { ...d, id, source: s, target: t },
     });
   }
 
@@ -125,11 +133,13 @@ export function useCytoscape({ elements, style, layout, onNodeTap }) {
 ```
 
 ```jsx
+const LAYOUT = { name: "fcose", animate: true }; // module level: a new object re-runs the sync effect
+
 export default function GraphView({ data }) {
   const { containerRef, fit } = useCytoscape({
     elements: data,
     style: STYLE,
-    layout: { name: "fcose", animate: true },
+    layout: LAYOUT,
     onNodeTap: (d) => console.log(d),
   });
 
@@ -233,11 +243,7 @@ watch(
   () => props.elements,
   (next) => {
     if (!cy) return;
-    cy.batch(() => {
-      cy.elements().remove();
-      cy.add(next);
-    });
-    cy.layout(LAYOUT).run();
+    if (syncGraph(cy, next)) cy.layout(LAYOUT).run(); // syncGraph: see the React section
   },
 );
 
@@ -258,17 +264,23 @@ model and destroy performance.
 
 ```svelte
 <script>
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount } from 'svelte';
   import cytoscape from 'cytoscape';
-  export let elements = [];
-  let el, cy, ro;
+  let { elements = [] } = $props();
+  let el = $state();
+  let cy; // plain variable, never $state
 
   onMount(() => {
-    cy = cytoscape({ container: el, elements, style: STYLE, layout: LAYOUT });
-    ro = new ResizeObserver(() => cy.resize());
+    cy = cytoscape({ container: el, elements: $state.snapshot(elements), style: STYLE, layout: LAYOUT });
+    const ro = new ResizeObserver(() => cy.resize());
     ro.observe(el);
+    return () => { ro.disconnect(); cy.destroy(); cy = undefined; };
   });
-  onDestroy(() => { ro?.disconnect(); cy?.destroy(); });
+
+  $effect(() => {
+    const next = $state.snapshot(elements); // read before the guard so the effect tracks it
+    if (cy && syncGraph(cy, next)) cy.layout(LAYOUT).run(); // syncGraph: see the React section
+  });
 </script>
 
 <div bind:this={el} style="width:100%;height:600px"></div>

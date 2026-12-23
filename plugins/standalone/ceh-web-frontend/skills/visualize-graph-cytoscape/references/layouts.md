@@ -23,7 +23,10 @@ l.one("layoutstop", () => cy.fit(30));
 l.run();
 
 // or
-await cy.layout({ name: "fcose" }).run().promiseOn("layoutstop");
+const l2 = cy.layout({ name: "fcose" });
+const stopped = l2.promiseOn("layoutstop"); // before run(), which an extension may not chain
+l2.run();
+await stopped;
 ```
 
 Events: `layoutstart`, `layoutready` (initial positions set), `layoutstop` (finished or
@@ -88,9 +91,11 @@ jumps and the user loses their place:
 
 ```js
 const added = cy.add(newElements);
-cy.nodes().difference(added).lock();
-cy.layout({ name: "fcose", randomize: false, animate: true }).run();
-cy.nodes().unlock();
+const kept = cy.nodes().difference(added);
+kept.lock();
+const l = cy.layout({ name: "fcose", randomize: false, animate: true });
+l.one("layoutstop", () => kept.unlock()); // run() returns before the layout finishes
+l.run();
 ```
 
 ## Choosing under uncertainty
@@ -101,13 +106,6 @@ If you cannot tell the shape of the data ahead of time, compute it:
 const n = cy.nodes().length;
 const e = cy.edges().length;
 const isTree = e === n - 1 && cy.elements().components().length === 1;
-const isDense = e / Math.max(n, 1) > 3;
 
-const name = isTree
-  ? "breadthfirst"
-  : n <= 12
-    ? "circle"
-    : isDense
-      ? "fcose"
-      : "fcose";
+const name = isTree ? "breadthfirst" : n <= 12 ? "circle" : "fcose";
 ```

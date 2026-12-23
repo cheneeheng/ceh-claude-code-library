@@ -71,5 +71,5 @@ In JSX the label attribute is `htmlFor`. Set `aria-invalid` from the validation 
 
 ### Color and contrast
 
-- Text contrast ratio: 4.5:1 minimum (3:1 for large text ≥ 18px or bold ≥ 14px)
+- Text contrast ratio: 4.5:1 minimum (3:1 for large text: ≥ 24px, or bold ≥ 18.67px)
 - Do not rely on color alone to convey information — pair with an icon or text label

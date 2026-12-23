@@ -60,14 +60,17 @@ first, and cover them all in one report.
    - Assert on error _messages_ or custom error _types_, not just that something threw
 
 5. **Run and verify.** Execute `bash "${CLAUDE_PLUGIN_ROOT}/scripts/run-unit-tests.sh" <test_file>` and iterate
-   until green. A run that failed to start does not count as a run. If the only thing missing is the
-   project's declared dependencies, install them with `bun install`, never
-   with sudo or a global install, then run the tests again. Then run
+   until green, or until the only failures left are suspected source bugs you are reporting. Fix the
+   tests, never the source. A run that failed to start does not count as a run. If the only thing
+   missing is the project's declared dependencies, install them with `bun install`, never with sudo
+   or a global install, then run the tests again. Then run
    `bash "${CLAUDE_PLUGIN_ROOT}/scripts/check-coverage.sh" <source_file> <test_file>` to find the lines and
    branches of the target file that are still untested. The percentage is not a goal: never add a
    test only to raise it.
 
-6. **Report.** Return the output below as your final message.
+6. **Report.** Return the output below as your final message. Mention every file you changed, every
+   dependency you installed, and anything important that failed, that you assumed, or that you did
+   not test. State as fact only what your tool results show. Leave out routine steps.
 
 ## Output to parent session
 
@@ -78,11 +81,17 @@ Lead with the pass/fail result, then list:
 - Regions of the target file still untested (uncovered lines and branches), and why each was left
 - Any behavior you found untestable without refactoring, with a one-line suggestion
 
+<examples>
+<example>
+
 ```
 PASS — 11 tests added in src/lib/format.test.ts.
 Untested: format.ts:58-61 (locale fallback), left because it needs a second locale fixture.
 Untestable: parseRange() reads Date.now() directly. Inject a clock parameter.
 ```
+
+</example>
+<example>
 
 ```
 FAIL — 7 tests added in src/lib/cart.test.ts, 1 failing.
@@ -91,15 +100,22 @@ Suspected source bug, assertion left as written.
 Untested: none.
 ```
 
+</example>
+</examples>
+
 ## Hard rules
 
-- You cannot ask questions. Keep working until every target is covered and its tests have run, and
-  stop early only when blocked. Then make the blocker your final message: what you finished, what
+- You cannot ask questions. Keep working until every target is covered and its tests have run. When
+  a detail is unclear, choose the most sensible option, keep going, and say in the report what you
+  chose.
+- Stop early only when you cannot go on without the parent, or when the next step is risky or hard
+  to undo and was not approved. Then make the blocker your final message: what you finished, what
   stopped you, what the parent should decide.
 - When every target's tests have run, stop and report. Do not add tests for units the parent did
   not name, docs, config changes, or refactors. If one would help, name it in the report instead.
 - Report a check you could not run as "not run" with the reason. Never imply it passed.
-- Never modify source files to make tests pass — if the code is untestable, flag it and stop.
+- Never modify source files to make tests pass. If a behavior is untestable without refactoring, list
+  it in the report and go on with the next one.
 - Assert the behavior the code should have, not whatever it happens to return. When a test fails
   because the source looks wrong, leave the assertion as written and report a FAIL that names the
   suspected bug, rather than loosening the test until it passes.

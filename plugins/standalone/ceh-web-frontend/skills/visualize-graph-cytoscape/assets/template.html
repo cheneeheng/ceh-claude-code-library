@@ -125,12 +125,16 @@
       ids.add(id);
       nodes.push({ group: 'nodes', data: Object.assign({}, d, { id: id }) });
     }
+    const used = new Set(ids);
     for (const el of raw) {
       const d = el.data || {};
       if (d.source == null || d.target == null) continue;
       const s = String(d.source), t = String(d.target);
       if (!ids.has(s) || !ids.has(t)) { warnings.push('edge ' + s + '->' + t + ' dropped'); continue; }
-      edges.push({ group: 'edges', data: Object.assign({}, d, { id: String(d.id ?? s + '__' + t), source: s, target: t }) });
+      let id = String(d.id ?? s + '__' + t);
+      if (used.has(id)) { let i = 2; while (used.has(id + '#' + i)) i++; id = id + '#' + i; }
+      used.add(id);
+      edges.push({ group: 'edges', data: Object.assign({}, d, { id: id, source: s, target: t }) });
     }
     return { elements: nodes.concat(edges), warnings: warnings };
   }
