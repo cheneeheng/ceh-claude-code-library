@@ -56,6 +56,10 @@ that `render-page.py` never reads, and told the comparison to drop rows its form
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
+`ceh-session-learning` was audited against the same guides. `turn-session-into-skill` no longer
+refuses a task only because one of its steps asks for confirmation before something irreversible,
+which its own rules require.
+
 `ceh-security-audit` was audited against the same guides. The subagents that read the code for a
 security audit are now given the skill's safety rules, such as those on secrets and on proving a
 finding only locally. They see nothing of the skill, and it did not say to pass those rules on.
@@ -86,10 +90,11 @@ off, name their bundled files by full path, and say when they are done.
 | `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.32 |
+| `ceh-git-workflow`             | 3.0.25  |
 | `ceh-python-library`           | 1.0.7   |
 | `ceh-python-service`           | 1.1.21  |
 | `ceh-security-audit`           | 1.1.27  |
-| `ceh-session-learning`         | 2.0.19  |
+| `ceh-session-learning`         | 2.0.20  |
 | `ceh-session-orchestration`    | 1.1.1   |
 
 ### Added
@@ -175,6 +180,13 @@ off, name their bundled files by full path, and say when they are done.
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-git-workflow`: the period retro template says that `status_detail` can name the user decision
+  an open issue waits on, as `write-period-retro` already asked for.
+- `ceh-session-learning`: `turn-session-into-skill` names the session's transcript by its real id.
+  `diagnose-session` counts a symptom as done with a hypothesis when no transcript line can be cited,
+  and masks secrets as `<secret>` in the shareable copy too. The session retro format explains its
+  `session` key without pointing to an older version. `transcript-analyst` states as fact only what a
+  line it read shows, and lists a check it could not run under `not_read`.
 - `ceh-security-audit`: `audit-codebase-security` first saves a report with every key filled, because
   the report check rejects one holding only the attack surface. The brief for each subagent also
   carries the row format, what to look for, and whether the user allowed network use. The report is
