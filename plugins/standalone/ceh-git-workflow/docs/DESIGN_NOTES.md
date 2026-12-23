@@ -17,12 +17,12 @@ Each skill declares what it needs in its `compatibility` frontmatter.
 
 The plugin ships hooks (`hooks/hooks.json`) that activate automatically when the plugin is enabled.
 
-| Hook                                        | Event                                                                                                                         | Script                                             | Default |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------- |
-| [Branch guard](#branch-guard)               | `PreToolUse` (`Edit`, `Write`, `MultiEdit`, `NotebookEdit`)                                                                   | `branch-guard.py`                                  | on      |
-| [Workspace sync](#workspace-sync)           | `SessionStart`, `PreToolUse` (`Bash`), `PostToolUse` (`EnterWorktree`), `Stop`, `SessionEnd`, `SubagentStart`, `SubagentStop` | `sync-agents-workspace.py`                         | on      |
-| [Skill-started guard](#skill-started-guard) | `PreToolUse` (`Bash`, `Edit`, `Write`, `MultiEdit`)                                                                           | `skill-started-guard.py`                           | on      |
-| [Artifact hooks](#artifact-hooks)           | `PostToolUse` and `PreToolUse` (`Edit`, `Write`, `MultiEdit`)                                                                 | `artifact-render-hook.py`, `generated-md-guard.py` | on      |
+| Hook                                        | Event                                                                                                                                       | Script                                             | Default |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------- |
+| [Branch guard](#branch-guard)               | `PreToolUse` (`Edit`, `Write`, `MultiEdit`, `NotebookEdit`)                                                                                 | `branch-guard.py`                                  | on      |
+| [Workspace sync](#workspace-sync)           | `SessionStart`, `PreToolUse` (`Bash`, `PowerShell`), `PostToolUse` (`EnterWorktree`), `Stop`, `SessionEnd`, `SubagentStart`, `SubagentStop` | `sync-agents-workspace.py`                         | on      |
+| [Skill-started guard](#skill-started-guard) | `PreToolUse` (`Bash`, `PowerShell`, `Edit`, `Write`, `MultiEdit`)                                                                           | `skill-started-guard.py`                           | on      |
+| [Artifact hooks](#artifact-hooks)           | `PostToolUse` and `PreToolUse` (`Edit`, `Write`, `MultiEdit`)                                                                               | `artifact-render-hook.py`, `generated-md-guard.py` | on      |
 
 ## Branch guard
 
@@ -239,14 +239,14 @@ render would overwrite.
 
 ## Scripts
 
-| Script                                                             | Purpose                                                                                                                                                                                                           |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/branch-guard.py`                                          | `PreToolUse` hook: deny file edits on the default branch (see [Branch guard](#branch-guard))                                                                                                                      |
-| `scripts/sync-agents-workspace.py`                                 | Workspace sync and PR checkpoint hook on `SessionStart`, `PreToolUse` (`Bash`), `PostToolUse` (`EnterWorktree`), `Stop`, `SessionEnd`, `SubagentStart` and `SubagentStop` (see [Workspace sync](#workspace-sync)) |
-| `scripts/skill-started-guard.py`                                   | `PreToolUse` hook: deny a commit, changelog or README edit until its skill was started (see [Skill-started guard](#skill-started-guard))                                                                          |
-| `scripts/artifact-render-hook.py`, `scripts/generated-md-guard.py` | The artifact hooks (see [Artifact hooks](#artifact-hooks))                                                                                                                                                        |
-| `scripts/artifact.py`, `skills/<skill>/scripts/artifact.py`        | Check a code review or period retro YAML against its model, or render its Markdown, through uv                                                                                                                    |
-| `skills/update-changelog/scripts/check-semver.py`                  | Validate `CHANGELOG.md` — semver format, date order, no duplicates; accepts `-` or `—` date separators (used by `update-changelog`)                                                                               |
+| Script                                                             | Purpose                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/branch-guard.py`                                          | `PreToolUse` hook: deny file edits on the default branch (see [Branch guard](#branch-guard))                                                                                                                                    |
+| `scripts/sync-agents-workspace.py`                                 | Workspace sync and PR checkpoint hook on `SessionStart`, `PreToolUse` (`Bash`, `PowerShell`), `PostToolUse` (`EnterWorktree`), `Stop`, `SessionEnd`, `SubagentStart` and `SubagentStop` (see [Workspace sync](#workspace-sync)) |
+| `scripts/skill-started-guard.py`                                   | `PreToolUse` hook: deny a commit, changelog or README edit until its skill was started (see [Skill-started guard](#skill-started-guard))                                                                                        |
+| `scripts/artifact-render-hook.py`, `scripts/generated-md-guard.py` | The artifact hooks (see [Artifact hooks](#artifact-hooks))                                                                                                                                                                      |
+| `scripts/artifact.py`, `skills/<skill>/scripts/artifact.py`        | Check a code review or period retro YAML against its model, or render its Markdown, through uv                                                                                                                                  |
+| `skills/update-changelog/scripts/check-semver.py`                  | Validate `CHANGELOG.md` — semver format, date order, no duplicates; accepts `-` or `—` date separators (used by `update-changelog`)                                                                                             |
 
 ```bash
 python3 skills/update-changelog/scripts/check-semver.py CHANGELOG.md

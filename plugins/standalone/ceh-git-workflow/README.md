@@ -105,7 +105,7 @@ completion notice arrives. An edit made during that merge can stay in a stash, w
 
 | Call                                                   | Skill that must start first                      |
 | ------------------------------------------------------ | ------------------------------------------------ |
-| `git commit` in a shell command                        | `commit`                                         |
+| `git commit` in a Bash or PowerShell command           | `commit`                                         |
 | An edit or write of a `CHANGELOG.md`                   | `update-changelog` or `release`                  |
 | An edit or write of a `README.md`                      | `update-readme`                                  |
 | A write under `.agents_workspace/product/review/code/` | `write-code-review` or `address-review-comments` |
