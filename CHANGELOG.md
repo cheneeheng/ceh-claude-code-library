@@ -50,6 +50,10 @@ that `render-page.py` never reads, and told the comparison to drop rows its form
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
+`ceh-testing` was audited against the same guides, and commands it gave that did not do what they
+said are fixed. The `git stash` that should remove a bug fix and keep its test also removed the test
+when it sat in a tracked file, and the mutation-testing command used an option mutmut 3 does not have.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -62,6 +66,7 @@ could not add its output file to git's local exclude file, because it used a fix
 | `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-session-learning`         | 2.0.19  |
+| `ceh-testing`                  | 2.0.10  |
 
 ### Added
 
@@ -90,6 +95,10 @@ could not add its output file to git's local exclude file, because it used a fix
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
+- `ceh-testing`: with no test runner, `write-test-first` proves the change with one `assert` script
+  and says so, and no longer stops. `verify-behavior-preserved` asks for the old-against-new run on
+  every refactor, not only risky ones. `design-test-cases` states where a test enters without asking
+  first. `explore-app-for-bugs` allows at most 20 actions per charter, the limit its format has.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -129,6 +138,11 @@ could not add its output file to git's local exclude file, because it used a fix
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-testing`: `test-a-bug-fix` stashes only the fixed source files and names Vitest's real repeat
+  option. `review-test-suite` runs mutmut 3 on the changed modules, its example findings quote their
+  line, and report-only mode no longer needs check 2 to be done. `verify-behavior-preserved` sets its
+  path variable again after the refactor. The evidence format says when a `v1` file moves to `v2`,
+  and the test-file guard no longer names `write-test-first` for every kind of test work.
 
 ## 2026-12-22
 
