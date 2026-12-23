@@ -1130,10 +1130,10 @@ exploratory scales keep their own conditions.
 
 **Canonical:** `plugins/standalone/ceh-session-orchestration/scripts/load-orchestrator.py` — `repo_root()` and the `lock` path
 
-| Copy                                                                               | Section                                       | Diverges                                                                                                                |
-| ---------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-session-orchestration/scripts/orchestrator-scope-guard.py` | `repo_root()` and the `lock` path in `main()` | none                                                                                                                    |
-| `plugins/standalone/ceh-session-orchestration/hooks/role-label.tsx`                | `findRole()`                                  | reads every lock in the `<temp>/ceh-session-orchestration/` folder and matches its `sessionId` key, not the hashed name |
+| Copy                                                                               | Section                                   | Diverges                                                                                                                |
+| ---------------------------------------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-session-orchestration/scripts/orchestrator-scope-guard.py` | `repo_root()` and `lock_of()` in `main()` | also looks up the lock of each folder above an edited file, and any lock by its `sessionId`                             |
+| `plugins/standalone/ceh-session-orchestration/hooks/role-label.tsx`                | `findRole()`                              | reads every lock in the `<temp>/ceh-session-orchestration/` folder and matches its `sessionId` key, not the hashed name |
 
 **Shared:** the nearest folder holding a `.git` entry as the root, and the lock at
 `<temp>/ceh-session-orchestration/<sha256 of the normcased root, 16 hex>.json`. The guard reads

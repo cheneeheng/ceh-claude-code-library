@@ -275,7 +275,7 @@ never pushes or merges a code branch without your word typed in its own session,
 deletes a worktree with uncommitted changes, which it leaves to you. A headless `claude -p` run, such as a scheduled job, never becomes the
 orchestrator, so it does its work as an ordinary session. The `orchestrator-scope-guard` hook
 enforces this section: it denies the orchestrator's own edits in the repository and its subagent
-calls. Until the next message, it also denies a file of the same name written outside the
+calls, also after its working folder has moved, such as into `.agents_workspace`. Until the next message, it also denies a file of the same name written outside the
 repository, so a denied edit is not finished in the scratchpad instead. It also stops a quick look growing into the task: it counts the orchestrator's Read, Grep,
 Glob, Bash and PowerShell calls on each incoming message and, past its limit, denies each one
 unless it is run again, which passes once, telling it to start a worker with what it has found.

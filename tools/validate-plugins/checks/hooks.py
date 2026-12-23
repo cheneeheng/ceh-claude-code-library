@@ -178,6 +178,16 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         return {**case, "stdin": stdin}
 
     gw = "ceh-git-workflow"
+
+    def wired_for_powershell(script: str) -> str | None:
+        """The fixtures start a script themselves, so they never see a matcher that skips it."""
+        hooks = REPO / "plugins/standalone" / gw / "hooks/hooks.json"
+        groups = json.loads(hooks.read_text(encoding="utf-8"))["hooks"]["PreToolUse"]
+        matchers = [g["matcher"] for g in groups if script in str(g)]
+        if not any(re.fullmatch(m, "PowerShell") for m in matchers):
+            return f"no PreToolUse matcher covers PowerShell, only {matchers}"
+        return None
+
     commit = {"command": "git commit -m x"}
     changelog = {
         "file_path": f"{guarded}/CHANGELOG.md",
@@ -2230,14 +2240,15 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         guard_case("no-path", "Write", {"content": "x"}, me, out=""),
         guard_case("list-input", "Write", ["x"], me, out=""),
         # Allow: every session that is not this repository's orchestrator.
-        guard_case("agent-no-lock", "Agent", {"prompt": "x"}, out=""),
+        # "stranger", since the locks of the cases above name "me", and any lock naming a session counts.
+        guard_case("agent-no-lock", "Agent", {"prompt": "x"}, session_id="stranger", out=""),
         guard_case("agent-worker", "Agent", {"prompt": "x"}, me, env={"CEH_ORCHESTRATION_WORKER": "x"}, out=""),
-        guard_case("other", "Write", plan_write, not_me, env={"CLAUDE_PID": "101"}, out=""),
-        guard_case("no-lock", "Write", plan_write, out=""),
-        guard_case("null-pid", "Write", plan_write, {**not_me, "pid": None}, out=""),
+        guard_case("other", "Write", plan_write, not_me, session_id="stranger", env={"CLAUDE_PID": "101"}, out=""),
+        guard_case("no-lock", "Write", plan_write, session_id="stranger", out=""),
+        guard_case("null-pid", "Write", plan_write, {**not_me, "pid": None}, session_id="stranger", out=""),
         guard_case("empty-id", "Write", plan_write, {**not_me, "sessionId": ""}, session_id="", out=""),
-        guard_case("bad-lock", "Write", plan_write, "not json", out=""),
-        guard_case("list-lock", "Write", plan_write, "[]", out=""),
+        guard_case("bad-lock", "Write", plan_write, "not json", session_id="stranger", out=""),
+        guard_case("list-lock", "Write", plan_write, "[]", session_id="stranger", out=""),
         guard_case("worker", "Write", plan_write, me, env={"CEH_ORCHESTRATION_WORKER": "x"}, out=""),
         guard_case("disabled", "Write", plan_write, me, env={"CEH_DISABLED_HOOKS": "x, orchestrator-scope-guard"}, out=""),
         guard_case("loader-off", "Write", plan_write, me, env={"CEH_DISABLED_HOOKS": "load-orchestrator"}, out=""),
@@ -2245,7 +2256,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         guard_case("headless-nested", "Write", plan_write, me, env=headless, out=""),
         # An orchestrator moved to the background is guarded, another background session is not.
         guard_case("moved", "Write", plan_write, me, env=background, out=deny),
-        guard_case("background", "Write", plan_write, not_me, env=background, out=""),
+        guard_case("background", "Write", plan_write, not_me, session_id="stranger", env=background, out=""),
         # A cloud session: loading orchestrate-cloud-workers makes it an orchestrator, by a Skill
         # call, a typed command, or, in a new container, its transcript.
         *cloud_guard("cloud-skill", {"tool_name": "Skill", "tool_input": {"skill": cloud_skill}}, deny),
@@ -2320,6 +2331,12 @@ def hook_fixtures(tmp: Path) -> list[dict]:
 
     def nest(root: Path, sid: str = "") -> None:
         (root / ".agents_workspace" / ".git").mkdir(parents=True, exist_ok=True)
+
+    def nest_locked(root: Path, sid: str) -> None:
+        nest(root)
+        orc_lock(root / ".agents_workspace").write_text(
+            json.dumps({**me, "sessionId": sid}), encoding="utf-8"
+        )
 
     def nested_cwd(root: Path) -> dict:
         return {"cwd": str(root / ".agents_workspace")}
@@ -2400,8 +2417,21 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         count_case("disabled", "Bash", ls, 10, env={"CEH_DISABLED_HOOKS": "orchestrator-scope-guard"}, out=""),
         count_case("headless", "Bash", ls, 10, env={"CLAUDE_CODE_SESSION_ATTENDED": "0"}, out=""),
         count_case("subagent", "Bash", ls, 10, extra={"agent_id": "a1"}, out=""),
-        # The edit branch keeps its own lock test, so the session-id scan never widens an edit's denial.
-        count_case("nested-edit", "Write", lambda root: {"file_path": str(root / ".agents_workspace" / "a.md")}, then=nest, extra=nested_cwd, out=""),
+        # From a nested cwd, or one outside the repository, the repository the lock names is still guarded.
+        count_case("nested-edit", "Write", at(".agents_workspace/a.md"), then=nest, extra=nested_cwd, out=deny),
+        count_case("nested-relative", "Edit", {"file_path": "../src/a.py"}, then=nest, extra=nested_cwd, out=deny),
+        count_case("nested-agent", "Agent", {"prompt": "x"}, then=nest, extra=nested_cwd, out=deny),
+        count_case("away-edit", "Edit", at("src/a.py"), extra={"cwd": str(orc)}, out=deny),
+        count_case("nested-copy", "Write", retro_copy, then=lambda root, sid: (nest(root), deny_retro(root, sid)), extra=nested_cwd, out=copy_denial),
+        # A start or compaction in the nested repository wrote a second lock: the outer repository stays guarded.
+        count_case("nested-lock-src", "Edit", at("src/a.py"), then=nest_locked, extra=nested_cwd, out=deny),
+        count_case("nested-lock-log", "Edit", at(".agents_workspace/DECISION_LOG.md"), then=nest_locked, extra=nested_cwd, out=""),
+        # The orchestrator's own files, a path outside, another repository, and a session no lock names still pass.
+        count_case("away-repo", "Edit", {"file_path": "a.py"}, then=lambda root, sid: (orc / "away" / ".git").mkdir(parents=True, exist_ok=True), extra={"cwd": str(orc / "away")}, out=""),
+        count_case("nested-log", "Edit", {"file_path": "DECISION_LOG.md"}, then=nest, extra=nested_cwd, out=""),
+        count_case("nested-prompt", "Write", lambda root: {"file_path": str(orc / "scratch" / "prompt.txt")}, then=nest, extra=nested_cwd, out=""),
+        count_case("nested-other-write", "Write", at("src/a.py"), then=nest, lock=not_me, extra=nested_cwd, out=""),
+        count_case("nested-other-agent", "Agent", {"prompt": "x"}, then=nest, lock=not_me, extra=nested_cwd, out=""),
         # Session 2cdd014c, lines 269 and 277: a denied retro is not written to the scratchpad instead.
         count_case("copy", "Write", retro_copy, then=deny_retro, out=copy_denial),
         count_case("copy-edit", "Edit", retro_copy, then=deny_retro, out=copy_denial),
@@ -2574,6 +2604,11 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {**guard(gw, "Bash", {"command": "git add -A\ngit commit -m z"}), "out": "ceh-git-workflow:commit"},
         {**guard(gw, "Bash", commit), "out": "The user can turn this guard off with"},
         {**guard(gw, "Bash", {"command": "git status"}), "out": ""},
+        # The PowerShell tool runs git too. `if ($?) { ... }` is how Windows PowerShell 5.1, which has no `&&`, chains.
+        {**guard(gw, "PowerShell", commit), "out": "ceh-git-workflow:commit", "after": lambda: wired_for_powershell("skill-started-guard.py")},
+        {**guard(gw, "PowerShell", {"command": "git add -A; if ($?) { git commit -m z }"}), "out": "ceh-git-workflow:commit"},
+        {**guard(gw, "PowerShell", commit, started("ceh-git-workflow:commit")), "out": ""},
+        {**guard(gw, "PowerShell", {"command": 'Select-String "git commit" f'}), "out": ""},
         {**guard(gw, "Bash", {"command": 'grep "git commit" f'}), "out": ""},
         {**guard(gw, "Edit", changelog), "out": "ceh-git-workflow:update-changelog"},
         {**guard(gw, "Edit", changelog, started("ceh-git-workflow:update-changelog")), "out": ""},
@@ -2636,6 +2671,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         recording("if true; then gh pr merge 12 --merge; fi", "12"),
         recording("GH_PAGER= gh pr merge 12 --merge", "12"),
         recording("gh pr merge 12 --merge", "12", repeat=2),
+        recording("git push; if ($?) { gh pr merge 12 --merge }", "12",
+                  after=lambda: recorded("12") or wired_for_powershell("sync-agents-workspace.py")),
         recording("gh pr merge 12 --repo example/other", None),
         recording("gh pr merge 12 --repo=example/other", None),
         recording("gh pr merge 12 -Rexample/other", None),
