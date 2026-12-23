@@ -42,6 +42,9 @@ no `--plugins` includes them when they are stale. Two things differ from a plugi
 - `--apply` never edits them. Claude Code protects `.claude/`, and a headless run has nobody to ask,
   so you make the edits you keep by hand, from `repo-skills.md`. They have no version to bump.
 
+The skill's name and its `--plugins` flag say "plugin" although both also cover these skills, which
+are not a plugin. Both names are kept on purpose (decided by the user on 2026-12-23).
+
 ## Files
 
 Paths are relative to `.claude/skills/audit-plugin-against-prompting-guides/`.
