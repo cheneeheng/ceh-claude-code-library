@@ -25,14 +25,15 @@ This plugin has no agents.
 
 ## Hooks
 
-Two hooks run by themselves while the plugin is enabled. They act only on YAML plans, and are
-the same hooks `ceh-build-plan` ships, so the check works with this plugin installed alone.
+Two hooks run by themselves while the plugin is enabled. They act on YAML plans and on the build
+reports this plugin saves, and are the same hooks `ceh-build-plan` ships, so the check works with
+this plugin installed alone.
 [Settings](#settings) turns them off.
 
-| Hook                 | What it does for you                                                                                                                                                                    |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Artifact check       | Checks each plan in `.agents_workspace/product/plan/` when it is written. Errors go back to the agent to fix, and the Markdown beside the YAML is rendered only once the YAML is valid. |
-| Generated-file guard | Stops a hand edit to a Markdown file that is generated from a YAML file, so the edit is not lost at the next render.                                                                    |
+| Hook                 | What it does for you                                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Artifact check       | Checks each plan and each saved build report when it is written. Errors go back to the agent to fix, and the Markdown beside the YAML is rendered only once the YAML is valid. |
+| Generated-file guard | Stops a hand edit to a Markdown file that is generated from a YAML file, so the edit is not lost at the next render.                                                           |
 
 ## Settings
 
