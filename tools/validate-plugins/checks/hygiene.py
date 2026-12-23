@@ -55,8 +55,9 @@ def committable_files() -> list[Path]:
     return [REPO / name for name in listed.split("\0") if name]
 
 
-def check() -> None:
-    files = [
+def text_files() -> list[Path]:
+    """The committable text files under HYGIENE_ROOTS, and the root Markdown files."""
+    return [
         p
         for p in committable_files()
         if p.is_file()
@@ -67,7 +68,10 @@ def check() -> None:
             or p.relative_to(REPO).parts[0] in HYGIENE_ROOTS
         )
     ]
-    for path in files:
+
+
+def check() -> None:
+    for path in text_files():
         text = path.read_text(encoding="utf-8")
         for n, line in enumerate(text.splitlines(), 1):
             if m := INVISIBLE_PAT.search(line):

@@ -17,6 +17,11 @@ folder before it looked at its manifest. The home-path check of `validate.py` mi
 with doubled backslashes and never read TypeScript, JavaScript, CSS or TOML files. The wider check
 found no home path in the tree. No plugin version changes for this.
 
+The same audit found two gaps in `validate.py`, both closed. A badly indented frontmatter block
+passed every check, although Claude Code cannot read it, because no check ran a YAML parser. A
+renamed skill's old name passed in the docs, READMEs, rules and hook scripts, which the name check
+did not read. Neither wider check found a fault in the tree. No plugin version changes for this.
+
 The validator unit tests run in under half the time on Windows: 161 s instead of 352 s for
 `python -m unittest discover -s tools/validate-plugins/tests`, measured on one machine. A git or
 `uv` call is a process start of about 0.1 s there, and the tests made 1,529 git calls. The
@@ -236,6 +241,11 @@ your project, where the file does not exist.
 - `tools/skills-sync` (`.py`, `.sh` and `.ps1`): `remove` deletes only skills its manifest lists, and
   leaves any other name alone with a warning. A name that is a path, such as `../../docs`, is an
   error and nothing is deleted.
+- `tools/validate-plugins`: the `scalars` check parses the frontmatter of every skill, agent, output
+  style and `.claude/rules/` file as YAML. It needs `uv` for that, skips it locally without, and
+  fails in CI without.
+- `tools/validate-plugins`: the `skill-refs` check reads every text file the `hygiene` check reads,
+  apart from `CHANGELOG.md` and the proposals in `docs/IDEAS.md`.
 - `tools/validate-plugins`: the `hygiene` check finds a home path written with doubled backslashes,
   and it and `retired-names` also read `.ts`, `.tsx`, `.js`, `.cjs`, `.mjs`, `.css` and `.toml` files.
 - `tools/validate-plugins`: the `hooks` check no longer crashes on Windows when it reads the decision

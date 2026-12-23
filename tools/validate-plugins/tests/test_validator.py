@@ -204,9 +204,13 @@ class RepoSkillsTests(unittest.TestCase):
         "artifact_models",
     )
 
-    def problems(self, module: str, files: dict[str, str]) -> list[str]:
-        """Run one check on a temporary repo: a clean plugin, and `files` under .claude/skills/."""
+    def problems(
+        self, module: str, files: dict[str, str], root: dict[str, str] | None = None
+    ) -> list[str]:
+        """Run one check on a temporary repo: a clean plugin, `files` under .claude/skills/, and
+        `root` from the repo root."""
         mod = importlib.import_module(module)
+        hygiene = importlib.import_module("hygiene")
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             plugin = "plugins/standalone/ceh-demo"
@@ -215,12 +219,18 @@ class RepoSkillsTests(unittest.TestCase):
                 f"{plugin}/.claude-plugin/plugin.json": '{"name": "ceh-demo"}',
                 f"{plugin}/skills/other/SKILL.md": FRONTMATTER.replace("demo", "other"),
                 **{f".claude/skills/{k}": v for k, v in files.items()},
+                **(root or {}),
             }.items():
                 path = repo / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
+            written = [p for p in repo.rglob("*") if p.is_file()]
             with contextlib.ExitStack() as stack:
                 stack.enter_context(patch.object(common, "REPO", repo))
+                stack.enter_context(patch.object(hygiene, "REPO", repo))
+                stack.enter_context(
+                    patch.object(hygiene, "committable_files", return_value=written)
+                )
                 for attr, value in (
                     ("REPO", repo),
                     ("REGISTRY", repo / "docs/CROSS_REFERENCES.md"),
@@ -246,6 +256,59 @@ class RepoSkillsTests(unittest.TestCase):
         for module in self.CHECKS:
             with self.subTest(check=module):
                 self.assertEqual(self.problems(module, files), [])
+
+    @unittest.skipUnless(shutil.which("uv"), "uv unavailable")
+    def test_frontmatter_a_yaml_parser_rejects_fails(self):
+        ok = FRONTMATTER
+        skills = {
+            "short/SKILL.md": ok.replace("testing.\n", "testing.\n too short\n"),
+            "list/SKILL.md": ok.replace(
+                "license:", "allowed-tools:\n  - Read\n - Grep\nlicense:"
+            ),
+            "open/SKILL.md": ok.removesuffix("---\n"),
+            "text/SKILL.md": "---\njust text\n---\n",
+        }
+        root = {
+            ".claude/rules/decision-x.md": "---\npaths:\n  - 'a'\n - 'b'\n---\n",
+            "plugins/standalone/ceh-demo/agents/a.md": "---\nname: a\n b: c\n---\n",
+            "plugins/standalone/ceh-demo/output-styles/o.md": "---\nname: 'o\n---\n",
+        }
+        found = "\n".join(self.problems("scalars", skills, root))
+        for name in [*(f".claude/skills/{k}" for k in skills), *root]:
+            with self.subTest(file=name):
+                self.assertRegex(found, rf"(?m)^{name}: frontmatter is not valid YAML")
+
+    def test_missing_uv_skips_locally_and_fails_in_ci(self):
+        for ci in ("", "1"):
+            with (
+                self.subTest(ci=ci),
+                patch.object(shutil, "which", return_value=None),
+                patch.dict(os.environ, {"CI": ci}),
+            ):
+                found = self.problems("scalars", {"demo/SKILL.md": FRONTMATTER})
+                self.assertEqual(bool(found), bool(ci))
+
+    def test_a_stale_skill_name_fails_wherever_it_is_mentioned(self):
+        stale = "See ceh-demo:gone, ceh-demo:other."
+        plugin = "plugins/standalone/ceh-demo"
+        names = (
+            "docs/CATALOG.md",
+            "README.md",
+            "CLAUDE.md",
+            ".claude/rules/decision-x.md",
+            f"{plugin}/README.md",
+            f"{plugin}/scripts/hook.py",
+            f"{plugin}/scripts/hook.sh",
+            f"{plugin}/hooks/hooks.json",
+            f"{plugin}/skills/other/references/a.md",
+        )
+        found = self.problems("skill_refs", {}, dict.fromkeys(names, stale))
+        want = "skill reference 'ceh-demo:gone' does not resolve"
+        self.assertEqual(sorted(found), sorted(f"{n}: {want}" for n in names))
+
+    def test_a_record_or_a_proposal_may_name_a_missing_skill(self):
+        root = dict.fromkeys(("CHANGELOG.md", "docs/IDEAS.md"), "ceh-demo:gone")
+        self.assertEqual(self.problems("skill_refs", {}, root), [])
 
     def test_placeholder_skill_dir_path_is_not_resolved(self):
         # Windows drops trailing dots, so `<skill>/...` exists there and not on Linux. Under a
