@@ -1,0 +1,23 @@
+schema: prompting-guide-audit/v1
+shared-files-checked-against:
+- fable-5
+- fable-5-1
+- fable-5-2
+- haiku-5-5
+- opus-5
+- opus-5-5
+- opus-5-6
+- sonnet-5
+- sonnet-5-5
+- sonnet-5-6
+shared-files-last-audited: 2026-12-23
+shared-files-model: opus-5-6
+shared-files-effort: medium
+claude-code-version: 2.1.357
+pinned-files:
+- file: agents/bulk-reader.md
+  runs-on: haiku-5-5
+  edits-accepted-for: haiku-5-5
+  edits-proposed-for: haiku-5-5
+  edits-proposed-by-model: opus-5-6
+  edits-proposed-by-effort: medium

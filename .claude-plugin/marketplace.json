@@ -11,7 +11,7 @@
     {
       "name": "ceh-every-session",
       "source": "./plugins/standalone/ceh-every-session",
-      "version": "2.11.31",
+      "version": "2.11.32",
       "description": "CEH every-session: standards every session loads, however Claude Code is used — session handoff (save and load, and at the usage limit), questionnaires for people outside the session, context economy via delegated bulk reads, and replies folded to their summary."
     },
     {
@@ -47,7 +47,7 @@
     {
       "name": "ceh-python-library",
       "source": "./plugins/standalone/ceh-python-library",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "description": "CEH Python library: packaging and publishing, public API surface discipline, semantic versioning, uv environment, and pytest testing standards for distributable libraries (no web dependencies)."
     },
     {
@@ -65,7 +65,7 @@
     {
       "name": "ceh-blog-and-seo",
       "source": "./plugins/standalone/ceh-blog-and-seo",
-      "version": "2.0.23",
+      "version": "2.0.24",
       "description": "CEH blog and SEO: tell people about what you built. Blog posts in a personal voice, run as a series when the blog is one, drafted from an idea via structured interview or from notes, edited, and repurposed for Twitter/X, LinkedIn, TL;DR, and newsletters. And discoverability for anything exposed to the internet: technical SEO/GEO for public web pages (meta tags, structured data, sitemap, rendering strategy), the llms.txt agent index, and findability of public-facing text (README first screen, package descriptions and keywords, repo topics, landing copy)."
     },
     {
@@ -101,7 +101,7 @@
     {
       "name": "ceh-product-direction",
       "source": "./plugins/standalone/ceh-product-direction",
-      "version": "2.2.2",
+      "version": "2.2.3",
       "description": "CEH product direction: decide what to build and whether it is worth it. Write a repo's VISION.yaml and STRATEGY.yaml, so agents and people can settle later decisions from them, drafted from what the repo shows and confirmed with its owner. Break the product into features in PRD.yaml, each with its requirements and acceptance criteria. And turn a product idea or an existing app plan into a validated business plan via a rigorous product-market-fit interview loop: draft, interrogate the weakest assumption, revise, repeat until a PMF readiness gate passes. Then harden it: a report-only board review, and specialist passes on strategy, unit economics, go-to-market, premortem, the 90-day operating plan, and investor materials."
     },
     {
@@ -125,7 +125,7 @@
     {
       "name": "ceh-competitor-analysis",
       "source": "./plugins/standalone/ceh-competitor-analysis",
-      "version": "1.2.26",
+      "version": "1.2.27",
       "description": "CEH competitor analysis: study a competitor's repo or product and learn from it — one evidence-anchored report per competitor (breakdown, full inventory, the \"oh wow\" mechanisms worth learning from, what to incorporate and where it lands in our work), then a side-by-side comparison with our own work, each as Markdown plus a styled HTML page. Repos are shallow-cloned and read as untrusted data, never run."
     }
   ]

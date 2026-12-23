@@ -32,11 +32,25 @@ git was replacing it. An audit also reports wording it left out of date in other
 run at the same time when a phase check uses a database or port both would share, because a clash
 there looks like a failing build.
 
+`ceh-product-direction` was audited against the same guides. Its business-plan format no longer
+describes the plan as Markdown in some places and YAML in others, and `run-premortem` saves the plan
+before it asks its first question.
+
 `ceh-documentation` was audited against Anthropic's current prompting guides. A full docs run could
 stop after its first page set, because each skill it calls was told to end the reply with its results
 and nothing after them. The run now says it carries on until the front pages pass and the final
 report is written. The other edits remove places where the plugin's skills, their shared standard and
 the README contradicted each other.
+
+`ceh-python-library` was audited against the same guides. Its environment skill configured a project
+whose tests could not import the library and whose coverage command had no `pytest-cov`. Its
+`pyproject.toml` now lists `pytest-cov` and points to the build table that fixes the import.
+`publish-python-library` now runs `mypy` and `pytest` before it builds and stops when either fails,
+because a published version cannot be taken back. Until now it named both tools and ran neither.
+
+`ceh-competitor-analysis` was audited against Anthropic's current prompting guides, and its text now
+matches what its scripts and formats do. It sent layout fixes for a report page to template markup
+that `render-page.py` never reads, and told the comparison to drop rows its format calls fixed.
 
 `ceh-codebase-explanation` was audited against the same guides, and four of its skills no longer
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
@@ -48,14 +62,23 @@ another user's data. They now also match on the owner. The three pytest agents n
 created or changed and everything they assumed, because the parent session acts on their report
 without seeing the run.
 
+`ceh-every-session` was audited against Anthropic's current prompting guides. Eight of its skills
+and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
+off, name their bundled files by full path, and say when they are done.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.24  |
 | `ceh-build-plan`               | 2.1.25  |
+| `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
 | `ceh-codebase-explanation`     | 1.3.33  |
+| `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
+| `ceh-every-session`            | 2.11.32 |
+| `ceh-python-library`           | 1.0.7   |
 | `ceh-python-service`           | 1.1.21  |
 | `ceh-session-learning`         | 2.0.19  |
 
@@ -78,6 +101,17 @@ without seeing the run.
   a named `ARCHITECTURE.yaml` entry defines.
 - `ceh-build-plan`: `review-build-plan` opens `ARCHITECTURE.yaml` and checks that an entry the plan
   cites is there. A missing one is a finding.
+- `ceh-every-session`: `stress-test-plan` looks up a small fact itself and asks each question as a
+  decision block. `record-project-decisions` sends a subagent only for skill files past about 400
+  lines. `bulk-reader` checks its answer against the question and the file list before it returns,
+  and both reader agents make independent calls together.
+- `ceh-competitor-analysis`: `analyze-competitor` collects a product's URLs and leaves reading the
+  pages to the `competitor-analyst` subagent, so they stay out of the main session.
+- `ceh-product-direction`: `run-premortem` asks which failure the user fears most after §12 is saved,
+  inside its limit of three questions. `find-product-market-fit` revises the plan after each answer,
+  no longer after a small batch.
+- `ceh-python-library`: `publish-python-library` runs `uv run mypy .` and `uv run pytest` before
+  `uv build`, and stops with the failing command's output when one fails.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
@@ -94,10 +128,23 @@ without seeing the run.
   so its list of changes is no longer lost, and applied edits with no list fail the plugin. The state
   file names the model that was asked for, not the one that wrote the most. The `ceh-build-plan`
   state file is corrected from `haiku-5-5` to `opus-5-6`.
+- `.claude/skills/audit-plugin-against-prompting-guides`: `SUMMARY.md` no longer drops a list of
+  copies to update, or of items left to the owner, that has a sentence before its first bullet. The
+  `ceh-every-session` audit of 2026-12-23 lost 32 copies this way. A section with no bullet and more
+  than "None.", or with a numbered list or a table, now shows as a `WARNING` row.
 - `tools/validate-plugins`: the `hooks` check no longer crashes on Windows when it reads the decision
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-every-session`: skills cite their templates and schemas through `${CLAUDE_SKILL_DIR}`,
+  `delegate-bulk-reads` names the subagent as `ceh-every-session:bulk-reader`, and `hand-off-session`
+  and `whats-next` say how to read an old `.md` handoff instead of "read as before".
+- `ceh-competitor-analysis`: `analyze-competitor` sends a CSS fix to the page template and a markup
+  fix to `render-page.py`, names the parts the HTML page leaves out, uses only the evidence labels
+  "claimed" and "unverified", and no longer names the `MultiEdit` tool. `compare-competitors` keeps
+  the seven fixed "At a glance" rows.
+- `docs/CROSS_REFERENCES.md`, `plugins/CLAUDE.md`: say that `render-page.py` takes only the `<head>`
+  and CSS from `report-page.html`.
 - `ceh-codebase-explanation`: `explain-codebase` finds git's exclude file in a worktree too, records
   the repo kind and the mode in places its template has, and counts excluded files the same way
   everywhere. `document-architecture` renders the Markdown before the diagrams that are read from it,
@@ -108,6 +155,12 @@ without seeing the run.
   variable stands for, which a reviewer reading `SKILL.md` by path gets unfilled. The check of a
   reviewer's block no longer creates `.venv` and `uv.lock` in the user's project. The README and
   design notes say the artifact check covers saved build reports too, not only plans.
+- `ceh-product-direction`: the business-plan schema names the YAML as the source of the Markdown and
+  the HTML, and gives `pmf_gate` as an integer. `develop-business-plan` lists the edits it really
+  makes. `write-investor-materials` takes unit economics from §08, where the plan keeps them, and
+  `find-product-market-fit` points to §09 for the channel.
+- `ceh-blog-and-seo`: the copies of the business-plan schema in `draft-post` and
+  `write-project-listing-text` carry the same corrections.
 - `ceh-documentation`: `write-project-docs` continues past each delegated skill's results, and its
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
@@ -121,6 +174,11 @@ without seeing the run.
   `configure-python-service-env` lists `pytest-cov`, `pytest-mock` and `pip-audit` as dev
   dependencies. The sample review of `python-service-reviewer` no longer dismisses a finding as style
   only. The design notes say `write-pytest-service-tests` loads only on a matching file.
+- `ceh-python-library`: `configure-python-library-env` lists the `dev` dependencies and points to the
+  `[build-system]` table. `write-pytest-library-tests` applies its naming pattern to test functions,
+  not files, and its examples have the import and return types they lacked. `publish-python-library`
+  no longer gives two rules for a bump that is unclear between MINOR and MAJOR: it asks. The README
+  says the test skill loads only on test files.
 
 ## 2026-12-22
 

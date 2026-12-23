@@ -83,9 +83,9 @@ test or kill criterion in the plan (`find-product-market-fit`, `run-premortem`,
 
 - One specialist per request. Chaining them unasked runs interviews the user did not ask for.
 - Do not do a specialist's work here. If this skill starts scoring, interviewing, or editing a
-  section, the request was routed wrong. The edits it makes are `status` and `updated` (step 4
-  and the two status rows) and step 5's numbers and contents list, which span every
-  specialist's subsections, so only the router can keep them in step.
+  section, the request was routed wrong. The only edits it makes are moving a Markdown plan to
+  the YAML (step 1), setting `status` and `updated` (step 4 and the two status rows), and fixing
+  an error the render lists (step 5). The renderer writes the numbers and the contents list.
 - When a specialist stops on a missing input (no price, no ranked risks, no named customer), it
   names the skill that supplies it. Offer that skill as the next step.
 - The status rule in step 4 runs after every specialist, because several of them re-score

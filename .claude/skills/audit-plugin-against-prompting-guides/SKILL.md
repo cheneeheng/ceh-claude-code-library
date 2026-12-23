@@ -78,7 +78,8 @@ edits, step 4 when the summary has no "Copies to update" table, steps 5 and 6 wh
    Then run `uv run --script "${CLAUDE_SKILL_DIR}/scripts/detect.py"`, which refuses a malformed
    file and names the key to fix.
 4. **Mirror shared content.** In the same PR, make each change in the summary's "Copies to update"
-   table whose edit was kept. No table means the runs found no copy.
+   table whose edit was kept. No table means no report listed a copy under that heading. For a
+   `WARNING` row, take the copies from the report it names.
 5. **Bump versions.** Each plugin with a kept edit gets a PATCH bump in both its `plugin.json` and
    `.claude-plugin/marketplace.json`, and its `docs/PLUGIN_VERSIONS.md` row. A plugin whose only
    change is `prompting-guide-audit.yaml` gets none, and `repo-skills` has no version.
