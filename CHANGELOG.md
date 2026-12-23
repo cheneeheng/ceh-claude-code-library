@@ -56,6 +56,10 @@ that `render-page.py` never reads, and told the comparison to drop rows its form
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
+`ceh-security-audit` was audited against the same guides. The subagents that read the code for a
+security audit are now given the skill's safety rules, such as those on secrets and on proving a
+finding only locally. They see nothing of the skill, and it did not say to pass those rules on.
+
 `ceh-session-orchestration` was audited against the same guides. The orchestrator now reminds you
 that a worker's approval prompt shows in agent view. Its old wording, that a request "may arrive from
 the worker", did not say where, although the orchestrator session never shows one.
@@ -78,12 +82,13 @@ off, name their bundled files by full path, and say when they are done.
 | `ceh-build-plan`               | 2.1.25  |
 | `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
-| `ceh-codebase-explanation`     | 1.3.33  |
+| `ceh-codebase-explanation`     | 1.3.34  |
 | `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.32 |
 | `ceh-python-library`           | 1.0.7   |
 | `ceh-python-service`           | 1.1.21  |
+| `ceh-security-audit`           | 1.1.27  |
 | `ceh-session-learning`         | 2.0.19  |
 | `ceh-session-orchestration`    | 1.1.1   |
 
@@ -170,6 +175,12 @@ off, name their bundled files by full path, and say when they are done.
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-security-audit`: `audit-codebase-security` first saves a report with every key filled, because
+  the report check rejects one holding only the attack surface. The brief for each subagent also
+  carries the row format, what to look for, and whether the user allowed network use. The report is
+  fixed once the findings are merged, no longer at its first render.
+- `ceh-security-audit`, `ceh-codebase-explanation`: the README says which hook needs uv and that both
+  need `python3`, which its table of needs now lists.
 - `ceh-session-orchestration`: the orchestration file's format says to fill in the orchestrator's
   session id when the file is created, as `orchestrate-worker-sessions` already did. The worker's
   start prompt gives the reason for its 50-minute limit on waiting inside one turn, and a pointer in
