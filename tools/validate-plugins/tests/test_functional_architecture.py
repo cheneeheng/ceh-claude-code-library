@@ -1,6 +1,8 @@
 """functional-architecture/v1: the model accepts a valid file, refuses one bad file per rule with
 that rule's message, and renders the sections. Runs artifact.py through uv, skipped without it."""
 
+from concurrent.futures import ThreadPoolExecutor
+from itertools import repeat
 from pathlib import Path
 import shutil
 import subprocess
@@ -344,13 +346,19 @@ class FunctionalArchitectureTests(unittest.TestCase):
         self.assertEqual(self.rendered(text), EXPECTED)
 
     def test_each_rule_refuses_its_bad_file(self):
+        texts = []
         for name, old, new, message in BAD:
-            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+            text = GOOD.replace(old, new, 1)
+            if name == "adopted with assumed":
+                text = text.replace("What Wordy does", "What Wordy does [assumed]")
+            texts.append(text)
+        # Each check is a uv process of over a second, so they run side by side.
+        with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(8) as pool:
+            folders = [tempfile.mkdtemp(dir=tmp) for _ in BAD]
+            results = list(pool.map(run, repeat("check"), texts, folders))
+        for (name, old, new, message), r in zip(BAD, results):
+            with self.subTest(name):
                 self.assertIn(old, GOOD)
-                text = GOOD.replace(old, new, 1)
-                if name == "adopted with assumed":
-                    text = text.replace("What Wordy does", "What Wordy does [assumed]")
-                r = run("check", text, tmp)
                 self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
                 self.assertIn(message, r.stdout)
 
