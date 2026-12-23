@@ -28,12 +28,17 @@ run. One named a helper model as the auditor. One failed on a validator check th
 git was replacing it. An audit also reports wording it left out of date in other files, which the
 `ceh-git-workflow` audit had done in two places.
 
+`ceh-competitor-analysis` was audited against Anthropic's current prompting guides, and its text now
+matches what its scripts and formats do. It sent layout fixes for a report page to template markup
+that `render-page.py` never reads, and told the comparison to drop rows its format calls fixed.
+
 ### Plugin versions
 
-| Plugin                 | Version |
-| ---------------------- | ------- |
-| `ceh-build-plan`       | 2.1.25  |
-| `ceh-session-learning` | 2.0.19  |
+| Plugin                    | Version |
+| ------------------------- | ------- |
+| `ceh-build-plan`          | 2.1.25  |
+| `ceh-competitor-analysis` | 1.2.27  |
+| `ceh-session-learning`    | 2.0.19  |
 
 ### Added
 
@@ -54,6 +59,8 @@ git was replacing it. An audit also reports wording it left out of date in other
   a named `ARCHITECTURE.yaml` entry defines.
 - `ceh-build-plan`: `review-build-plan` opens `ARCHITECTURE.yaml` and checks that an entry the plan
   cites is there. A missing one is a finding.
+- `ceh-competitor-analysis`: `analyze-competitor` collects a product's URLs and leaves reading the
+  pages to the `competitor-analyst` subagent, so they stay out of the main session.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -67,6 +74,10 @@ git was replacing it. An audit also reports wording it left out of date in other
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-competitor-analysis`: `analyze-competitor` sends a CSS fix to the page template and a markup
+  fix to `render-page.py`, names the parts the HTML page leaves out, uses only the evidence labels
+  "claimed" and "unverified", and no longer names the `MultiEdit` tool. `compare-competitors` keeps
+  the seven fixed "At a glance" rows.
 
 ## 2026-12-22
 
