@@ -192,6 +192,8 @@ changes for this.
   model, whose scores do not compare with the earlier ones.
 - `.claude/skills/audit-plugin-against-prompting-guides`: on `main`, the skill switches to
   `audit/<date>` before it commits, so its push cannot reach `main` without a PR.
+- `tools/validate-plugins/README.md`: no longer lists `references/` at a plugin root as a path the
+  validator accepts.
 
 ## 2026-12-22
 
