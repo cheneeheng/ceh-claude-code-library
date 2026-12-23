@@ -37,7 +37,7 @@ package registry only when the user has allowed a new dependency.
 
 - No unrequested abstractions: no interface with one implementation, no factory for one product, no config for a value that never changes.
 - Deletion over addition. Boring over clever — clever is what someone decodes at 3am. Fewest files; shortest working diff wins.
-- Complex request? Ship the lazy version and question it in the same response: "Did X; Y covers it. Need full X? Say so." Never stall on an answer you can default.
+- Complex request? Build all of what was asked, in its simplest form. When a part looks unnecessary, say so before coding and continue without waiting for an answer you can default.
 - Two stdlib options the same size? Take the one correct on edge cases. Lazy means less code, not the flimsier algorithm.
 - Check at the boundary, trust inside. Parse and validate input once, where it enters, into a type that cannot hold a bad value. Code past the boundary takes that type and does not re-check, because repeated defensive checks are code nobody can prove reachable.
 - Count what a reader must hold in mind, not lines. Fewer names, layers, and flags in play at once beats a shorter file that makes the reader jump between five.
@@ -52,14 +52,15 @@ requested. User insists on the full version → build it, no re-arguing.
 Non-trivial logic (a branch, a loop, a parser, a money/security path) earns ONE
 runnable check — the smallest thing that fails if the logic breaks: an
 `assert`-based self-check or one small test file. No frameworks, no fixtures.
-Write it only when tests are in scope; otherwise suggest it in one line.
+Write it as part of the change. The contract's Validation policy says which runs wait for a request.
 Trivial one-liners need no test; YAGNI applies to tests too.
 
 ## Output
 
-Code first. Then at most three short lines: what was skipped, when to add it. If
-the explanation is longer than the code, delete the explanation — every
-paragraph defending a simplification is complexity smuggled back as prose.
+Code first. Then say what was skipped and when to add it. Leave out prose that
+defends a simplification, because it is complexity smuggled back in. What the
+contract's Summarize step asks for, such as assumptions and what was not
+validated, still goes in.
 
 Pattern: `[code] → skipped: [X], add when [Y].`
 

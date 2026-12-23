@@ -15,9 +15,10 @@ license: Apache-2.0
 
 # Repurpose post
 
-Adapt a finished blog post into the requested channel formats. Every output must stand alone: the
-reader shouldn't need the original post to get the value. Done means each requested format is
-produced, labelled, and ends on the post's open thread or a plain link to it.
+Adapt a finished blog post into the requested channel formats. Every output must make sense to a
+reader who never saw the post. The thread, LinkedIn post and TL;DR also deliver its value. The
+newsletter blurb holds back the key insight, because its job is to earn the click. Done means each
+requested format is produced, labelled, and ends on the post's open thread or a plain link to it.
 
 ## Procedure
 
@@ -74,7 +75,7 @@ Produce every requested format, each labelled with a `##` heading, in order: Thr
 
 - **Opening tweet**: must work standalone, no "A thread on…" filler. Open where the post opens: inside a moment or a thought, in the author's words. Not a teaser line engineered to stop the scroll.
 - **Numbered tweets** ("2/" style from tweet 2): each must make sense on its own. Rewrite anything that only makes sense via the previous tweet. No same-sentence-split continuations. Full sentences in the post's register, not staccato one-liners.
-- **Length**: ≤ 280 characters each. Count carefully on long ones.
+- **Length**: ≤ 280 characters each. Measure every tweet with a short script, not by eye, and shorten any that is over.
 - **Count**: as many as the post's beats support, usually 5–12, with no filler. If the post only supports 4 good tweets, make 4.
 - **Closing tweet**: the post's open thread in a sentence, then `[link]`. No follow invite, no reply-bait question, not "That's it!"
 - **Hashtags**: 0–1 total, only if genuinely relevant.

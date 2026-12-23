@@ -15,8 +15,7 @@ license: Apache-2.0
 sitemap. A sitemap enumerates every URL for a crawler with unlimited patience; `llms.txt` answers
 "you have room for five pages, read these". Every link earns its place by displacing another.
 
-The spec is [llmstxt.org](https://llmstxt.org/). It is small, and the parts that get it wrong are
-the ordering rules and the curation, not the markdown.
+The spec is [llmstxt.org](https://llmstxt.org/).
 Done means the file has an H1 and a summary blockquote, every link points at a page that resolves,
 and the links are ordered by what a newcomer needs first.
 

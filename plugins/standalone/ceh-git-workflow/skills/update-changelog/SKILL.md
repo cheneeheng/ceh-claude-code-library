@@ -16,7 +16,8 @@ license: Apache-2.0
 # Update changelog
 
 Inspect the project's git history, existing CHANGELOG.md, and codebase to produce or update a
-well-structured changelog following **Semantic Versioning** and **Keep a Changelog** format.
+changelog following **Semantic Versioning** and **Keep a Changelog** format. Done means the entry is
+in `CHANGELOG.md` and the step 5 check passes.
 
 ## Procedure
 
@@ -57,7 +58,7 @@ Apply semver rules and map to Keep a Changelog sections in one pass:
 
 Skip: merge commits, version bumps, CI config, trivial formatting.
 
-If the user specifies the version explicitly, use it. If uncertain about the bump level, explain
+If the user or the calling skill specifies the version, use it. If uncertain about the bump level, explain
 reasoning and ask before writing.
 
 ### 3. Write the entry
@@ -110,8 +111,7 @@ Add comparison links at the bottom (infer repo URL from `git remote get-url orig
 
 ### 5. Validate
 
-Run the bundled validator. `${CLAUDE_SKILL_DIR}` is substituted with the skill's directory, so
-the path resolves wherever the plugin is installed:
+Run the bundled validator:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/check-semver.py" CHANGELOG.md
@@ -123,7 +123,7 @@ newest-first, no duplicates.
 
 ## Rules
 
-- Never invent changes — only document what git log and diffs evidence.
+- Document only changes that git log and diffs show.
 - Never include secrets, credentials, or internal infra details.
 - Only modify `CHANGELOG.md`.
 - Versions must always increase.

@@ -37,7 +37,8 @@ contract load, so the full skill now loads at session start instead.
 `SessionStart` nor `UserPromptSubmit` fires inside a subagent. An agent with a restricted tool list
 has no Skill tool, so the directive points it at both skills' `SKILL.md` files to read instead. The
 read-only agents are skipped: `Explore`, `Plan`, `bulk-reader`, `newcomer-simulator`,
-`competitor-analyst`, `transcript-analyst`, and every agent whose name ends in `-reviewer`.
+`competitor-analyst`, `transcript-analyst`, `independent-reader`, and every agent whose name ends in
+`-reviewer`.
 
 ## Why each hook exists
 
