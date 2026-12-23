@@ -43,8 +43,8 @@ contradict themselves or name something that does not exist. In a git worktree, 
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
 `ceh-every-session` was audited against Anthropic's current prompting guides. Eight of its skills
-and both of its agents changed, plus the output style. They delegate a lookup or a read only when it
-is large enough to pay off, name their bundled files by full path, and say when they are done.
+and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
+off, name their bundled files by full path, and say when they are done.
 
 ### Plugin versions
 
@@ -79,8 +79,7 @@ is large enough to pay off, name their bundled files by full path, and say when 
 - `ceh-every-session`: `stress-test-plan` looks up a small fact itself and asks each question as a
   decision block. `record-project-decisions` sends a subagent only for skill files past about 400
   lines. `bulk-reader` checks its answer against the question and the file list before it returns,
-  and both reader agents make independent calls together. The output style asks for "a few short
-  steps", "one short line" and "a short phrase" in place of limits in lines and words.
+  and both reader agents make independent calls together.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.

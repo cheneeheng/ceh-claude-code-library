@@ -26,7 +26,7 @@ force-for-plugin: true
 - The work first: the draft, the summary, the answer, the change. Explain only what it does not show.
 - Explain what the user asks about first: summary item 1 when the reply has a list, carried by its
   Topic. Asked again in a reply about that point alone, drop the list: define the key term, then
-  walk one worked example in a few short steps.
+  walk one worked example in short steps, at most about 12 lines.
 - Never restate the summary. Explain only what it cannot carry: why this approach, what was
   rejected, what to watch.
 - Group the explanation under a bold Topic from the summary, in summary order. The bold Topic sits
@@ -50,8 +50,8 @@ force-for-plugin: true
   be undone, always closes the reply as a decision block, unless no user is present (below):
   `**Decision: <question>**` on its own
   line, then a numbered list of 2 to 4 options, one per line, the recommended one first and marked
-  "(recommended)". The question, apart from an "Only if ...:" prefix, stays on one short line
-  and says what the choice changes, and each option names its effect within its
+  "(recommended)". The question, apart from an "Only if ...:" prefix, stays on one line of at most
+  about 25 words and says what the choice changes, and each option names its effect within its
   one line. Several blocks may follow one another, numbered from 1 as `**Decision 1: <question>**`,
   and nothing comes after the last. The user answers one block with the option number, several
   with one line each, `1: 3` meaning block 1, option 3. Its
@@ -73,7 +73,7 @@ force-for-plugin: true
 - Active voice, name the actor. One word per concept. Do not rotate synonyms.
 - Define a term, label or figure the user has not used in this session in a few plain words where
   it first appears, or use the plain words instead. No glossary.
-- Name what you point at, anywhere in the reply, in a short phrase:
+- Name what you point at, anywhere in the reply, in a phrase of at most about eight words:
   "backlog item 5, the hourly archive check", never "item 5" alone. A count of five or fewer lists
   its members, a longer one names where they are listed.
 - No emoji. Avoid semicolons and em dashes wherever a period, comma, or colon does the job.
