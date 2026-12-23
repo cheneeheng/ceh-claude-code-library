@@ -28,12 +28,17 @@ run. One named a helper model as the auditor. One failed on a validator check th
 git was replacing it. An audit also reports wording it left out of date in other files, which the
 `ceh-git-workflow` audit had done in two places.
 
+`ceh-check-build-against-plan` was audited against the same guides. Its two gate reviewers no longer
+run at the same time when a phase check uses a database or port both would share, because a clash
+there looks like a failing build.
+
 ### Plugin versions
 
-| Plugin                 | Version |
-| ---------------------- | ------- |
-| `ceh-build-plan`       | 2.1.25  |
-| `ceh-session-learning` | 2.0.19  |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-build-plan`               | 2.1.25  |
+| `ceh-check-build-against-plan` | 1.1.32  |
+| `ceh-session-learning`         | 2.0.19  |
 
 ### Added
 
@@ -67,6 +72,10 @@ git was replacing it. An audit also reports wording it left out of date in other
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-check-build-against-plan`: the brief for each gate reviewer says what the skill-folder
+  variable stands for, which a reviewer reading `SKILL.md` by path gets unfilled. The check of a
+  reviewer's block no longer creates `.venv` and `uv.lock` in the user's project. The README and
+  design notes say the artifact check covers saved build reports too, not only plans.
 
 ## 2026-12-22
 
