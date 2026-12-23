@@ -199,7 +199,7 @@ later session needs the findings and which are still open. Follow the schema's R
 The main session does this, never the subagent, which returns only its block. A report with more
 than one fenced `yaml` block fails, even when one of them is right: take none of them. Before
 merging, load the block with a YAML parser, such as
-`uv run --with pyyaml python -c "import sys,yaml; print(yaml.safe_load(sys.stdin))"` with the block
+`uv run --no-project --with pyyaml python -c "import sys,yaml; print(yaml.safe_load(sys.stdin))"` with the block
 on stdin, and check that each item holds only the keys of the example and that `verdict` and
 `severity` take its values. On a report or block that fails any of these, send the subagent one
 message asking for the block again with the error, since it still holds its review. On a second
