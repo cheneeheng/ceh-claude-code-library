@@ -10,12 +10,12 @@ Anything unverified is marked `[VERIFY: …]`, never invented.
 See [Getting started](../../../docs/GETTING_STARTED.md). Nothing else is required. Each skill
 degrades instead of failing:
 
-| Needs                                                                            | For                                                                                                                               | Without it                                                                  |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| git CLI on PATH                                                                  | "Added in" markers and commit-sourced design rationale                                                                            | The markers come from `CHANGELOG.md` alone, and commit rationale is skipped |
-| The target project's own runtime (Python and venv or uv, Node or Bun, cargo, go) | Running samples and examples                                                                                                      | They are written and reported as not run                                    |
-| [uv](https://docs.astral.sh/uv/)                                                 | `write-concept-docs` checks `ARCHITECTURE.yaml` against its format before reading it, installing pydantic and PyYAML on first use | The file is read unchecked                                                  |
-| Network access                                                                   | Only `write-examples` recipes that declare their own dependencies, fetched into a throwaway environment                           | Everything else works                                                       |
+| Needs                                                                            | For                                                                                                                         | Without it                                                                  |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| git CLI on PATH                                                                  | "Added in" markers and commit-sourced design rationale                                                                      | The markers come from `CHANGELOG.md` alone, and commit rationale is skipped |
+| The target project's own runtime (Python and venv or uv, Node or Bun, cargo, go) | Running samples and examples                                                                                                | Samples and recipes are marked as not run, and other examples are cut       |
+| [uv](https://docs.astral.sh/uv/)                                                 | `write-concept-docs` checks `ARCHITECTURE.yaml`, and `write-project-docs` the other skills' results, fetching packages once | The file is read unchecked, and the results are checked by eye              |
+| Network access                                                                   | Recipes with their own dependencies, and the first download of the packages uv and the Mermaid diagram check run            | Those recipes and any check whose package is not cached cannot run          |
 
 The plugin installs no docs framework.
 
