@@ -1,8 +1,9 @@
 <!doctype html>
 <!--
-  Report page template for ceh-competitor-analysis. Copy it, fill every {{placeholder}}, repeat the
-  blocks marked REPEAT, and delete every block marked COMPETITOR-ONLY or COMPARISON-ONLY that does
-  not apply, along with all of these comments. Closed cards carry the glance layer: a name and one
+  Report page template for ceh-competitor-analysis. render-page.py copies the head and its CSS and
+  builds the body itself. The body below shows the markup it writes: blocks marked REPEAT once per
+  item, and COMPETITOR-ONLY or COMPARISON-ONLY blocks on that kind of page alone. A body change here
+  needs the same change in the script. Closed cards carry the glance layer: a name and one
   line. Open cards carry the detail. Every value is a theme token, so the page re-themes with the
   linked stylesheet.
 -->
@@ -199,18 +200,21 @@ section { margin-top: 3rem; }
     </table></div>
   </section>
 
-  <!-- COMPARISON-ONLY: one tabular section per table in comparison.md ("At a glance", "Inventory by capability", "Scores"). -->
+  <!-- COMPARISON-ONLY: one section per "## " heading of comparison.md, in its order. -->
   <section>
-    <div class="sec-head"><span class="eyebrow">{{section eyebrow}}</span><h2>{{section title}}</h2><p class="muted">{{one-line caption}}</p></div>
+    <div class="sec-head"><span class="eyebrow">{{count}} {{repos | capabilities}}</span><h2>{{section title}}</h2></div>
+    <!-- REPEAT per 6 competitors, ours in each panel. The h3 only when there are several panels. -->
+    <h3 class="cov-group">{{first repo}} to {{last repo}}</h3>
     <div class="panel"><table class="table">{{table rows}}</table></div>
+    <p class="muted">{{note under the table}}</p>
   </section>
 
   <!-- COMPARISON-ONLY: from "Where each one is strongest", one card per repo, ours last. -->
   <section>
-    <div class="sec-head"><span class="eyebrow">Strengths · {{count}}</span><h2>Where each one is strongest</h2><p class="muted">Open a card for the weakness and positioning.</p></div>
+    <div class="sec-head"><span class="eyebrow">{{count}} repos</span><h2>Where each one is strongest</h2></div>
     <div class="cards">
       <!-- REPEAT per repo. -->
-      <details class="x"><summary><span class="n">{{repo}}</span><h3>{{strongest at}}</h3><p>{{positioning, one line}}</p></summary><div class="more"><p><strong>Weakest at:</strong> {{weakest at}}</p></div></details>
+      <details class="x"><summary><span class="n">{{repo}}</span><h3>{{strongest at}}</h3></summary><div class="more"><p><strong>Weakest at:</strong> {{weakest at}}</p></div></details>
     </div>
   </section>
 

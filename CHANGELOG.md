@@ -9,6 +9,57 @@ before this repo live in
 
 ---
 
+## 2026-12-24
+
+Two skills now leave their figures and markup to a script. `stress-test-unit-economics` had Claude
+work out an 18-month cash series, the break-even month and the sensitivity table in its head, and
+nothing checked a figure. `compare-competitors` had Claude write the comparison page as HTML by hand
+on every run. A repository audit found both. Claude still chooses the inputs, the bad cases and the
+scores.
+
+A competitor's HTML page linked only the pages that existed when it was built, so the first page of
+a set never linked the later ones. Each run now rebuilds every page in the folder.
+
+The stack testing skills and three tester agents no longer run the full suite or coverage unless you
+ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
+pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
+
+### Plugin versions
+
+| Plugin                    | Version |
+| ------------------------- | ------- |
+| `ceh-product-direction`   | 2.2.5   |
+| `ceh-competitor-analysis` | 1.2.30  |
+| `ceh-python-library`      | 1.0.8   |
+| `ceh-python-service`      | 1.1.23  |
+| `ceh-web-frontend`        | 1.3.14  |
+
+### Added
+
+- `ceh-product-direction`: `calculate-unit-economics.py` prints the unit model, the cash series by
+  month, the lowest balance, the default-alive answer and the sensitivity table from one inputs file.
+  It refuses an input with no tag or source, an impossible value, and a bad case that is no worse than
+  the base.
+
+### Changed
+
+- `ceh-product-direction`: `stress-test-unit-economics` runs that script and copies its tables. The
+  plan's §11 now also holds the cash inputs and the 18 months. Without `uv` it writes the inputs and
+  no calculated figure.
+- `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
+  which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
+  evidence. A table of more than six competitors splits into panels with your column in each.
+
+### Fixed
+
+- `ceh-competitor-analysis`: `render-page.py` also rebuilds the other pages of the folder, each in its
+  own theme, so every page links every other and the comparison links each report's page. A page with
+  no source, or one that fails its check, stays as it was and is named.
+- `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`: the full suite and coverage wait for
+  a request in the three stack testing skills and in `pytest-unit-tester`,
+  `pytest-integration-tester` and `vitest-unit-tester`. The two pytest coverage commands pass
+  `--cov-branch`.
+
 ## 2026-12-23
 
 The validator unit tests run in under half the time on Windows: 161 s instead of 352 s for
@@ -132,14 +183,16 @@ Skills in 13 plugins now name their bundled templates, schemas and theme files b
 folder, `${CLAUDE_SKILL_DIR}`. A bare `assets/...` or `references/...` path could resolve against
 your project, where the file does not exist.
 
+The end-to-end and system test runners no longer delete a Docker stack they did not start. Both ended
+every run with `docker compose down -v`, so a stack you had started yourself lost its volumes. The
+end-to-end runner also refuses a remote URL now when the project has a compose file. Before, any
+compose file switched that check off, and the full suite, which writes data, could run against
+staging or production.
+
 Two guards let calls through that they exist to stop, found by an audit of the whole repository. The
 orchestrator could edit project files and start subagents once its working folder had moved into a
 nested repository, such as `.agents_workspace`. On Windows, a `git commit` or `gh pr merge` run
 through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
-
-The stack testing skills and three tester agents no longer run the full suite or coverage unless you
-ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
-pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
 
 ### Plugin versions
 
@@ -155,15 +208,15 @@ pytest skills measure branch coverage, because line coverage hides an untested s
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.33 |
 | `ceh-git-workflow`             | 3.0.30  |
-| `ceh-python-library`           | 1.0.8   |
-| `ceh-python-service`           | 1.1.23  |
+| `ceh-python-library`           | 1.0.7   |
+| `ceh-python-service`           | 1.1.22  |
 | `ceh-security-audit`           | 1.1.28  |
 | `ceh-session-learning`         | 2.0.22  |
 | `ceh-session-orchestration`    | 1.1.2   |
 | `ceh-testing`                  | 2.0.11  |
 | `ceh-ui-design`                | 1.0.24  |
 | `ceh-usability`                | 2.0.9   |
-| `ceh-web-frontend`             | 1.3.14  |
+| `ceh-web-frontend`             | 1.3.13  |
 
 ### Added
 
@@ -237,10 +290,6 @@ pytest skills measure branch coverage, because line coverage hides an untested s
 - `ceh-git-workflow`: the commit rule of `skill-started-guard` and the hook that records a
   `gh pr merge` also run for the PowerShell tool. The commit rule also finds a `git commit` after
   `{`, as in `if ($?) { git commit }`, which is how Windows PowerShell 5.1 chains commands.
-- `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`: the full suite and coverage wait for
-  a request in the three stack testing skills and in `pytest-unit-tester`,
-  `pytest-integration-tester` and `vitest-unit-tester`. The two pytest coverage commands pass
-  `--cov-branch`.
 - `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`, `ceh-coding-conduct`,
   `ceh-competitor-analysis`, `ceh-git-workflow`, `ceh-product-direction`, `ceh-security-audit`,
   `ceh-session-learning`, `ceh-testing`, `ceh-ui-design`, `ceh-usability`, `ceh-web-frontend`: a
@@ -355,6 +404,13 @@ pytest skills measure branch coverage, because line coverage hides an untested s
   not allowed to run under `not_covered`, and say when a run is finished even if its gate fails.
   `simulate-newcomer-first-run` gives the walker a page's text, not a URL it cannot open.
   `review-error-messages` no longer asks for a password or token to be quoted back in the message.
+- `ceh-web-frontend`, `ceh-python-service`: `run-e2e.sh` and `run-system-tests.sh` run
+  `docker compose down -v` only on a stack the run started. A stack that has containers before the
+  run, running or stopped, stays up with its volumes. A start of `run-e2e.sh` that fails halfway is
+  now torn down.
+- `ceh-web-frontend`: `run-e2e.sh test` refuses a URL that is not `localhost` or `127.0.0.1` when a
+  compose file exists too, and before it starts the stack. With no `E2E_BASE_URL` or `BASE_URL` set,
+  it checks the `baseURL` lines of the Playwright or Cypress config the same way.
 
 ## 2026-12-22
 
