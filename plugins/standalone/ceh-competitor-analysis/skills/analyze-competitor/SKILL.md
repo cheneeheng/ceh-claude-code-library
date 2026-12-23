@@ -141,9 +141,9 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
 ## Output
 
 The decision comes first, so a reader who stops after section 1 still has the answer. The report
-is `<slug>.yaml`, a copy of `assets/competitor-report.template.yaml` filled per the
-`competitor-report/v2` section of `references/competitor-report-schema.md`, and its `<slug>.md` is
-generated in the layout of `assets/competitor-report.template.md`. Never edit the `.md`: edit the
+is `<slug>.yaml`, a copy of `${CLAUDE_SKILL_DIR}/assets/competitor-report.template.yaml` filled per the
+`competitor-report/v2` section of `${CLAUDE_SKILL_DIR}/references/competitor-report-schema.md`, and its `<slug>.md` is
+generated in the layout of `${CLAUDE_SKILL_DIR}/assets/competitor-report.template.md`. Never edit the `.md`: edit the
 YAML, which the hook or `artifact.py render` renders again.
 
 ## Stop conditions

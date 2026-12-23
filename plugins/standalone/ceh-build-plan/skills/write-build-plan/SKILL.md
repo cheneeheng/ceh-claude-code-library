@@ -62,7 +62,7 @@ draft: say so and write a new plan as usual.
    the strategy, because a business plan's dated tests would become the plan's goal. When a
    `VISION.yaml` or `STRATEGY.yaml` sits beside its `.md`, run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` before reading it
-   (formats in `references/vision-schema.md` and `strategy-schema.md`). On exit 1, stop and report its errors, because a plan built on a
+   (formats in `${CLAUDE_SKILL_DIR}/references/vision-schema.md` and `strategy-schema.md`). On exit 1, stop and report its errors, because a plan built on a
    broken source carries the error into every phase. On a stale `.md` alone, read the YAML
    instead. On exit 2 or 3, or without uv, say in the reply that the file went unchecked, and go
    on.

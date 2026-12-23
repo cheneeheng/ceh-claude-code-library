@@ -143,11 +143,11 @@ Save one file, creating the directory if needed:
 holding every root cause, those fixed in this repo and those left for the user, the other findings
 and the hypotheses, because the routed work reads it. Scrub and audit its root causes first, per
 the replacements and the audit of Sharing steps 1 and 2, applied to the YAML, because the
-workspace may be pushed to a remote. It fills `assets/session-retro.template.yaml`, per the
-`session-retro/v3` section of `references/session-retro-schema.md`. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`.
+workspace may be pushed to a remote. It fills `${CLAUDE_SKILL_DIR}/assets/session-retro.template.yaml`, per the
+`session-retro/v3` section of `${CLAUDE_SKILL_DIR}/references/session-retro-schema.md`. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`.
 `<diagnosed-id>` is the first 8 characters of the id of the session diagnosed. After the last
 edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which
-writes the `.md` beside it in the layout of `assets/session-retro.template.md`, and fix the YAML
+writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/session-retro.template.md`, and fix the YAML
 for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in
 the reply that the report went unchecked and unrendered.
 

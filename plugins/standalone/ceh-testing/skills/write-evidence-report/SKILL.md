@@ -113,10 +113,10 @@ the product as a whole. This file is the one answer.
 
 ## Output
 
-`.agents_workspace/product/EVIDENCE.yaml` follows `assets/evidence.template.yaml`, per the
-`evidence/v2` section of `references/evidence-schema.md`: a new file is a copy of it, and each run
+`.agents_workspace/product/EVIDENCE.yaml` follows `${CLAUDE_SKILL_DIR}/assets/evidence.template.yaml`, per the
+`evidence/v2` section of `${CLAUDE_SKILL_DIR}/references/evidence-schema.md`: a new file is a copy of it, and each run
 adds one item at the top of `runs`. Its `EVIDENCE.md` is rendered from it in the layout of
-`assets/evidence.template.md`.
+`${CLAUDE_SKILL_DIR}/assets/evidence.template.md`.
 
 ## Stop conditions
 

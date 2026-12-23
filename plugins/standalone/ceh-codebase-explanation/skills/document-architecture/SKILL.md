@@ -64,7 +64,7 @@ Key Decisions entries, so a reader gets the reasoning without opening every plan
   one numbered subsection each, and never shrink the labels to buy room.
 - **Write the YAML, never the Markdown.** The document is `ARCHITECTURE.yaml` (`architecture/v3`),
   and `ARCHITECTURE.md` is rendered from it with its numbers, Contents list and anchors, per
-  `references/architecture-schema.md`. Before an edit, run
+  `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`. Before an edit, run
   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <dir>/ARCHITECTURE.yaml` and stop
   on exit 1 with its errors. After the last edit, run it with `render` and fix the YAML for each
   error it lists. On exit 2 or 3, or without uv, say in the report that the file went unchecked
@@ -195,7 +195,7 @@ strategy, pick between fundamentally different patterns, plan a major dependency
 a prior decision in a new version.
 
 Append entries to `key_decisions` in `ARCHITECTURE.yaml`, newest last, in the shape of
-`assets/architecture.template.yaml`, per `references/architecture-schema.md`. The rendered
+`${CLAUDE_SKILL_DIR}/assets/architecture.template.yaml`, per `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`. The rendered
 Markdown shows them as the numbered Key Decisions section at the bottom.
 
 - **Never delete a decision.** To change one, append a new entry and mark the old one
@@ -207,7 +207,7 @@ Markdown shows them as the numbered Key Decisions section at the bottom.
 
 `.agents_workspace/product/ARCHITECTURE.yaml` and the `ARCHITECTURE.md` rendered beside it, in the
 target repo, unless the repo's `CLAUDE.md` names another path. A new file starts as a copy of
-`assets/architecture.template.yaml`, and an older Markdown file is moved to the YAML on the next
+`${CLAUDE_SKILL_DIR}/assets/architecture.template.yaml`, and an older Markdown file is moved to the YAML on the next
 update. Later planning reads it there, so save it nowhere else unless the repo's `CLAUDE.md` says
 so. `.agents_workspace/product/` holds the files the people and agents
 building the product read, and `docs/` is left to users of the product. When a

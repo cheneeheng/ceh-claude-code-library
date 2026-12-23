@@ -210,7 +210,7 @@ find less. Use them only under an external mandate (DO-178C, IEC 61508 and simil
 
 List the findings blocking first, then question, then advisory, each with file and line, then ask
 which to fix, as Fixing findings says. Label each by the conditions in the "Labels and severities"
-bullet of `references/test-review-schema.md`: a test that passes on broken code, or a flaky test,
+bullet of `${CLAUDE_SKILL_DIR}/references/test-review-schema.md`: a test that passes on broken code, or a flaky test,
 is `blocking`. End with a verdict: `Done` when the round raised no blocking finding, `Not yet`
 when it raised one, `Cannot judge` when the suite could not be run or read. **Quote or suppress:**
 every finding quotes the code it is about, as `path:line` plus the line itself. A finding you
@@ -225,14 +225,14 @@ advisory  tests/unit/test_parse.py:12  `path.write_text(sample)` 1.4s in tests/u
 ```
 
 Save the review to `.agents_workspace/product/review/test/<YYYYMMDD-HHMMSS>-<target>.yaml`, with
-`<target>` the suite's folder named as a path, filling `assets/test-review.template.yaml` per the
-`test-review/v1` section of `references/test-review-schema.md`, and name the path in the reply.
+`<target>` the suite's folder named as a path, filling `${CLAUDE_SKILL_DIR}/assets/test-review.template.yaml` per the
+`test-review/v1` section of `${CLAUDE_SKILL_DIR}/references/test-review-schema.md`, and name the path in the reply.
 Follow the schema's Review lifecycle: a later review of the same suite finds its file and adds a
 round, re-checking each `open` finding first. Take `<YYYYMMDD-HHMMSS>` from one
 `date +%Y%m%d-%H%M%S` call when the file is first saved. An older report in
 `.agents_workspace/product/audit/test/` is read, never edited. After the last edit, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
-`.md` beside it in the layout of `assets/test-review.template.md`, and fix the YAML for each error
+`.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/test-review.template.md`, and fix the YAML for each error
 it lists. Before editing a saved review, run it with `check` and stop on exit 1 with its errors.
 Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the review
 went unchecked and unrendered.

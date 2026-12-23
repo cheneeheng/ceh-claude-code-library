@@ -94,9 +94,9 @@ repo's scope has been handed to its route, and the path, headline numbers, and r
 Save one file, creating the directory if needed:
 `.agents_workspace/product/retro/<YYYYMMDD-HHMMSS>-<session-id>-period.yaml`, holding the retro and
 every issue, those fixed in this repo and those left for the user, because the next retro and the
-routed work read it. It fills `assets/period-retro.template.yaml`, per the `period-retro/v3`
-section of `references/period-retro-schema.md`. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`.
+routed work read it. It fills `${CLAUDE_SKILL_DIR}/assets/period-retro.template.yaml`, per the `period-retro/v3`
+section of `${CLAUDE_SKILL_DIR}/references/period-retro-schema.md`. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`.
 After the last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
-which writes the `.md` beside it in the layout of `assets/period-retro.template.md`, and fix the
+which writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/period-retro.template.md`, and fix the
 YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
 in the reply that the retro went unchecked and unrendered.

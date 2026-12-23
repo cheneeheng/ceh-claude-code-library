@@ -284,8 +284,8 @@ threads.
 When the comments are posted on a PR, the PR is the record. Otherwise (a local diff, or comments
 not posted) save the summary, the line comments, and the verdict as a round of the branch's one
 review file in `.agents_workspace/product/review/code/`, filling
-`assets/code-review.template.yaml` per the `code-review/v3` section of
-`references/code-review-schema.md`, so the author can work through them in a later session, and
+`${CLAUDE_SKILL_DIR}/assets/code-review.template.yaml` per the `code-review/v3` section of
+`${CLAUDE_SKILL_DIR}/references/code-review-schema.md`, so the author can work through them in a later session, and
 name the path in the reply. Follow the schema's Review lifecycle, and read the diff before the
 review file, so earlier rounds do not anchor this one:
 
@@ -298,7 +298,7 @@ review file, so earlier rounds do not anchor this one:
    skipping one that repeats an `open` finding and reopening one that repeats a `fixed` finding.
 
 After the last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
-which writes the `.md` beside it in the layout of `assets/code-review.template.md`, and fix the
+which writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/code-review.template.md`, and fix the
 YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
 in the reply that the review went unchecked and unrendered.
 

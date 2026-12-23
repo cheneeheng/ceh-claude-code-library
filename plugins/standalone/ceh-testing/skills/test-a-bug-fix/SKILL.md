@@ -94,7 +94,7 @@ In the hand-over, give the reproducer and each sibling a value line: `<test> —
 reproducer's `why_new` is the gap that let the bug ship.
 
 The commit carries the footer `Refs: fix/<stem>`, the fix record's whole file stem, in the format
-in `references/fix-record-schema.md`, when the cause is in this repo's code or config. Look for
+in `${CLAUDE_SKILL_DIR}/references/fix-record-schema.md`, when the cause is in this repo's code or config. Look for
 the open record of the bug's functionality, `status: diagnosed`, in
 `.agents_workspace/product/fix/*.yaml` (and the older `fixes/` beside it), found as the format's
 "Finding the record of a functionality" says, or a `*.md` with no YAML beside it, which
@@ -113,7 +113,7 @@ the open record of the bug's functionality, `status: diagnosed`, in
 
 With none, create a new record,
 `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<functionality-slug>.yaml` with the time from
-one `date +%Y%m%d-%H%M%S` call, from `assets/fix-record.template.yaml`, holding one `fixed` issue
+one `date +%Y%m%d-%H%M%S` call, from `${CLAUDE_SKILL_DIR}/assets/fix-record.template.yaml`, holding one `fixed` issue
 with the reproducer as its `symptom` and `diagnosis.known_from_report` naming where the report
 gives the cause, `previous:` set to a closed record of the functionality, and `plan:` set from the
 fixed `file:line` as the format says, then render it. On exit 2 or 3, or without uv, say in the reply that the record went unchecked and unrendered. The

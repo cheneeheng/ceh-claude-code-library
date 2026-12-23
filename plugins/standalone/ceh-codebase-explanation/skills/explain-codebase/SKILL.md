@@ -160,8 +160,8 @@ utilities and who imports them. Write what the reader cannot guess.
 
 ### Template
 
-Fill `assets/codebase-explained.template.md`: its frontmatter, then its sections in that
-order, per `references/codebase-explained-schema.md`, whose worked example shows the four-part
+Fill `${CLAUDE_SKILL_DIR}/assets/codebase-explained.template.md`: its frontmatter, then its sections in that
+order, per `${CLAUDE_SKILL_DIR}/references/codebase-explained-schema.md`, whose worked example shows the four-part
 component shape and a key flow.
 
 ## Hands off to

@@ -273,12 +273,12 @@ same target first looks for the newest folder in `.agents_workspace/product/revi
 `^\d{8}-\d{6}-<target>-first-run$` and adds a round to its report. Create missing parents. Keep raw
 walker transcripts in that folder: a finding without its transcript is an opinion. An older
 report in `.agents_workspace/product/audit/ux/<target>/run-<NNN>/` or `ux-audits/` is read, never
-edited. The report fills `assets/first-run-review.template.yaml`, per the `first-run-review/v1`
-section of `references/first-run-review-schema.md`, with each round's `commit` from
+edited. The report fills `${CLAUDE_SKILL_DIR}/assets/first-run-review.template.yaml`, per the `first-run-review/v1`
+section of `${CLAUDE_SKILL_DIR}/references/first-run-review-schema.md`, with each round's `commit` from
 `git rev-parse --short HEAD` in the target as walked, and the `verdict` the schema defines. After
 the last edit, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/UX_REVIEW.yaml`, which
-writes `UX_REVIEW.md` beside it in the layout of `assets/first-run-review.template.md`, and fix the
+writes `UX_REVIEW.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/first-run-review.template.md`, and fix the
 YAML for each error it lists. Before editing a saved report, run it with `check` and stop on exit 1
 with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply
 that the report went unchecked and unrendered.
