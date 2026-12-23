@@ -107,7 +107,7 @@ because the target is never run.
   the reports stay read-only and say so.
 - Market sizing, pricing strategy, positioning decisions: `ceh-product-direction:sharpen-strategy`
   owns strategy against named competitors.
-- An adoption roadmap or ranked backlog: each report's incorporate table feeds your own planning.
+- An adoption roadmap or ranked backlog: each report's "What we take" feeds your own planning.
   Ask for it explicitly.
 
 ## Where its files live
@@ -121,6 +121,8 @@ All output goes to `.agents_workspace/competitor-analysis/`:
   `design-ui` (Meridian by default), whose shadcn variables the page's own styles read. A copy of
   an older theme file there, one with no `--background`, is replaced on the next run.
 
-The HTML pages carry the same content as their source, with detail folded into expandable cards.
-Do not edit a competitor page by hand: it is generated from the YAML. Older reports saved as
-`<competitor>.md` are still read by the comparison.
+The HTML pages fold detail into expandable cards. The comparison page carries the same content as
+`comparison.md`. A competitor page leaves some detail to the Markdown, such as the notes on what to
+take, any extra section you asked for, and the evidence path of each coverage row. Do not edit
+a competitor page by hand: it is generated from the YAML. Older reports saved as `<competitor>.md`
+are still read by the comparison.
