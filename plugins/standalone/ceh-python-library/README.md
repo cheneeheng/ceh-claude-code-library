@@ -26,8 +26,9 @@ This plugin has no agents.
 
 ## Hooks
 
-This plugin has no hooks. The skills load from their descriptions alone, so nothing is injected
-into a session that does not touch these moments.
+This plugin has no hooks. The skills load from their descriptions, and `write-pytest-library-tests`
+only when Claude works on a test file, so nothing is injected into a session that does not touch
+these moments.
 
 ## Settings
 
