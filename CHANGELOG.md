@@ -135,6 +135,11 @@ The usage-limit guard of `ceh-every-session` tells a subagent to stop and report
 started it. It looked for the subagent in a field that can name the main session's transcript, and
 then told the subagent to write the handoff file itself.
 
+`/ceh-every-session:whats-next` and `/ceh-every-session:record-project-decisions` no longer assume a
+software product in a git repo. In a folder of writing, research or ops work, `whats-next` reads the
+README and the latest files, and a tool built for your own use no longer looks unfinished because it
+has no business plan.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -229,6 +234,10 @@ then told the subagent to write the handoff file itself.
   another folder is no longer told when one has lost that key.
 - `ceh-every-session`: the usage-limit guard knows a subagent by the `agent_id` in the hook's input,
   no longer by the transcript path.
+- `ceh-every-session`: `whats-next` takes `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` or
+  `BUSINESS_PLAN.yaml`, any one of them, as the sign that Shape was reached, no longer the business
+  plan alone. `record-project-decisions seed` also reads a brief, outline or style guide, and asks
+  about market, stack, hosting, data and authentication only in a software product.
 - `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`, `ceh-coding-conduct`,
   `ceh-competitor-analysis`, `ceh-git-workflow`, `ceh-product-direction`, `ceh-security-audit`,
   `ceh-session-learning`, `ceh-testing`, `ceh-ui-design`, `ceh-usability`, `ceh-web-frontend`: a
