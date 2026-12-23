@@ -29,26 +29,13 @@ and no server code touches a shared-state module.
 
 1. Pick the route file by where the load runs: `+page.server.ts` for credentials or DB, `+page.ts`
    otherwise.
-2. Return data from `load` and throw `error()` or `redirect()` from `@sveltejs/kit`.
+2. Return data from `load`, and call `error()` or `redirect()` from `@sveltejs/kit` to end it early.
 3. Keep shared state in a `.svelte.ts` module under `$lib/state/`, written from API responses only
    and only in the browser.
 4. Pass components props and callbacks, and send every request through `apiClient`.
 5. Show errors through the central message map with the `correlation_id`.
 
 ## Rules
-
-### Route file naming
-
-| File                | Purpose                                                                        |
-| ------------------- | ------------------------------------------------------------------------------ |
-| `+page.svelte`      | Page UI component                                                              |
-| `+page.server.ts`   | Server-only load function and form actions (access to private env vars and DB) |
-| `+page.ts`          | Universal load function (runs on server + client)                              |
-| `+layout.svelte`    | Layout wrapper applied to child routes                                         |
-| `+layout.server.ts` | Server-only layout load                                                        |
-| `+error.svelte`     | Error page for this route segment                                              |
-
-Use `+page.server.ts` when the load requires server-side credentials or direct database access.
 
 ### Load functions
 
@@ -60,7 +47,7 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 ```
 
-- Throw `error()` from `@sveltejs/kit` for HTTP errors
+- Call `error()` from `@sveltejs/kit` for HTTP errors. It throws for you.
 - Use `redirect()` from `@sveltejs/kit` for redirects — do not call `goto()` inside load functions
 - Load functions return data; they do not directly mutate state
 
@@ -183,9 +170,9 @@ Component pattern:
       const result = await apiClient.sendMessage(sessionId, input);
       onSuccess(result.state);
     } catch (e) {
-      error = e instanceof ApiRequestError
-        ? e.error.message
-        : 'An unexpected error occurred. Please try again.';
+      // toMessage maps error.code through the central map and appends the correlation_id.
+      // Any other error gets a generic message.
+      error = toMessage(e);
     } finally { loading = false; }
   }
 </script>

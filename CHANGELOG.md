@@ -82,6 +82,12 @@ without seeing the run.
 and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
 off, name their bundled files by full path, and say when they are done.
 
+`ceh-web-frontend` was audited against the same guides. `check-visual-parity` told Claude to update
+the baseline screenshots twice, which overwrites a difference instead of failing on it, so an
+unstable screen passed as stable. The second run now compares. The Cytoscape examples unlocked nodes
+before the layout had finished and could give two edges between the same nodes one id. The three
+tester agents now carry on past an unclear detail and report what they assumed.
+
 `ceh-usability` was audited against Anthropic's current prompting guides. A walk its simulated
 newcomer could not finish, because it was not allowed to run a command or ran out of turns, no longer
 counts as a defect of the product. The newcomer also takes one step at a time, since opening several
@@ -112,6 +118,7 @@ examples repeated styling that shadcn's components already carry.
 | `ceh-testing`                  | 2.0.10  |
 | `ceh-ui-design`                | 1.0.23  |
 | `ceh-usability`                | 2.0.8   |
+| `ceh-web-frontend`             | 1.3.11  |
 
 ### Added
 
@@ -146,6 +153,10 @@ examples repeated styling that shadcn's components already carry.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
+- `ceh-web-frontend`: the three tester agents stop only when they cannot go on or the next step is
+  risky, name every file and dependency they changed, and finish with a failing test that shows an
+  app bug. `web-frontend-reviewer` opens independent files together. `write-sveltekit-code` drops its
+  route file table and `write-react-vite-code` its Rules of Hooks line, which Claude already knows.
 - `ceh-usability`: `newcomer-simulator` takes one step per turn, and stops at about turn 32 of its 35
   so it can still report. `review-interface` tells each walker whether it may run commands that change
   state. `review-error-messages` and `write-plain-language` say which parts to skip when you write new
@@ -249,6 +260,12 @@ examples repeated styling that shadcn's components already carry.
   not files, and its examples have the import and return types they lacked. `publish-python-library`
   no longer gives two rules for a bump that is unclear between MINOR and MAJOR: it asks. The README
   says the test skill loads only on test files.
+- `ceh-web-frontend`: `check-visual-parity` puts the theme in each screenshot name and clears the
+  untracked files that stop git from removing the worktree. `make-ui-accessible` gives the WCAG
+  large-text sizes, 24px or bold 18.67px. `configure-bun-vite-env` installs the ESLint plugins its
+  config imports. `write-sveltekit-code` shows the user a mapped error message, not the server's.
+  `visualize-graph-cytoscape` uses one highlight class and one minimum label size throughout, and its
+  Vue and Svelte examples update the graph in place, the Svelte one with Svelte 5 runes.
 - `ceh-usability`: `simulate-newcomer-first-run` and `review-interface` list a command the walker was
   not allowed to run under `not_covered`, and say when a run is finished even if its gate fails.
   `simulate-newcomer-first-run` gives the walker a page's text, not a URL it cannot open.

@@ -137,14 +137,16 @@ cy.on("dbltap", "node", async (evt) => {
   // place new nodes near their parent so the graph does not jump
   added.nodes().positions(() => ({ ...node.position() }));
 
-  cy.nodes().difference(added).lock();
-  cy.layout({
+  const kept = cy.nodes().difference(added);
+  kept.lock();
+  const l = cy.layout({
     name: "fcose",
     randomize: false,
     animate: true,
     animationDuration: 400,
-  }).run();
-  cy.nodes().unlock();
+  });
+  l.one("layoutstop", () => kept.unlock()); // run() returns before the layout finishes
+  l.run();
 
   node.data("expanded", true);
 });
