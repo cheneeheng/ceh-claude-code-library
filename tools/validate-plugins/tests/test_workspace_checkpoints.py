@@ -946,6 +946,53 @@ class CutOffWorkspaceCopyTests(unittest.TestCase):
         self.run_main("start", "SessionStart", self.workspace.parent)
         self.assertEqual(run_git(self.workspace, "branch", "--list", "ceh-ws/*"), "")
 
+    def test_a_copy_is_held_when_main_shares_no_commit_with_it(self):
+        self.cut_off(age=120)
+        run_git(self.workspace, "switch", "-q", "--orphan", "fresh")
+        run_git(self.workspace, "commit", "-q", "--allow-empty", "-m", "new root")
+        run_git(self.workspace, "branch", "-M", "project")
+        out = json.loads(self.run_main("commit", "Stop"))["systemMessage"]
+        self.assertIn("git merge-base or diff failed", out)
+        self.assertTrue(self.hold().exists())
+
+    def test_a_repo_of_its_own_in_the_copys_place_is_not_cut_off(self):
+        self.path.mkdir()
+        run_git(self.path, "init", "-q")
+        self.assertIn("commit them in it", self.run_main("start", "SessionStart"))
+
+    def test_start_never_concludes_a_merge_in_the_main_workspace(self):
+        merge_head = self.workspace / ".git" / "MERGE_HEAD"
+        merge_head.write_text(run_git(self.workspace, "rev-parse", "HEAD") + "\n")
+        (self.workspace / "a.md").write_text("half resolved\n")
+        self.run_main("start", "SessionStart")
+        self.assertTrue(merge_head.exists())
+
+    def test_start_reuses_a_branch_git_has_packed(self):
+        run_git(self.workspace, "branch", self.branch)
+        run_git(self.workspace, "pack-refs", "--all")
+        self.assertIn("commit them in it", self.run_main("start", "SessionStart"))
+        self.assertTrue((self.path / "a.md").exists())
+
+    def test_a_branch_another_process_merged_is_not_reported_as_failed(self):
+        run_git(self.workspace, "branch", self.branch)
+        run_git(self.workspace, "switch", "-q", self.branch)
+        self.main_commit("note.md", "worker note\n")
+        run_git(self.workspace, "switch", "-q", "project")
+
+        def merged_elsewhere(main_ws, branch):
+            run_git(main_ws, "merge", "-q", branch)
+            return False
+
+        with patch.object(sync, "merge", merged_elsewhere):
+            self.assertEqual(sync.catch_up(self.workspace, "project"), ([], []))
+
+    def test_the_branch_name_is_the_one_git_prints(self):
+        run_git(self.workspace, "switch", "-q", "-c", "plän")
+        _, printed = sync.git(self.workspace, "branch", "--show-current")
+        self.assertEqual(sync.current_branch(self.workspace), printed)
+        run_git(self.workspace, "switch", "-q", "--detach")
+        self.assertEqual(sync.current_branch(self.workspace), "")
+
 
 if __name__ == "__main__":
     unittest.main()
