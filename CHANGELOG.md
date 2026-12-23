@@ -143,6 +143,14 @@ orchestrator could edit project files and start subagents once its working folde
 nested repository, such as `.agents_workspace`. On Windows, a `git commit` or `gh pr merge` run
 through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
 
+`pull-request` no longer waits for an approval your repository does not require. It asked for one or
+two on every pull request, so in a solo repository it could wait for a reviewer who does not exist.
+It also reads the name of the default branch instead of assuming `main`.
+
+The three review skills of `ceh-usability` and `review-test-suite` no longer edit shipped work
+straight from a review. On a screen or test suite already merged into the default branch, each
+finding you choose goes to a fix record or a plan first, as after an audit.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -156,15 +164,15 @@ through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
 | `ceh-competitor-analysis`      | 1.2.29  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.33 |
-| `ceh-git-workflow`             | 3.0.30  |
+| `ceh-git-workflow`             | 3.0.31  |
 | `ceh-python-library`           | 1.0.7   |
 | `ceh-python-service`           | 1.1.22  |
 | `ceh-security-audit`           | 1.1.28  |
 | `ceh-session-learning`         | 2.0.22  |
 | `ceh-session-orchestration`    | 1.1.2   |
-| `ceh-testing`                  | 2.0.11  |
+| `ceh-testing`                  | 2.0.12  |
 | `ceh-ui-design`                | 1.0.24  |
-| `ceh-usability`                | 2.0.9   |
+| `ceh-usability`                | 2.0.10  |
 | `ceh-web-frontend`             | 1.3.13  |
 
 ### Added
@@ -360,6 +368,12 @@ through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
 - `ceh-web-frontend`: `run-e2e.sh test` refuses a URL that is not `localhost` or `127.0.0.1` when a
   compose file exists too, and before it starts the stack. With no `E2E_BASE_URL` or `BASE_URL` set,
   it checks the `baseURL` lines of the Playwright or Cypress config the same way.
+- `ceh-git-workflow`: `pull-request` reads GitHub's `reviewDecision` to tell whether an approval is
+  required, and takes the default branch from `git ls-remote --symref origin HEAD` in every command.
+  The hotfix path of `release` asks for the approvals the repository requires instead of one.
+- `ceh-usability`, `ceh-testing`: `review-interface`, `simulate-newcomer-first-run`,
+  `review-error-messages` and `review-test-suite` check whether the reviewed work has shipped before
+  they fix a finding.
 
 ## 2026-12-22
 

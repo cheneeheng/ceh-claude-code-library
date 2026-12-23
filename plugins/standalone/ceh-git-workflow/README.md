@@ -143,6 +143,12 @@ starts none. Landing a branch starts `update-changelog` and `commit`, and a rele
 user-facing. So "commit, PR and merge" loads three or four skills, and "ship a release" loads four
 or five.
 
+### When a merge waits for an approval
+
+`pull-request` merges once CI is green and any approval the repository requires is there. GitHub's
+branch rules decide whether one is, or a number your `CLAUDE.md` or `CONTRIBUTING.md` states. In a
+repository that requires none, it does not wait for one.
+
 ## Not this plugin
 
 - Language toolchains, coverage targets and package management: the stack plugins, such as
