@@ -56,6 +56,28 @@ that `render-page.py` never reads, and told the comparison to drop rows its form
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
+`ceh-testing` was audited against the same guides, and commands it gave that did not do what they
+said are fixed. The `git stash` that should remove a bug fix and keep its test also removed the test
+when it sat in a tracked file, and the mutation-testing command used an option mutmut 3 does not have.
+
+`ceh-session-learning` was audited against the same guides. `turn-session-into-skill` no longer
+refuses a task only because one of its steps asks for confirmation before something irreversible,
+which its own rules require.
+
+`ceh-security-audit` was audited against the same guides. The subagents that read the code for a
+security audit are now given the skill's safety rules, such as those on secrets and on proving a
+finding only locally. They see nothing of the skill, and it did not say to pass those rules on.
+
+`ceh-session-orchestration` was audited against the same guides. The orchestrator now reminds you
+that a worker's approval prompt shows in agent view. Its old wording, that a request "may arrive from
+the worker", did not say where, although the orchestrator session never shows one.
+
+`ceh-python-service` was audited against the same guides. The query examples in
+`write-postgresql-code` read and changed a row by its id alone, so code copied from them could reach
+another user's data. They now also match on the owner. The three pytest agents name every file they
+created or changed and everything they assumed, because the parent session acts on their report
+without seeing the run.
+
 `ceh-every-session` was audited against Anthropic's current prompting guides. Eight of its skills
 and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
 off, name their bundled files by full path, and say when they are done.
@@ -65,20 +87,30 @@ newcomer could not finish, because it was not allowed to run a command or ran ou
 counts as a defect of the product. The newcomer also takes one step at a time, since opening several
 files at once shows it what a real newcomer has not reached yet.
 
+`ceh-ui-design` was audited against the same guides, and its examples now follow its own rules. The
+table example gave its rows a pointer cursor and keyboard focus but nothing to open, and two
+examples repeated styling that shadcn's components already carry.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
-| `ceh-blog-and-seo`             | 2.0.24  |
+| `ceh-blog-and-seo`             | 2.0.25  |
 | `ceh-build-plan`               | 2.1.25  |
 | `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
-| `ceh-codebase-explanation`     | 1.3.33  |
+| `ceh-codebase-explanation`     | 1.3.34  |
 | `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.32 |
+| `ceh-git-workflow`             | 3.0.26  |
 | `ceh-python-library`           | 1.0.7   |
-| `ceh-session-learning`         | 2.0.19  |
+| `ceh-python-service`           | 1.1.21  |
+| `ceh-security-audit`           | 1.1.27  |
+| `ceh-session-learning`         | 2.0.20  |
+| `ceh-session-orchestration`    | 1.1.1   |
+| `ceh-testing`                  | 2.0.10  |
+| `ceh-ui-design`                | 1.0.23  |
 | `ceh-usability`                | 2.0.8   |
 
 ### Added
@@ -118,6 +150,14 @@ files at once shows it what a real newcomer has not reached yet.
   so it can still report. `review-interface` tells each walker whether it may run commands that change
   state. `review-error-messages` and `write-plain-language` say which parts to skip when you write new
   text instead of reviewing what exists.
+- `ceh-testing`: with no test runner, `write-test-first` proves the change with one `assert` script
+  and says so, and no longer stops. `verify-behavior-preserved` asks for the old-against-new run on
+  every refactor, not only risky ones. `design-test-cases` states where a test enters without asking
+  first. `explore-app-for-bugs` allows at most 20 actions per charter, the limit its format has.
+- `ceh-python-service`: the three pytest agents name every changed file, installed dependency and
+  assumption in their report. `pytest-system-tester` keeps working until every scenario is written
+  and run, and `pytest-unit-tester` applies its coverage list to every function it was given. Both
+  have example reports for a pass, a failure and a run that could not start.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -127,6 +167,10 @@ files at once shows it what a real newcomer has not reached yet.
   so its list of changes is no longer lost, and applied edits with no list fail the plugin. The state
   file names the model that was asked for, not the one that wrote the most. The `ceh-build-plan`
   state file is corrected from `haiku-5-5` to `opus-5-6`.
+- `.claude/skills/audit-plugin-against-prompting-guides`: `SUMMARY.md` no longer drops a list of
+  copies to update, or of items left to the owner, that has a sentence before its first bullet. The
+  `ceh-every-session` audit of 2026-12-23 lost 32 copies this way. A section with no bullet and more
+  than "None.", or with a numbered list or a table, now shows as a `WARNING` row.
 - `tools/validate-plugins`: the `hooks` check no longer crashes on Windows when it reads the decision
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
@@ -160,6 +204,46 @@ files at once shows it what a real newcomer has not reached yet.
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-ui-design`: `design-ui` gives one smallest label size for diagrams, 11px, where `SKILL.md`
+  said 12px and the worked CSS 11px. Its design answers belong in the final reply, no longer in the
+  final reply only. The table example opens a row on click and Enter, and the button and textarea
+  examples keep only the classes that differ from shadcn's. The design notes no longer name a shape
+  table the skill does not have.
+- `ceh-testing`: `test-a-bug-fix` stashes only the fixed source files and names Vitest's real repeat
+  option. `review-test-suite` runs mutmut 3 on the changed modules, its example findings quote their
+  line, and report-only mode no longer needs check 2 to be done. `verify-behavior-preserved` sets its
+  path variable again after the refactor. The evidence format says when a `v1` file moves to `v2`,
+  and the test-file guard no longer names `write-test-first` for every kind of test work.
+- `ceh-blog-and-seo`: the copies of the evidence format in `draft-post` and
+  `write-project-listing-text` carry the same correction.
+- `ceh-git-workflow`: its skill-started guard gives the same message as the `ceh-testing` one, and
+  asks for the listed skill that fits the work instead of always naming the first.
+- `ceh-git-workflow`: the period retro template says that `status_detail` can name the user decision
+  an open issue waits on, as `write-period-retro` already asked for.
+- `ceh-session-learning`: `turn-session-into-skill` names the session's transcript by its real id.
+  `diagnose-session` counts a symptom as done with a hypothesis when no transcript line can be cited,
+  and masks secrets as `<secret>` in the shareable copy too. The session retro format explains its
+  `session` key without pointing to an older version. `transcript-analyst` states as fact only what a
+  line it read shows, and lists a check it could not run under `not_read`.
+- `ceh-security-audit`: `audit-codebase-security` first saves a report with every key filled, because
+  the report check rejects one holding only the attack surface. The brief for each subagent also
+  carries the row format, what to look for, and whether the user allowed network use. The report is
+  fixed once the findings are merged, no longer at its first render.
+- `ceh-security-audit`, `ceh-codebase-explanation`: the README says which hook needs uv and that both
+  need `python3`, which its table of needs now lists.
+- `ceh-session-orchestration`: the orchestration file's format says to fill in the orchestrator's
+  session id when the file is created, as `orchestrate-worker-sessions` already did. The worker's
+  start prompt gives the reason for its 50-minute limit on waiting inside one turn, and a pointer in
+  the workspace-merge steps names the right list item.
+- `ceh-python-service`: the examples in `write-postgresql-code` match on the owner, and the update
+  raises when no row matched. That skill no longer says Alembic does not support asyncpg.
+  `write-fastapi-endpoints` logs each request at `DEBUG`, as its own rule says.
+  `write-pytest-service-tests` puts `test_<what>_<expected_behavior>` on functions, not files, marks
+  its integration example `integration`, checks the stored values, names `pytest-cov` for its coverage
+  command, and types its examples, which `mypy` in strict mode asks for.
+  `configure-python-service-env` lists `pytest-cov`, `pytest-mock` and `pip-audit` as dev
+  dependencies. The sample review of `python-service-reviewer` no longer dismisses a finding as style
+  only. The design notes say `write-pytest-service-tests` loads only on a matching file.
 - `ceh-python-library`: `configure-python-library-env` lists the `dev` dependencies and points to the
   `[build-system]` table. `write-pytest-library-tests` applies its naming pattern to test functions,
   not files, and its examples have the import and return types they lacked. `publish-python-library`

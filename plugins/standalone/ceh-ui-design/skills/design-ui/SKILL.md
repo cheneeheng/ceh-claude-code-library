@@ -43,8 +43,8 @@ Two failure modes produce almost all bad UI, and this file targets both:
 ### The design pass
 
 Answer these five questions before any markup, one line each. State the answers in the
-final reply only, per _Output_, so the choices are reviewable and a run with no human never pauses
-for them:
+final reply, per _Output_, so the choices are reviewable. A run with no human never pauses for
+them:
 
 1. **What kind of surface is this?** Data-dense tool, content/marketing page, focused single-task
    flow, metric overview, or a document read top to bottom (a plan, report, or spec). This
@@ -90,8 +90,8 @@ page in another archetype may add one without becoming a second archetype.
   stretch to fill a 4K monitor.
 - A Document with diagrams: one column, capped around 1100px, holds the title, headings, prose, and
   diagram panels, all ending on the same right edge. This overrides the prose cap above. A narrower
-  text column above 1100px panels was rejected on sight as sloppy, so keep the paragraphs short
-  instead.
+  text column above 1100px panels looks sloppy because the right edges do not line up, so keep the
+  paragraphs short instead.
 
 #### Alignment and spacing rhythm
 
@@ -306,7 +306,7 @@ On a page that renders Mermaid itself:
 - `await document.fonts.ready` before `mermaid.run()`, so labels are measured in the web font, not
   the fallback.
 - Give every diagram the same fit rule, never a cutoff that treats some differently: fit its panel,
-  do not grow past natural size, and do not draw labels below 12px. Past that, the panel scrolls
+  do not grow past natural size, and do not draw labels below 11px. Past that, the panel scrolls
   on screen and the diagram scales to one page in print (worked markup in `references/examples.md`).
 - Past about 9 nodes or 12 edges, split the diagram into an overview and a detail before fitting it,
   or use a table if the relationships are only pairs. A bigger diagram shrinks until it is unreadable.

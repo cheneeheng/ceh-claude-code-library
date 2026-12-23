@@ -15,6 +15,7 @@ dependency. Some parts need more installed:
 | ------------------------------------------------------------------ | --------------------------------------- | --------------------------------------------------------------- |
 | `git`                                                              | The search for secrets through history  | The audit runs, and lists that search as not run                |
 | The ecosystem's audit tool (`pip-audit`, `npm audit`, `bun audit`) | The dependency check                    | The report lists the command to run                             |
+| `python3` on PATH                                                  | Both hooks                              | Neither hook runs, and no work is blocked                       |
 | [uv](https://docs.astral.sh/uv/)                                   | Checking and rendering the saved report | The report is saved unchecked, and its Markdown is not rendered |
 
 The audit tool sends your dependency list to an advisory database. So the dependency check runs
@@ -41,7 +42,8 @@ Two hooks run by themselves while the plugin is enabled, both on by default.
 | Report check             | Checks the saved report each time it is written and renders its Markdown beside it. Errors go back to the agent to fix, and the Markdown stays as it was until the report is valid. |
 | Generated Markdown guard | Stops a hand edit to the generated Markdown, and names the report file to edit instead.                                                                                             |
 
-Both need uv. Without it, the agent is told once per session that the file went unchecked.
+Both need `python3`, and the report check also needs uv. Without uv, the agent is told once per
+session that the file went unchecked.
 
 ## Settings
 

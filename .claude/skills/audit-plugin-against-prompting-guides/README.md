@@ -180,7 +180,9 @@ kept edits, set `edits-accepted-for` for accepted edits to pinned files, and opt
 `claude plugin eval`. Two tables are there when a run found something for them. Items left to the
 owner lists what `/doctor` left for you to decide, each as applied, with the old and new wording, or
 not applied, with the reason. The shared-files pass may apply such an item, so read this table before
-you keep the edits. Copies to update names the other files to change along with a kept edit. Its Run cost table lists every headless run with its turns, input,
+you keep the edits. Copies to update names the other files to change along with a kept edit. Either
+table has a `WARNING` row when a report has its heading with no bullet and more than "None." under
+it, or with a numbered list or a table beside the bullets: read that report. Its Run cost table lists every headless run with its turns, input,
 output, cache read and cache write tokens, and cost, plus a total, so you can see where the usage
 went. A run that used several models, such as a smaller one for helper calls, has one row per model.
 A second run on the same day merges into

@@ -16,8 +16,7 @@ license: Apache-2.0
 # Verify Behavior Was Preserved
 
 A refactor has a property no feature has: you know the correct answer before you start — it is
-whatever the code does today. That makes the strongest oracle in testing available for free, and
-almost nobody uses it.
+whatever the code does today. That makes the strongest oracle in testing available for free.
 
 The failure mode is refactoring against a thin suite, watching it stay green, and shipping a silent
 behavior change. Green on a suite that never covered the region proves nothing.
@@ -112,10 +111,13 @@ Run the old and new implementations over the same inputs and compare. No expecta
 oracle to invent.
 
 ```bash
-export BEFORE="$(mktemp -d)/before"            # a temporary directory outside the repo
+BEFORE="$(mktemp -d)/before"                   # a temporary directory outside the repo
 git worktree add "$BEFORE" HEAD                # pristine pre-change copy
+echo "$BEFORE"                                 # note this path
 # ... do the refactor in the working tree ...
 
+# A later shell call starts without the variable, so set it again:
+export BEFORE="<the path printed above>"
 python - <<'PY'
 import json, os, subprocess
 cases = [json.loads(l) for l in open("tests/fixtures/replay.jsonl")]
@@ -165,8 +167,7 @@ logical value still breaks stored data and cache keys.
 ### Sequencing
 
 Baseline first, always: (1) coverage check → (2) characterization tests / golden files → (3) **commit
-those on their own** → (4) refactor → (5) suite green with **no test edits** → (6) differential run
-for anything risky.
+those on their own** → (4) refactor → (5) suite green with **no test edits** → (6) differential run.
 
 Committing the tests separately is what lets a reviewer see that the pins predate the change. Tests
 written in the same commit as the refactor cannot prove they were not shaped by it.

@@ -271,7 +271,7 @@ import structlog
 
 log = structlog.get_logger()
 
-log.info("request_completed", endpoint="/resources", status=200, duration_ms=42)
+log.debug("request_completed", endpoint="/resources", status=200, duration_ms=42)
 log.warning("upstream_timeout", service="payment-api", attempt=2)
 log.error("database_connection_failed", host=settings.db_host, error=str(e))
 ```
