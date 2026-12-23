@@ -84,7 +84,8 @@ statusline.
 
 Without the export the guard does nothing, and the rest of the plugin works unchanged. It warns
 once per session that it is inactive when `CEH_USAGE_LIMIT_THRESHOLD` or
-`CEH_USAGE_STALE_MINUTES` is set, or when the export folder exists. If the agent carries on past
+`CEH_USAGE_STALE_MINUTES` is set, or when the export folder exists. A value that is not a number,
+such as `90%`, gives the default, and the guard says so once per session. If the agent carries on past
 the threshold, the guard fires again every 5 further points of usage.
 
 ### Bulk-read guards

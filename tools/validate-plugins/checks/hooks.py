@@ -2571,6 +2571,13 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         # session started with --agent has an agent_type only, and writes the handoff itself.
         {"script": "usage-limit-watch.py", "stdin": {**any_tool, "agent_id": "a1", "agent_type": "Explore"}, "env": home("home-95"), "code": 2, "err": "You are a subagent"},
         {"script": "usage-limit-watch.py", "stdin": {**any_tool, "agent_type": "Explore"}, "env": home("home-95"), "code": 2, "err": "usage-limit-handoff"},
+        # A setting that is no number falls back to its default, so the guard still fires, and the
+        # session is told once.
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "bad-pct"}, "env": {**home("home-50"), "CEH_USAGE_LIMIT_THRESHOLD": "90%"}, "code": 1, "err": "CEH_USAGE_LIMIT_THRESHOLD='90%' is not a whole number"},
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "bad-pct"}, "env": {**home("home-50"), "CEH_USAGE_LIMIT_THRESHOLD": "90%"}, "out": ""},
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "bad-pct"}, "env": {**home("home-95"), "CEH_USAGE_LIMIT_THRESHOLD": "90%"}, "code": 2, "err": "(threshold 90%)"},
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "bad-age"}, "env": {**home("home-50"), "CEH_USAGE_STALE_MINUTES": "abc"}, "code": 1, "err": "CEH_USAGE_STALE_MINUTES='abc' is not a number"},
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "bad-age"}, "env": {**home("home-95"), "CEH_USAGE_STALE_MINUTES": "abc"}, "code": 2, "err": "usage-limit-handoff"},
         # ask-user-question-guard: deny the dialog, pass other tools and when switched off.
         {"script": "ask-user-question-guard.py", "stdin": {"tool_name": "AskUserQuestion", "tool_input": {}}, "out": "decision block"},
         {"script": "ask-user-question-guard.py", "stdin": {"tool_name": "AskUserQuestion", "tool_input": {}}, "out": "no user is present"},

@@ -24,6 +24,7 @@ exists. Then it warns once per session that the guard is inactive.
 Config (env or defaults):
   CEH_USAGE_LIMIT_THRESHOLD  used_percentage that triggers handoff (default 90)
   CEH_USAGE_STALE_MINUTES    ignore readings older than this (default 15)
+  A value that is not a number gives the default, with one message per session.
 
 Anti-spam: after firing, re-fires only when usage has climbed 5 more points,
 so an ignored warning escalates instead of repeating on every tool call.
@@ -132,6 +133,18 @@ def warn_once(marker, message):
         sys.exit(1)
 
 
+def setting(name, default, cast, kind, problems):
+    """The variable's value, or the default with a line in problems when it does not parse."""
+    raw = os.environ.get(name, default)
+    try:
+        return cast(raw)
+    except ValueError:
+        problems.append(
+            f"ceh usage-limit guard: {name}={raw!r} is not {kind}, so the guard uses {default}."
+        )
+        return cast(default)
+
+
 def main() -> None:
     # Kill switch: CEH_DISABLED_HOOKS lists hook script names to skip.
     disabled = os.environ.get("CEH_DISABLED_HOOKS", "").replace(" ", "").split(",")
@@ -141,6 +154,25 @@ def main() -> None:
     session_id = payload.get("session_id") or "default"
     state_dir = Path(tempfile.gettempdir())
 
+    problems = []
+    threshold = setting(
+        "CEH_USAGE_LIMIT_THRESHOLD", "90", int, "a whole number", problems
+    )
+    stale_minutes = setting(
+        "CEH_USAGE_STALE_MINUTES", "15", float, "a number", problems
+    )
+    marker = state_dir / f"ceh-usage-setting-{session_id}"
+    tell = bool(problems) and not marker.exists()
+    if tell:
+        write_state(marker, "1")
+        print("\n".join(problems), file=sys.stderr)
+    # The check runs all the same, and exits 2 itself when it fires.
+    check_usage(payload, session_id, state_dir, threshold, stale_minutes)
+    if tell:
+        sys.exit(1)
+
+
+def check_usage(payload, session_id, state_dir, threshold, stale_minutes) -> None:
     reading = latest_reading()
     if reading is None:
         # A guard variable or export folder means the user expects protection; a missing or
@@ -158,7 +190,6 @@ def main() -> None:
         return
 
     ts, limits = reading
-    stale_minutes = float(os.environ.get("CEH_USAGE_STALE_MINUTES", "15"))
     age_minutes = (time.time() - ts / 1000) / 60
     if age_minutes > stale_minutes:
         # A stale low reading is worse than none: it reads as safety that is not there.
@@ -174,7 +205,6 @@ def main() -> None:
         return
     name, window, pct = worst
 
-    threshold = int(os.environ.get("CEH_USAGE_LIMIT_THRESHOLD", "90"))
     state = state_dir / f"ceh-usage-limit-{session_id}"
     if pct < threshold:
         # The window reset: forget the last warning, so the next window warns again.
