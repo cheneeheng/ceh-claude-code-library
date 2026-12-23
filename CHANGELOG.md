@@ -46,6 +46,10 @@ the README contradicted each other.
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
+`ceh-session-learning` was audited against the same guides. `turn-session-into-skill` no longer
+refuses a task only because one of its steps asks for confirmation before something irreversible,
+which its own rules require.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -56,7 +60,7 @@ could not add its output file to git's local exclude file, because it used a fix
 | `ceh-check-build-against-plan` | 1.1.32  |
 | `ceh-codebase-explanation`     | 1.3.33  |
 | `ceh-documentation`            | 1.0.22  |
-| `ceh-session-learning`         | 2.0.19  |
+| `ceh-session-learning`         | 2.0.20  |
 
 ### Added
 
@@ -116,6 +120,11 @@ could not add its output file to git's local exclude file, because it used a fix
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-session-learning`: `turn-session-into-skill` names the session's transcript by its real id.
+  `diagnose-session` counts a symptom as done with a hypothesis when no transcript line can be cited,
+  and masks secrets as `<secret>` in the shareable copy too. The session retro format explains its
+  `session` key without pointing to an older version. `transcript-analyst` states as fact only what a
+  line it read shows, and lists a check it could not run under `not_read`.
 
 ## 2026-12-22
 

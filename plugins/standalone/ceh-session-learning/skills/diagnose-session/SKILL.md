@@ -17,8 +17,9 @@ license: Apache-2.0
 
 Find why a session went wrong from its transcript, not from memory of it, and turn each cause into
 a fix. Memory of a session is the agent's own summary, and the summary is where a wrong turn hides.
-Done means every symptom has a root cause backed by cited transcript lines and a route, every
-route in this repo's scope has been acted on, and the report is saved.
+Done means every symptom has a root cause backed by cited transcript lines and a route, or a
+hypothesis where no line can be cited, every route in this repo's scope has been acted on, and the
+report is saved.
 
 ## Procedure
 
@@ -93,9 +94,10 @@ route in this repo's scope has been acted on, and the report is saved.
 Only when the report will leave this machine (an issue, a bug report, a message to someone):
 
 1. **Scrub a copy** to `<report>-shareable.md`: copy the rendered `.md`, drop its
-   `generated_from` and `generated_note` lines, so the copy is yours to edit, then edit it. Replace secrets, tokens, email addresses, home
-   directory paths, hostnames, internal repo and customer names, and personal data with
-   placeholders such as `<token>` and `<home>`. Cut quotes the diagnosis does not need.
+   `generated_from` and `generated_note` lines, so the copy is yours to edit, then edit it. Replace secrets and
+   tokens with `<secret>`, and email addresses, home directory paths, hostnames, internal repo and
+   customer names, and personal data with placeholders such as `<email>` and `<home>`. Cut quotes
+   the diagnosis does not need.
 2. **Audit the scrub with a fresh reader.** Dispatch one background subagent, which never saw the
    original, to read the copy and grep it for what step 1 removes (`@`, `/Users/`, `C:\Users\`,
    `/home/`, `sk-`, `ghp_`, `token`, `password`, `key`) and end its final message with one

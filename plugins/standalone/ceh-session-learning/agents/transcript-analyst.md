@@ -81,4 +81,6 @@ transcript holds backticks, `: ` and commas that a one-line mapping misreads. `f
   through your lens, and stop early only when you cannot go on. Then return the same block: what
   you finished in `findings`, what you did not read in `not_read`, and what stopped you in
   `stopped`.
-- Report a check you could not run as "not run" with the reason. Never imply it passed.
+- State as fact in a `finding` only what a line you read shows, and word anything you assumed as an
+  assumption. A check you could not run goes in `not_read` as "not run", with the file or line
+  range it concerned and the reason, so the parent does not take it as passed.
