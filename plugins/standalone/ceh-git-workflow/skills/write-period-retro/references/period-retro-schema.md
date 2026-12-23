@@ -25,7 +25,8 @@ through `other_file`, whose issues are the issues of both files.
   with its commit count, separated by commas.
 - **Issues:** one numbered `### <n>. <Kind>: <what went wrong>` per issue. **Evidence** names the
   commits or PRs. **Route** names the skill, or `user: <where the fix lands>` for a fix outside
-  this repo. **Status** is `handed off: <plan, fix record, or commit>` or `open: <why>`.
+  this repo. **Status** is `handed off: <plan, fix record, or commit>`, `open: <user decision>` or
+  `dropped: <why>`.
 - **Questions the history cannot answer:** one bullet per question.
 
 ## period-retro/v3: YAML with generated Markdown

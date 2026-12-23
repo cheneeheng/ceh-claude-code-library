@@ -9,8 +9,8 @@ disable-model-invocation: false
 user-invocable: true
 compatibility: >-
   Uses uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check a
-  BUSINESS_PLAN or EVIDENCE YAML before reading it, and to check and render the voice profile.
-  Without uv they are read or written unchecked, and the profile's Markdown is not rendered.
+  BUSINESS_PLAN or EVIDENCE YAML before reading it, and to check and render the post and the voice
+  profile. Without uv they are read or written unchecked, and no Markdown is rendered.
 license: Apache-2.0
 ---
 
@@ -26,7 +26,7 @@ thread, saved or shown where the Output section says.
 ### 1. Read the blog first
 
 Read the blog, not just the repo, before the first question or the first word of the draft. Every
-question this skill has goes into the one batch of step 3, per
+question goes into the one batch of step 3, or of step 5 when step 3 is skipped, per
 `${CLAUDE_SKILL_DIR}/references/ask-the-author.md`. Read that file now.
 **Finding the blog:** use a path or URL the user gave; otherwise look in the current repo for a
 posts directory (`content/`, `posts/`, `_posts/`, `src/content/`, `blog/`); if neither turns one
@@ -124,7 +124,9 @@ audience and takeaway ones first. Then interview (step 3).
 
 ### 3. Interview for what is missing
 
-Skip this step when the material is rich or the route was notes. Otherwise read
+Skip this step when the material is rich or the route was notes, unless the notes are genuinely
+incomplete. When it is skipped, draft without waiting and put the questions from step 1 in the
+feedback batch of step 5. Otherwise read
 `${CLAUDE_SKILL_DIR}/references/interview.md` and follow it: what to ask for each post type, the
 four story beats, and the interview rules. Send every question from steps 1 to 3 as one batch, in
 the format of `${CLAUDE_SKILL_DIR}/references/ask-the-author.md`.
@@ -263,9 +265,6 @@ voice. If a human beat is missing, flag the gap instead of fabricating it.
 for, what comes next. A reserved verdict ("I'm keeping it, for now") is valid. Only a finished
 series' final post ends with closure, no manufactured cliffhangers. Never a tidy takeaway,
 lesson, or CTA.
-
-**Series:** when the blog is a series, each post is an episode the reader follows in order (see
-step 1).
 
 **Tutorials** keep full utility: real code, steps, pitfalls, but pitfalls are narrated as what
 they cost the author, not warnings issued to the reader.

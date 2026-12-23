@@ -84,6 +84,7 @@ parallel-plugins: 1
             self.on_call = None  # called with each run's label, may raise
             self.denied = 0  # denied tool calls each run reports
             self.failing = None  # a word of the command line that makes it exit 1
+            self.commands: list[list[str]] = []  # every subprocess audit.py starts
             for target, name, value in (
                 (detect, "REPO", self.repo),
                 (audit, "REPO", self.repo),
@@ -127,7 +128,16 @@ parallel-plugins: 1
             used = "" if label.startswith("ceh-broken") else f"{model}-5-5"
             return f"reply to {label}", used, self.denied
 
+        def repo_skill(self, model: str = "") -> Path:
+            """Adds a repo-local skill. Returns where the state of the local skills goes."""
+            skill = self.repo / ".claude/skills/demo/SKILL.md"
+            skill.parent.mkdir(parents=True)
+            pin = f"model: {model}\n" if model else ""
+            skill.write_text(f"---\nname: demo\n{pin}---\n", encoding="utf-8")
+            return self.repo / ".claude/prompting-guide-audit.yaml"
+
         def fake_run(self, cmd, **_):
+            self.commands.append([str(c) for c in cmd])
             failed = self.failing is not None and self.failing in cmd
             return subprocess.CompletedProcess(
                 cmd, int(failed), "2.1.355 (Claude Code)", ""
@@ -590,6 +600,104 @@ parallel-plugins: 1
                 "\n".join(rows), r"\| ceh-broken \|.*ERROR: .*shared-files-model"
             )
             self.assertRegex("\n".join(rows), r"\| ceh-demo \|.*\| pass \|")
+
+        # The repo's own skills, audited as one unit
+
+        def test_repo_skills_are_stale_until_their_state_holds_every_guide(self):
+            self.assertEqual(set(self.stale()), {"ceh-demo"}, "no local skill")
+            state = self.repo_skill()
+            unit = self.stale()["repo-skills"]
+            self.assertEqual(unit["missing"], ["opus-5-5", "sonnet-5-5"])
+            self.assertEqual(unit["pinned"], [])
+            text = CURRENT.split("pinned-files:")[0] + "pinned-files: []\n"
+            state.write_text(text, encoding="utf-8")
+            self.assertEqual(set(self.stale()), {"ceh-demo"})
+            state.write_text(text.replace("opus-5-5, ", ""), encoding="utf-8")
+            self.assertEqual(self.stale()["repo-skills"]["missing"], ["opus-5-5"])
+
+        def test_repo_skills_are_audited_in_two_runs_at_their_own_folder(self):
+            state = self.repo_skill()
+            code, _ = self.run_main(audit, "--plugins", ".claude")
+            self.assertEqual(code, 0)
+            self.assertEqual(
+                [c["label"] for c in self.calls],
+                ["repo-skills /doctor", "repo-skills shared files"],
+            )
+            self.assertEqual(
+                self.calls[0]["prompt"], "/doctor prompt-audit .claude/skills"
+            )
+            self.assertIn("folder at `.claude/skills`,", self.calls[1]["prompt"])
+            [validate] = [c for c in self.commands if "validate" in c]
+            self.assertEqual(
+                validate[1:], ["plugin", "validate", ".claude/skills", "--strict"]
+            )
+            saved = yaml.safe_load(state.read_text(encoding="utf-8"))
+            self.assertEqual(saved["shared-files-checked-against"], KNOWN)
+            self.assertFalse((self.repo / ".claude/.claude-plugin").exists())
+            day = self.reports()
+            self.assertTrue((day / "repo-skills.md").is_file())
+            self.assertTrue((day / "repo-skills.doctor.md").is_file())
+            self.assertRegex(
+                (day / "SUMMARY.md").read_text(encoding="utf-8"),
+                r"\| repo-skills \| \[repo-skills\.md\]\(repo-skills\.md\) \|.*\| pass \|",
+            )
+
+        def test_apply_never_edits_the_repo_skills_and_the_reports_say_so(self):
+            self.repo_skill()
+            demo = "plugins/standalone/ceh-demo"
+            for paths, applied in (
+                ([demo], "yes"),
+                ([demo, ".claude"], "yes, except repo-skills"),
+                ([".claude"], "no"),
+            ):
+                with self.subTest(paths):
+                    self.calls.clear()
+                    code, _ = self.run_main(audit, "--apply", "--plugins", *paths)
+                    self.assertEqual(code, 0)
+                    for call in self.calls:
+                        plugin, kind = call["label"].split(" ", 1)
+                        edits = [t for t in call["tools"] if t.startswith("Edit")]
+                        want = plugin == "ceh-demo" and kind != "/doctor"
+                        self.assertEqual(bool(edits), want, call["label"])
+                    summary = (self.reports() / "SUMMARY.md").read_text(
+                        encoding="utf-8"
+                    )
+                    self.assertIn(f"Edits applied: {applied}.\n", summary)
+            self.assertIn("Do not edit any file.", self.calls[1]["prompt"])
+            report = (self.reports() / "repo-skills.md").read_text(encoding="utf-8")
+            self.assertIn(
+                "- Edits applied: no, edits to the local skills are always made by hand",
+                report.splitlines(),
+            )
+
+        def test_a_pinned_repo_skill_gets_its_own_run(self):
+            self.repo_skill(model="sonnet")
+            code, _ = self.run_main(audit, "--plugins", ".claude")
+            self.assertEqual((code, len(self.calls)), (0, 3))
+            self.assertIn("`.claude/skills/demo/SKILL.md`", self.calls[2]["prompt"])
+
+        def test_malformed_repo_skills_state_stops_both_scripts(self):
+            self.repo_skill().write_text("schema: nonsense\n", encoding="utf-8")
+            for module, args in (
+                (detect, ()),
+                (audit, ()),
+                (audit, ("--plugins", ".claude")),
+            ):
+                with self.subTest(module=module.__name__, args=args):
+                    code, _ = self.run_main(module, *args)
+                    self.assertIn(
+                        "FAIL: .claude/prompting-guide-audit.yaml: schema", str(code)
+                    )
+            self.assertEqual(self.calls, [])
+
+        def test_a_folder_that_is_neither_is_refused_and_names_the_local_value(self):
+            self.repo_skill()
+            for path in ("docs", ".claude/skills"):
+                with self.subTest(path):
+                    code, _ = self.run_main(audit, "--plugins", path)
+                    self.assertIn(f"FAIL: no plugin at {path}", str(code))
+                    self.assertIn("`.claude`", str(code))
+            self.assertEqual(self.calls, [])
 
 
 if __name__ == "__main__":

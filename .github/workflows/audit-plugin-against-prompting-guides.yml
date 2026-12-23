@@ -97,7 +97,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add .claude/skills/audit-plugin-against-prompting-guides/assets/known-model-guides.yaml plugins
+          # All of .claude is safe only in this fresh checkout, which holds no untracked user files. It
+          # covers known-model-guides.yaml and the local skills' state, which may not exist.
+          git add .claude plugins
           git commit -m "chore(prompting-guide-audit): audit reports for $date" \
             -m "Co-authored-by: Claude Code"
           git push -u origin "$branch"

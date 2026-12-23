@@ -1,6 +1,6 @@
 # audit-plugin-against-prompting-guides
 
-Keeps the `ceh-*` plugins aligned with Anthropic's
+Keeps the `ceh-*` plugins and this repo's own skills aligned with Anthropic's
 [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).
 Each per-model guide on that page is written as a diff from its predecessor, so the tooling only
 tracks which guides each plugin has been checked against. It never compares model releases itself.
@@ -25,6 +25,25 @@ pair. When a guide for a new generation appears, meaning a name with no minor ve
 `opus-6`, the shared files get the `pinned-files` pair too, unless a `--shared-files-*` flag was
 passed. An older guide pulled in alongside a point release, such as `opus-5` with `opus-5-5`, does
 not count as new.
+
+## The repo's own skills
+
+The skills in `.claude/skills/` are audited together, as one more plugin named `repo-skills`:
+
+```text
+/audit-plugin-against-prompting-guides --plugins .claude
+```
+
+That makes two billed runs for all of them, plus one per skill with a `model:` of its own. A run with
+no `--plugins` includes them when they are stale. Two things differ from a plugin:
+
+- Their state is `.claude/prompting-guide-audit.yaml`, because `.claude/` is not a plugin and has no
+  `.claude-plugin/` folder.
+- `--apply` never edits them. Claude Code protects `.claude/`, and a headless run has nobody to ask,
+  so you make the edits you keep by hand, from `repo-skills.md`. They have no version to bump.
+
+The skill's name and its `--plugins` flag say "plugin" although both also cover these skills, which
+are not a plugin. Both names are kept on purpose (decided by the user on 2026-12-23).
 
 ## Files
 
@@ -58,15 +77,15 @@ uv run --script .claude/skills/audit-plugin-against-prompting-guides/scripts/aud
 `/audit-plugin-against-prompting-guides` passes its arguments to `audit.py` unchanged. With none, it
 audits every stale plugin with the pairs in `assets/config.yaml` and edits no plugin file.
 
-| Argument                    | What it does                                                                                                                                                                                                                                                                                  | Default                         |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `--plugins <path> ...`      | Audits only these plugins, each given as its path from the repo root (`plugins/standalone/ceh-every-session`), stale or not. It ignores what was already checked, so every guide in use is audited again, and it proposes edits again for a pinned file whose last proposal was not accepted. | every stale plugin              |
-| `--shared-files-model <m>`  | Model for the two runs on the shared files. It also wins over the stronger pair a new generation would otherwise get.                                                                                                                                                                         | `shared-files.model`, `sonnet`  |
-| `--shared-files-effort <e>` | Effort for the same runs: `low`, `medium`, `high`, `xhigh` or `max`. Like `--shared-files-model`, it turns off the stronger pair for a new generation.                                                                                                                                        | `shared-files.effort`, `medium` |
-| `--pinned-files-model <m>`  | Model for the run on each pinned file, and for the shared-file runs of a new generation.                                                                                                                                                                                                      | `pinned-files.model`, `opus`    |
-| `--pinned-files-effort <e>` | Effort for the same runs as `--pinned-files-model`.                                                                                                                                                                                                                                           | `pinned-files.effort`, `high`   |
-| `--jobs <n>`                | Plugins audited in parallel. It is capped because every run shares one account rate limit.                                                                                                                                                                                                    | `parallel-plugins`, `3`         |
-| `--apply`                   | Lets each run edit files under its plugin's directory. Without it, proposed edits exist only in the reports. Either way, `prompting-guide-audit.yaml` is updated.                                                                                                                             | off: reports only               |
+| Argument                    | What it does                                                                                                                                                                                                                                                                                                                          | Default                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `--plugins <path> ...`      | Audits only these plugins, each given as its path from the repo root (`plugins/standalone/ceh-every-session`, or `.claude` for the repo's own skills), stale or not. It ignores what was already checked, so every guide in use is audited again, and it proposes edits again for a pinned file whose last proposal was not accepted. | every stale plugin              |
+| `--shared-files-model <m>`  | Model for the two runs on the shared files. It also wins over the stronger pair a new generation would otherwise get.                                                                                                                                                                                                                 | `shared-files.model`, `sonnet`  |
+| `--shared-files-effort <e>` | Effort for the same runs: `low`, `medium`, `high`, `xhigh` or `max`. Like `--shared-files-model`, it turns off the stronger pair for a new generation.                                                                                                                                                                                | `shared-files.effort`, `medium` |
+| `--pinned-files-model <m>`  | Model for the run on each pinned file, and for the shared-file runs of a new generation.                                                                                                                                                                                                                                              | `pinned-files.model`, `opus`    |
+| `--pinned-files-effort <e>` | Effort for the same runs as `--pinned-files-model`.                                                                                                                                                                                                                                                                                   | `pinned-files.effort`, `high`   |
+| `--jobs <n>`                | Plugins audited in parallel. It is capped because every run shares one account rate limit.                                                                                                                                                                                                                                            | `parallel-plugins`, `3`         |
+| `--apply`                   | Lets each run edit files under its plugin's directory, never the repo's own skills. Without it, proposed edits exist only in the reports. Either way, `prompting-guide-audit.yaml` is updated.                                                                                                                                        | off: reports only               |
 
 `detect.py --write` adds newly published guide names to `known-model-guides.yaml`. Without it, the
 detector only reports.
