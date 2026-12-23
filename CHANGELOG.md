@@ -46,6 +46,10 @@ the README contradicted each other.
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
+`ceh-security-audit` was audited against the same guides. The subagents that read the code for a
+security audit are now given the skill's safety rules, such as those on secrets and on proving a
+finding only locally. They see nothing of the skill, and it did not say to pass those rules on.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -56,6 +60,7 @@ could not add its output file to git's local exclude file, because it used a fix
 | `ceh-check-build-against-plan` | 1.1.32  |
 | `ceh-codebase-explanation`     | 1.3.33  |
 | `ceh-documentation`            | 1.0.22  |
+| `ceh-security-audit`           | 1.1.27  |
 | `ceh-session-learning`         | 2.0.19  |
 
 ### Added
@@ -116,6 +121,11 @@ could not add its output file to git's local exclude file, because it used a fix
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-security-audit`: `audit-codebase-security` first saves a report with every key filled, because
+  the report check rejects one holding only the attack surface. The brief for each subagent also
+  carries the row format, what to look for, and whether the user allowed network use. The report is
+  fixed once the findings are merged, no longer at its first render. The README says which hook
+  needs uv and that both need `python3`.
 
 ## 2026-12-22
 
