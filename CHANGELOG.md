@@ -92,6 +92,10 @@ could not add its output file to git's local exclude file, because it used a fix
   so its list of changes is no longer lost, and applied edits with no list fail the plugin. The state
   file names the model that was asked for, not the one that wrote the most. The `ceh-build-plan`
   state file is corrected from `haiku-5-5` to `opus-5-6`.
+- `.claude/skills/audit-plugin-against-prompting-guides`: `SUMMARY.md` no longer drops a list of
+  copies to update, or of items left to the owner, that has a sentence before its first bullet. The
+  `ceh-every-session` audit of 2026-12-23 lost 32 copies this way. A list it cannot read now shows as
+  a `WARNING` row.
 - `tools/validate-plugins`: the `hooks` check no longer crashes on Windows when it reads the decision
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template

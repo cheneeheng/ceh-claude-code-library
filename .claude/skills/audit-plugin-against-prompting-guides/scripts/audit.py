@@ -159,13 +159,22 @@ def require_list(text: str, heading: str, applied: bool) -> None:
 
 
 def listed(report: Path, heading: str) -> list[str]:
-    """The bullets under every `heading` of a report, one line each."""
+    """The bullets under every `heading` of a report, one line each, after any text before them.
+    A section with no bullet that does not say `None.` adds a warning, so no list drops unseen."""
     text = report.read_text(encoding="utf-8")
-    blocks = re.findall(
-        rf"^#{{2,3}} {heading}[ \t]*\n((?:- .*\n?|[ \t]+\S.*\n?|[ \t]*\n)+)", text, re.M
+    sections = re.findall(
+        rf"^#{{2,3}} {heading}[ \t]*\n(.*?)(?=^#{{1,6}} |\Z)", text, re.M | re.S
     )
-    bullets = [b for block in blocks for b in re.split(r"^- ", block, flags=re.M)[1:]]
-    return list(dict.fromkeys(" ".join(b.split()) for b in bullets))
+    found = []
+    for section in sections:
+        bullets = re.findall(r"^- (.*\n?(?:[ \t]+\S.*\n?|[ \t]*\n)*)", section, re.M)
+        if not bullets and not re.match(r"\s*None(\.|\s*$)", section):
+            bullets = [
+                f"**WARNING:** no list was read under this heading in {report.name}. "
+                "Read the report."
+            ]
+        found += bullets
+    return list(dict.fromkeys(" ".join(b.split()) for b in found))
 
 
 def guide_list(slugs: list[str]) -> str:
