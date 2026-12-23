@@ -61,6 +61,6 @@ the code or text that still uses a rejected alias is reported.
 
 ## Output
 
-`GLOSSARY.yaml` fills `assets/glossary.template.yaml`, per the `glossary/v2` section of
-`references/glossary-schema.md`, and `GLOSSARY.md` is rendered from it in the layout of
-`assets/glossary.template.md`. Never edit the generated `GLOSSARY.md`.
+`GLOSSARY.yaml` fills `${CLAUDE_SKILL_DIR}/assets/glossary.template.yaml`, per the `glossary/v2` section of
+`${CLAUDE_SKILL_DIR}/references/glossary-schema.md`, and `GLOSSARY.md` is rendered from it in the layout of
+`${CLAUDE_SKILL_DIR}/assets/glossary.template.md`. Never edit the generated `GLOSSARY.md`.

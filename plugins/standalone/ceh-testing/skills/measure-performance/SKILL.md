@@ -34,7 +34,7 @@ and either way the baseline and every attempt are recorded.
      change in the way the algorithm predicts. A number that does not move is measuring something
      else: a cache hit, lazy initialisation, work the compiler removed.
 3. **Record the baseline** in `.agents_workspace/product/perf/<metric>.yaml`, filling
-   `assets/perf-report.template.yaml`: commit, command, machine, input, unit, spread, and the
+   `${CLAUDE_SKILL_DIR}/assets/perf-report.template.yaml`: commit, command, machine, input, unit, spread, and the
    numbers. Every later number is compared against this attempt and nothing else. When only a
    `perf-report/v1` `<metric>.md` exists, move it first, as the schema's `perf-report/v2` section
    says, keeping its baseline. Run
@@ -64,9 +64,9 @@ and either way the baseline and every attempt are recorded.
 
 ## Output
 
-`.agents_workspace/product/perf/<metric>.yaml` follows `assets/perf-report.template.yaml`, per the
-`perf-report/v2` section of `references/perf-report-schema.md`, one item per attempt.
-`<metric>.md` is rendered from it in the layout of `assets/perf-report.template.md`, and its
+`.agents_workspace/product/perf/<metric>.yaml` follows `${CLAUDE_SKILL_DIR}/assets/perf-report.template.yaml`, per the
+`perf-report/v2` section of `${CLAUDE_SKILL_DIR}/references/perf-report-schema.md`, one item per attempt.
+`<metric>.md` is rendered from it in the layout of `${CLAUDE_SKILL_DIR}/assets/perf-report.template.md`, and its
 attempts table goes in the reply.
 
 ## Stop conditions

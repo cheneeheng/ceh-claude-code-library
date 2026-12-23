@@ -138,12 +138,12 @@ Deviation, Extra or Failing, `Not yet` when one is, `Cannot judge` when no item 
 
 Save the report, checking against a plan, to
 `.agents_workspace/product/review/build/<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, filling
-`assets/build-review.template.yaml` per the `build-review/v1` section of
-`references/build-review-schema.md`, and name the path in the reply. Follow the schema's Review
+`${CLAUDE_SKILL_DIR}/assets/build-review.template.yaml` per the `build-review/v1` section of
+`${CLAUDE_SKILL_DIR}/references/build-review-schema.md`, and name the path in the reply. Follow the schema's Review
 lifecycle: a later check of the same plan finds its file and adds a round. Take
 `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call when the file is first saved. After the
 last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
-which writes the `.md` beside it in the layout of `assets/build-review.template.md`, and fix the
+which writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/build-review.template.md`, and fix the
 YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
 in the reply that the report went unchecked and unrendered.
 

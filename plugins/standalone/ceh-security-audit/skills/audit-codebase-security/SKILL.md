@@ -88,10 +88,10 @@ saved.
 Save to `.agents_workspace/product/audit/security/<YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml`, so a
 second audit keeps the first. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`. Reply
 with the counts by severity and the critical and high rows. The report fills
-`assets/security-audit.template.yaml`, per the `security-audit/v2` section of
-`references/security-audit-schema.md`. After the last edit, run
+`${CLAUDE_SKILL_DIR}/assets/security-audit.template.yaml`, per the `security-audit/v2` section of
+`${CLAUDE_SKILL_DIR}/references/security-audit-schema.md`. After the last edit, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
-`.md` beside it in the layout of `assets/security-audit.template.md`, and fix the YAML for each
+`.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/security-audit.template.md`, and fix the YAML for each
 error it lists. Once the findings are merged and this render passes, the report is fixed,
 and a later audit is a new file. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the
 report went unchecked and unrendered.

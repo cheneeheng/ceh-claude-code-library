@@ -72,16 +72,16 @@ and the ask states the amount, the months of runway it buys, and the milestones 
 Both files stay local beside the plan, not committed, like all business material: the outreach
 notes may name investors and contacts.
 
-`.agents_workspace/product/business/INVESTOR_DECK.yaml` fills `assets/investor-deck.template.yaml`, per
-the `investor-deck/v2` section of `references/investor-deck-schema.md`, one slide per headline
+`.agents_workspace/product/business/INVESTOR_DECK.yaml` fills `${CLAUDE_SKILL_DIR}/assets/investor-deck.template.yaml`, per
+the `investor-deck/v2` section of `${CLAUDE_SKILL_DIR}/references/investor-deck-schema.md`, one slide per headline
 claim.
 
-`.agents_workspace/product/business/INVESTOR_OUTREACH.yaml`, beside it, fills `assets/investor-outreach.template.yaml`, per
-the `investor-outreach/v2` section of `references/investor-outreach-schema.md`.
+`.agents_workspace/product/business/INVESTOR_OUTREACH.yaml`, beside it, fills `${CLAUDE_SKILL_DIR}/assets/investor-outreach.template.yaml`, per
+the `investor-outreach/v2` section of `${CLAUDE_SKILL_DIR}/references/investor-outreach-schema.md`.
 
 After the last edit to each, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
-`.md` beside it in the layout of its `assets/<schema>.template.md`, and fix the YAML for each
+`.md` beside it in the layout of its `${CLAUDE_SKILL_DIR}/assets/<schema>.template.md`, and fix the YAML for each
 error it lists. Before editing a saved YAML, run it with `check` and stop on exit 1 with its
 errors. Never edit the generated `.md`. A deck or notes saved as `.md` with no YAML beside it is
 edited in place, as its schema says. On exit 2 or 3, or without uv, say in the reply that the file

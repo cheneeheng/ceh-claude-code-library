@@ -55,7 +55,7 @@ Before any question, gather everything that already constrains the plan.
    `.agents_workspace/product/ARCHITECTURE.yaml` when it exists, or of its `.md` where no YAML
    exists. Run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check .agents_workspace/product/ARCHITECTURE.yaml`
-   first (format in `references/architecture-schema.md`). On exit 1, stop and report its errors.
+   first (format in `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`). On exit 1, stop and report its errors.
    On a stale `.md` alone, read the YAML instead. On exit 2 or 3, or without uv, say in the reply
    that it went unchecked, and go on.
 2. **Anything the user provided** — a PRD, pitch deck, spec, README, landing page, a pasted
