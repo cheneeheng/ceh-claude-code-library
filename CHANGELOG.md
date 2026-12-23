@@ -132,6 +132,12 @@ Skills in 13 plugins now name their bundled templates, schemas and theme files b
 folder, `${CLAUDE_SKILL_DIR}`. A bare `assets/...` or `references/...` path could resolve against
 your project, where the file does not exist.
 
+The end-to-end and system test runners no longer delete a Docker stack they did not start. Both ended
+every run with `docker compose down -v`, so a stack you had started yourself lost its volumes. The
+end-to-end runner also refuses a remote URL now when the project has a compose file. Before, any
+compose file switched that check off, and the full suite, which writes data, could run against
+staging or production.
+
 Two guards let calls through that they exist to stop, found by an audit of the whole repository. The
 orchestrator could edit project files and start subagents once its working folder had moved into a
 nested repository, such as `.agents_workspace`. On Windows, a `git commit` or `gh pr merge` run
@@ -152,14 +158,14 @@ through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
 | `ceh-every-session`            | 2.11.33 |
 | `ceh-git-workflow`             | 3.0.30  |
 | `ceh-python-library`           | 1.0.7   |
-| `ceh-python-service`           | 1.1.21  |
+| `ceh-python-service`           | 1.1.22  |
 | `ceh-security-audit`           | 1.1.28  |
 | `ceh-session-learning`         | 2.0.22  |
 | `ceh-session-orchestration`    | 1.1.2   |
 | `ceh-testing`                  | 2.0.11  |
 | `ceh-ui-design`                | 1.0.24  |
 | `ceh-usability`                | 2.0.9   |
-| `ceh-web-frontend`             | 1.3.12  |
+| `ceh-web-frontend`             | 1.3.13  |
 
 ### Added
 
@@ -347,6 +353,13 @@ through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
   not allowed to run under `not_covered`, and say when a run is finished even if its gate fails.
   `simulate-newcomer-first-run` gives the walker a page's text, not a URL it cannot open.
   `review-error-messages` no longer asks for a password or token to be quoted back in the message.
+- `ceh-web-frontend`, `ceh-python-service`: `run-e2e.sh` and `run-system-tests.sh` run
+  `docker compose down -v` only on a stack the run started. A stack that has containers before the
+  run, running or stopped, stays up with its volumes. A start of `run-e2e.sh` that fails halfway is
+  now torn down.
+- `ceh-web-frontend`: `run-e2e.sh test` refuses a URL that is not `localhost` or `127.0.0.1` when a
+  compose file exists too, and before it starts the stack. With no `E2E_BASE_URL` or `BASE_URL` set,
+  it checks the `baseURL` lines of the Playwright or Cypress config the same way.
 
 ## 2026-12-22
 
