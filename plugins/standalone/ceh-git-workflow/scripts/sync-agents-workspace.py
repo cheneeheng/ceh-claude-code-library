@@ -75,6 +75,7 @@ WORKERS = ("-c", "checkout.workers=8")
 UNION = Path(__file__).resolve().parent / "union.attributes"
 # Words that may stand before a command in its segment without changing which command runs.
 SHELL_WORDS = {"if", "then", "elif", "else", "do", "while", "until", "!", "{", "time"}
+COMMIT = re.compile(r"[0-9a-f]{40}([0-9a-f]{24})?")  # a full SHA-1 or SHA-256 id
 # Plain words, not the skill's plugin:name, so /commit stays a slash command (repo_rules.py).
 WORKSPACE_NOTE = (
     f"{WORKSPACE} is a git repo of its own. Before a turn that wrote files there ends, commit "
@@ -168,12 +169,17 @@ def checkouts(cwd):
 
 
 def workspace_repo(checkout):
-    """<checkout>/.agents_workspace when it is a git repo of its own, else None."""
+    """(<checkout>/.agents_workspace, True when its branch has an upstream), or (None, False) when
+    that is not a git repo of its own. Git prints the top level before it fails on a missing @{u}."""
     ws = checkout / WORKSPACE
     if not ws.is_dir():
-        return None
-    code, top = git(ws, "rev-parse", "--path-format=absolute", "--show-toplevel")
-    return ws if code == 0 and same(top, ws) else None
+        return None, False
+    code, out = git(
+        ws, "rev-parse", "--path-format=absolute", "--show-toplevel", "@{u}"
+    )
+    if not out or not same(out.splitlines()[0], ws):
+        return None, False
+    return ws, code == 0
 
 
 def cut_off(record):
@@ -196,8 +202,18 @@ def hold_file(main_ws, branch):
     return git_folder(main_ws) / "ceh-held" / pending_name(branch)
 
 
+def head_folder(repo):
+    """The git folder of this checkout alone, with its HEAD, MERGE_HEAD and index: <repo>/.git, or
+    the folder a .git file names. Reading it saves a git start, about 0.1 s on Windows."""
+    folder = repo / ".git"
+    if not folder.is_file():
+        return folder
+    target = folder.read_text(encoding="utf-8").partition("gitdir:")[2].strip()
+    return repo / target
+
+
 def git_folder(repo):
-    """<repo>/.git, or the folder it points to when it is a file."""
+    """The git folder all worktrees of <repo> share, with its branches."""
     folder = repo / ".git"
     if folder.is_dir():
         return folder
@@ -226,11 +242,9 @@ def adopt(record, hold):
 def half_made(checkout, hold):
     """The git folder of <checkout>/.agents_workspace when that copy is not known to be whole,
     else None. None too when git no longer knows the folder: no repair can help there."""
-    pointer = checkout / WORKSPACE / ".git"
-    if not pointer.is_file():
+    if not (checkout / WORKSPACE / ".git").is_file():
         return None
-    target = pointer.read_text(encoding="utf-8").partition("gitdir:")[2].strip()
-    record = checkout / WORKSPACE / target
+    record = head_folder(checkout / WORKSPACE)
     return record if record.is_dir() and (hold.exists() or cut_off(record)) else None
 
 
@@ -254,9 +268,29 @@ def settled(*files):
 
 
 def current_branch(repo):
-    """The checked-out branch, "" when detached or on error."""
+    """The checked-out branch, "" when detached or on error. HEAD is read in the locale's encoding,
+    as git() reads output. Git answers when HEAD names no branch, as in a reftable repo."""
+    try:
+        head = (head_folder(repo) / "HEAD").read_text().strip()
+    except (OSError, ValueError):
+        head = ""
+    if head.startswith("ref: refs/heads/") and not head.endswith("/.invalid"):
+        return head.removeprefix("ref: refs/heads/")
     code, out = git(repo, "branch", "--show-current")
     return "" if code else out
+
+
+def tip(main_ws, branch):
+    """The commit <branch> stands at, "" when there is no such branch. A branch's own file outranks
+    packed-refs, so git is asked only when there is none."""
+    try:
+        commit = (git_folder(main_ws) / "refs" / "heads" / branch).read_text().strip()
+    except (OSError, ValueError):
+        commit = ""
+    if COMMIT.fullmatch(commit):
+        return commit
+    ref = f"refs/heads/{branch}"
+    return git(main_ws, "rev-parse", "--verify", "--quiet", ref)[1]
 
 
 def pending_name(reference):
@@ -400,12 +434,11 @@ def sync_main(main_ws, session, line):
 
 
 def checkpoints(top, main_ws, x, folder, session, linked, line):
-    repo = workspace_repo(top) if linked else main_ws
+    repo = workspace_repo(top)[0] if linked else main_ws
     if not repo or (linked and current_branch(repo) != f"{PREFIX}{x}/{top.name}"):
         return
-    code, directory = git(repo, "rev-parse", "--absolute-git-dir")
-    if code or any(
-        (Path(directory) / name).exists()
+    if any(
+        (head_folder(repo) / name).exists()
         for name in ("MERGE_HEAD", "MERGE_AUTOSTASH", "index.lock")
     ):
         return
@@ -589,7 +622,8 @@ def create(top, main_ws, x, branch, line, deadline, tries=1):
     """Add <top>/.agents_workspace as a worktree of the main workspace repo. The main workspace's
     pending changes are committed first, because a worktree holds only committed files and a plan
     written in the main checkout must reach it. With tries > 1, a commit that leaves changes
-    pending, as when another process holds the index, is retried 0.5 s apart."""
+    pending, as when another process holds the index, is retried 0.5 s apart. True when this call
+    made a whole copy."""
     path = top / WORKSPACE
     if os.path.lexists(path):
         return
@@ -604,12 +638,10 @@ def create(top, main_ws, x, branch, line, deadline, tries=1):
                 break
             time.sleep(0.5)
     prune(main_ws)
-    code, start = git(
-        main_ws, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"
-    )
-    new = code != 0
+    start = tip(main_ws, branch)
+    new = not start
     if new:
-        start = git(main_ws, "rev-parse", "HEAD")[1]
+        start = tip(main_ws, x)
     hold = hold_file(main_ws, branch)
     if os.path.lexists(path):  # another start added it since the check above
         return
@@ -619,10 +651,11 @@ def create(top, main_ws, x, branch, line, deadline, tries=1):
         write_hold(hold, start)
     args = ("-b", branch, str(path)) if new else (str(path), branch)
     whole = add_worktree(main_ws, deadline, *args)
-    if whole and not new:
+    if whole and not new and start != tip(main_ws, x):
         whole = take_in(path, x, deadline)
     if fresh and (whole or not os.path.lexists(path)):
         hold.unlink()
+    return whole
 
 
 def merged(main_ws, branch):
@@ -742,16 +775,21 @@ def repair(main_ws, path, record, x, branch, deadline):
             continue
         missing.append(raw)
     names = b"".join(raw + b"\0" for raw in missing)
-    code, _ = run_until(
-        deadline, path, "checkout-index", "-u", "-q", "-z", "--stdin", stdin=names
-    )
-    if code:
-        return failed("checkout-index", code)
+    if names:
+        code, _ = run_until(
+            deadline, path, "checkout-index", "-u", "-q", "-z", "--stdin", stdin=names
+        )
+        if code:
+            return failed("checkout-index", code)
     # Only after the missing files are back: releasing the copy without them would commit them as
-    # deleted.
-    code, changed, versions = brought(path, x, base)
-    if code:
-        return failed("merge-base or diff", code)
+    # deleted. With no commit on either branch since the copy started, there is none to check or
+    # take in.
+    moved = tip(main_ws, branch) != base or tip(main_ws, x) != base
+    changed, versions = [], []
+    if moved:
+        code, changed, versions = brought(path, x, base)
+        if code:
+            return failed("merge-base or diff", code)
     reasons = []
     if changed:
         reasons.append(
@@ -772,7 +810,7 @@ def repair(main_ws, path, record, x, branch, deadline):
             f'are instead, release the copy: git -C "{path}" worktree unlock "{path}"; '
             f'rm "{hold}"'
         )
-    if not take_in(path, x, deadline):
+    if moved and not take_in(path, x, deadline):
         return later  # out of time
     locked.unlink(missing_ok=True)
     hold.unlink()
@@ -787,8 +825,9 @@ def brought(path, x, base):
     code, last = git(path, "merge-base", x, "HEAD")
     if code:
         return code, [], []
-    versions = [last, base]
-    for older, newer in ((base, last), (last, base)):
+    both = list(dict.fromkeys((last, base)))  # mostly one and the same commit
+    versions = both
+    for older, newer in ((base, last), (last, base)) if len(both) > 1 else ():
         code, _ = git(path, "merge-base", "--is-ancestor", older, newer)
         if code > 1:
             return code, [], []
@@ -796,7 +835,7 @@ def brought(path, x, base):
             versions = [newer]
             break
     found = []
-    for version in (last, base):
+    for version in both:
         code, out = git(
             path,
             *("diff", "--no-renames", "--name-only", "--diff-filter=DMT"),
@@ -805,7 +844,7 @@ def brought(path, x, base):
         if code:
             return code, [], []
         found.append(out.splitlines())
-    return 0, [name for name in found[0] if name in found[1]], versions
+    return 0, [name for name in found[0] if name in found[-1]], versions
 
 
 def some(names):
@@ -827,7 +866,8 @@ def prune(main_ws):
             and merged(main_ws, branch)
         ):
             (record / "locked").unlink(missing_ok=True)
-    git(main_ws, "worktree", "prune")
+    if any((git_folder(main_ws) / "worktrees").glob("*")):
+        git(main_ws, "worktree", "prune")
 
 
 def commit(top, branch, line):
@@ -845,7 +885,12 @@ def commit(top, branch, line):
 
 
 def merging(repo):
-    return git(repo, "rev-parse", "-q", "--verify", "MERGE_HEAD")[0] == 0
+    """True while a merge waits to be concluded, as `git rev-parse --verify MERGE_HEAD` tests it."""
+    try:
+        head = (head_folder(repo) / "MERGE_HEAD").read_text()
+    except (OSError, ValueError):
+        return False
+    return bool(COMMIT.match(head))
 
 
 def merge(main_ws, branch, tries=1):
@@ -897,9 +942,8 @@ def push(repo):
     editing. A conflict is aborted. True when the last push succeeded."""
     if not ahead(repo):
         return False
-    code, directory = git(repo, "rev-parse", "--absolute-git-dir")
-    if code or any(
-        (Path(directory) / name).exists()
+    if any(
+        (head_folder(repo) / name).exists()
         for name in ("MERGE_HEAD", "MERGE_AUTOSTASH", "index.lock")
     ):
         return False
@@ -954,8 +998,9 @@ def catch_up(main_ws, x):
         b for b in pending.splitlines() if b not in held and not merge(main_ws, b)
     ]
     # A concurrent end-worker may have merged a branch whose merge lost the index lock here.
-    _, still = git(main_ws, "for-each-ref", fmt, "--no-merged=HEAD", ref)
-    failed = [b for b in failed if b in still.splitlines()]
+    if failed:
+        _, still = git(main_ws, "for-each-ref", fmt, "--no-merged=HEAD", ref)
+        failed = [b for b in failed if b in still.splitlines()]
     _, merged = git(main_ws, "for-each-ref", fmt, "--merged=HEAD", ref)
     for b in merged.splitlines():
         git(
@@ -1060,7 +1105,7 @@ def main():
         detach(main_checkout or top, "end-worker", cwd)
         return
     pending = (main_checkout or top) / WORKSPACE / ".git" / "ceh-checkpoint-pending"
-    main_ws = workspace_repo(main_checkout or top)
+    main_ws, tracked = workspace_repo(main_checkout or top)
     x = current_branch(main_ws) if main_ws else ""
     if not x:  # no workspace repo, or detached: no branch to merge back into
         return
@@ -1084,7 +1129,7 @@ def main():
             )  # SessionEnd output is discarded: the next start reports failures
         elif event == "start":
             # Read before catch_up and this start's push, so it shows the last session's push.
-            if hook == "SessionStart" and (unpushed := ahead(main_ws)):
+            if tracked and hook == "SessionStart" and (unpushed := ahead(main_ws)):
                 behind = git(main_ws, "rev-list", "--count", "HEAD..@{u}")[1] or "0"
                 upstream = git(main_ws, "rev-parse", "--abbrev-ref", "@{u}")[1]
                 notes.append(
@@ -1132,14 +1177,15 @@ def main():
             )
         late = repaired and time.monotonic() > deadline - MERGE_TIME
         if event == "start":
-            create(top, main_ws, x, branch, line, deadline, tries)
+            added = create(top, main_ws, x, branch, line, deadline, tries)
             if half_made(top, hold):
                 reason = reason or (
                     "The hook at the end of a turn goes on with it, a minute after the cut-off at "
                     f"the earliest. It is whole once {hold} is gone."
                 )
                 notes = [CUT_OFF_NOTE, reason]
-            elif not workspace_repo(top):  # a failed add, or a plain folder
+            # A failed add, or a plain folder.
+            elif not added and not workspace_repo(top)[0]:
                 notes = [MISSING_NOTE, *([reason] if hold.exists() else [])]
             start_context(notes, hook)
         elif hold.exists() or half_made(top, hold):
@@ -1168,7 +1214,8 @@ def main():
             commit(top, branch, line)
             if event != "commit":
                 merge(main_ws, branch, tries)
-    if event in ("start", "commit", "end-worker", "subagent-end"):
+    # With no upstream there is nothing to push, so no count of unpushed commits either.
+    if tracked and event in ("start", "commit", "end-worker", "subagent-end"):
         sync_remote(main_ws, inline=event == "end-worker")
 
 

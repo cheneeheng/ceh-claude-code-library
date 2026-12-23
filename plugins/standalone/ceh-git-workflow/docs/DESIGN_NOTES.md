@@ -117,6 +117,23 @@ without isolation shares the caller's checkout and changes nothing here. On Wind
 kills its children and forbids breakaway would kill the background merge; the next session start
 then merges. `CEH_DISABLED_HOOKS` with `sync-agents-workspace` switches it off.
 
+### Git starts
+
+Each git call is a process start, 0.1 to 0.2 s on Windows, and every hook event makes several. Since
+3.0.29 the script reads a file in git's folder where that gives git's own answer: `HEAD` for the
+branch, `MERGE_HEAD` for an open merge, `refs/heads/<branch>` for a commit. Git still answers when the
+file does not, as for a detached `HEAD`, a packed branch or a reftable repo. A Stop with nothing to
+commit starts three git processes in a main checkout whose workspace has no upstream, and four with
+one, where it was five.
+
+Two calls stay on purpose: the one that finds the checkout and the one that checks the workspace.
+They also make git refuse an invalid repo or one owned by another user, which a file read would not.
+`create()` always runs `add -A` and `commit`, because `git status` can hide an untracked plan
+(`status.showUntrackedFiles=no`).
+
+One known difference: with a tag named like the workspace's branch, `git merge` takes the tag, while
+the script compares the branch. Nothing here makes such a tag.
+
 ### Worktree add time limit
 
 What happened (2026-12-18): worker worktrees of an orchestrator could not be cleaned up. Their

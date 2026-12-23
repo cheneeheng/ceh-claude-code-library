@@ -18,6 +18,12 @@ workspace-sync tests now build each class's repositories once and copy them for 
 two model tests start their per-rule checks side by side. No test was removed or skipped. No plugin
 version changes for this.
 
+The workspace sync hook of `ceh-git-workflow` starts fewer git processes, so a session waits less for
+it on Windows, where each start costs 0.1 to 0.2 s. A Stop with nothing to commit starts three
+instead of five in a main checkout, or four when its workspace branch has an upstream. What the hook
+commits, merges and pushes is unchanged. Its tests start 607 git processes instead of 945. The whole
+validator test run took 185 s and 194 s against 231 s for the old version in the same half hour.
+
 The `tuning.json` files that the old audit skill left in 19 plugins are removed. No script reads
 them: what an audit checked now sits in a `prompting-guide-audit.yaml` per plugin. No plugin version
 changes for this.
@@ -172,6 +178,11 @@ through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
   repositories once and copies them for each test, which cuts its git calls from 1,529 to 946.
   `test_functional_architecture.py` and `test_prd.py` start the `artifact.py check` of every bad
   file side by side. `tools/validate-plugins/README.md` says what the tests cost on Windows and why.
+- `ceh-git-workflow`: `sync-agents-workspace.py` reads the branch, an open merge and a branch's
+  commit from git's own files, and asks git only when a file does not answer. It skips calls that
+  cannot change anything, such as counting unpushed commits on a branch with no upstream.
+  `docs/DESIGN_NOTES.md` says which calls stay and why. Eight new tests in
+  `test_workspace_checkpoints.py` cover the states where such a read could differ.
 - `ceh-build-plan`: `review-build-plan` reports minor and uncertain findings too, and grades them
   afterwards. The verdict is set again after a finding is dropped, and a plan returns to `ready` once
   nothing blocks it. `review-build-plan` and `write-build-plan` accept a reference that the repo or
