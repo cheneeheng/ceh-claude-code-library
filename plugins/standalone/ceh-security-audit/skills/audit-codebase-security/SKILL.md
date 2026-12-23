@@ -31,8 +31,8 @@ saved.
    admin actions), and the attackers who can reach each entry point (anonymous, signed-in user,
    another tenant, an operator). Severity only means something against an asset and an attacker
    who can reach it.
-2. **Trace each entry point to its sinks**, done by the subagents of step 4: queries, shell commands, file paths, HTML and
-   templates, outbound requests, deserializers, `eval`. Request every search and file read that does not depend on another's result in the same turn. Check each category, and name the ones that
+2. **Trace each entry point to its sinks**: queries, shell commands, file paths, HTML and
+   templates, outbound requests, deserializers, `eval`. The subagents of step 4 do this tracing. Request every search and file read that does not depend on another's result in the same turn. Check each category, and name the ones that
    do not apply:
 
    | Category         | Look for                                                                                                            |
@@ -51,12 +51,17 @@ saved.
    list to an advisory database, which is sending content to an external service. Run them when
    the user asked for the dependency check or network use is already authorized. Otherwise put the
    exact command under Not checked.
-4. **Hand the reading to subagents, on every run.** Write the surface map to the report's
-   `attack_surface` first, then dispatch background subagents to run step 2 and the tracing of
+4. **Hand the reading to subagents, on every run.** Save the report first, with every key
+   filled: the surface map in `attack_surface`, and `[]` for `findings`, `possible` and
+   `not_checked`, because the plugin's hook checks the whole file on every write. Then dispatch background subagents to run step 2 and the tracing of
    step 5: one per group of categories, in parallel, with more than one service or more than about
-   fifty entry points, otherwise one for the whole surface. Each brief holds the report path and
-   its categories, and never an earlier security audit, so the reader is independent of earlier
-   runs. Each subagent returns its findings as rows of the report's `findings`, plus its Possible
+   fifty entry points, otherwise one for the whole surface. A subagent sees none
+   of this file, so each brief holds the report path, the path
+   `${CLAUDE_SKILL_DIR}/references/security-audit-schema.md` for the row fields, its categories
+   with their Look for text, the sinks of step 2, how step 5 confirms and rates a finding, whether
+   the user gave the consent of step 3, and, word for word, step 3 and the rules below on secrets,
+   local proof and severity. It never holds an earlier security audit, so the reader is
+   independent of earlier runs. Each subagent returns its findings as rows of the report's `findings`, plus its Possible
    list as `possible` rows. Merge by `path:line`, and re-read every quoted line before it becomes
    a finding.
 5. **Confirm each finding** by quoting both ends: where the attacker's input enters and the sink
@@ -87,7 +92,7 @@ with the counts by severity and the critical and high rows. The report fills
 `references/security-audit-schema.md`. After the last edit, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
 `.md` beside it in the layout of `assets/security-audit.template.md`, and fix the YAML for each
-error it lists. That is the only edit a saved report takes: the report is fixed once rendered,
+error it lists. Once the findings are merged and this render passes, the report is fixed,
 and a later audit is a new file. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the
 report went unchecked and unrendered.
 

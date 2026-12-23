@@ -14,6 +14,7 @@ dependency. Some parts need more installed:
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `git`, and a clone with its full history              | `explain-codebase`, and `trace-code-rationale`, which reads the history             | A shallow clone cuts the rationale answer short               |
 | The GitHub CLI (`gh`), signed in with `gh auth login` | The PR and review-comment lookup in `trace-code-rationale`                          | The answer comes from commits alone, and says so              |
+| `python3` on PATH                                     | Both hooks                                                                          | Neither hook runs, and no work is blocked                     |
 | [uv](https://docs.astral.sh/uv/)                      | Checking and rendering the architecture file, the glossary, and the learning record | The file is saved unchecked, and its Markdown is not rendered |
 
 ## Skills
@@ -40,9 +41,10 @@ Two hooks run by themselves while the plugin is enabled, both on by default.
 | File check               | Checks the architecture file, the glossary, or a learning record each time it is written, and renders its Markdown beside it. Errors go back to the agent to fix, and the Markdown stays as it was until the file is valid. |
 | Generated Markdown guard | Stops a hand edit to the generated Markdown, and names the YAML file to edit instead.                                                                                                                                       |
 
-Both need uv. Without it, the agent is told once per session that the file went unchecked. A
-`GLOSSARY.yaml` that names no format is checked only at the session's root, or in `docs/` beside a
-`GLOSSARY.md`, so a project's unrelated `GLOSSARY.yaml` is left alone.
+Both need `python3`, and the file check also needs uv. Without uv, the agent is told once per
+session that the file went unchecked. A `GLOSSARY.yaml` that names no format is checked only at the
+session's root, or in `docs/` beside a `GLOSSARY.md`, so a project's unrelated `GLOSSARY.yaml` is
+left alone.
 
 ## Settings
 
