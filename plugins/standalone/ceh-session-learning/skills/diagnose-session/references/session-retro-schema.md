@@ -31,7 +31,8 @@ rendered `.md` with its `generated_from` and `generated_note` keys removed, then
   - **Chain:** from the first wrong turn through each step to the visible failure, each with its
     line.
   - **Route:** the skill, or `user: <where the fix lands>` for a fix outside this repo.
-  - **Status:** `handed off: <plan, fix record, or commit>` or `open: <why>`.
+  - **Status:** `handed off: <plan, fix record, or commit>`, `open: <user decision>` or
+    `dropped: <why>`.
 - **Other findings:** one line each, with the lens and the citation, for findings no symptom
   needed.
 - **Hypotheses:** causes believed but not cited, each with what would confirm it.

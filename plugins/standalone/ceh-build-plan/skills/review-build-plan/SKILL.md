@@ -103,7 +103,8 @@ quotes the plan, and the verdict is delivered.
    needed"), a name spelled two ways, a reference to a file, route, type, or field that neither the
    plan nor the repo defines, and any Design item from `write-build-plan` step 5 that applies and is
    neither settled nor deferred. What the plan cites to a named `ARCHITECTURE.yaml` entry counts as
-   defined and settled, because a plan names such an entry instead of restating it.
+   defined and settled once you have opened the file and found that entry, because a plan names such
+   an entry instead of restating it. A cited entry that is not there is a finding.
 6. **Grade each finding.** **Blocking**: the build would stop, go wrong, or build the wrong thing.
    **Advisory**: the build succeeds, but worse than it could. Then give the verdict (see Output).
 7. **Fix only on request.** By default the review edits no plan content, because the plan belongs

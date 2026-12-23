@@ -22,11 +22,18 @@ contradict each other on plans that must not be built yet. `implement-from-plan`
 `draft` plan. A blocking review finding on a plan already being built goes under Open as
 `Blocks building: ...`, because the format does not let such a plan return to `draft`.
 
+The records of `/audit-plugin-against-prompting-guides` now say what an audit did. Three of the four
+audits of 2026-12-22 lost their list of changes, because the script kept only the last answer of a
+run. One named a helper model as the auditor. One failed on a validator check that read a file while
+git was replacing it. An audit also reports wording it left out of date in other files, which the
+`ceh-git-workflow` audit had done in two places.
+
 ### Plugin versions
 
-| Plugin           | Version |
-| ---------------- | ------- |
-| `ceh-build-plan` | 2.1.24  |
+| Plugin                 | Version |
+| ---------------------- | ------- |
+| `ceh-build-plan`       | 2.1.25  |
+| `ceh-session-learning` | 2.0.19  |
 
 ### Added
 
@@ -34,6 +41,10 @@ contradict each other on plans that must not be built yet. `implement-from-plan`
   skills as one unit, `repo-skills`, with its state in `.claude/prompting-guide-audit.yaml`.
 - `docs/IDEAS.md`: the idea of a plugin that runs this audit in other repositories, and what it
   waits on.
+- `.claude/skills/audit-plugin-against-prompting-guides`: `SUMMARY.md` lists the copies to update in
+  other files, and every item `/doctor` left to the owner, as applied with its old and new wording or
+  not applied with the reason. When applied edits come without that list, it shows a warning instead.
+  Its reviewer checklist is printed as tick boxes.
 
 ### Changed
 
@@ -41,6 +52,21 @@ contradict each other on plans that must not be built yet. `implement-from-plan`
   afterwards. The verdict is set again after a finding is dropped, and a plan returns to `ready` once
   nothing blocks it. `review-build-plan` and `write-build-plan` accept a reference that the repo or
   a named `ARCHITECTURE.yaml` entry defines.
+- `ceh-build-plan`: `review-build-plan` opens `ARCHITECTURE.yaml` and checks that an entry the plan
+  cites is there. A missing one is a finding.
+- `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
+  Run cost table has one row per model when a run used several.
+
+### Fixed
+
+- `.claude/skills/audit-plugin-against-prompting-guides`: a report keeps the answers of every turn,
+  so its list of changes is no longer lost, and applied edits with no list fail the plugin. The state
+  file names the model that was asked for, not the one that wrote the most. The `ceh-build-plan`
+  state file is corrected from `haiku-5-5` to `opus-5-6`.
+- `tools/validate-plugins`: the `hooks` check no longer crashes on Windows when it reads the decision
+  log while a merge replaces it.
+- `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
+  and model already allowed.
 
 ## 2026-12-22
 

@@ -91,8 +91,8 @@ audits every stale plugin with the pairs in `assets/config.yaml` and edits no pl
 detector only reports.
 
 Both scripts need uv 0.4.19 or later, which installs the two packages they use. `audit.py` also
-needs Claude Code v2.1.283 or later, for `/doctor prompt-audit`, and the bundled `/claude-api` skill
-must stay enabled: do not list it in `skillOverrides` or set `disableBundledSkills`. Every audit is
+needs Claude Code v2.1.353 or later, which returns the answers of every turn of a run and not only
+the last, so no report loses its list of changes. The bundled `/claude-api` skill must stay enabled: do not list it in `skillOverrides` or set `disableBundledSkills`. Every audit is
 a real model call on your account.
 
 ## Per-plugin `.claude-plugin/prompting-guide-audit.yaml`
@@ -156,6 +156,12 @@ to an older generation and is treated as superseded. Guides already in
 The report and the state file are written after step 2 and after each pinned file, so when a run
 fails, the next audit repeats only what did not finish.
 
+Both passes also look for files outside the plugin that still carry the wording an edit replaced,
+and list them under Copies to update. With `--apply`, a reply without its list of edits fails the
+plugin, because the edits may already be in its files with no reason saved. A reply without its list
+of items left to the owner passes, and `SUMMARY.md` shows a warning in place of the list: such an
+item may have been applied, so look through that plugin's diff yourself.
+
 To audit a plugin again whose Sonnet report looked weak, use
 `--plugins <plugin-path> --shared-files-model opus`. The effort levels are those `claude --help`
 lists. Which levels each model honours is not checked here.
@@ -169,10 +175,15 @@ day is saved beside the first, as `<plugin>-2.md` and `<plugin>-2.doctor.md`.
 ## Reviewing the PR
 
 `.agents_workspace/product/audit/prompting-guide/<date>/SUMMARY.md` is the PR body and
-carries the checklist: keep or drop edits, bump versions and write the changelog for kept edits,
-set `edits-accepted-for` for accepted edits to pinned files, and optionally run
-`claude plugin eval`. Its Run cost table lists every headless run with its turns, input, output, cache read and cache write tokens, and
-cost, plus a total, so you can see where the usage went. A second run on the same day merges into
+carries the checklist, as tick boxes: keep or drop edits, bump versions and write the changelog for
+kept edits, set `edits-accepted-for` for accepted edits to pinned files, and optionally run
+`claude plugin eval`. Two tables are there when a run found something for them. Items left to the
+owner lists what `/doctor` left for you to decide, each as applied, with the old and new wording, or
+not applied, with the reason. The shared-files pass may apply such an item, so read this table before
+you keep the edits. Copies to update names the other files to change along with a kept edit. Its Run cost table lists every headless run with its turns, input,
+output, cache read and cache write tokens, and cost, plus a total, so you can see where the usage
+went. A run that used several models, such as a smaller one for helper calls, has one row per model.
+A second run on the same day merges into
 that day's `SUMMARY.md`: the row of a plugin it re-audits is replaced and links the newer report,
 all other rows stay, and the Run cost table and its total cover both.
 

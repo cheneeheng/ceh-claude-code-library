@@ -90,6 +90,16 @@ class HookBatchTests(unittest.TestCase):
             self.assertIn(f"hook fixture {i}", error)
             self.assertIn(f"missing-{i}", error)
 
+    def test_a_log_read_refused_during_a_merge_is_read_again(self):
+        # Windows refuses the read while git replaces the file, or reports the file as missing.
+        for error in (PermissionError, FileNotFoundError):
+            with self.subTest(error.__name__), tempfile.TemporaryDirectory() as tmp:
+                with patch.object(
+                    Path, "read_text", side_effect=[error(13, "refused"), "w1\nm1\n"]
+                ) as read:
+                    self.assertIsNone(hooks.settled(Path(tmp), "w1", "m1"))
+                self.assertEqual(read.call_count, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,9 +8,9 @@ argument-hint: "[budget] | [--plugins plugins/standalone/ceh-a ...] [--shared-fi
 disable-model-invocation: true
 user-invocable: true
 compatibility: >-
-  Needs python 3, uv 0.4.19+, git, gh (authenticated), and Claude Code v2.1.283+ for
-  `/doctor prompt-audit`. The bundled `/claude-api` skill must stay enabled. Without uv neither
-  detect.py nor audit.py starts, and without the rest audit.py errors out.
+  Needs python 3, uv 0.4.19+, git, gh (authenticated), and Claude Code v2.1.353+, because an older
+  version can lose a report's list of changes. The bundled `/claude-api` skill must stay enabled.
+  Without uv neither detect.py nor audit.py starts, and without the rest audit.py errors out.
 license: Apache-2.0
 ---
 
@@ -59,7 +59,7 @@ more plugin: the scripts call it `repo-skills`, and `--plugins .claude` names it
 
 Reply with the PR URL, the summary table, the Run cost total, any errors or validation failures,
 and these next steps, trimmed to what the run needs: drop step 3 when no pinned file has proposed
-edits, steps 5 and 6 when no edit was kept.
+edits, step 4 when the summary has no "Copies to update" table, steps 5 and 6 when no edit was kept.
 
 1. **Review the reports.** Read each
    `.agents_workspace/product/audit/prompting-guide/<date>/<plugin>.md` and check that every kept
@@ -77,16 +77,17 @@ edits, steps 5 and 6 when no edit was kept.
    edit and leave the key alone: `edits-proposed-for` stops the same proposal from coming back.
    Then run `uv run --script "${CLAUDE_SKILL_DIR}/scripts/detect.py"`, which refuses a malformed
    file and names the key to fix.
-4. **Mirror shared content.** If a kept edit touches a section listed in
-   `docs/CROSS_REFERENCES.md`, apply it to every copy in the same PR.
+4. **Mirror shared content.** In the same PR, make each change in the summary's "Copies to update"
+   table whose edit was kept. No table means the runs found no copy.
 5. **Bump versions.** Each plugin with a kept edit gets a PATCH bump in both its `plugin.json` and
    `.claude-plugin/marketplace.json`, and its `docs/PLUGIN_VERSIONS.md` row. A plugin whose only
    change is `prompting-guide-audit.yaml` gets none, and `repo-skills` has no version.
 6. **Changelog.** Add the PR's entry under the date it was opened, per
    `.claude/rules/decision-changelog-sections.md`, with a `### Plugin versions` table if anything was bumped.
 7. **Handle failures.** For an errored plugin or a failed validation, fix the cause, then re-run
-   `/audit-plugin-against-prompting-guides --plugins <plugin-path>`. A report that looks weak can
-   be re-run with `--shared-files-model opus`.
+   `/audit-plugin-against-prompting-guides --plugins <plugin-path>`. An error saying the reply "has
+   no list" means the edits may be in the plugin with no reasons saved: check its diff, or revert it
+   before the re-run. A report that looks weak can be re-run with `--shared-files-model opus`.
 8. **Verify and merge.** Run `python tools/validate-plugins/validate.py`, optionally
    `claude plugin eval` from a plugin root, tick the PR checklist, mark it ready, and merge with a
    merge commit per the root `CLAUDE.md` "Landing a branch".
