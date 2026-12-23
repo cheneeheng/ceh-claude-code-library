@@ -40,6 +40,7 @@ before it asks its first question.
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.24  |
 | `ceh-build-plan`               | 2.1.25  |
 | `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
@@ -88,6 +89,8 @@ before it asks its first question.
   the HTML, and gives `pmf_gate` as an integer. `develop-business-plan` lists the edits it really
   makes. `write-investor-materials` takes unit economics from §08, where the plan keeps them, and
   `find-product-market-fit` points to §09 for the channel.
+- `ceh-blog-and-seo`: the copies of the business-plan schema in `draft-post` and
+  `write-project-listing-text` carry the same corrections.
 
 ## 2026-12-22
 
