@@ -42,6 +42,10 @@ and nothing after them. The run now says it carries on until the front pages pas
 report is written. The other edits remove places where the plugin's skills, their shared standard and
 the README contradicted each other.
 
+`ceh-competitor-analysis` was audited against Anthropic's current prompting guides, and its text now
+matches what its scripts and formats do. It sent layout fixes for a report page to template markup
+that `render-page.py` never reads, and told the comparison to drop rows its format calls fixed.
+
 `ceh-codebase-explanation` was audited against the same guides, and four of its skills no longer
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
@@ -59,6 +63,7 @@ finding only locally. They see nothing of the skill, and it did not say to pass 
 | `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
 | `ceh-codebase-explanation`     | 1.3.33  |
+| `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-security-audit`           | 1.1.27  |
 | `ceh-session-learning`         | 2.0.19  |
@@ -82,6 +87,8 @@ finding only locally. They see nothing of the skill, and it did not say to pass 
   a named `ARCHITECTURE.yaml` entry defines.
 - `ceh-build-plan`: `review-build-plan` opens `ARCHITECTURE.yaml` and checks that an entry the plan
   cites is there. A missing one is a finding.
+- `ceh-competitor-analysis`: `analyze-competitor` collects a product's URLs and leaves reading the
+  pages to the `competitor-analyst` subagent, so they stay out of the main session.
 - `ceh-product-direction`: `run-premortem` asks which failure the user fears most after §12 is saved,
   inside its limit of three questions. `find-product-market-fit` revises the plan after each answer,
   no longer after a small batch.
@@ -101,6 +108,12 @@ finding only locally. They see nothing of the skill, and it did not say to pass 
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-competitor-analysis`: `analyze-competitor` sends a CSS fix to the page template and a markup
+  fix to `render-page.py`, names the parts the HTML page leaves out, uses only the evidence labels
+  "claimed" and "unverified", and no longer names the `MultiEdit` tool. `compare-competitors` keeps
+  the seven fixed "At a glance" rows.
+- `docs/CROSS_REFERENCES.md`, `plugins/CLAUDE.md`: say that `render-page.py` takes only the `<head>`
+  and CSS from `report-page.html`.
 - `ceh-codebase-explanation`: `explain-codebase` finds git's exclude file in a worktree too, records
   the repo kind and the mode in places its template has, and counts excluded files the same way
   everywhere. `document-architecture` renders the Markdown before the diagrams that are read from it,

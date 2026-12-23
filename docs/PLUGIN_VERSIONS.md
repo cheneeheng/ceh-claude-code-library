@@ -21,7 +21,7 @@ a removed plugin loses its row.
 | `ceh-check-build-against-plan` | 1.1.32  | `2026-12-23` |
 | `ceh-codebase-explanation`     | 1.3.33  | `2026-12-23` |
 | `ceh-coding-conduct`           | 2.5.29  | `2026-12-22` |
-| `ceh-competitor-analysis`      | 1.2.26  | `2026-12-22` |
+| `ceh-competitor-analysis`      | 1.2.27  | `2026-12-23` |
 | `ceh-documentation`            | 1.0.22  | `2026-12-23` |
 | `ceh-every-session`            | 2.11.31 | `2026-12-22` |
 | `ceh-git-workflow`             | 3.0.24  | `2026-12-22` |
