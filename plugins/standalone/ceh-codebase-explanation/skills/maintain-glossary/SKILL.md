@@ -2,7 +2,7 @@
 name: maintain-glossary
 description: >-
   Load this skill when a project's words need pinning down: a term with two senses, two words for
-  one thing, or a new concept to name, settled in a committed GLOSSARY.md. Trigger on "what do we
+  one thing, or a new concept to name, settled in a committed GLOSSARY.yaml. Trigger on "what do we
   call X", "define our terms", "add this to the glossary", "these two words mean the same thing".
 argument-hint: "[term ...]"
 disable-model-invocation: false

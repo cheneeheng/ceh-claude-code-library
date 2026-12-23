@@ -300,9 +300,8 @@ for each error it lists. Never edit the generated `.md`. A `<subject>.md` with n
 is a `learning/v1` file, edited in place. On exit 2 or 3, or without uv, say in the reply that the
 file went unchecked and unrendered.
 
-- **On load**, run the YAML with `check` and stop on exit 1 with its errors, then read the file
-  before explaining anything. Ask two Self-test questions first, the
-  missed ones before the oldest, and record each answer. A term the reader cannot use unaided goes
+- **On load**, check the YAML as above, then read the file before explaining anything. Ask two
+  Self-test questions first, the missed ones before the oldest, and record each answer. A term the reader cannot use unaided goes
   back into the next explanation as a foundation, not as review.
 - **After each explanation lands**, add its terms, its rule, and its self-test question, and
   rewrite Next. Record a definition only once the reader has said it back in their own words:

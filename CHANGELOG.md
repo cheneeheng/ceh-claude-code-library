@@ -28,12 +28,17 @@ run. One named a helper model as the auditor. One failed on a validator check th
 git was replacing it. An audit also reports wording it left out of date in other files, which the
 `ceh-git-workflow` audit had done in two places.
 
+`ceh-codebase-explanation` was audited against the same guides, and four of its skills no longer
+contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
+could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
+
 ### Plugin versions
 
-| Plugin                 | Version |
-| ---------------------- | ------- |
-| `ceh-build-plan`       | 2.1.25  |
-| `ceh-session-learning` | 2.0.19  |
+| Plugin                     | Version |
+| -------------------------- | ------- |
+| `ceh-build-plan`           | 2.1.25  |
+| `ceh-codebase-explanation` | 1.3.33  |
+| `ceh-session-learning`     | 2.0.19  |
 
 ### Added
 
@@ -67,6 +72,12 @@ git was replacing it. An audit also reports wording it left out of date in other
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-codebase-explanation`: `explain-codebase` finds git's exclude file in a worktree too, records
+  the repo kind and the mode in places its template has, and counts excluded files the same way
+  everywhere. `document-architecture` renders the Markdown before the diagrams that are read from it,
+  and may save where the repo's `CLAUDE.md` says. `explain-until-understood` no longer stops on a
+  stale `.md` that a render repairs. The `maintain-glossary` description names `GLOSSARY.yaml`, the
+  file it writes.
 
 ## 2026-12-22
 
