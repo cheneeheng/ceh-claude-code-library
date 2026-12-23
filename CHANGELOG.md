@@ -28,6 +28,10 @@ run. One named a helper model as the auditor. One failed on a validator check th
 git was replacing it. An audit also reports wording it left out of date in other files, which the
 `ceh-git-workflow` audit had done in two places.
 
+`ceh-check-build-against-plan` was audited against the same guides. Its two gate reviewers no longer
+run at the same time when a phase check uses a database or port both would share, because a clash
+there looks like a failing build.
+
 `ceh-documentation` was audited against Anthropic's current prompting guides. A full docs run could
 stop after its first page set, because each skill it calls was told to end the reply with its results
 and nothing after them. The run now says it carries on until the front pages pass and the final
@@ -36,11 +40,12 @@ the README contradicted each other.
 
 ### Plugin versions
 
-| Plugin                 | Version |
-| ---------------------- | ------- |
-| `ceh-build-plan`       | 2.1.25  |
-| `ceh-documentation`    | 1.0.22  |
-| `ceh-session-learning` | 2.0.19  |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-build-plan`               | 2.1.25  |
+| `ceh-check-build-against-plan` | 1.1.32  |
+| `ceh-documentation`            | 1.0.22  |
+| `ceh-session-learning`         | 2.0.19  |
 
 ### Added
 
@@ -77,6 +82,10 @@ the README contradicted each other.
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-check-build-against-plan`: the brief for each gate reviewer says what the skill-folder
+  variable stands for, which a reviewer reading `SKILL.md` by path gets unfilled. The check of a
+  reviewer's block no longer creates `.venv` and `uv.lock` in the user's project. The README and
+  design notes say the artifact check covers saved build reports too, not only plans.
 - `ceh-documentation`: `write-project-docs` continues past each delegated skill's results, and its
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
