@@ -38,12 +38,17 @@ and nothing after them. The run now says it carries on until the front pages pas
 report is written. The other edits remove places where the plugin's skills, their shared standard and
 the README contradicted each other.
 
+`ceh-codebase-explanation` was audited against the same guides, and four of its skills no longer
+contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
+could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-build-plan`               | 2.1.25  |
 | `ceh-check-build-against-plan` | 1.1.32  |
+| `ceh-codebase-explanation`     | 1.3.33  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-session-learning`         | 2.0.19  |
 
@@ -82,6 +87,12 @@ the README contradicted each other.
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-codebase-explanation`: `explain-codebase` finds git's exclude file in a worktree too, records
+  the repo kind and the mode in places its template has, and counts excluded files the same way
+  everywhere. `document-architecture` renders the Markdown before the diagrams that are read from it,
+  and may save where the repo's `CLAUDE.md` says. `explain-until-understood` no longer stops on a
+  stale `.md` that a render repairs. The `maintain-glossary` description names `GLOSSARY.yaml`, the
+  file it writes.
 - `ceh-check-build-against-plan`: the brief for each gate reviewer says what the skill-folder
   variable stands for, which a reviewer reading `SKILL.md` by path gets unfilled. The check of a
   reviewer's block no longer creates `.venv` and `uv.lock` in the user's project. The README and

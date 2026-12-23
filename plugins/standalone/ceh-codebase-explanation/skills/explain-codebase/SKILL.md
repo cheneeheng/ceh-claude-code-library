@@ -7,9 +7,9 @@ description: >-
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  Requires the git CLI on PATH and a git working tree (it checks tracking with `git ls-files` and
-  untracks with `git rm --cached`). No language runtime or package manager is needed - the output
-  is a Markdown file.
+  Uses the git CLI on PATH to list files and check tracking. Outside a git working tree it lists
+  files with `find` instead. No language runtime or package manager is needed - the output is a
+  Markdown file.
 license: Apache-2.0
 ---
 
@@ -57,7 +57,7 @@ rule rather than enumerated, in both modes:
 
 ### Code or knowledge base
 
-Decide from the inventory which kind of repo this is, and say which in the doc's header line.
+Decide from the inventory which kind of repo this is, and record it in the `kind` frontmatter key.
 Mostly source files and manifests is a code repo. Mostly prose files (`.md`, `.txt`, `.rst`,
 `.org`, notes exported from a notes app) with little or no code is a knowledge base. A repo with
 both, such as a docs site with a build config, explains each part in its own terms.
@@ -90,7 +90,7 @@ mode: on a large repo it multiplies both the reading and the document length, an
 worse orientation doc than the component view.
 
 If the ask is per-file for one area only ("explain every file in `src/api/`"), do it there and stay
-at component level everywhere else. Say which mode you used in the doc's header line.
+at component level everywhere else. Say which mode you used in the first line of Components.
 
 ### Workflow
 
@@ -146,17 +146,17 @@ utilities and who imports them. Write what the reader cannot guess.
 
   ```bash
   git check-ignore -q .agents_workspace/CODEBASE_EXPLAINED.md \
-    || echo '.agents_workspace/CODEBASE_EXPLAINED.md' >> .git/info/exclude
+    || echo '.agents_workspace/CODEBASE_EXPLAINED.md' >> "$(git rev-parse --git-path info/exclude)"
   ```
 
-  `.git/info/exclude` is the right home — it ignores the file without modifying a tracked
+  Git's local exclude file is the right home — it ignores the file without modifying a tracked
   `.gitignore`, so no teammate inherits the rule and no repo file changes. Use the repo `.gitignore`
   instead only when the user asks for a shared rule. If a previous run left the file tracked
   (`git ls-files --error-unmatch <path>` succeeds), report that it is tracked, with
   `git rm --cached <path>` as the command that untracks it, and leave the untracking to the user.
 
 - **Overwrite** an existing one — it is generated, never hand-maintained.
-- **The output file is the only write.** This skill reads the repo; it changes nothing else in it.
+- **The output file and its ignore entry are the only writes.** This skill reads the repo; it changes nothing else in it.
 
 ### Template
 

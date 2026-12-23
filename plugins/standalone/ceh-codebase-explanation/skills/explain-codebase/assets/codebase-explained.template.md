@@ -26,6 +26,8 @@ flowchart LR
 
 ## Components
 
+<component level | per file>
+
 ### `<path>` — <role>
 
 **What it is.** <what>
