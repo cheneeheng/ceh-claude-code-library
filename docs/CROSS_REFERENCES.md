@@ -1005,7 +1005,8 @@ check `BUSINESS_PLAN.yaml` before reading it.
 | ----------------------------------------------------------------------------------------------- | ---------- | -------- |
 | `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/assets/report-page.html` | whole file | none     |
 
-**Shared:** the HTML page shell both reports fill, including its COMPARISON-ONLY blocks.
+**Shared:** the HTML page shell: `render-page.py` takes its `<head>` and CSS for a competitor page,
+and `compare-competitors` fills it, COMPARISON-ONLY blocks included, for the comparison.
 
 ## Docs standard
 

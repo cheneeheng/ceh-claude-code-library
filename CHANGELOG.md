@@ -32,11 +32,19 @@ git was replacing it. An audit also reports wording it left out of date in other
 run at the same time when a phase check uses a database or port both would share, because a clash
 there looks like a failing build.
 
+`ceh-product-direction` was audited against the same guides. Its business-plan format no longer
+describes the plan as Markdown in some places and YAML in others, and `run-premortem` saves the plan
+before it asks its first question.
+
 `ceh-documentation` was audited against Anthropic's current prompting guides. A full docs run could
 stop after its first page set, because each skill it calls was told to end the reply with its results
 and nothing after them. The run now says it carries on until the front pages pass and the final
 report is written. The other edits remove places where the plugin's skills, their shared standard and
 the README contradicted each other.
+
+`ceh-competitor-analysis` was audited against Anthropic's current prompting guides, and its text now
+matches what its scripts and formats do. It sent layout fixes for a report page to template markup
+that `render-page.py` never reads, and told the comparison to drop rows its format calls fixed.
 
 `ceh-codebase-explanation` was audited against the same guides, and four of its skills no longer
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
@@ -50,9 +58,12 @@ off, name their bundled files by full path, and say when they are done.
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.24  |
 | `ceh-build-plan`               | 2.1.25  |
+| `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
 | `ceh-codebase-explanation`     | 1.3.33  |
+| `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.32 |
 | `ceh-session-learning`         | 2.0.19  |
@@ -80,6 +91,11 @@ off, name their bundled files by full path, and say when they are done.
   decision block. `record-project-decisions` sends a subagent only for skill files past about 400
   lines. `bulk-reader` checks its answer against the question and the file list before it returns,
   and both reader agents make independent calls together.
+- `ceh-competitor-analysis`: `analyze-competitor` collects a product's URLs and leaves reading the
+  pages to the `competitor-analyst` subagent, so they stay out of the main session.
+- `ceh-product-direction`: `run-premortem` asks which failure the user fears most after §12 is saved,
+  inside its limit of three questions. `find-product-market-fit` revises the plan after each answer,
+  no longer after a small batch.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
@@ -99,6 +115,12 @@ off, name their bundled files by full path, and say when they are done.
 - `ceh-every-session`: skills cite their templates and schemas through `${CLAUDE_SKILL_DIR}`,
   `delegate-bulk-reads` names the subagent as `ceh-every-session:bulk-reader`, and `hand-off-session`
   and `whats-next` say how to read an old `.md` handoff instead of "read as before".
+- `ceh-competitor-analysis`: `analyze-competitor` sends a CSS fix to the page template and a markup
+  fix to `render-page.py`, names the parts the HTML page leaves out, uses only the evidence labels
+  "claimed" and "unverified", and no longer names the `MultiEdit` tool. `compare-competitors` keeps
+  the seven fixed "At a glance" rows.
+- `docs/CROSS_REFERENCES.md`, `plugins/CLAUDE.md`: say that `render-page.py` takes only the `<head>`
+  and CSS from `report-page.html`.
 - `ceh-codebase-explanation`: `explain-codebase` finds git's exclude file in a worktree too, records
   the repo kind and the mode in places its template has, and counts excluded files the same way
   everywhere. `document-architecture` renders the Markdown before the diagrams that are read from it,
@@ -109,6 +131,12 @@ off, name their bundled files by full path, and say when they are done.
   variable stands for, which a reviewer reading `SKILL.md` by path gets unfilled. The check of a
   reviewer's block no longer creates `.venv` and `uv.lock` in the user's project. The README and
   design notes say the artifact check covers saved build reports too, not only plans.
+- `ceh-product-direction`: the business-plan schema names the YAML as the source of the Markdown and
+  the HTML, and gives `pmf_gate` as an integer. `develop-business-plan` lists the edits it really
+  makes. `write-investor-materials` takes unit economics from §08, where the plan keeps them, and
+  `find-product-market-fit` points to §09 for the channel.
+- `ceh-blog-and-seo`: the copies of the business-plan schema in `draft-post` and
+  `write-project-listing-text` carry the same corrections.
 - `ceh-documentation`: `write-project-docs` continues past each delegated skill's results, and its
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does

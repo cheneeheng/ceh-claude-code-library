@@ -36,7 +36,8 @@ touches.
 The allowed scaffold and script bundles are `ceh-ag-ui` (`build-ag-ui`, `build-ag-ui-agent`
 `assets/`), `ceh-product-direction` (`develop-business-plan`'s HTML generator in `scripts/`, with its
 page shell and `brand.css` in `assets/`), `ceh-competitor-analysis` (`analyze-competitor`'s
-`scripts/render-page.py`, which builds the report page from its YAML into `assets/report-page.html`),
+`scripts/render-page.py`, which builds the report page from its YAML with the `<head>` and CSS of
+`assets/report-page.html`),
 `ceh-session-orchestration` (`orchestrate-worker-sessions`'s `scripts/last-reply.py`, which
 prints the previous orchestrator's last reply from its transcript), and each skill carrying a YAML format's
 `<schema>-model.py` (its `scripts/artifact.py`, which checks and renders that format). A format only
