@@ -218,32 +218,145 @@ def run_git(repo, *args):
     ).stdout.strip()
 
 
+BUILT = {}  # builder -> the folder holding what it made
+
+
+def fill(folder, build):
+    """Copy what build(root) made into <folder>. Each builder runs once in a folder of its own: a
+    git call costs about 0.1 s on Windows, and building for every test took over 400 of them. Git
+    keeps absolute paths in a worktree's `.git` file, in its `gitdir` record and in a clone's
+    `config`, so those get <folder>'s name. Files are copied without their times, so a copy is
+    as fresh as one just built."""
+    if build not in BUILT:
+        made = tempfile.TemporaryDirectory()
+        unittest.addModuleCleanup(made.cleanup)
+        build(Path(made.name))
+        BUILT[build] = Path(made.name)
+    old, new = BUILT[build].name.encode(), Path(folder).name.encode()
+
+    def copy(source, target):
+        if Path(source).name in (".git", "gitdir", "config"):
+            Path(target).write_bytes(Path(source).read_bytes().replace(old, new))
+        # A second fixture copied over the first meets git's objects, which are read-only and
+        # never change.
+        elif not os.path.exists(target) or os.access(target, os.W_OK):
+            shutil.copy(source, target)
+
+    shutil.copytree(BUILT[build], folder, copy_function=copy, dirs_exist_ok=True)
+
+
+def fixture(test, build):
+    """A scratch folder for one test, removed after it, holding what build(root) made."""
+    scratch = tempfile.TemporaryDirectory()
+    test.addCleanup(scratch.cleanup)
+    fill(scratch.name, build)
+    return scratch
+
+
+def clone(remote, path):
+    run_git(remote.parent, "clone", "-q", str(remote), str(path))
+    run_git(path, "config", "user.email", "test@example.com")
+    run_git(path, "config", "user.name", "test")
+    return path
+
+
+def commit_file(repo, name, text):
+    (repo / name).write_text(text)
+    run_git(repo, "add", name)
+    run_git(repo, "commit", "-q", "-m", f"write {name}")
+
+
+def pushed_workspace(root):
+    """A project whose workspace is a clone of a bare remote, with one commit pushed."""
+    remote = root / "remote.git"
+    run_git(root, "init", "-q", "--bare", "-b", "main", str(remote))
+    top = root / "project"
+    top.mkdir()
+    run_git(top, "init", "-q", "-b", "main")
+    workspace = clone(remote, top / ".agents_workspace")
+    commit_file(workspace, "root.md", "root\n")
+    run_git(workspace, "push", "-q", "-u", "origin", "main")
+
+
+def project(root):
+    """A project and its workspace repo, one commit each, and the project's worktree w1."""
+    main = root / "project"
+    for repo, branch in ((main, "main"), (main / ".agents_workspace", "project")):
+        repo.mkdir()
+        run_git(repo, "init", "-q", "-b", branch)
+        run_git(repo, "config", "user.email", "test@example.com")
+        run_git(repo, "config", "user.name", "test")
+        run_git(repo, "commit", "-q", "--allow-empty", "-m", "root")
+    worktree = main / ".claude" / "worktrees" / "w1"
+    run_git(main, "worktree", "add", "-q", "-b", "worktree-w1", str(worktree))
+
+
+def project_with_copy(root):
+    """project(), and w1's workspace copy holding one uncommitted file."""
+    project(root)
+    main = root / "project"
+    nested = main / ".claude" / "worktrees" / "w1" / ".agents_workspace"
+    run_git(
+        main / ".agents_workspace",
+        *("worktree", "add", "-q", "-b", "ceh-ws/project/w1", str(nested)),
+    )
+    (nested / "doc.md").write_text("worker edit\n")
+
+
+PLANS = ["a.md", "b.md", "c.md"]
+
+
+def project_with_plans(root):
+    """project(), with three plans committed in the main workspace."""
+    project(root)
+    workspace = root / "project" / ".agents_workspace"
+    for name in PLANS:
+        (workspace / name).write_text(f"plan {name}\n" * 3)
+    run_git(workspace, "add", "-A")
+    run_git(workspace, "commit", "-q", "-m", "plans")
+
+
+def project_started(root):
+    """project_with_plans(), and the workspace copy a session start adds to w1."""
+    project_with_plans(root)
+    top = root / "project" / ".claude" / "worktrees" / "w1"
+    run_hook("start", "SessionStart", str(top), str(root))
+
+
+def run_hook(event, hook, cwd, session):
+    """(stdout, the detach mock) of one hook event in worktree w1's session."""
+    payload = {
+        "cwd": cwd,
+        "hook_event_name": hook,
+        "session_id": session,
+        "agent_id": "w1",
+    }
+    out = io.StringIO()
+    with (
+        patch.object(sync.sys, "argv", ["sync", event, cwd]),
+        patch.object(sync.sys, "stdin", io.StringIO(json.dumps(payload))),
+        patch.object(sync.sys, "stdout", out),
+        patch.object(sync, "detach") as detach,
+    ):
+        sync.main()
+    return out.getvalue(), detach
+
+
 class WorkspacePushTests(unittest.TestCase):
     """push() and the push triggers in main(), on a real bare remote."""
 
     def setUp(self):
-        self.scratch = tempfile.TemporaryDirectory()
-        self.addCleanup(self.scratch.cleanup)
+        self.scratch = fixture(self, pushed_workspace)
         root = Path(self.scratch.name)
         self.remote = root / "remote.git"
-        run_git(root, "init", "-q", "--bare", "-b", "main", str(self.remote))
         self.top = root / "project"
-        self.top.mkdir()
-        run_git(self.top, "init", "-q", "-b", "main")
-        self.workspace = self.clone(self.top / ".agents_workspace")
-        self.commit(self.workspace, "root.md", "root\n")
-        run_git(self.workspace, "push", "-q", "-u", "origin", "main")
+        self.workspace = self.top / ".agents_workspace"
 
     def clone(self, path):
-        run_git(self.remote.parent, "clone", "-q", str(self.remote), str(path))
-        run_git(path, "config", "user.email", "test@example.com")
-        run_git(path, "config", "user.name", "test")
-        return path
+        return clone(self.remote, path)
 
     def commit(self, repo, name, text):
-        (repo / name).write_text(text)
-        run_git(repo, "add", name)
-        run_git(repo, "commit", "-q", "-m", f"write {name}")
+        commit_file(repo, name, text)
 
     def remote_head(self):
         return run_git(self.remote, "rev-parse", "main")
@@ -346,28 +459,11 @@ class WorktreeCwdInsideWorkspaceTests(unittest.TestCase):
     (fix/20261128-115700-workspace-sync-nested-cwd)."""
 
     def setUp(self):
-        self.scratch = tempfile.TemporaryDirectory()
-        self.addCleanup(self.scratch.cleanup)
+        self.scratch = fixture(self, project_with_copy)
         main = Path(self.scratch.name) / "project"
-        main.mkdir()
-        run_git(main, "init", "-q", "-b", "main")
-        run_git(main, "config", "user.email", "test@example.com")
-        run_git(main, "config", "user.name", "test")
-        run_git(main, "commit", "-q", "--allow-empty", "-m", "root")
         self.workspace = main / ".agents_workspace"
-        self.workspace.mkdir()
-        run_git(self.workspace, "init", "-q", "-b", "project")
-        run_git(self.workspace, "config", "user.email", "test@example.com")
-        run_git(self.workspace, "config", "user.name", "test")
-        run_git(self.workspace, "commit", "-q", "--allow-empty", "-m", "root")
-        worktree = main / ".claude" / "worktrees" / "w1"
-        run_git(main, "worktree", "add", "-q", "-b", "worktree-w1", str(worktree))
         self.branch = "ceh-ws/project/w1"
-        self.nested = worktree / ".agents_workspace"
-        run_git(
-            self.workspace, "worktree", "add", "-q", "-b", self.branch, str(self.nested)
-        )
-        (self.nested / "doc.md").write_text("worker edit\n")
+        self.nested = main / ".claude" / "worktrees" / "w1" / ".agents_workspace"
 
     def run_main(self, event, payload=None):
         argv = ["sync", event] + ([str(self.nested)] if event == "end-worker" else [])
@@ -453,22 +549,8 @@ class MissingWorkspaceCopyTests(unittest.TestCase):
     (fix/20261218-111946-worker-without-workspace-copy)."""
 
     def setUp(self):
-        self.scratch = tempfile.TemporaryDirectory()
-        self.addCleanup(self.scratch.cleanup)
-        main = Path(self.scratch.name) / "project"
-        main.mkdir()
-        run_git(main, "init", "-q", "-b", "main")
-        run_git(main, "config", "user.email", "test@example.com")
-        run_git(main, "config", "user.name", "test")
-        run_git(main, "commit", "-q", "--allow-empty", "-m", "root")
-        workspace = main / ".agents_workspace"
-        workspace.mkdir()
-        run_git(workspace, "init", "-q", "-b", "project")
-        run_git(workspace, "config", "user.email", "test@example.com")
-        run_git(workspace, "config", "user.name", "test")
-        run_git(workspace, "commit", "-q", "--allow-empty", "-m", "root")
-        self.top = main / ".claude" / "worktrees" / "w1"
-        run_git(main, "worktree", "add", "-q", "-b", "worktree-w1", str(self.top))
+        self.scratch = fixture(self, project)
+        self.top = Path(self.scratch.name) / "project" / ".claude" / "worktrees" / "w1"
 
     def start(self, hook="SessionStart"):
         payload = {"cwd": str(self.top), "hook_event_name": hook, "agent_id": "w1"}
@@ -512,33 +594,18 @@ class CutOffWorkspaceCopyTests(unittest.TestCase):
     check out as deleted."""
 
     def setUp(self):
-        MissingWorkspaceCopyTests.setUp(self)
+        self.scratch = fixture(self, project_with_plans)
         self.workspace = Path(self.scratch.name) / "project" / ".agents_workspace"
+        self.top = self.workspace.parent / ".claude" / "worktrees" / "w1"
         self.branch = "ceh-ws/project/w1"
         self.path = self.top / ".agents_workspace"
-        self.names = ["a.md", "b.md", "c.md"]
-        for name in self.names:
-            (self.workspace / name).write_text(f"plan {name}\n" * 3)
-        run_git(self.workspace, "add", "-A")
-        run_git(self.workspace, "commit", "-q", "-m", "plans")
+        self.names = PLANS
 
     def run_main(self, event, hook, cwd=None):
-        cwd = str(cwd or self.top)
-        payload = {
-            "cwd": cwd,
-            "hook_event_name": hook,
-            "session_id": self.scratch.name,
-            "agent_id": "w1",
-        }
-        out = io.StringIO()
-        with (
-            patch.object(sync.sys, "argv", ["sync", event, cwd]),
-            patch.object(sync.sys, "stdin", io.StringIO(json.dumps(payload))),
-            patch.object(sync.sys, "stdout", out),
-            patch.object(sync, "detach") as self.detach,
-        ):
-            sync.main()
-        return out.getvalue()
+        out, self.detach = run_hook(
+            event, hook, str(cwd or self.top), self.scratch.name
+        )
+        return out
 
     def record(self):
         return next((self.workspace / ".git" / "worktrees").glob("*"))
@@ -546,8 +613,9 @@ class CutOffWorkspaceCopyTests(unittest.TestCase):
     def cut_off(self, age=-3600):
         """The state the workers were found in, index.lock already deleted by hand: no index, one
         file missing, one cut short, the record locked as initializing. The default age keeps the
-        copy too fresh to repair, however slow the test runs."""
-        self.run_main("start", "SessionStart")
+        copy too fresh to repair, however slow the test runs. It starts from the copy a session
+        start made, which every caller asks for before anything else."""
+        fill(self.scratch.name, project_started)
         (self.record() / "index").unlink()
         (self.path / "b.md").write_text("plan")
         (self.path / "c.md").unlink()

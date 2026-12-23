@@ -22,6 +22,12 @@ groups print the selected executable. Missing Bash skips shell checks locally an
 Run the runner's focused regression tests with
 `python -m unittest discover -s tools/validate-plugins/tests -v`.
 
+The tests take about half a minute on Linux, as in CI, and about 3 minutes on Windows, where every
+git or `uv` call is a process start of about 0.1 s. `test_workspace_checkpoints.py` therefore
+builds each class's repositories once and copies them for each test. Most of what is left on
+Windows is the roughly 750 git calls of `sync-agents-workspace.py`, the hook script those tests
+run.
+
 `validate.py` only runs the checks. Each group below is one module in `checks/`, listed in order in
 `validate.py` (`CHECKS`, where `skill_refs` is the `skill-refs` group), and runs alone too:
 

@@ -2,6 +2,8 @@
 message, and renders the items without the comments beside them. Runs artifact.py through uv,
 skipped without it."""
 
+from concurrent.futures import ThreadPoolExecutor
+from itertools import repeat
 from pathlib import Path
 import shutil
 import subprocess
@@ -153,10 +155,14 @@ class PrdTests(unittest.TestCase):
         self.assertNotIn("The owner settled R6", md)
 
     def test_each_rule_refuses_its_bad_file(self):
-        for name, old, new, message in BAD:
-            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+        texts = [GOOD.replace(old, new) for _, old, new, _ in BAD]
+        # Each check is a uv process of over a second, so they run side by side.
+        with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(8) as pool:
+            folders = [tempfile.mkdtemp(dir=tmp) for _ in BAD]
+            results = list(pool.map(run, repeat("check"), texts, folders))
+        for (name, old, new, message), r in zip(BAD, results):
+            with self.subTest(name):
                 self.assertEqual(GOOD.count(old), 1)
-                r = run("check", GOOD.replace(old, new), tmp)
                 self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
                 self.assertIn(message, r.stdout)
 

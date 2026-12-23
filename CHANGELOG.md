@@ -11,6 +11,13 @@ before this repo live in
 
 ## 2026-12-23
 
+The validator unit tests run in under half the time on Windows: 161 s instead of 352 s for
+`python -m unittest discover -s tools/validate-plugins/tests`, measured on one machine. A git or
+`uv` call is a process start of about 0.1 s there, and the tests made 1,529 git calls. The
+workspace-sync tests now build each class's repositories once and copy them for each test, and the
+two model tests start their per-rule checks side by side. No test was removed or skipped. No plugin
+version changes for this.
+
 The `tuning.json` files that the old audit skill left in 19 plugins are removed. No script reads
 them: what an audit checked now sits in a `prompting-guide-audit.yaml` per plugin. No plugin version
 changes for this.
@@ -156,6 +163,10 @@ your project, where the file does not exist.
 
 ### Changed
 
+- `tools/validate-plugins/tests`: `test_workspace_checkpoints.py` builds each class's git
+  repositories once and copies them for each test, which cuts its git calls from 1,529 to 946.
+  `test_functional_architecture.py` and `test_prd.py` start the `artifact.py check` of every bad
+  file side by side. `tools/validate-plugins/README.md` says what the tests cost on Windows and why.
 - `ceh-build-plan`: `review-build-plan` reports minor and uncertain findings too, and grades them
   afterwards. The verdict is set again after a finding is dropped, and a plan returns to `ready` once
   nothing blocks it. `review-build-plan` and `write-build-plan` accept a reference that the repo or
