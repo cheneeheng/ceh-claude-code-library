@@ -663,12 +663,6 @@ parallel-plugins: 1
             for name, args, reply, want in (
                 ("no list", ["--apply"], "The kept changes stand.", 1),
                 (
-                    "no owner list",
-                    ["--apply"],
-                    "## Kept changes\n\nNone.\n\n### Proposed edits\n\nNone.",
-                    1,
-                ),
-                (
                     "no pinned list",
                     ["--apply"],
                     "## Kept changes\n\nNone.\n\n## Items left to the owner\n\nNone.",
@@ -731,6 +725,26 @@ parallel-plugins: 1
                     self.assertEqual([lines.count(r) for r in rows], [1, 1])
                     self.assertNotIn("All done.", lines)
                 self.run_main(audit, "--apply", "--plugins", other)
+
+        def test_applied_edits_without_the_owner_list_pass_with_a_warning(self):
+            self.plugin("ceh-other")
+            full = self.reply
+            missing = "## Kept changes\n\nNone.\n\n### Proposed edits\n\nNone."
+            warning = r"(?m)^\| ceh-demo \| \*\*WARNING:\*\* .*list is missing.*may have been applied"
+            demo, other = (f"plugins/standalone/{p}" for p in ("ceh-demo", "ceh-other"))
+            for name, args, reply, warned in (
+                ("list missing", ["--apply", "--plugins", demo], missing, True),
+                ("kept by the next audit", ["--apply", "--plugins", other], full, True),
+                ("list there", ["--apply", "--plugins", demo], full, False),
+                ("nothing was applied", ["--plugins", demo], missing, False),
+            ):
+                with self.subTest(name):
+                    self.reply = reply
+                    code, _ = self.run_main(audit, *args)
+                    self.assertEqual(code, 0)
+                    text = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
+                    self.assertRegex(text, r"\| ceh-demo \| \[ceh-demo.*\| pass \|")
+                    (self.assertRegex if warned else self.assertNotRegex)(text, warning)
 
         def test_every_line_of_the_reviewer_checklist_is_an_empty_tick_box(self):
             for copies in ("", "\n\n### Copies to update\n\n- `docs/A.md:3`: old"):

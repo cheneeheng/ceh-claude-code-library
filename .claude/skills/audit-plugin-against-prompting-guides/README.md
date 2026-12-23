@@ -157,9 +157,10 @@ The report and the state file are written after step 2 and after each pinned fil
 fails, the next audit repeats only what did not finish.
 
 Both passes also look for files outside the plugin that still carry the wording an edit replaced,
-and list them under Copies to update. With `--apply`, a reply without its list of edits, or without
-its list of items left to the owner, fails the plugin, because the edits may already be in its files
-with no reason saved.
+and list them under Copies to update. With `--apply`, a reply without its list of edits fails the
+plugin, because the edits may already be in its files with no reason saved. A reply without its list
+of items left to the owner passes, and `SUMMARY.md` shows a warning in place of the list: such an
+item may have been applied, so look through that plugin's diff yourself.
 
 To audit a plugin again whose Sonnet report looked weak, use
 `--plugins <plugin-path> --shared-files-model opus`. The effort levels are those `claude --help`

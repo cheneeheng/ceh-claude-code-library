@@ -43,7 +43,8 @@ git was replacing it. An audit also reports wording it left out of date in other
   waits on.
 - `.claude/skills/audit-plugin-against-prompting-guides`: `SUMMARY.md` lists the copies to update in
   other files, and every item `/doctor` left to the owner, as applied with its old and new wording or
-  not applied with the reason. Its reviewer checklist is printed as tick boxes.
+  not applied with the reason. When applied edits come without that list, it shows a warning instead.
+  Its reviewer checklist is printed as tick boxes.
 
 ### Changed
 

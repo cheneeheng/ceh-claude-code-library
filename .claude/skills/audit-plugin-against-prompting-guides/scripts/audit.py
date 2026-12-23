@@ -145,9 +145,13 @@ def render(template: str, **values: str) -> str:
     return (PROMPTS / template).read_text(encoding="utf-8").format(**values)
 
 
+def has_heading(text: str, heading: str) -> bool:
+    return heading in map(str.rstrip, text.splitlines())
+
+
 def require_list(text: str, heading: str, applied: bool) -> None:
     """Applied edits whose reply does not list them would land with nothing to review them by."""
-    if applied and heading not in map(str.rstrip, text.splitlines()):
+    if applied and not has_heading(text, heading):
         raise RuntimeError(
             f"edits may be applied, but the reply has no list of them (`{heading}`): "
             "check the plugin's diff, or revert it and audit the plugin again with --plugins"
@@ -293,6 +297,12 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
             tools,
         )
         denied += n
+        if apply and not has_heading(text, f"## {OWNER}"):
+            # Written as the missing list, so SUMMARY.md shows it and a later audit keeps it.
+            text += (
+                f"\n\n## {OWNER}\n\n- **WARNING:** this list is missing from the reply, and an item "
+                "left to you may have been applied. Look through this plugin's diff yourself."
+            )
         parts += [
             "",
             f"## Shared files checked against {', '.join(guides)}",
@@ -313,7 +323,6 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
         }
         save()
         require_list(text, "## Kept changes", apply)
-        require_list(text, f"## {OWNER}", apply)
 
     for p, entry in zip(state["pinned"], audit["pinned-files"]):
         if p["stale"]:
