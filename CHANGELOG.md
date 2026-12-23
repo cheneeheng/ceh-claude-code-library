@@ -137,6 +137,10 @@ orchestrator could edit project files and start subagents once its working folde
 nested repository, such as `.agents_workspace`. On Windows, a `git commit` or `gh pr merge` run
 through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
 
+The stack testing skills and three tester agents no longer run the full suite or coverage unless you
+ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
+pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -151,15 +155,15 @@ through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.33 |
 | `ceh-git-workflow`             | 3.0.30  |
-| `ceh-python-library`           | 1.0.7   |
-| `ceh-python-service`           | 1.1.21  |
+| `ceh-python-library`           | 1.0.8   |
+| `ceh-python-service`           | 1.1.23  |
 | `ceh-security-audit`           | 1.1.28  |
 | `ceh-session-learning`         | 2.0.22  |
 | `ceh-session-orchestration`    | 1.1.2   |
 | `ceh-testing`                  | 2.0.11  |
 | `ceh-ui-design`                | 1.0.24  |
 | `ceh-usability`                | 2.0.9   |
-| `ceh-web-frontend`             | 1.3.12  |
+| `ceh-web-frontend`             | 1.3.14  |
 
 ### Added
 
@@ -233,6 +237,10 @@ through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
 - `ceh-git-workflow`: the commit rule of `skill-started-guard` and the hook that records a
   `gh pr merge` also run for the PowerShell tool. The commit rule also finds a `git commit` after
   `{`, as in `if ($?) { git commit }`, which is how Windows PowerShell 5.1 chains commands.
+- `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`: the full suite and coverage wait for
+  a request in the three stack testing skills and in `pytest-unit-tester`,
+  `pytest-integration-tester` and `vitest-unit-tester`. The two pytest coverage commands pass
+  `--cov-branch`.
 - `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`, `ceh-coding-conduct`,
   `ceh-competitor-analysis`, `ceh-git-workflow`, `ceh-product-direction`, `ceh-security-audit`,
   `ceh-session-learning`, `ceh-testing`, `ceh-ui-design`, `ceh-usability`, `ceh-web-frontend`: a
