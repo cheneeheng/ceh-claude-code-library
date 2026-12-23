@@ -62,6 +62,9 @@ undo it.
    before starting the next. Without a plan, it writes a minimal one from the request first.
 
 The evidence goes back into the plan, so the plan always says what is built and how it was proven.
+With `ceh-check-build-against-plan` installed, `implement-from-plan` checks the finished build
+against the plan before it marks the plan `built`. When the check finds a gap, the plan stays
+`building` until a rerun passes or you accept the gap.
 
 ### With a product requirements file
 

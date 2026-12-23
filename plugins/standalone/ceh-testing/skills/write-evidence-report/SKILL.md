@@ -45,7 +45,9 @@ the product as a whole. This file is the one answer.
    | Usability   | `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-<kind>/UX_REVIEW.yaml` and `ERROR_MESSAGES.yaml`, else their `.md`, then the older `.agents_workspace/product/audit/ux/<target>/run-<NNN>/UX_AUDIT.yaml` and `ERROR_MESSAGES.yaml` and `.agents_workspace/product/ux-audits/`                      |
    | Plan        | each plan in `.agents_workspace/product/plan/` with status `building`, plus each `built` plan whose `## Record` has no Evidence line yet: phases `done` with evidence, and any check-against-plan findings                                                                                                         |
 
-   With no such plan, the Plan area reads `none in flight`, not `not run`: nothing was skipped.
+   With no such plan, the Plan area is `status: passed`, `result: none in flight` and the commit of
+   step 1 as `checked_at`, not `not run`: nothing was skipped. It gives no claim, because no plan
+   was checked.
    Any other area with no source is
    `not run`, and names the skill that produces it: QA
    `ceh-testing:explore-app-for-bugs`, performance `ceh-testing:measure-performance`, security

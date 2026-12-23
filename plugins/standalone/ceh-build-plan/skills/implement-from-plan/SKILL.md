@@ -69,7 +69,21 @@ reason recorded.
    5. Set the phase's Status to `done` with its evidence: the commit, or the check command and
       one line of its passing output. Append a Built Phase line to the plan's `## Record`. When
       this is the plan's first `done` phase, set `status: building`.
-4. **Close the plan.** When every phase is `done`, set `status: built`. Then, when
+4. **Check the build, then close the plan.** When every phase is `done`, the plan is still
+   `building`, and a run that finds it so starts here. When `ceh-check-build-against-plan` is
+   installed, run `ceh-check-build-against-plan:check-build-against-plan` on the plan, which adds
+   its Checked line, and read the verdict:
+   - `Done`: go on.
+   - `Not yet` or `Cannot judge`: leave the plan `building` and the PRD feature as it is, skip
+     step 5, and report the items behind the verdict, because a plan marked `built` tells every
+     later stage that nothing is missing. Go on only when a rerun of the whole check after the
+     fixes reads `Done`, or when the user accepts the items as they are: name each accepted item in
+     the last phase's `note`.
+
+   When that plugin is not installed, or the user said they check the build themselves, go on and
+   say in the reply that the build was not checked against the plan.
+
+   Then set `status: built`. When
    `.agents_workspace/product/PRD.yaml` exists, run `artifact.py check` on it (format in
    `${CLAUDE_SKILL_DIR}/references/prd-schema.md`). When a feature's `plans` holds this plan's
    path, read the `status` of every plan that feature lists: when all are `built`, set the
@@ -78,10 +92,10 @@ reason recorded.
    alone, because the build is already proven and does not stop here. When the only error is a
    stale `.md`, go on, since the render fixes it. When the check exits 2 or 3 or uv is missing,
    make the edit and say in the reply that the PRD went unchecked and unrendered.
-5. **Copy the lasting decisions.** The built plan stays in the plan folder as the record of this
-   change: later planning runs read only its frontmatter. When `ceh-check-build-against-plan` is
-   installed, run `ceh-check-build-against-plan:check-build-against-plan` first, because it adds
-   its Checked line to the plan. Then append each Design decision a later reader still needs to
+
+5. **Copy the lasting decisions, once the plan is `built`.** The built plan stays in the plan
+   folder as the record of this change: later planning runs read only its frontmatter. Append each
+   Design decision a later reader still needs to
    `key_decisions` in `.agents_workspace/product/ARCHITECTURE.yaml`, in the shape of
    `${CLAUDE_SKILL_DIR}/assets/architecture.template.yaml`, per the `architecture/v3` section of
    `${CLAUDE_SKILL_DIR}/references/architecture-schema.md` (a missing file starts as a copy of the template, and an
@@ -115,7 +129,8 @@ reason recorded.
 
 After the run, report per phase: done or stopped, the Check command and its result, assumptions
 taken, and anything not verified with the command the user should run. List the phases set `done`
-on the user's report apart from the ones whose Check you ran. List the decisions copied
+on the user's report apart from the ones whose Check you ran. Give the build check's verdict, or
+that no check ran, and the plan's status. List the decisions copied
 to `.agents_workspace/product/ARCHITECTURE.yaml`. Name the PRD feature the plan delivers and its
 status after the run, when there is one.
 

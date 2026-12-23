@@ -11,6 +11,14 @@ before this repo live in
 
 ## 2026-12-23
 
+`implement-from-plan` no longer marks work built that the build check found unfinished. It set the
+plan and its PRD feature to `built` first, ran the check afterwards and never read the verdict. The
+check now runs first, when `ceh-check-build-against-plan` is installed, and a `Not yet` leaves the
+plan `building` until a rerun reads `Done` or you accept what is left.
+
+The evidence report renders again in a repo with no plan in flight. `write-evidence-report` told the
+agent to write a Plan status that the report's own format rejects.
+
 The validator unit tests run in under half the time on Windows: 161 s instead of 352 s for
 `python -m unittest discover -s tools/validate-plugins/tests`, measured on one machine. A git or
 `uv` call is a process start of about 0.1 s there, and the tests made 1,529 git calls. The
@@ -131,7 +139,7 @@ your project, where the file does not exist.
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-blog-and-seo`             | 2.0.25  |
-| `ceh-build-plan`               | 2.1.27  |
+| `ceh-build-plan`               | 2.1.28  |
 | `ceh-product-direction`        | 2.2.4   |
 | `ceh-check-build-against-plan` | 1.1.34  |
 | `ceh-codebase-explanation`     | 1.3.35  |
@@ -145,7 +153,7 @@ your project, where the file does not exist.
 | `ceh-security-audit`           | 1.1.28  |
 | `ceh-session-learning`         | 2.0.22  |
 | `ceh-session-orchestration`    | 1.1.1   |
-| `ceh-testing`                  | 2.0.11  |
+| `ceh-testing`                  | 2.0.12  |
 | `ceh-ui-design`                | 1.0.24  |
 | `ceh-usability`                | 2.0.9   |
 | `ceh-web-frontend`             | 1.3.12  |
@@ -223,6 +231,11 @@ your project, where the file does not exist.
   so its list of changes is no longer lost, and applied edits with no list fail the plugin. The state
   file names the model that was asked for, not the one that wrote the most. The `ceh-build-plan`
   state file is corrected from `haiku-5-5` to `opus-5-6`.
+- `ceh-build-plan`: `implement-from-plan` runs the build check before it sets a plan and its PRD
+  feature to `built`, and does so only on the verdict `Done` or when you accept the open items.
+  Without `ceh-check-build-against-plan` it says the build was not checked against the plan.
+- `ceh-testing`: with no plan in flight, `write-evidence-report` writes the Plan area as `passed` with
+  the result `none in flight`, where it named a status `artifact.py` rejects.
 - `.claude/skills/audit-plugin-against-prompting-guides`: `SUMMARY.md` no longer drops a list of
   copies to update, or of items left to the owner, that has a sentence before its first bullet. The
   `ceh-every-session` audit of 2026-12-23 lost 32 copies this way. A section with no bullet and more
