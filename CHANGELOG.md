@@ -56,6 +56,12 @@ that `render-page.py` never reads, and told the comparison to drop rows its form
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
+`ceh-python-service` was audited against the same guides. The query examples in
+`write-postgresql-code` read and changed a row by its id alone, so code copied from them could reach
+another user's data. They now also match on the owner. The three pytest agents name every file they
+created or changed and everything they assumed, because the parent session acts on their report
+without seeing the run.
+
 `ceh-every-session` was audited against Anthropic's current prompting guides. Eight of its skills
 and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
 off, name their bundled files by full path, and say when they are done.
@@ -73,6 +79,7 @@ off, name their bundled files by full path, and say when they are done.
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.32 |
 | `ceh-python-library`           | 1.0.7   |
+| `ceh-python-service`           | 1.1.21  |
 | `ceh-session-learning`         | 2.0.19  |
 
 ### Added
@@ -108,6 +115,10 @@ off, name their bundled files by full path, and say when they are done.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
+- `ceh-python-service`: the three pytest agents name every changed file, installed dependency and
+  assumption in their report. `pytest-system-tester` keeps working until every scenario is written
+  and run, and `pytest-unit-tester` applies its coverage list to every function it was given. Both
+  have example reports for a pass, a failure and a run that could not start.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -154,6 +165,15 @@ off, name their bundled files by full path, and say when they are done.
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-python-service`: the examples in `write-postgresql-code` match on the owner, and the update
+  raises when no row matched. That skill no longer says Alembic does not support asyncpg.
+  `write-fastapi-endpoints` logs each request at `DEBUG`, as its own rule says.
+  `write-pytest-service-tests` puts `test_<what>_<expected_behavior>` on functions, not files, marks
+  its integration example `integration`, checks the stored values, names `pytest-cov` for its coverage
+  command, and types its examples, which `mypy` in strict mode asks for.
+  `configure-python-service-env` lists `pytest-cov`, `pytest-mock` and `pip-audit` as dev
+  dependencies. The sample review of `python-service-reviewer` no longer dismisses a finding as style
+  only. The design notes say `write-pytest-service-tests` loads only on a matching file.
 - `ceh-python-library`: `configure-python-library-env` lists the `dev` dependencies and points to the
   `[build-system]` table. `write-pytest-library-tests` applies its naming pattern to test functions,
   not files, and its examples have the import and return types they lacked. `publish-python-library`
