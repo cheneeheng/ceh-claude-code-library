@@ -100,7 +100,7 @@ a path holding `/`, because a rating with no component of ours to name is a Gap.
 several and add a note. `Gap` and `N/A` take no `ours` and render `—` in that cell, and their note
 goes in `what`. Every `Partial` or `Gap` component appears in the `covers` of some `take` row, and
 every `covers` name is a `Partial` or `Gap` component, matched exactly. So write `coverage` and
-`take` in one Write or MultiEdit, never one at a time, or the check rejects the file in between.
+`take` in one Write, never one at a time, or the check rejects the file in between.
 `inventory.groups` is sorted by `count`, largest first. Every value is one line except the
 `notes`, `coverage_notes` and `body` blocks.
 

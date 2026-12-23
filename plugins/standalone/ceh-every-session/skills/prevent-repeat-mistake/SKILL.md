@@ -57,7 +57,7 @@ waiting for the user's approval.
    pattern match would catch is choosing the rung that already failed.
 
 4. **Build or draft the fix.** Build rungs 3 and 4 when they live in the current repository and
-   touch nothing else: they are checks that prove work, and the contract allows them. Draft, do
+   touch nothing else: they are checks that prove work, so they need no approval. Draft, do
    not apply, anything that changes how later sessions behave or rewrites the user's content:
    rung 1, rung 2, a hook, and every rung 5 edit (`CLAUDE.md`, memory, a skill, a plugin). Show the
    draft and wait for approval.
@@ -86,10 +86,10 @@ text value as `<secret>`, because the workspace may be pushed to a remote. Take 
 a later session can apply it from the file alone. When a draft is applied or rejected, change that
 fix's `status` in the file it was saved in, keeping its draft and evidence.
 
-The report fills `assets/repeat-mistake.template.yaml`, per the `repeat-mistake/v2` section of
-`references/repeat-mistake-schema.md`, which also says how a new fix takes its `id`, how a retry
+The report fills `${CLAUDE_SKILL_DIR}/assets/repeat-mistake.template.yaml`, per the
+`repeat-mistake/v2` section of `${CLAUDE_SKILL_DIR}/references/repeat-mistake-schema.md`, which also says how a new fix takes its `id`, how a retry
 avoids a duplicate, and how a `v1` `.md` is converted before it is amended. After the last edit,
 run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which checks it
-and writes the `.md` beside it in the layout of `assets/repeat-mistake.template.md`. On exit 1,
+and writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/repeat-mistake.template.md`. On exit 1,
 fix each error it lists and render again. On exit 2 or 3, without uv, or when the command is denied, say in the reply that the
 report went unchecked and its Markdown was not rendered. Never edit the generated `.md`.

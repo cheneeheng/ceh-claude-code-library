@@ -69,10 +69,11 @@ installed.
 1. **Read what exists**, as in Record step 3.
 2. **Collect candidates from three sources:**
    - **Choices the installed skills leave open.** From the skill listing, pick the plugins this
-     project would use. For each, dispatch one `ceh-every-session:bulk-reader` subagent on its
-     `SKILL.md` files. First invoke the Skill tool with
-     skill="ceh-every-session:delegate-bulk-reads" for how to brief it. Ask it for every choice
-     a skill leaves to the project: alternatives it offers, "if X use A, otherwise B" branches,
+     project would use. For each whose `SKILL.md` files pass about 400 lines in total, dispatch one
+     `ceh-every-session:bulk-reader` subagent on them, and read the shorter ones yourself. Before
+     the first dispatch, invoke the Skill tool with
+     skill="ceh-every-session:delegate-bulk-reads" for how to brief it. Either way, collect every
+     choice a skill leaves to the project: alternatives it offers, "if X use A, otherwise B" branches,
      values it asks for. One line each, with `path:line`. Send the subagents in parallel. Take each
      plugin's directory from its `installPath` in `~/.claude/plugins/installed_plugins.json`, not
      from `~/.claude/plugins/cache/`, which keeps every version ever installed and would surface
@@ -142,7 +143,8 @@ installed.
 One file per decision, `decision-<topic>.md`, directly in `.claude/rules/` for project scope or
 the user rules folder for user scope. Name it for the topic, not the answer
 (`decision-ui-framework.md`, `decision-target-market.md`), so changing the decision edits the same
-file. Each file fills `assets/decision-rule.template.md`, per `references/decision-rule-schema.md`.
+file. Each file fills `${CLAUDE_SKILL_DIR}/assets/decision-rule.template.md`, per
+`${CLAUDE_SKILL_DIR}/references/decision-rule-schema.md`.
 An existing file below `decision-rule/v2` is migrated to v2 when it is next edited.
 
 The report lists each file written, updated, or deleted, the open questions, and any override

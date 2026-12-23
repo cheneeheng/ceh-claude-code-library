@@ -64,7 +64,7 @@ cannot_verify:
     settles: "Whether get_session(), defined outside the diff, commits on exception, which decides if the new handler leaks a transaction."
 dismissed:
   - location: "app/orders/schemas.py:7"
-    reason: "style only"
+    reason: "unverified: no line at head supports it"
 ```
 
 ## Hard rules

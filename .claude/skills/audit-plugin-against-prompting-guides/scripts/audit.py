@@ -159,13 +159,31 @@ def require_list(text: str, heading: str, applied: bool) -> None:
 
 
 def listed(report: Path, heading: str) -> list[str]:
-    """The bullets under every `heading` of a report, one line each."""
+    """The bullets under every `heading` of a report, one line each, after any text before them.
+    A warning is added for a section that has no bullet and says more than `None.`, or that also
+    holds a numbered list, another bullet mark or a table, which are not read."""
     text = report.read_text(encoding="utf-8")
-    blocks = re.findall(
-        rf"^#{{2,3}} {heading}[ \t]*\n((?:- .*\n?|[ \t]+\S.*\n?|[ \t]*\n)+)", text, re.M
+    # A section ends at the other list's heading, or at one of its own level or a higher one.
+    sections = re.findall(
+        rf"^(#{{2,3}}) {heading}[ \t]*\n(.*?)"
+        rf"(?=^(?!\1#)#{{1,6}} |^#{{2,3}} (?:{OWNER}|{COPIES})[ \t]*$|\Z)",
+        text,
+        re.M | re.S,
     )
-    bullets = [b for block in blocks for b in re.split(r"^- ", block, flags=re.M)[1:]]
-    return list(dict.fromkeys(" ".join(b.split()) for b in bullets))
+    bullet = r"^- (.*\n?(?:[ \t]+\S.*\n?|[ \t]*\n)*)"
+    found = []
+    for _, section in sections:
+        bullets = re.findall(bullet, section, re.M)
+        unread = re.search(
+            r"^[ \t]*(\d+[.)] |[*+] |\|)", re.sub(bullet, "", section, flags=re.M), re.M
+        )
+        if unread or not (bullets or re.fullmatch(r"\s*None\.?\s*", section)):
+            bullets.append(
+                f"**WARNING:** the list under this heading in {report.name} could not be "
+                "read in full. Read the report."
+            )
+        found += bullets
+    return list(dict.fromkeys(" ".join(b.split()) for b in found))
 
 
 def guide_list(slugs: list[str]) -> str:

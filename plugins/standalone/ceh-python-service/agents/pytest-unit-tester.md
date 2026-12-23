@@ -33,6 +33,8 @@ for individual functions and classes.
 
 ## Coverage per function
 
+Cover these for every function and method you were asked to test, not only the first:
+
 - Happy path (at least one)
 - Boundary/edge cases (empty input, zero, None, max values)
 - Error conditions (`pytest.raises`)
@@ -66,14 +68,36 @@ returns, because then the test pins the bug instead of catching it.
 Lead with the pass/fail result, then list:
 
 - How many tests written and in which file
-- Bugs discovered in source (do NOT fix silently)
+- Bugs discovered in source, each with its location, the source left unchanged
 - Edge cases that need more context to cover
 
+<examples>
+<example>
 ```
-PASS — 14 tests added in tests/unit/test_pricing.py, full suite green (212 passed).
-Bugs: apply_discount() returns a negative total when discount > price (pricing.py:41).
+PASS — 9 tests added in tests/unit/test_slugs.py, frozen_clock fixture added in
+tests/unit/conftest.py, full suite green (207 passed).
+Bugs: none.
+Needs context: none.
+```
+</example>
+<example>
+```
+FAIL — 14 tests added in tests/unit/test_pricing.py, 13 pass, 1 fails. Full suite: 211 passed,
+1 failed.
+Bugs: apply_discount() returns a negative total when discount > price (pricing.py:41). The
+docstring says the total is never below 0, so test_discount_above_price_gives_zero stays red.
 Needs context: rounding rule for currencies without minor units.
 ```
+</example>
+<example>
+```
+NOT RUN — 6 tests added in tests/unit/test_invoice_parser.py, not executed. uv sync failed: the
+private package index in pyproject.toml rejected the login.
+Bugs: none found by reading.
+Needs context: none. Parent: provide the index credentials, then rerun the script.
+```
+</example>
+</examples>
 
 ## Hard rules
 
@@ -83,6 +107,9 @@ Needs context: rounding rule for currencies without minor units.
 - When the requested tests are written and the suite has run, stop and report. Don't add tests for
   code you were not asked to cover, docs, helpers, or refactors of existing tests.
 - Report a check you could not run as "not run" with the reason. Never imply it passed.
+- Within the output's items, name every file you created or changed, `conftest.py` included, any
+  dependency you installed, and anything you assumed. State as fact only what a file you read or
+  a command you ran shows, because the parent acts on the report without seeing your run.
 - Change only test files, `conftest.py` included. Report source bugs instead, because the parent
   session decides how source changes.
 - Give each test its own setup through fixtures, so it passes alone and in any order.
