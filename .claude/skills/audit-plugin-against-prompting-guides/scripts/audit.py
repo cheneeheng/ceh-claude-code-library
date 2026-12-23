@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -49,7 +50,8 @@ EFFORTS = detect.STATE.EFFORTS
 PAIRS = ("shared-files", "pinned-files")
 
 
-RUNS: list[dict] = []  # one cost row per headless run, for SUMMARY.md
+COPIES = "Edited plugin"  # heads the Copies to update table in SUMMARY.md
+RUNS: list[dict] = []  # cost rows for SUMMARY.md, one per headless run and model
 
 
 def claude(
@@ -84,35 +86,68 @@ def claude(
         raise RuntimeError(
             f"claude exited {r.returncode}: {(r.stderr or r.stdout).strip()[:500]}"
         )
-    usage = out.get("modelUsage") or {}
-    RUNS.append(
-        {
-            "label": label,
-            "turns": out.get("num_turns", 0),
-            "cost": out.get("total_cost_usd", 0),
-            **{
-                k: sum(u.get(k, 0) for u in usage.values())
-                for k in (
-                    "inputTokens",
-                    "outputTokens",
-                    "cacheReadInputTokens",
-                    "cacheCreationInputTokens",
-                )
-            },
-        }
-    )
+    usage = out.get("modelUsage") or {model: {}}
+    # Helper calls and subagents are in modelUsage too, and can write more than the run's own model.
+    # Only when no entry carries the name passed did the CLI fall back to another model.
+    named = [m for m in usage if model in m] or list(usage)
+    main_model = max(named, key=lambda m: usage[m].get("outputTokens", 0))
+    slugs = {
+        m: u.get("canonicalModel", m).removeprefix("claude-") for m, u in usage.items()
+    }
+    helpers = sum(u.get("costUSD", 0) for m, u in usage.items() if m != main_model)
+    for m, u in usage.items():
+        main = m == main_model
+        RUNS.append(
+            {
+                "label": f"{label} ({slugs[m]})" if len(usage) > 1 else label,
+                "turns": out.get("num_turns", 0) if main else 0,
+                # The main row takes the rest, so the rows always add up to the reported total.
+                "cost": out.get("total_cost_usd", 0) - helpers
+                if main
+                else u.get("costUSD", 0),
+                **{
+                    k: u.get(k, 0)
+                    for k in (
+                        "inputTokens",
+                        "outputTokens",
+                        "cacheReadInputTokens",
+                        "cacheCreationInputTokens",
+                    )
+                },
+            }
+        )
     if out.get("is_error"):
         raise RuntimeError(
             f"claude run failed: {out.get('result') or out.get('subtype')}"
         )
-    usage = usage or {model: {}}
-    main_model = max(usage, key=lambda m: usage[m].get("outputTokens", 0))
-    used = usage[main_model].get("canonicalModel", main_model).removeprefix("claude-")
-    return out.get("result", "").strip(), used, len(out.get("permission_denials", []))
+    # `result` is the last turn only. When background work starts another turn, the answer before it
+    # is in `earlier_results` (Claude Code v2.1.353+).
+    answers = [*out.get("earlier_results", []), out.get("result", "")]
+    text = "\n\n".join(a.strip() for a in answers)
+    return text, slugs[main_model], len(out.get("permission_denials", []))
 
 
 def render(template: str, **values: str) -> str:
     return (PROMPTS / template).read_text(encoding="utf-8").format(**values)
+
+
+def require_list(text: str, heading: str, applied: bool) -> None:
+    """Applied edits whose reply does not list them would land with nothing to review them by."""
+    if applied and heading not in map(str.rstrip, text.splitlines()):
+        raise RuntimeError(
+            f"edits may be applied, but the reply has no list of them (`{heading}`): "
+            "check the plugin's diff, or revert it and audit the plugin again with --plugins"
+        )
+
+
+def copies_to_update(report: Path) -> list[str]:
+    """The bullets under every `Copies to update` heading of a report, one line each."""
+    text = report.read_text(encoding="utf-8")
+    blocks = re.findall(
+        r"^#{2,3} Copies to update\s*\n((?:- .*\n?|[ \t]+\S.*\n?)+)", text, re.M
+    )
+    bullets = [b for block in blocks for b in re.split(r"^- ", block, flags=re.M)[1:]]
+    return list(dict.fromkeys(" ".join(b.split()) for b in bullets))
 
 
 def guide_list(slugs: list[str]) -> str:
@@ -263,6 +298,7 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
             "pinned-files": audit["pinned-files"],
         }
         save()
+        require_list(text, "## Kept changes", apply)
 
     for p, entry in zip(state["pinned"], audit["pinned-files"]):
         if p["stale"]:
@@ -303,6 +339,7 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
                 text,
             ]
             save()
+            require_list(text, "### Proposed edits", apply)
         elif p["target"] is None:
             parts += [
                 "",
@@ -421,11 +458,40 @@ def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
     for r in sorted(runs, key=lambda r: r["label"]) + [total]:
         cells = [r["label"], *(f"{r[k]:,}" for k in keys), f"{r['cost']:.2f}"]
         lines.append(f"| {' | '.join(cells)} |")
+    # Read from the reports, so a plugin that failed after its first run still shows its copies.
+    copies = [
+        # earlier_rows splits a `\|` in the text as a cell border: put it back.
+        [c[0], " | ".join(c[1:]).replace("\\ |", "\\|")]
+        for c in earlier_rows(earlier, COPIES, audited)
+    ] + [
+        [r["plugin"], c.replace("|", "\\|")]
+        for r in results
+        if r["report"]
+        for c in copies_to_update(run["out_dir"] / r["report"])
+    ]
+    if copies:
+        lines += [
+            "",
+            "## Copies to update",
+            "",
+            "Files outside the edited plugin that still carry wording an edit replaced.",
+            "",
+            f"| {COPIES} | Where, and the wording it needs |",
+            "| --- | --- |",
+            *(f"| {' | '.join(c)} |" for c in sorted(copies)),
+        ]
     lines += [
         "",
         "## Reviewer checklist",
         "",
         "- Keep or drop each proposed edit. Without `--apply`, apply the kept ones from the reports.",
+        *(
+            [
+                "- In this PR, make each change under Copies to update whose edit you keep."
+            ]
+            if copies
+            else []
+        ),
         "- For each plugin whose edits you keep: PATCH-bump `plugin.json` and `marketplace.json`, "
         "and update its `docs/PLUGIN_VERSIONS.md` row. `repo-skills` has no version.",
         "- Before merging, add this PR's `CHANGELOG.md` entry under the date it was opened.",

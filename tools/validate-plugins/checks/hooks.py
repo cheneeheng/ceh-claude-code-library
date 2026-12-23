@@ -22,6 +22,28 @@ from common import REPO, check_bash, fail, main, plugin_dirs, rel
 HOOK_SCRIPT_PAT = re.compile(r"/scripts/([\w.-]+)")
 
 
+def settled(ws: Path, *lines: str) -> str | None:
+    """Wait up to 20 s for the detached end worker: every line in the log of the main workspace
+    `ws`, and that workspace idle (no merge, no autostash held, no index lock)."""
+    deadline = time.time() + 20
+    while True:
+        try:
+            log = set((ws / "DECISION_LOG.md").read_text(encoding="utf-8").split())
+        except OSError:
+            # The worker's merge is replacing the file: missing, or refused on Windows.
+            log = set()
+        busy = [
+            f
+            for f in ("MERGE_HEAD", "MERGE_AUTOSTASH", "index.lock")
+            if (ws / ".git" / f).exists()
+        ]
+        if set(lines) <= log and not busy:
+            return None
+        if time.time() > deadline:
+            return f"after 20 s, main log {sorted(log)}, still present: {busy}"
+        time.sleep(0.2)
+
+
 def hook_fixtures(tmp: Path) -> list[dict]:
     """Build the files the fixtures read, then return one dict per fixture.
 
@@ -517,30 +539,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         return subprocess.run(["git", "-C", str(repo), "rev-parse", "-q", "--verify", "MERGE_HEAD"],
                               capture_output=True).returncode == 0  # fmt: skip
 
-    def settled(*lines: str) -> str | None:
-        """Wait up to 20 s for the detached end worker: every line in the main log, and the
-        main workspace idle (no merge, no autostash held, no index lock)."""
-        deadline = time.time() + 20
-        while True:
-            try:
-                log = set((ws / "DECISION_LOG.md").read_text(encoding="utf-8").split())
-            except (
-                FileNotFoundError
-            ):  # the worker's merge replaces the file: not settled yet
-                log = set()
-            busy = [
-                f
-                for f in ("MERGE_HEAD", "MERGE_AUTOSTASH", "index.lock")
-                if (ws / ".git" / f).exists()
-            ]
-            if set(lines) <= log and not busy:
-                return None
-            if time.time() > deadline:
-                return f"after 20 s, main log {sorted(log)}, still present: {busy}"
-            time.sleep(0.2)
-
     def merged_with_dirty_log() -> str | None:
-        if problem := settled("w1", "m1", "m2"):
+        if problem := settled(ws, "w1", "m1", "m2"):
             return problem
         if "DECISION_LOG.md" not in g(ws, "status", "--porcelain"):
             return "m2 should stay uncommitted"
@@ -553,7 +553,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         g(wt2 / ".agents_workspace", "commit", "-q", "-am", "v1")
 
     def caught_up_at_end() -> str | None:
-        if problem := settled("v1", "m2"):
+        if problem := settled(ws, "v1", "m2"):
             return problem
         return (
             None

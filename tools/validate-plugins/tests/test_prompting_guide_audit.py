@@ -45,6 +45,7 @@ else:
     import audit
     import detect
 
+    REAL_CLAUDE = audit.claude  # every test runs with audit.claude faked
     KNOWN = ["opus-5", "opus-5-5", "sonnet-5", "sonnet-5-5"]
     CURRENT = """\
 schema: prompting-guide-audit/v1
@@ -83,6 +84,7 @@ parallel-plugins: 1
             self.calls: list[dict] = []
             self.on_call = None  # called with each run's label, may raise
             self.denied = 0  # denied tool calls each run reports
+            self.reply = "## Kept changes\n\nNone.\n\n### Proposed edits\n\nNone."
             self.failing = None  # a word of the command line that makes it exit 1
             self.commands: list[list[str]] = []  # every subprocess audit.py starts
             for target, name, value in (
@@ -126,7 +128,14 @@ parallel-plugins: 1
                 {"label": label, "turns": 1, "cost": 0.5, **dict.fromkeys(tokens, 1000)}
             )
             used = "" if label.startswith("ceh-broken") else f"{model}-5-5"
-            return f"reply to {label}", used, self.denied
+            text = f"reply to {label}\n\n{self.reply}"
+            return text, used, self.denied
+
+        def real_claude(self, model="opus", **out) -> tuple[str, str, int]:
+            """audit.claude() itself, on a canned reply of the CLI."""
+            reply = subprocess.CompletedProcess([], 0, json.dumps(out), "")
+            with mock.patch.object(audit.subprocess, "run", return_value=reply):
+                return REAL_CLAUDE("prompt", model, "medium", "ceh-demo shared files")
 
         def repo_skill(self, model: str = "") -> Path:
             """Adds a repo-local skill. Returns where the state of the local skills goes."""
@@ -600,6 +609,99 @@ parallel-plugins: 1
                 "\n".join(rows), r"\| ceh-broken \|.*ERROR: .*shared-files-model"
             )
             self.assertRegex("\n".join(rows), r"\| ceh-demo \|.*\| pass \|")
+
+        # What audit.claude() keeps of a reply
+
+        def test_the_recorded_model_is_the_one_passed_not_the_one_that_wrote_most(self):
+            opus, haiku = "claude-opus-5-6", "claude-haiku-5-5"
+            both = {opus: {"outputTokens": 15}, haiku: {"outputTokens": 59}}
+            for name, model, usage, want in (
+                ("alias passed", "opus", both, "opus-5-6"),
+                ("full name passed", opus, both, "opus-5-6"),
+                ("fell back to another model", "opus", {haiku: {"outputTokens": 1}},
+                 "haiku-5-5"),
+                ("two models of the name", "opus",
+                 {"claude-opus-5-5": {"outputTokens": 1}, **both}, "opus-5-6"),
+                ("no usage", "opus", {}, "opus"),
+            ):  # fmt: skip
+                with self.subTest(name):
+                    _, used, _ = self.real_claude(model, result="x", modelUsage=usage)
+                    self.assertEqual(used, want)
+
+        def test_the_answers_of_earlier_turns_are_kept_before_the_last(self):
+            text, _, _ = self.real_claude(
+                result="The check passed.\n",
+                earlier_results=["## Kept changes\n\nOne.", "Waiting."],
+            )
+            self.assertEqual(
+                text, "## Kept changes\n\nOne.\n\nWaiting.\n\nThe check passed."
+            )
+            self.assertEqual(self.real_claude(result=" Only one.\n")[0], "Only one.")
+
+        def test_a_run_with_two_models_gets_a_cost_row_for_each(self):
+            def usage(n, cost):
+                return {"inputTokens": n, "outputTokens": n, "cacheReadInputTokens": n,
+                        "cacheCreationInputTokens": n, "costUSD": cost}  # fmt: skip
+
+            models = {"claude-haiku-5-5": usage(59, 0.6), "claude-opus-5-6": usage(15, 2)}  # fmt: skip
+            self.real_claude(
+                result="x", num_turns=7, total_cost_usd=2.6, modelUsage=models
+            )
+            run = {"out_dir": self.repo, "date": "d", "cc_version": "v", "apply": False}
+            lines = audit.write_summary([], run, True).read_text(encoding="utf-8")
+            for row in (
+                "| ceh-demo shared files (haiku-5-5) | 0 | 59 | 59 | 59 | 59 | 0.60 |",
+                "| ceh-demo shared files (opus-5-6) | 7 | 15 | 15 | 15 | 15 | 2.00 |",
+                "| **all** | 7 | 74 | 74 | 74 | 74 | 2.60 |",
+            ):
+                self.assertIn(row, lines.splitlines())
+
+        def test_applied_edits_without_their_list_fail_the_plugin(self):
+            for name, args, reply, want in (
+                ("no list", ["--apply"], "The kept changes stand.", 1),
+                ("no pinned list", ["--apply"], "## Kept changes\n\nNone.", 1),
+                ("nothing was applied", [], "The kept changes stand.", 0),
+            ):
+                with self.subTest(name):
+                    self.reply = reply
+                    self.state(self.demo).unlink(missing_ok=True)
+                    code, _ = self.run_main(audit, *args)
+                    self.assertEqual(code, want)
+                    summary = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")  # fmt: skip
+                    row = r"\| ceh-demo \| \[ceh-demo.*\.md\)"
+                    self.assertRegex(
+                        summary, row + (r".*ERROR: .*no list" if want else r".*pass")
+                    )
+
+        def test_copies_to_update_reach_the_summary_and_survive_a_second_run(self):
+            self.plugin("ceh-other")
+            self.reply += (
+                "\n\n### Copies to update\n\n- `docs/A.md:3`: `a | b`\n  becomes `c`\n"
+                "- `docs/B.md:4`: old\n\nThe check passed.\n"
+            )
+            row = "| ceh-demo | `docs/A.md:3`: `a \\| b` becomes `c` |"
+            code, _ = self.run_main(audit, "--plugins", "plugins/standalone/ceh-demo")
+            self.assertEqual(code, 0)
+            path = self.reports() / "SUMMARY.md"
+            first = path.read_text(encoding="utf-8").splitlines()
+            # The shared-files run and the pinned-file run named the same copies.
+            self.assertEqual(first.count(row), 1)
+            self.assertIn("| ceh-demo | `docs/B.md:4`: old |", first)
+            self.assertNotIn("The check passed.", first)
+            self.reply = "## Kept changes\n\nNone.\n\n## Copies to update\n\nNone."
+            self.run_main(audit, "--plugins", "plugins/standalone/ceh-other")
+            second = path.read_text(encoding="utf-8")
+            self.assertEqual(second.splitlines().count(row), 1)
+            self.run_main(audit, "--plugins", "plugins/standalone/ceh-demo")
+            self.assertNotIn("Copies to update", path.read_text(encoding="utf-8"))
+
+        def test_edit_prompts_ask_for_copies_and_leave_validating_to_the_caller(self):
+            self.run_main(audit)
+            for call in self.calls[1:]:
+                with self.subTest(call["label"]):
+                    self.assertIn("docs/CROSS_REFERENCES.md", call["prompt"])
+                    self.assertRegex(call["prompt"], r"(?m)^#{2,3} Copies to update$")
+                    self.assertIn("Do not run `validate.py`", call["prompt"])
 
         # The repo's own skills, audited as one unit
 

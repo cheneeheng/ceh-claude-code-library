@@ -26,12 +26,12 @@ if `ceh-ops` is ever migrated.
 
 **Canonical:** `plugins/standalone/ceh-git-workflow/skills/release/SKILL.md` — § Versioning
 
-| Copy                                                                   | Section                                          | Diverges                                                               |
-| ---------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------- |
-| `plugins/standalone/ceh-git-workflow/skills/update-changelog/SKILL.md` | § Procedure, 2. Determine version and categorize | Keyed off commit prefixes, adds the Keep a Changelog section per level |
+| Copy                                                                   | Section                                          | Diverges                                                                                                                                                                                                         |
+| ---------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-git-workflow/skills/update-changelog/SKILL.md` | § Procedure, 2. Determine version and categorize | Keyed off commit prefixes, adds the Keep a Changelog section per level, asks when the level is uncertain, where the canonical says "When in doubt between PATCH and MINOR, PATCH" and stops on doubt about MAJOR |
 
-**Shared:** breaking change → MAJOR, new backward-compatible feature → MINOR,
-fixes/chores/docs/refactors → PATCH, and "when in doubt, PATCH".
+**Shared:** breaking change → MAJOR, new backward-compatible feature → MINOR, and
+fixes/chores/docs/refactors → PATCH.
 
 ## Auto-merge probe and remote-branch check (`gh pr merge --auto`)
 

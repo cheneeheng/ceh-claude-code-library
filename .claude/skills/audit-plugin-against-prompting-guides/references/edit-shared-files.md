@@ -42,10 +42,25 @@ backs every kept change, with its URL. Ignore these pinned files, which are edit
 
 {apply_instruction}
 
+A change can leave the same rule worded the old way elsewhere. For each kept change, look for its
+file and section in `docs/CROSS_REFERENCES.md`, which lists text several files share, and search
+`plugins/`, `docs/` and `.claude/skills/` for the wording it replaces. Make a matching file under
+`{plugin_dir}` a kept change of its own. List every other match, the text in
+`docs/CROSS_REFERENCES.md` included, under Copies to update.
+
+Do not run `validate.py` or any other validator, because the caller runs them after your reply.
+
 Reply with only this Markdown, no preamble:
 
 ## Kept changes
 
 One `### <file>:<line>` heading per change, then: the rule it keeps under (1 to 4), the
 backing quote with its URL, for rule 2 the models it benefits and why the others are unaffected,
-and the change as a before/after pair. Write "None." if nothing survived.
+and the change as a before/after pair. Add the line "**Owner decision:** <what the report asked>"
+to a change the `/doctor` report left to the owner instead of proposing it. Write "None." if
+nothing survived.
+
+## Copies to update
+
+One bullet per place outside `{plugin_dir}`: `<file>:<line>`, the old wording it still has, and the
+new wording it needs. Write "None." if there is none.
