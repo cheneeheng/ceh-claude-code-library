@@ -304,6 +304,11 @@ The Tell stage reads `.agents_workspace/product/business/BUSINESS_PLAN.yaml` and
 `.agents_workspace/product/EVIDENCE.yaml` when they exist. Without them it still runs, and says
 which claims rest on nothing proven.
 
+For the next version, go back to Shape and run
+`/ceh-product-direction:write-product-requirements` again. It reads the newest run in
+`.agents_workspace/product/EVIDENCE.yaml` and your competitor reports when they exist, and asks you
+which of the open issues and ideas become features.
+
 ## 4. Add these only when the moment arrives
 
 | Plugin                      | Install when                                                                                                             |

@@ -498,16 +498,24 @@ canonical file.
 
 **Canonical:** whole files, `plugins/standalone/ceh-testing/skills/write-evidence-report/references/evidence-schema.md`, `plugins/standalone/ceh-testing/skills/write-evidence-report/references/evidence-model.py`
 
-| Copy                                                                                                  | Section    | Diverges |
-| ----------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/evidence-schema.md`                 | whole file | none     |
-| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/evidence-model.py`                  | whole file | none     |
-| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/evidence-schema.md` | whole file | none     |
-| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/evidence-model.py`  | whole file | none     |
+| Copy                                                                                                       | Section    | Diverges |
+| ---------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/evidence-schema.md`                      | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/evidence-model.py`                       | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/evidence-schema.md`      | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/evidence-model.py`       | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/evidence-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/evidence-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/evidence-schema.md`  | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/evidence-model.py`   | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/evidence-schema.md`    | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/evidence-model.py`     | whole file | none     |
 
 **Shared:** the `evidence/v2` format. `write-evidence-report` owns
 `.agents_workspace/product/EVIDENCE.yaml`, and `draft-post` and `write-project-listing-text` read its newest run's
-claims and area statuses, so each carries a copy to check the file before reading it.
+claims and area statuses. `write-product-requirements`, `write-vision-and-strategy` and
+`find-product-market-fit` read its newest run for the next version. Each carries a copy to check the
+file before reading it.
 `validate.py` fails when a copy differs from the canonical file.
 
 ## QA report format
@@ -661,14 +669,35 @@ own copy of the model first. `validate.py` fails when a copy differs from the ca
 
 **Canonical:** whole files, `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/references/competitor-report-schema.md`, `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/references/competitor-report-model.py`
 
-| Copy                                                                                                           | Section    | Diverges |
-| -------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/references/competitor-report-schema.md` | whole file | none     |
-| `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/references/competitor-report-model.py`  | whole file | none     |
+| Copy                                                                                                                | Section    | Diverges |
+| ------------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/references/competitor-report-schema.md`      | whole file | none     |
+| `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/references/competitor-report-model.py`       | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/competitor-report-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/competitor-report-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/competitor-report-schema.md`  | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/competitor-report-model.py`   | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/competitor-report-schema.md`    | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/competitor-report-model.py`     | whole file | none     |
 
 **Shared:** the `competitor-report/v1` layout and the `competitor-report/v2` YAML with its model.
-`analyze-competitor` writes the report, and `compare-competitors` checks each one with its own copy
-of the model and reads it by key. `validate.py` fails when a copy differs from the canonical file.
+`analyze-competitor` writes the report. `compare-competitors` checks each one with its own copy of
+the model and reads it by key, and so do `write-product-requirements`, `write-vision-and-strategy`
+and `find-product-market-fit`, which take only `verdict` and `take`, and the last also
+`competitor`. `validate.py` fails when a copy differs from the canonical file.
+
+## Shape reads what the last round learned
+
+**Canonical:** `plugins/standalone/ceh-product-direction/skills/write-product-requirements/SKILL.md` — § Procedure, step 2, "Then read what the last round learned"
+
+| Copy                                                                                 | Section                                                      | Diverges                                                                                        |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/SKILL.md` | § Procedure, step 2, "Then read what the last round learned" | an unmet goal goes to step 6 and a refused idea to the owner interview, no features are drafted |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/SKILL.md`   | § Intake, item 4, "What the last round learned"              | also takes `claims`, fills the solution and competition sections, proves no demand              |
+
+**Shared:** the two files read, only the newest evidence run and only the report's `verdict` and
+`take`, and a file that fails its check is left out and named, never a stop. The keys must match
+`evidence-schema.md` and `competitor-report-schema.md`, and the route `docs/STRATEGY.md`.
 
 ## Glossary format
 

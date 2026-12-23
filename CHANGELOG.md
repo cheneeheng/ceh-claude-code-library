@@ -132,13 +132,18 @@ Skills in 13 plugins now name their bundled templates, schemas and theme files b
 folder, `${CLAUDE_SKILL_DIR}`. A bare `assets/...` or `references/...` path could resolve against
 your project, where the file does not exist.
 
+The next version of a product now starts from what the last one proved. Until now no skill that
+decides what to build read `EVIDENCE.yaml` or a competitor report, so a step where newcomers got
+stuck never became a feature unless you carried it over by hand. Three `ceh-product-direction`
+skills now read both when they exist, and you decide what the product gets.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-blog-and-seo`             | 2.0.25  |
 | `ceh-build-plan`               | 2.1.27  |
-| `ceh-product-direction`        | 2.2.4   |
+| `ceh-product-direction`        | 2.2.5   |
 | `ceh-check-build-against-plan` | 1.1.34  |
 | `ceh-codebase-explanation`     | 1.3.35  |
 | `ceh-coding-conduct`           | 2.5.31  |
@@ -193,6 +198,12 @@ your project, where the file does not exist.
 - `ceh-product-direction`: `run-premortem` asks which failure the user fears most after §12 is saved,
   inside its limit of three questions. `find-product-market-fit` revises the plan after each answer,
   no longer after a small batch.
+- `ceh-product-direction`: `write-product-requirements`, `write-vision-and-strategy` and
+  `find-product-market-fit` read the newest run of `EVIDENCE.yaml` and the `verdict` and `take` of
+  each competitor report, each checked first. A finding is a candidate for the owner, and an issue
+  that breaks an existing requirement is named as a bug. The plugin's hooks now also check those two
+  formats.
+- `docs/STRATEGY.md`: the route has a second round, from Prove back to Shape.
 - `ceh-python-library`: `publish-python-library` runs `uv run mypy .` and `uv run pytest` before
   `uv build`, and stops with the failing command's output when one fails.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of

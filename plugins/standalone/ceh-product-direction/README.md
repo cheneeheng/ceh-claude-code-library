@@ -52,10 +52,10 @@ This plugin has no agents.
 
 Two hooks run by themselves while the plugin is enabled. [Settings](#settings) turns them off.
 
-| Hook                 | What it does for you                                                                                                                                                                                                                                                                                                                                                               |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Artifact check       | Checks each write to `BUSINESS_PLAN.yaml`, `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml`, `FUNCTIONAL_ARCHITECTURE.yaml`, `ARCHITECTURE.yaml`, the business plan review, `INVESTOR_DECK.yaml` and `INVESTOR_OUTREACH.yaml`, and renders its Markdown. Errors go back to the agent to fix, and the Markdown stays as it was. An adopted file that still holds `[assumed]` is an error. |
-| Generated-file guard | Stops a hand edit to a Markdown file that is generated from a YAML file, and names the YAML to edit instead, so the edit is not lost at the next render.                                                                                                                                                                                                                           |
+| Hook                 | What it does for you                                                                                                                                                                                                                                                                                                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Artifact check       | Checks each write to `BUSINESS_PLAN.yaml`, `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml`, `FUNCTIONAL_ARCHITECTURE.yaml`, `ARCHITECTURE.yaml`, `EVIDENCE.yaml`, a competitor report, the business plan review, `INVESTOR_DECK.yaml` and `INVESTOR_OUTREACH.yaml`, and renders its Markdown. Errors go back to the agent to fix, and the Markdown stays as it was. An adopted file that still holds `[assumed]` is an error. |
+| Generated-file guard | Stops a hand edit to a Markdown file that is generated from a YAML file, and names the YAML to edit instead, so the edit is not lost at the next render.                                                                                                                                                                                                                                                                 |
 
 ## Settings
 
@@ -85,6 +85,20 @@ before the numbers (`prd/v1`) is no longer checked: ask for `write-product-requi
 it.
 When a built feature's behaviour changes, the new behaviour gets a new id and the old one moves to
 the file's `replaced` list.
+
+### The next version
+
+`write-product-requirements`, `write-vision-and-strategy` and `find-product-market-fit` also read
+what the last version taught you, when these files exist:
+
+- `EVIDENCE.yaml`, from `ceh-testing`: the open issues of its newest run. An issue no requirement
+  covers, such as a step where newcomers get stuck, is put to you as a possible feature. An issue
+  that breaks a requirement you already have is a bug, and the reply names it as one.
+- The competitor reports, from `ceh-competitor-analysis`: the ideas worth taking, and those worth
+  refusing with the reason. In a business plan they fill the competition section.
+
+You decide which of them the product gets. A file that fails its check is left out, and the reply
+says so.
 
 ### The functional architecture
 
