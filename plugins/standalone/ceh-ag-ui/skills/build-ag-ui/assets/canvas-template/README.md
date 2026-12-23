@@ -16,4 +16,7 @@ cd web && bun install && bun run dev
 ```
 
 The mock agent needs no LLM: "show a bar chart" places that component with its example arguments,
-and `<tool-name> <json-args>` sends exact arguments, so every component can be tested.
+and `<tool-name> <json-args>` sends exact arguments, so every component can be tried.
+
+`bun run test` in `web/` checks the whole catalogue without a browser or an agent: each example
+renders, styling the agent sends changes nothing, and a missing required field is refused.

@@ -23,7 +23,7 @@ the skills build needs:
 | Skill                  | Say or type                                                                                                                                               | What it does                                                                                                                                                                                                                                                            |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `build-ag-ui`          | "build a UI with AG-UI", "generative UI for my agent", `/ceh-ag-ui:build-ag-ui`                                                                           | Starts a generative-UI canvas for an AG-UI agent: uses your own template or copies the bundled one (React + Vite + `@ag-ui/client`, seven theme-styled catalogue components, a deterministic mock agent), installs the theme, and enforces the three-layer styling lock |
-| `add-canvas-component` | "add a component the agent can show", "let the agent render a chart", `/ceh-ag-ui:add-canvas-component`, or loads by itself on an edit under `catalogue/` | Adds or changes a catalogue component: the tool name and agent-facing description, a content-only zod schema (no styling props), the example that doubles as a fixture, a theme-only component, and verification against the mock                                       |
+| `add-canvas-component` | "add a component the agent can show", "let the agent render a chart", `/ceh-ag-ui:add-canvas-component`, or loads by itself on an edit under `catalogue/` | Adds or changes a catalogue component: the tool name and agent-facing description, a content-only zod schema (no styling props), the example that doubles as a fixture, a theme-only component, and the catalogue test that covers it                                   |
 | `build-ag-ui-agent`    | "build the AG-UI server", "connect Claude to my canvas", "replace the mock agent", `/ceh-ag-ui:build-ag-ui-agent`                                         | Builds the agent server behind the canvas: a bundled FastAPI + Claude server that keeps the model's own append-only transcript per thread, ends the run on a frontend tool call, and holds backend results until the canvas answers                                     |
 | `add-live-state-panel` | "show the agent's progress live", "shared state", "sync state with the agent", `/ceh-ag-ui:add-live-state-panel`                                          | Adds a live value the agent updates as it works: `STATE_SNAPSHOT` / `STATE_DELTA` (JSON Patch), one writer per key, a fixed validated state panel, UI-to-agent state                                                                                                    |
 | `add-human-approval`   | "ask the user before", "human in the loop", "approval step", `/ceh-ag-ui:add-human-approval`                                                              | Gets the user's decision before the agent acts: AG-UI 1.0 interrupts with the interrupt outcome, a fixed approval card, one `resume` covering every open interrupt, cancel-on-type, single-use approvals                                                                |
@@ -54,6 +54,15 @@ inside the running app. Worked examples, prompt by prompt:
 `build-ag-ui` copies a default canvas (`web/`, its theme included) and a no-LLM mock agent
 (`agent/`).
 `build-ag-ui-agent` copies the Claude-backed AG-UI server (`main.py`, `pyproject.toml`).
+
+Each comes with a test that needs no browser and no API key:
+
+- `bun run test` in `web/` checks every component in the catalogue: its example renders, styling the
+  agent sends changes nothing, and arguments with a required field left out are refused.
+- `uv run python -m unittest` in the server's folder runs the server against a scripted model.
+
+The checks that need a browser or a paid model call come after these. When Claude Code cannot run
+them, it says so and gives you the commands.
 
 ## Not this plugin
 

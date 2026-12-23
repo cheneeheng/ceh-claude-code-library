@@ -18,14 +18,14 @@ license: Apache-2.0
 
 The canvas owns what the user sees, and this server owns what the model sees. Most bugs in an
 AG-UI backend come from mixing the two up: building the model's history out of the UI's messages,
-or running a tool that belongs to the canvas. The work is done when every check in Procedure step 3
-passes.
+or running a tool that belongs to the canvas. The work is done when the test in Procedure step 3
+passes, and its live checks pass or are named in the reply as not run.
 
 ## Procedure
 
 ### 1. Start from the bundled server
 
-Start from `${CLAUDE_SKILL_DIR}/assets/agent-server/` (`main.py`, `pyproject.toml`). Copy it to
+Start from `${CLAUDE_SKILL_DIR}/assets/agent-server/` (`main.py`, `test_main.py`, `pyproject.toml`). Copy it to
 `server/` beside the canvas's `web/`, keeping `agent/` (the mock, still the fastest way to test a
 component), and run `uv run uvicorn main:app --port 8000` from `server/`, with the mock stopped.
 The canvas's Vite proxy already points at that port, and `AGENT_ORIGIN` overrides it. It uses
@@ -63,17 +63,20 @@ action with side effects the user should confirm first goes through
 
 ### 3. Verify
 
-1. `uv run python -c "import main"` succeeds with no credentials, because the import makes no
-   network call.
-2. With credentials, run the canvas against the server:
+1. `uv run python -m unittest` passes, from `server/`. `test_main.py` runs the loop against a
+   scripted model, so it needs no credentials and makes no API call. It proves that a canvas call
+   ends the run, that every tool call gets one result in the next user turn, and that each request
+   starts with the previous one. Add a case for each backend tool from step 2, called through the
+   loop with good input and with input its handler must refuse.
+2. With credentials and a browser, and once the user agrees to the model calls, run the canvas
+   against the server:
    - "show me a table of three fruits and their prices" places `show_table` and then gets a short
      acknowledgement.
    - A follow-up question in the same thread works. That confirms the transcript was appended, not
      rebuilt.
    - Press Stop mid-render and send another message. The next run succeeds, which confirms rule 4.
-3. Without credentials, test the loop with a scripted stand-in for `client.beta.messages.stream`
-   that yields `content_block_*` events and a final message with `stop_reason: "tool_use"`. Then
-   confirm that each request's `messages` starts with the previous request's `messages`.
+
+   Otherwise the reply says these were not run and gives the commands.
 
 ### 4. Harden before deploying
 

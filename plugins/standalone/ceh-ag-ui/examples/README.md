@@ -51,6 +51,8 @@ cd apps/assistant/web && bun install && bun run dev      # http://localhost:5173
 `show a bar chart`. The mock agent has no LLM. It places whichever component you name, using the
 example data defined for it.
 
+**Check it without a browser:** `bun run test` in `web/` checks every component in the catalogue.
+
 ---
 
 ## 2. Start from your own template
@@ -119,13 +121,16 @@ changes. Both themes define the same shadcn token names.
 
 **Skill:** `build-ag-ui-agent`.
 
-**What happens:** `server/main.py` and `server/pyproject.toml` are written next to `agent/`.
+**What happens:** `server/main.py`, its test and `server/pyproject.toml` are written next to `agent/`.
 `agent/` stays, because it is still the fastest way to test a new component. The new server:
 
 - sends the canvas's components to Claude as tools on every run
 - streams Claude's text and tool calls back as AG-UI events
 - stops as soon as Claude picks a component, so the canvas can draw it and send the result back
 - keeps Claude's own conversation history for each thread and only ever appends to it
+
+**Check it without an API key:** `uv run python -m unittest` in `server/` runs it against a scripted
+model.
 
 **Run it:**
 
