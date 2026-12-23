@@ -59,8 +59,9 @@ the Markdown.
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/render-page.py .agents_workspace/competitor-analysis/comparison.md`,
    which checks the Markdown's sections, columns and score cells and writes `comparison.html` beside
    it, with the `<head>` and CSS of `${CLAUDE_SKILL_DIR}/assets/report-page.html` and a link to every
-   page in the folder. It uses the one theme in `themes/`, or the one `--theme <name>` names. On
-   exit 1, fix the Markdown each line names and rerun. On exit 2 or 3, or without uv, say in the
+   page in the folder. It uses the one theme in `themes/`, or the one `--theme <name>` names.
+   It then rebuilds the folder's other pages from their own sources, so each links the comparison.
+   Name in the reply each page it prints as not rebuilt, with the reason. On exit 1, fix the Markdown each line names and rerun. On exit 2 or 3, or without uv, say in the
    reply that the page was not built, with the message. Never write or edit the page by hand: a
    content fix goes into the Markdown, a CSS fix into the template, and a markup fix into
    `comparison_body()` in `render-page.py`, then rerun. Rerun it whenever the Markdown changes.

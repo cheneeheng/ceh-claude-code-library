@@ -85,6 +85,43 @@ Alpha is faster and we check more.
 """
 
 
+def report(name):
+    return f"""schema: competitor-report/v2
+competitor: {name}
+source: https://example.com/{name}
+analysed: 2026-12-23
+summary: A kit.
+verdict: Small.
+fields:
+  read: web pages
+  author: Someone
+  version: "1.0"
+  version_from: the site
+  license: MIT
+  size: 1 skill
+  size_command: ls
+take:
+  adopt_now: []
+  build: []
+  skip: []
+how_it_works: [Install, Run, Read]
+oh_wow: []
+inventory:
+  groups:
+    - group: Skills
+      count: 1
+      items: review
+coverage:
+  - group: Skills
+    rows:
+      - component: review
+        evidence: skills/review
+        what: Reviews code
+        rating: Covered
+        ours: ceh-git-workflow
+"""
+
+
 @unittest.skipUnless(shutil.which("uv"), "needs uv")
 class ComparisonPageTests(unittest.TestCase):
     @classmethod
@@ -214,6 +251,47 @@ class ComparisonPageTests(unittest.TestCase):
                 self.assertIn(where, out)
                 self.assertIn("comparison.md: ", out)
                 self.assertIn("old", page.read_text(encoding="utf-8"))
+
+    def read(self, name):
+        return (self.dir / name).read_text(encoding="utf-8")
+
+    def test_earlier_pages_link_a_page_rendered_later(self):
+        self.page(comparison())
+        self.assertEqual(self.run_main(report("Gamma"), "gamma.yaml")[0], 0)
+        code, out = self.run_main(report("Beta"), "beta.yaml")
+        self.assertEqual(code, 0, out)
+        link = '<a href="beta.html">Beta</a>'
+        self.assertIn(link, self.read("gamma.html"))
+        self.assertIn(
+            '<a href="gamma.html" aria-current="page">Gamma</a>',
+            self.read("gamma.html"),
+        )
+        self.assertIn(link, self.read("comparison.html"))
+
+    def test_comparison_links_a_report_page_built_after_it(self):
+        text = comparison().replace("[alpha.md](alpha.md)", "[beta.md](beta.md)")
+        self.assertIn('<a href="beta.md">beta.md</a>', self.page(text))
+        self.run_main(report("Beta"), "beta.yaml")
+        self.assertIn('<a href="beta.html">beta.md</a>', self.read("comparison.html"))
+
+    def test_other_pages_keep_their_theme(self):
+        (self.dir / "themes/dusk.css").write_text(":root{}", encoding="utf-8")
+        self.run_main(report("Gamma"), "gamma.yaml", "--theme", "dusk")
+        self.run_main(report("Beta"), "beta.yaml", "--theme", "tide")
+        page = self.read("gamma.html")
+        self.assertIn('href="themes/dusk.css"', page)
+        self.assertIn('<a href="beta.html">Beta</a>', page)
+
+    def test_a_page_that_cannot_be_rebuilt_is_named_and_left(self):
+        self.run_main(report("Gamma"), "gamma.yaml")
+        old = {n: self.read(n) for n in ("alpha.html", "gamma.html")}
+        (self.dir / "gamma.yaml").write_text("schema: competitor-report/v2\n")
+        code, out = self.run_main(report("Beta"), "beta.yaml")
+        self.assertEqual(code, 0, out)
+        self.assertIn('<a href="gamma.html">Gamma</a>', self.read("beta.html"))
+        for name, text in old.items():
+            self.assertIn(f"{name}: not rebuilt", out)
+            self.assertEqual(self.read(name), text)
 
     def test_unknown_score_needs_no_evidence(self):
         self.assertIn("<td>?</td>", self.page(comparison(score="?")))

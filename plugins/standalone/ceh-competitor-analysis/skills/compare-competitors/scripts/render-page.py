@@ -12,6 +12,10 @@ Writes the `.html` beside the file. The `<head>` and its CSS come from
 report and its COMPARISON-ONLY blocks for a comparison, whose tables are checked first.
 `--theme` defaults to the one `.css` in the file's `themes/` folder, else `meridian`.
 
+Then it rebuilds every other page of the folder from its own source, in the theme the page has, so
+all of them link the new one. A page it cannot rebuild stays as it was, named in a line on stdout,
+and the exit code stays 0.
+
 Exit codes, as artifact.py: 0 written, 1 errors as `<path>: <where>: <error>` lines, 2 any other
 failure, 3 no model for the file's `<name>/v<N>`.
 """
@@ -35,6 +39,7 @@ BADGE = {
     "N/A": "muted",
 }
 TITLE = re.compile(r"<title>(.*?)</title>", re.S)
+THEME = re.compile(r'href="themes/([^"]+)\.css"')
 SENTENCE = re.compile(r"\. (?=[A-Z])")
 
 # The fixed parts of competitor-comparison/v1.
@@ -553,33 +558,22 @@ def load_comparison(path: Path) -> tuple[int, list[str], dict]:
     return (1 if errors else 0), errors, doc
 
 
-def main(argv: list[str]) -> int:
-    theme = None
-    if len(argv) == 3 and argv[1] == "--theme":
-        theme = argv[2]
-    elif len(argv) != 1:
-        print("usage: render-page.py <slug>.yaml | comparison.md [--theme <name>]")
-        return 2
-    path = Path(argv[0])
-    art = load_artifact()
+def render(art, path: Path, theme: str | None) -> tuple[int, str]:
+    """Write the page of one source file. Return (exit code, message), the message empty on 0."""
     comparison = path.suffix == ".md"
     if comparison:
         code, errors, doc = load_comparison(path)
         if code:
-            print("\n".join(f"{path}: {e}" for e in errors))
-            return code
+            return code, "\n".join(f"{path}: {e}" for e in errors)
     else:
         try:
             errors, mod, doc = art.validate(path)
         except art.NoModel as e:
-            print(f"{path}: {e}")
-            return 3
+            return 3, f"{path}: {e}"
         if errors:
-            print("\n".join(errors))
-            return 1
+            return 1, "\n".join(errors)
         if not hasattr(mod, "LEGEND"):
-            print(f"{path}: render-page.py renders competitor-report files only")
-            return 2
+            return 2, f"{path}: render-page.py renders competitor-report files only"
     name = "Comparison" if comparison else doc.competitor
     folder = path.resolve().parent
     if theme is None:
@@ -587,8 +581,7 @@ def main(argv: list[str]) -> int:
         theme = found[0].stem if len(found) == 1 else "meridian"
     css = folder / "themes" / f"{theme}.css"
     if not css.is_file():
-        print(f"{css}: missing, copy the theme's theme.css there first")
-        return 2
+        return 2, f"{css}: missing, copy the theme's theme.css there first"
     shell = TEMPLATE.read_text(encoding="utf-8")
     head = shell[shell.index("<html") : shell.index("</head>") + len("</head>")]
     head = head.replace("{{page title}}", f"{html.escape(name)} · Competitor analysis")
@@ -609,7 +602,43 @@ def main(argv: list[str]) -> int:
     else:
         content = body(doc, mod.LEGEND, navlinks)
     art.write_atomic(page, f"<!doctype html>\n{head}\n{content}")
-    return 0
+    return 0, ""
+
+
+def rebuild_others(art, own: Path) -> None:
+    """Rebuild the folder's other pages, so each links the page just written, in its own theme."""
+    for page in sorted(own.parent.glob("*.html")):
+        if page.name == own.name:
+            continue
+        suffix = ".md" if page.name == "comparison.html" else ".yaml"
+        source = page.with_suffix(suffix)
+        try:
+            if source.is_file():
+                theme = THEME.search(page.read_text(encoding="utf-8"))
+                code, message = render(art, source, theme and html.unescape(theme[1]))
+            else:
+                code, message = 2, f"no {source.name} to build it from"
+        except Exception as e:  # one broken file must not stop the rest
+            code, message = 2, f"{type(e).__name__}: {e}"
+        if code:
+            print(f"{page.name}: not rebuilt, so its links may be old: {message}")
+
+
+def main(argv: list[str]) -> int:
+    theme = None
+    if len(argv) == 3 and argv[1] == "--theme":
+        theme = argv[2]
+    elif len(argv) != 1:
+        print("usage: render-page.py <slug>.yaml | comparison.md [--theme <name>]")
+        return 2
+    path = Path(argv[0])
+    art = load_artifact()
+    code, message = render(art, path, theme)
+    if code:
+        print(message)
+    else:
+        rebuild_others(art, path.resolve().with_suffix(".html"))
+    return code
 
 
 if __name__ == "__main__":

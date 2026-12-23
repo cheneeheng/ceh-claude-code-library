@@ -126,4 +126,4 @@ The HTML pages fold detail into expandable cards. The comparison page carries th
 `comparison.md`. A competitor page leaves some detail to the Markdown, such as the notes on what to
 take, any extra section you asked for, and the evidence path of each coverage row. Do not edit
 an HTML page by hand: a competitor page is generated from its YAML, and the comparison page from
-`comparison.md`. Older reports saved as `<competitor>.md` are still read by the comparison.
+`comparison.md`. Building one page rebuilds the others too, so they all link each other. Older reports saved as `<competitor>.md` are still read by the comparison.

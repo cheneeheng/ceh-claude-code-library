@@ -105,7 +105,8 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
    `<slug>.html` from the YAML, taking the `<head>` and CSS from
    `${CLAUDE_SKILL_DIR}/assets/report-page.html` and building the body itself, links the one theme
    in `themes/` (or the one `--theme <name>` names), and lists every page in the folder in its nav.
-   It exits as `artifact.py` does, and 2 when the theme's `.css` is missing. Never edit the page by
+   It then rebuilds the folder's other pages from their own sources, so each links the new one.
+   Name in the reply each page it prints as not rebuilt, with the reason. It exits as `artifact.py` does, and 2 when the theme's `.css` is missing. Never edit the page by
    hand: a content fix goes into the YAML, a CSS fix into the template, and a markup fix into
    `body()` in `render-page.py`, then rerun the script. The `take.notes` block and
    `extra_sections` stay in the Markdown only. Rerun it whenever the YAML changes.

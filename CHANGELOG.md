@@ -132,6 +132,9 @@ nothing checked a figure. `compare-competitors` had Claude write the comparison 
 on every run. A repository audit found both. Claude still chooses the inputs, the bad cases and the
 scores.
 
+A competitor's HTML page linked only the pages that existed when it was built, so the first page of
+a set never linked the later ones. Each run now rebuilds every page in the folder.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -227,6 +230,9 @@ scores.
 
 ### Fixed
 
+- `ceh-competitor-analysis`: `render-page.py` also rebuilds the other pages of the folder, each in its
+  own theme, so every page links every other and the comparison links each report's page. A page with
+  no source, or one that fails its check, stays as it was and is named.
 - `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`, `ceh-coding-conduct`,
   `ceh-competitor-analysis`, `ceh-git-workflow`, `ceh-product-direction`, `ceh-security-audit`,
   `ceh-session-learning`, `ceh-testing`, `ceh-ui-design`, `ceh-usability`, `ceh-web-frontend`: a
