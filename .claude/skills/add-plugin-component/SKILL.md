@@ -13,9 +13,11 @@ license: Apache-2.0
 # Adding a Component to This Repo
 
 Every new `SKILL.md` or `agents/*.md` starts as a copy of its template, then gets registered in
-the same commit. The content is the easy half. The half that gets forgotten is registration: the
-same fact lives in the plugin README and `docs/CATALOG.md`, both manifests, and sometimes `docs/CROSS_REFERENCES.md`, and CI
-fails when they drift.
+the same commit. Done when steps 3 to 5 are complete, `validate.py` is green, and each step 6 live
+check has run or is reported as not run. The content is the easy half. The half that gets forgotten is registration: the
+same fact lives in the plugin README and `docs/CATALOG.md`, both manifests,
+`tools/setup/setup.py`, and sometimes `docs/CROSS_REFERENCES.md`. CI catches most drift between
+them, but not a missing `docs/CATALOG.md` row.
 
 ## 1. Pick the plugin and the component type
 
@@ -75,7 +77,8 @@ authoring skill. Where that skill's advice conflicts with this repo, this skill 
 **Skill** — copy `${CLAUDE_SKILL_DIR}/assets/SKILL.template.md` to
 `plugins/standalone/ceh-<plugin>/skills/<name>/SKILL.md`, `name` matching the directory. Fill every
 placeholder, then delete the `TEMPLATE-GUIDANCE` comment. Content stays inline. `references/` is
-for two cases only: a schema shared by several skills and a standard too large to inline. The
+for two cases only: a schema, of an output template or used by several skills, and a standard too
+large to inline. The
 output template of every file the skill saves, `<schema>.template.md` opening with
 `schema: <schema>/v<N>`, goes in `assets/`, and its schema, `<schema>-schema.md`, in the
 `references/` beside it (see `.claude/rules/decision-output-templates.md`). Every file the skill
@@ -182,15 +185,24 @@ branches back.
   and every environment variable the plugin reads, with its default and whether it is required.
   A new variable also gets a row in `docs/ENVIRONMENT_VARIABLES.md`, the index across plugins.
   The README's sections and their order are fixed by `.claude/rules/decision-plugin-readme-sections.md`.
+- `tools/setup/setup.py` — a new plugin gets an entry in `PLUGINS`, and a new skill its name in that
+  entry's `skills`. Keep the entry's `dependencies` equal to `plugin.json`, and its `requires`,
+  `degrades` and `min_claude` in step with each skill's `compatibility`.
+- `tools/validate-plugins/checks/budget.py` — when a new component takes the total over
+  `MAX_TOTAL_DESCRIPTION_LEN`, raise it by that component's description length only. For a longer
+  description on an existing component, trim instead.
+- `tools/validate-plugins/checks/hooks.py` — a new hook script gets a fixture in
+  `hook_fixtures()`.
+- `ceh-every-session:whats-next` — a new user-only plugin skill gets a row in its User-only skills
+  table.
 
 ## 4. Register any duplication
 
 Before editing an existing skill, check `docs/CROSS_REFERENCES.md`. If the section appears there,
 propagate the edit to **every** listed file in the same session — canonical file first, then the
 copies. If you introduce new duplication, add an entry naming the canonical source, every copy,
-what is shared, and what deliberately diverges. Skills of one plugin share a file once in the
-plugin's `references/`, so that needs no entry. Duplication plus an entry is for content shared
-across plugins.
+what is shared, and what deliberately diverges. A file shared by skills of one plugin needs an
+entry too, because each skill carries its own copy.
 
 ## 5. Bump the version in both manifests
 
@@ -222,8 +234,9 @@ Same gate CI runs via `.github/workflows/validate.yml`. It checks:
   `CHANGELOG.md` Plugin versions row, under the date `PLUGIN_VERSIONS.md` gives it; Core plugins (the Core row of the
   `docs/VISION.md` stage table) depend only on Core plugins; a skill a hook names is `user-invocable: false`
 - no `TEMPLATE-GUIDANCE` comment left from a template
-- `references/...`, `${CLAUDE_PLUGIN_ROOT}/{scripts,references}/...`, and `${CLAUDE_SKILL_DIR}/...` mentions
-  resolve to real files, and `ceh-<plugin>:<component>` mentions resolve
+- `references/...`, `${CLAUDE_PLUGIN_ROOT}/scripts/...`, and `${CLAUDE_SKILL_DIR}/...` mentions
+  resolve to real files, nothing cites `assets/` or `references/` under `${CLAUDE_PLUGIN_ROOT}`,
+  and `ceh-<plugin>:<component>` mentions resolve
 - `dependencies` resolve and the graph is acyclic
 - every `Invoke the Skill tool with skill="..."` call is resolvable, declared, and invocable
 - bundled `*.sh` / `*.py` scripts parse
@@ -318,7 +331,7 @@ Where it conflicts with this repo, this skill wins:
 | Run test prompts, benchmark, open the viewer, optimize the description                       | Only when the user asks. Otherwise stop after the draft                                     |
 | `plugin-dev:plugin-structure` for layout                                                     | The layout in [New plugin](#new-plugin) and `CLAUDE.md`                                     |
 | `plugin-dev:plugin-settings`, `.claude/<plugin>.local.md` settings files                     | Environment variables, documented in the plugin README                                      |
-| Lean SKILL.md, detail in `references/` and `examples/`                                       | Content inline. `references/` only for shared schemas or oversized standards                |
+| Lean SKILL.md, detail in `references/` and `examples/`                                       | Content inline. `references/` only for schemas or oversized standards                       |
 | "This skill should be used when…" descriptions, any scalar style                             | `>-` folded scalar, "Use when [moment]. It [verb] [result]." (agents: "Use this agent to…") |
 | Write the file from scratch, or generate an agent with the `agent-creator` agent             | Start from the template in `${CLAUDE_SKILL_DIR}/assets/`                                    |
 | Skills in the legacy `commands/` layout                                                      | `skills/<name>/SKILL.md` only                                                               |

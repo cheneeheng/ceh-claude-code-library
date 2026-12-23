@@ -39,7 +39,9 @@ more plugin: the scripts call it `repo-skills`, and `--plugins .claude` names it
    `.agents_workspace/product/audit/prompting-guide/<date>/SUMMARY.md`. A non-zero exit means a
    plugin errored or failed validation: the summary says which. Carry on to the PR anyway, so the failure
    is reviewed with everything else.
-4. **Commit.** Stage `${CLAUDE_SKILL_DIR}/assets/known-model-guides.yaml`, `plugins/`, and
+4. **Commit.** On `main`, first run `git switch -c audit/<date>`, because step 5 pushes the current
+   branch and an audit reaches `main` only through its PR. Stage
+   `${CLAUDE_SKILL_DIR}/assets/known-model-guides.yaml`, `plugins/`, and
    `.claude/prompting-guide-audit.yaml` when it exists. Never stage all of `.claude/`, which may hold
    the user's untracked files. The reports stay in the git-ignored workspace, and the summary rides in the PR body. Commit with
    `chore(prompting-guide-audit): audit reports for <date>` plus the attribution line. If the pre-commit hook reformats files and aborts, stage them again and commit again.
@@ -51,7 +53,7 @@ more plugin: the scripts call it `repo-skills`, and `--plugins .claude` names it
 ## Rules
 
 - Do not read the per-plugin reports into this session. They are large, and the user reviews them
-  in the PR.
+  in the workspace, per Output step 1.
 - Do not bump versions or write the changelog. Which edits survive is the user's decision, and the
   summary's reviewer checklist covers both.
 
