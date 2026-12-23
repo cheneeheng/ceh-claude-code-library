@@ -6,7 +6,7 @@ The artifact every skill of this plugin reads and writes. One file,
 skill may read. A reference to it names the `.yaml`. A plan at the old path,
 `product/BUSINESS_PLAN.md`, moves to the new one, and the user is told it left the committed repo. It
 is a **living document**: each interview loop revises it in place, not a fresh copy. When it
-derives from app plans, it carries a `derived_from` field naming the plan stems it was built on.
+derives from app plans, it carries a `derived_from` field naming the plans it was built on.
 
 `find-product-market-fit` creates the file and owns all 13 sections. The specialist skills each
 deepen named sections with one subsection, listed under [Specialist subsections](#specialist-subsections).
@@ -46,8 +46,8 @@ data point, quote, or transaction), `[assumption]` (believed but untested, the i
 hunting ground), or `[hypothesis-to-test]` (an assumption with a named, cheap test attached).
 A plan full of `[assumption]` tags has not found product-market fit yet: it has a to-do list.
 
-Each section is a level-2 heading in the literal form `## §NN Title`, for example
-`## §09 Go-to-Market`, so a skill can check a section exists by searching for `^## §09`. See the
+Each section renders as a level-2 heading in the form `## §NN Title`, for example
+`## §09 Go-to-Market`. A skill finds a section by its key under `sections` in the YAML. See the
 [Worked example](#worked-example).
 
 ## Numbering and contents
@@ -61,9 +61,7 @@ Each section is a level-2 heading in the literal form `## §NN Title`, for examp
   anchor for the heading (`[§04.01 Strategy](#0401-strategy)`). The HTML build drops it from that
   line to the first `## ` heading, because the page draws its own contents rail.
 - **In a `v3` plan the renderer writes both**, from the YAML's order, so no skill renumbers or
-  rewrites the list. In a `v2` Markdown plan not yet moved, `develop-business-plan` renumbers
-  after every specialist and rewrites the list, and a skill with no router around it numbers its
-  own headings.
+  rewrites the list. A `v2` Markdown plan is moved to the YAML before any skill edits it.
 
 ## Diagrams
 
@@ -108,8 +106,8 @@ A diagram can render without an error and still be unreadable:
 
 `BUSINESS_PLAN.html` sits next to the plan: one self-contained page in the Meridian theme, one
 column capped at 1100px where text and panels share a right edge, a contents rail from h2 to h6,
-evidence tags as coloured labels, and every diagram rendered. It is generated, never edited: the markdown stays the source, and both are
-kept. `develop-business-plan` rebuilds it after every specialist with the HTML script in its own
+evidence tags as coloured labels, and every diagram rendered. It is generated, never edited: it is
+built from the rendered Markdown, and the YAML is the source of both. `develop-business-plan` rebuilds it after every specialist with the HTML script in its own
 `scripts/`, which reads the page shell and `brand.css` from that skill's `assets/`. The page loads Mermaid from a CDN, so offline each diagram
 shows its source text instead.
 
@@ -155,7 +153,7 @@ Three rules keep the writers apart:
   for example `(run-premortem)`. A re-run replaces its own tagged lines and no others.
 - No skill edits another skill's subsection or tagged lines. `find-product-market-fit` revises
   the section content above the subsections and leaves them as they are.
-- A skill that re-scores a gate criterion updates `pmf_gate`. Whenever `pmf_gate` is below `8/8`,
+- A skill that re-scores a gate criterion updates `pmf_gate`. Whenever `pmf_gate` is below `8`,
   `status` is `draft` or `dormant`.
 
 ## business-plan/v3: YAML with generated Markdown
@@ -212,7 +210,7 @@ starts a YAML comment.
 
 The loop exit condition. The plan is **satisfiable** (`status: validated`) only when all eight
 criteria below are met **and** the user explicitly confirms they are satisfied. Each loop, score
-the gate honestly in frontmatter (`pmf_gate: N/8`) and report which criteria remain open.
+the gate honestly in the YAML (`pmf_gate: N`, an integer) and report which criteria remain open.
 
 A criterion is "met" when its claim is either backed by `[evidence]` **or** reduced to a named
 `[hypothesis-to-test]` with a concrete, cheap, time-boxed experiment, not left as a bare
@@ -242,7 +240,9 @@ attack the lowest-scoring, highest-leverage one first.
 ## Worked example
 
 An idea-stage plan after one loop and a premortem, cut to one line per section and one diagram.
-The heading lines and frontmatter keys are literal.
+It is shown in the `v2` Markdown layout. In the YAML, `pmf_gate` is the integer `5`, each `##`
+section is a key under `sections`, each `###` is an entry in its `subsections`, and the renderer
+writes the numbers and the contents list.
 
 ````markdown
 ---

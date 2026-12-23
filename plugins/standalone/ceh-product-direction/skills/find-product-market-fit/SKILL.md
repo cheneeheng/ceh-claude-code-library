@@ -142,7 +142,7 @@ the one question that would most move it.
 
 ### 4. Revise
 
-After each answer (or a small batch), fold it into `BUSINESS_PLAN.yaml`, then render it:
+After each answer, fold it into `BUSINESS_PLAN.yaml`, then render it:
 
 - Update the affected sections; **re-tag** the confidence on every claim the answer touched.
   Redraw any diagram beside text the answer changed, in the same edit, so the picture never
@@ -155,8 +155,7 @@ After each answer (or a small batch), fold it into `BUSINESS_PLAN.yaml`, then re
   evidence — you have two LOIs at $49. Lowest now is criterion 5: the market math is still
   top-down. Next question is about that."_).
 
-Then return to step 3 on the new lowest-scoring criterion. **This is the loop the goal demands:
-draft → interview → revise, repeated until satisfiable.**
+Then return to step 3 on the new lowest-scoring criterion.
 
 #### When a criterion can't be evidenced yet
 
@@ -197,7 +196,7 @@ brief says "dormant", a new plan gets `status: dormant`.
 plan's own §02–§13 as mostly `[assumption]` — the interview has more to do, which is fine.
 
 **User has real traction already** (launched/revenue): start the gate from evidence, not guesses.
-Many criteria may pass on intake; the loop focuses on the few still soft (often §07 channel
+Many criteria may pass on intake; the loop focuses on the few still soft (often §09 channel
 scaling or §06 defensibility).
 
 **User resists a question / answers a different one:** keep the answer — it's real material —

@@ -47,7 +47,7 @@ and the ask states the amount, the months of runway it buys, and the milestones 
 | 4   | Solution          | §04 and §05                                               |
 | 5   | Traction          | §10, numbers with dates                                   |
 | 6   | Market            | §07, the bottom-up count, never a top-down percentage     |
-| 7   | Business model    | §08 and the unit economics in §11                         |
+| 7   | Business model    | §08, the price and the unit economics                     |
 | 8   | Competition, edge | §06 and the strategy subsection, what stops a copy        |
 | 9   | Go-to-market      | §09, the channel and its arithmetic                       |
 | 10  | Team              | not in the plan: ask, and mark `[assumption]` until given |
@@ -64,7 +64,7 @@ and the ask states the amount, the months of runway it buys, and the milestones 
   shifts down by one. When it holds none, slide 5 says what the next test is and when it ends.
 - **Keep the risks slide.** A deck with no risks reads as a founder who has not looked, and the
   scheduled test in §12 is the strongest answer to "what could kill this".
-- The deck is an outline in Markdown. Layout and visuals belong to whatever tool builds the
+- The deck is an outline in YAML, rendered to Markdown. Layout and visuals belong to whatever tool builds the
   slides.
 
 ## Output
