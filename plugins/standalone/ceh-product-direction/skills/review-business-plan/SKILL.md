@@ -70,8 +70,8 @@ test.
 
 ## Output
 
-The review fills `assets/business-plan-review.template.yaml`, per the `business-plan-review/v3`
-section of `references/business-plan-review-schema.md`. Save it as a round of the one review file
+The review fills `${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.yaml`, per the `business-plan-review/v3`
+section of `${CLAUDE_SKILL_DIR}/references/business-plan-review-schema.md`. Save it as a round of the one review file
 in `.agents_workspace/product/review/business-plan/`, never into the plan, which this skill only
 reads, so the scores survive into the session that runs the next skill. Follow the schema's Review
 lifecycle, and score the plan before reading the file, so earlier rounds do not anchor this one:
@@ -84,7 +84,7 @@ lifecycle, and score the plan before reading the file, so earlier rounds do not 
 3. Append the round, and add an `open` finding for each lens below 2 that has none open.
 
 Name the path in the reply. After the last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
-which writes the `.md` beside it in the layout of `assets/business-plan-review.template.md`, and
+which writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.md`, and
 fix the YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without
 uv, say in the reply that the review went unchecked and unrendered.
 

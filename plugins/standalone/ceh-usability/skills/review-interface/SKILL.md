@@ -208,12 +208,12 @@ the time from one `date +%Y%m%d-%H%M%S` call when the folder is first made. A la
 same target first looks for the newest folder in `.agents_workspace/product/review/ux/` matching
 `^\d{8}-\d{6}-<target>-interface$` and adds a round to its report. Keep the walker transcripts and
 any screenshots in that folder. An older report in `.agents_workspace/product/audit/ux/<target>/run-<NNN>/`
-or `ux-audits/` is read, never edited. The report fills `assets/interface-review.template.yaml`,
-per the `interface-review/v1` section of `references/interface-review-schema.md`, with each
+or `ux-audits/` is read, never edited. The report fills `${CLAUDE_SKILL_DIR}/assets/interface-review.template.yaml`,
+per the `interface-review/v1` section of `${CLAUDE_SKILL_DIR}/references/interface-review-schema.md`, with each
 round's `commit` from `git rev-parse --short HEAD` in the target as walked, and the `verdict` the
 schema defines. After the last edit, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/UX_REVIEW.yaml`, which
-writes `UX_REVIEW.md` beside it in the layout of `assets/interface-review.template.md`, and fix the
+writes `UX_REVIEW.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/interface-review.template.md`, and fix the
 YAML for each error it lists. Before editing a saved report, run it with `check` and stop on exit 1
 with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply
 that the report went unchecked and unrendered.

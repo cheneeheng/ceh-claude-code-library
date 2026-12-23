@@ -23,7 +23,7 @@ the Markdown.
 ## Procedure
 
 1. **Gather the inputs.** Read every per-competitor report in
-   `.agents_workspace/competitor-analysis/`, per `references/competitor-report-schema.md`. A stem
+   `.agents_workspace/competitor-analysis/`, per `${CLAUDE_SKILL_DIR}/references/competitor-report-schema.md`. A stem
    with a `<slug>.yaml` is a `competitor-report/v2` report: check it first with
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <slug>.yaml`, then read it by
    key. On exit 1, stop and report the errors, because a comparison built on a broken report
@@ -77,8 +77,8 @@ the Markdown.
 
 ## Output
 
-`comparison.md` fills `assets/competitor-comparison.template.md`, per
-`references/competitor-comparison-schema.md`.
+`comparison.md` fills `${CLAUDE_SKILL_DIR}/assets/competitor-comparison.template.md`, per
+`${CLAUDE_SKILL_DIR}/references/competitor-comparison-schema.md`.
 
 ## Hands off to
 

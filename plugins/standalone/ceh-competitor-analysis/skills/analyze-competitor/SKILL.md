@@ -48,7 +48,7 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
    scope from step 1, and our inventory from step 3. Read a target inline instead only when its
    relevant files total under about 400 lines, because a subagent costs more than that read.
    **Parse each return.** The analyst ends with one fenced `yaml` block. Write it to a scratch file
-   outside the repo and run `uv run --with "pyyaml>=6,<7" python -c "<check>" <file>`, a check
+   outside the repo and run `uv run --no-project --with "pyyaml>=6,<7" python -c "<check>" <file>`, a check
    that loads it with `yaml.safe_load` and exits 1 when: its top-level keys are neither exactly
    `blocker` nor exactly the fact sheet's (`competitor`, `source`, `summary`, `how_it_works`,
    `fields`, `sources`, `inventory`, `mechanisms`, `ideas`, `coverage`); a `rating` is not
@@ -141,9 +141,9 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
 ## Output
 
 The decision comes first, so a reader who stops after section 1 still has the answer. The report
-is `<slug>.yaml`, a copy of `assets/competitor-report.template.yaml` filled per the
-`competitor-report/v2` section of `references/competitor-report-schema.md`, and its `<slug>.md` is
-generated in the layout of `assets/competitor-report.template.md`. Never edit the `.md`: edit the
+is `<slug>.yaml`, a copy of `${CLAUDE_SKILL_DIR}/assets/competitor-report.template.yaml` filled per the
+`competitor-report/v2` section of `${CLAUDE_SKILL_DIR}/references/competitor-report-schema.md`, and its `<slug>.md` is
+generated in the layout of `${CLAUDE_SKILL_DIR}/assets/competitor-report.template.md`. Never edit the `.md`: edit the
 YAML, which the hook or `artifact.py render` renders again.
 
 ## Stop conditions

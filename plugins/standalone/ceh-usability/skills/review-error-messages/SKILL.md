@@ -179,13 +179,13 @@ the time from one `date +%Y%m%d-%H%M%S` call when the folder is first made. A la
 same target first looks for the newest folder in `.agents_workspace/product/review/ux/` matching
 `^\d{8}-\d{6}-<target>-error-messages$` and adds a round to its report. An older report in
 `.agents_workspace/product/audit/ux/<target>/run-<NNN>/` is read, never edited. Create missing
-parents. It fills `assets/error-messages-review.template.yaml`, per the `error-messages-review/v1`
-section of `references/error-messages-review-schema.md`: the triage rows and, per row, whether the
+parents. It fills `${CLAUDE_SKILL_DIR}/assets/error-messages-review.template.yaml`, per the `error-messages-review/v1`
+section of `${CLAUDE_SKILL_DIR}/references/error-messages-review-schema.md`: the triage rows and, per row, whether the
 rewrite was applied or left with a reason, with each round's `commit` from
 `git rev-parse --short HEAD` in the target as read, and the `verdict` the schema defines. After the
 last edit, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/ERROR_MESSAGES.yaml`, which
-writes `ERROR_MESSAGES.md` beside it in the layout of `assets/error-messages-review.template.md`,
+writes `ERROR_MESSAGES.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/error-messages-review.template.md`,
 and fix the YAML for each error it lists. Before editing a saved report, run it with `check` and
 stop on exit 1 with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
 in the reply that the report went unchecked and unrendered.

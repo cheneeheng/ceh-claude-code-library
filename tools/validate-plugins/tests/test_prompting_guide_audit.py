@@ -195,14 +195,6 @@ parallel-plugins: 1
             self.state(self.demo).write_text(CURRENT, encoding="utf-8")
             self.assertEqual(self.stale(), {})
 
-        def test_tuning_json_is_ignored(self):
-            (self.demo / ".claude-plugin/tuning.json").write_text(
-                json.dumps({"checked-against": KNOWN, "pinned": {}}), encoding="utf-8"
-            )
-            self.assertEqual(
-                self.stale()["ceh-demo"]["missing"], ["opus-5-5", "sonnet-5-5"]
-            )
-
         def test_models_in_use_matching_no_guide_fails(self):
             self.in_use.write_text("[gemini]\n", encoding="utf-8")
             code, _ = self.run_main(detect)

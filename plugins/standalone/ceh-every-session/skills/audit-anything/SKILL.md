@@ -64,7 +64,7 @@ path.
    Write tool to a scratch file outside the repo, such as in the system temp folder, and run:
 
    ```bash
-   uv run --with "pyyaml>=6,<7" python -c '
+   uv run --no-project --with "pyyaml>=6,<7" python -c '
    import sys, yaml
    d = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
    def need(ok, what):
