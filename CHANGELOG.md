@@ -42,6 +42,12 @@ and nothing after them. The run now says it carries on until the front pages pas
 report is written. The other edits remove places where the plugin's skills, their shared standard and
 the README contradicted each other.
 
+`ceh-python-library` was audited against the same guides. Its environment skill configured a project
+whose tests could not import the library and whose coverage command had no `pytest-cov`. Its
+`pyproject.toml` now lists `pytest-cov` and points to the build table that fixes the import.
+`publish-python-library` now runs `mypy` and `pytest` before it builds and stops when either fails,
+because a published version cannot be taken back. Until now it named both tools and ran neither.
+
 `ceh-competitor-analysis` was audited against Anthropic's current prompting guides, and its text now
 matches what its scripts and formats do. It sent layout fixes for a report page to template markup
 that `render-page.py` never reads, and told the comparison to drop rows its format calls fixed.
@@ -54,6 +60,20 @@ could not add its output file to git's local exclude file, because it used a fix
 security audit are now given the skill's safety rules, such as those on secrets and on proving a
 finding only locally. They see nothing of the skill, and it did not say to pass those rules on.
 
+`ceh-session-orchestration` was audited against the same guides. The orchestrator now reminds you
+that a worker's approval prompt shows in agent view. Its old wording, that a request "may arrive from
+the worker", did not say where, although the orchestrator session never shows one.
+
+`ceh-python-service` was audited against the same guides. The query examples in
+`write-postgresql-code` read and changed a row by its id alone, so code copied from them could reach
+another user's data. They now also match on the owner. The three pytest agents name every file they
+created or changed and everything they assumed, because the parent session acts on their report
+without seeing the run.
+
+`ceh-every-session` was audited against Anthropic's current prompting guides. Eight of its skills
+and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
+off, name their bundled files by full path, and say when they are done.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -65,8 +85,12 @@ finding only locally. They see nothing of the skill, and it did not say to pass 
 | `ceh-codebase-explanation`     | 1.3.34  |
 | `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
+| `ceh-every-session`            | 2.11.32 |
+| `ceh-python-library`           | 1.0.7   |
+| `ceh-python-service`           | 1.1.21  |
 | `ceh-security-audit`           | 1.1.27  |
 | `ceh-session-learning`         | 2.0.19  |
+| `ceh-session-orchestration`    | 1.1.1   |
 
 ### Added
 
@@ -87,14 +111,24 @@ finding only locally. They see nothing of the skill, and it did not say to pass 
   a named `ARCHITECTURE.yaml` entry defines.
 - `ceh-build-plan`: `review-build-plan` opens `ARCHITECTURE.yaml` and checks that an entry the plan
   cites is there. A missing one is a finding.
+- `ceh-every-session`: `stress-test-plan` looks up a small fact itself and asks each question as a
+  decision block. `record-project-decisions` sends a subagent only for skill files past about 400
+  lines. `bulk-reader` checks its answer against the question and the file list before it returns,
+  and both reader agents make independent calls together.
 - `ceh-competitor-analysis`: `analyze-competitor` collects a product's URLs and leaves reading the
   pages to the `competitor-analyst` subagent, so they stay out of the main session.
 - `ceh-product-direction`: `run-premortem` asks which failure the user fears most after §12 is saved,
   inside its limit of three questions. `find-product-market-fit` revises the plan after each answer,
   no longer after a small batch.
+- `ceh-python-library`: `publish-python-library` runs `uv run mypy .` and `uv run pytest` before
+  `uv build`, and stops with the failing command's output when one fails.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
+- `ceh-python-service`: the three pytest agents name every changed file, installed dependency and
+  assumption in their report. `pytest-system-tester` keeps working until every scenario is written
+  and run, and `pytest-unit-tester` applies its coverage list to every function it was given. Both
+  have example reports for a pass, a failure and a run that could not start.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -104,10 +138,17 @@ finding only locally. They see nothing of the skill, and it did not say to pass 
   so its list of changes is no longer lost, and applied edits with no list fail the plugin. The state
   file names the model that was asked for, not the one that wrote the most. The `ceh-build-plan`
   state file is corrected from `haiku-5-5` to `opus-5-6`.
+- `.claude/skills/audit-plugin-against-prompting-guides`: `SUMMARY.md` no longer drops a list of
+  copies to update, or of items left to the owner, that has a sentence before its first bullet. The
+  `ceh-every-session` audit of 2026-12-23 lost 32 copies this way. A section with no bullet and more
+  than "None.", or with a numbered list or a table, now shows as a `WARNING` row.
 - `tools/validate-plugins`: the `hooks` check no longer crashes on Windows when it reads the decision
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-every-session`: skills cite their templates and schemas through `${CLAUDE_SKILL_DIR}`,
+  `delegate-bulk-reads` names the subagent as `ceh-every-session:bulk-reader`, and `hand-off-session`
+  and `whats-next` say how to read an old `.md` handoff instead of "read as before".
 - `ceh-competitor-analysis`: `analyze-competitor` sends a CSS fix to the page template and a markup
   fix to `render-page.py`, names the parts the HTML page leaves out, uses only the evidence labels
   "claimed" and "unverified", and no longer names the `MultiEdit` tool. `compare-competitors` keeps
@@ -140,6 +181,24 @@ finding only locally. They see nothing of the skill, and it did not say to pass 
   fixed once the findings are merged, no longer at its first render.
 - `ceh-security-audit`, `ceh-codebase-explanation`: the README says which hook needs uv and that both
   need `python3`, which its table of needs now lists.
+- `ceh-session-orchestration`: the orchestration file's format says to fill in the orchestrator's
+  session id when the file is created, as `orchestrate-worker-sessions` already did. The worker's
+  start prompt gives the reason for its 50-minute limit on waiting inside one turn, and a pointer in
+  the workspace-merge steps names the right list item.
+- `ceh-python-service`: the examples in `write-postgresql-code` match on the owner, and the update
+  raises when no row matched. That skill no longer says Alembic does not support asyncpg.
+  `write-fastapi-endpoints` logs each request at `DEBUG`, as its own rule says.
+  `write-pytest-service-tests` puts `test_<what>_<expected_behavior>` on functions, not files, marks
+  its integration example `integration`, checks the stored values, names `pytest-cov` for its coverage
+  command, and types its examples, which `mypy` in strict mode asks for.
+  `configure-python-service-env` lists `pytest-cov`, `pytest-mock` and `pip-audit` as dev
+  dependencies. The sample review of `python-service-reviewer` no longer dismisses a finding as style
+  only. The design notes say `write-pytest-service-tests` loads only on a matching file.
+- `ceh-python-library`: `configure-python-library-env` lists the `dev` dependencies and points to the
+  `[build-system]` table. `write-pytest-library-tests` applies its naming pattern to test functions,
+  not files, and its examples have the import and return types they lacked. `publish-python-library`
+  no longer gives two rules for a bump that is unclear between MINOR and MAJOR: it asks. The README
+  says the test skill loads only on test files.
 
 ## 2026-12-22
 

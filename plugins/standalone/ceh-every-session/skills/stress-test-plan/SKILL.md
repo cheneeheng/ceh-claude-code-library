@@ -28,13 +28,13 @@ the user ends the session, and the plan records the outcome.
    it does not test, every choice it leaves open, and the riskiest one: "what would make this
    fail?". For each, note which other questions must be settled first.
 3. **Split facts from decisions.** A question the files, the code, or the web can answer is a
-   fact. Send facts to a subagent (Agent tool, `Explore` for local files, `general-purpose` for the
-   web), several in parallel, and fold the answers in. The user is asked only what only the user
-   can decide.
+   fact. Look it up yourself when a few reads or one search settle it. Send a subagent (Agent tool,
+   `Explore` for local files, `general-purpose` for the web) only for a fact that needs a wide
+   search, several in parallel when they are independent, and fold the answers in. The user is
+   asked only what only the user can decide.
 4. **Ask a round.** Take the decision questions whose prerequisites are all settled, at most four,
-   most consequential first, and ask the user. Each question carries a
-   recommended option, listed first and marked "(Recommended)", with its reason in the
-   description. "Yes", "go with your recommendations", or no objection accepts every recommendation
+   most consequential first, and ask the user, one decision block per question. Each block lists
+   the recommended option first, marked "(recommended)", with its reason on the same line. "Yes", "go with your recommendations", or no objection accepts every recommendation
    in the round.
 5. **Update and repeat.** Record each answer, cross off what it settles, add the questions it
    unlocks, and ask the next round. Stop when no question is ready, or when the user says enough.
@@ -45,12 +45,12 @@ the user ends the session, and the plan records the outcome.
    `plan/v2` YAML plan takes the decisions and open questions in its own keys and never the
    verdict, because its model allows no other key, so the verdict goes in the reply. With no
    plan file, save the same two sections to the topic's one file in
-   `.agents_workspace/product/review/stress-test/`, filling `assets/stress-test.template.yaml` per
-   the `stress-test/v3` section of `references/stress-test-schema.md`, and put them in your reply
+   `.agents_workspace/product/review/stress-test/`, filling `${CLAUDE_SKILL_DIR}/assets/stress-test.template.yaml` per
+   the `stress-test/v3` section of `${CLAUDE_SKILL_DIR}/references/stress-test-schema.md`, and put them in your reply
    too, so the settled answers outlive the session. Find the topic's file as the schema's Review
    lifecycle says, and update it as its "Updating a topic's file" says. With none, the file is
    `<YYYYMMDD-HHMMSS>-<topic>.yaml`, the time from one `date +%Y%m%d-%H%M%S` call. Then run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which
-   writes the `.md` beside it in the layout of `assets/stress-test.template.md`, and fix the YAML
+   writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/stress-test.template.md`, and fix the YAML
    for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in
    the reply that the file went unchecked and unrendered.
 

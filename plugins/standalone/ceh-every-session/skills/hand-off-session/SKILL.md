@@ -18,6 +18,9 @@ license: Apache-2.0
 Save turns this session's working state into one file a later session can resume from cold. Load
 reads that file back and continues from it. The file replaces the transcript: everything needed is
 in context _now_, and reconstructing it later from a transcript costs far more than writing it.
+A save is done when the file is written, its path and content are in the reply, and the older
+handoffs are dealt with as its last step says. A load is done when the file has been compared with
+the repo and work continues from its first Open item.
 
 Pick the mode from `$ARGUMENTS` or the request: `save` when the state must outlive the session,
 `load` when a new session starts from one. With no clear mode, saving is the default, because a
@@ -43,8 +46,8 @@ spare handoff file costs nothing and a missing one loses the state.
    time. When a caller's header names a usage window, recheck nothing and carry every item over.
 4. **Write the handoff file** to
    `.agents_workspace/handoff/<YYYYMMDD-HHMMSS>-<session-id>-handoff.yaml` in the working
-   directory, filling `assets/handoff.template.yaml` in the `handoff/v2` format in
-   `references/handoff-schema.md`, quoting values as its Quoting rule says. Create the directory if
+   directory, filling `${CLAUDE_SKILL_DIR}/assets/handoff.template.yaml` in the `handoff/v2` format in
+   `${CLAUDE_SKILL_DIR}/references/handoff-schema.md`, quoting values as its Quoting rule says. Create the directory if
    needed. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`. The `session` field keeps the first 8
    characters of the session id. In every field, write a path under the home folder with `~`
    (`repo: '~/work/proj'`), never the full home path: it names the user, and a handoff can sync
@@ -124,15 +127,15 @@ one file.
 1. **Find the file.** Use the path given. Otherwise take the newest `*-handoff.*` or older `HANDOFF-*` in
    `.agents_workspace/handoff/` by the timestamp in its name, `.yaml` and `.md` alike. If there is
    none, take the newest index entry whose `cwd` matches, comparing `saved` across
-   `~/.claude/handoff/index.yaml` and the older `~/.claude/handoff/index.md`, which a plugin copy
-   before 2.11.16 still appends to. Split an `index.md` line on `—`, take the time and cwd from
+   `~/.claude/handoff/index.yaml` and the older `~/.claude/handoff/index.md`, which older
+   plugin copies append to. Split an `index.md` line on `—`, take the time and cwd from
    the left and the file path from the right, so an em dash in its state cannot shift the path.
    If several plausible files exist and none was named, list the newest few with their one-line
    state and take the newest, saying so. Whichever path you took, when a `.yaml` of the same stem exists
    beside it, that YAML is the handoff: run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` and stop on exit 1
    with its errors, then read it by key, `open.0` as the next step. A `.md` with no `.yaml` beside
-   it is a `handoff/v1` file, read as before. On exit 2 or 3, or without uv, say that the handoff
+   it is a `handoff/v1` file: read its Markdown sections directly. On exit 2 or 3, or without uv, say that the handoff
    went unchecked and read the YAML anyway.
 2. **Read it in full**, then check it against the world before trusting it: the branch exists and
    is checked out, files named under Done exist, `git log` and `git status` match the described
@@ -154,5 +157,6 @@ one file.
 
 ## Output
 
-The handoff file fills `assets/handoff.template.yaml`, per the `handoff/v2` section of
-`references/handoff-schema.md`, and renders to the layout of `assets/handoff.template.md`.
+The handoff file fills `${CLAUDE_SKILL_DIR}/assets/handoff.template.yaml`, per the `handoff/v2`
+section of `${CLAUDE_SKILL_DIR}/references/handoff-schema.md`, and renders to the layout of
+`${CLAUDE_SKILL_DIR}/assets/handoff.template.md`.

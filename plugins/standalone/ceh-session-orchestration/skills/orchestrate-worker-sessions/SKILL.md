@@ -325,9 +325,10 @@ A short plain-text progress note before the report is fine.
 You may start subagents for your own task. Commit on your branch only when the task says
 commit: true.
 
-Never wait more than about 50 minutes inside one turn: start a long command with the Bash tool's
-run_in_background, and a subagent that may run that long in the background, then end your turn
-and pick the result up from its notification.
+Never wait more than about 50 minutes inside one turn, because the one-hour prompt cache can expire
+during the wait and idle compaction starts only after a turn ends: start a long command with the
+Bash tool's run_in_background, and a subagent that may run that long in the background, then end
+your turn and pick the result up from its notification.
 
 When a hook says this worktree has no `.agents_workspace` copy, write nothing there and send a
 blocked report that says so, before any other work.
@@ -354,7 +355,7 @@ In every task block, the first one in step 4's start prompt included, a task tha
 or other work gets a `done_when` that names the review skill's own end, such as "the review ends
 Ready to build, or its fix check still blocks and the report asks the user". Never write
 "a done verdict with every finding fixed", because only another review round can show that
-verdict, and that wording set off every extra round workers started on their own.
+verdict, and a worker given that wording starts extra review rounds on its own.
 
 First, before any task goes to an existing worker, a prepare or record task included, resume it as
 step 2.5 says when `claude agents --json --all` lists it without a `pid`, read this session's name
@@ -363,7 +364,8 @@ of step 2 and set `reports_to` first. Record the task in the worker's `tasks` wi
 `status: sent` and `session_id` set to the worker's `session_id`, and set the worker `busy`,
 before sending it. After sending it, subscribe again
 with `SendMessage` `notify_when_idle: true` and no message text, because each subscription brings
-one idle notice, and tell the user again that an approval request may arrive from the worker.
+one idle notice, and remind the user that a worker's approval prompt shows in agent view, not in
+this session.
 
 ### 6. Read a report
 
@@ -417,7 +419,7 @@ Relay reports as one list of the workers waiting for the user: each `idle` worke
 Every reply that relays a report opens with any lines this standard places before decision blocks,
 then those two kinds and each worker the report closes. Then come the waiting workers, numbered
 from 1, oldest `received` first, ties in file order, each with its worker, task id, summary and
-question in full, never one summary line, because that left an answer such as "1" ambiguous. A
+question in full, never one summary line, because that leaves an answer such as "1" ambiguous. A
 stopped landing shows the failed step in place of the task id and summary. With one worker
 waiting, say "To change something, type it instead." between its item and its block. With several,
 say "To change something, type w<n> and the change instead." once, above the list, `w<n>` being the
@@ -755,7 +757,7 @@ close of it, sets its `reported` tasks `answered`, in the write that records it.
      `git -C "<ws>" -c core.attributesFile="<absolute union.attributes>" merge --autostash --no-edit "<b>"`,
      the merge the sync hook makes, so both sides' decision-log lines are kept. On exit 0, name
      the merge commit (`git -C "<ws>" rev-parse --short HEAD`). On a failure it is a conflict
-     when `git -C "<ws>" rev-parse -q --verify MERGE_HEAD` now exits 0, since step 4 saw none:
+     when `git -C "<ws>" rev-parse -q --verify MERGE_HEAD` now exits 0, since item 4 saw none:
      run `git -C "<ws>" merge --abort` and give the user the conflicting files and the same merge
      command to finish by hand. Any other failure, such as the sync hook's own merge holding the
      index, reruns the `merge-base` check once and, if the branch is still not in, relays the
