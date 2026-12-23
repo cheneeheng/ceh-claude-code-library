@@ -28,11 +28,16 @@ run. One named a helper model as the auditor. One failed on a validator check th
 git was replacing it. An audit also reports wording it left out of date in other files, which the
 `ceh-git-workflow` audit had done in two places.
 
+`ceh-every-session` was audited against Anthropic's current prompting guides. Eight of its skills
+and both of its agents changed, plus the output style. They delegate a lookup or a read only when it
+is large enough to pay off, name their bundled files by full path, and say when they are done.
+
 ### Plugin versions
 
 | Plugin                 | Version |
 | ---------------------- | ------- |
 | `ceh-build-plan`       | 2.1.25  |
+| `ceh-every-session`    | 2.11.32 |
 | `ceh-session-learning` | 2.0.19  |
 
 ### Added
@@ -54,6 +59,11 @@ git was replacing it. An audit also reports wording it left out of date in other
   a named `ARCHITECTURE.yaml` entry defines.
 - `ceh-build-plan`: `review-build-plan` opens `ARCHITECTURE.yaml` and checks that an entry the plan
   cites is there. A missing one is a finding.
+- `ceh-every-session`: `stress-test-plan` looks up a small fact itself and asks each question as a
+  decision block. `record-project-decisions` sends a subagent only for skill files past about 400
+  lines. `bulk-reader` checks its answer against the question and the file list before it returns,
+  and both reader agents make independent calls together. The output style asks for "a few short
+  steps", "one short line" and "a short phrase" in place of limits in lines and words.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -67,6 +77,9 @@ git was replacing it. An audit also reports wording it left out of date in other
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-every-session`: skills cite their templates and schemas through `${CLAUDE_SKILL_DIR}`,
+  `delegate-bulk-reads` names the subagent as `ceh-every-session:bulk-reader`, and `hand-off-session`
+  and `whats-next` say how to read an old `.md` handoff instead of "read as before".
 
 ## 2026-12-22
 
