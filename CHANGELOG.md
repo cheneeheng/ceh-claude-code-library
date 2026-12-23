@@ -82,6 +82,11 @@ without seeing the run.
 and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
 off, name their bundled files by full path, and say when they are done.
 
+`ceh-usability` was audited against Anthropic's current prompting guides. A walk its simulated
+newcomer could not finish, because it was not allowed to run a command or ran out of turns, no longer
+counts as a defect of the product. The newcomer also takes one step at a time, since opening several
+files at once shows it what a real newcomer has not reached yet.
+
 `ceh-ui-design` was audited against the same guides, and its examples now follow its own rules. The
 table example gave its rows a pointer cursor and keyboard focus but nothing to open, and two
 examples repeated styling that shadcn's components already carry.
@@ -106,6 +111,7 @@ examples repeated styling that shadcn's components already carry.
 | `ceh-session-orchestration`    | 1.1.1   |
 | `ceh-testing`                  | 2.0.10  |
 | `ceh-ui-design`                | 1.0.23  |
+| `ceh-usability`                | 2.0.8   |
 
 ### Added
 
@@ -140,6 +146,10 @@ examples repeated styling that shadcn's components already carry.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
+- `ceh-usability`: `newcomer-simulator` takes one step per turn, and stops at about turn 32 of its 35
+  so it can still report. `review-interface` tells each walker whether it may run commands that change
+  state. `review-error-messages` and `write-plain-language` say which parts to skip when you write new
+  text instead of reviewing what exists.
 - `ceh-testing`: with no test runner, `write-test-first` proves the change with one `assert` script
   and says so, and no longer stops. `verify-behavior-preserved` asks for the old-against-new run on
   every refactor, not only risky ones. `design-test-cases` states where a test enters without asking
@@ -239,6 +249,10 @@ examples repeated styling that shadcn's components already carry.
   not files, and its examples have the import and return types they lacked. `publish-python-library`
   no longer gives two rules for a bump that is unclear between MINOR and MAJOR: it asks. The README
   says the test skill loads only on test files.
+- `ceh-usability`: `simulate-newcomer-first-run` and `review-interface` list a command the walker was
+  not allowed to run under `not_covered`, and say when a run is finished even if its gate fails.
+  `simulate-newcomer-first-run` gives the walker a page's text, not a URL it cannot open.
+  `review-error-messages` no longer asks for a password or token to be quoted back in the message.
 
 ## 2026-12-22
 
