@@ -86,10 +86,13 @@ draft: say so and write a new plan as usual.
    **When `.agents_workspace/product/FUNCTIONAL_ARCHITECTURE.yaml` exists, read how the feature
    connects.** Check it the same way first (format in
    `${CLAUDE_SKILL_DIR}/references/functional-architecture-schema.md`), with the same result on
-   each exit code. Read the matched feature's entry, the entry it `mirrors`, the features it takes
-   from and passes on to, and each `states` item it moves. Each of its `cases` and each state it
-   moves an item to is covered by a phase Check, or goes under Out with its reason. A statement
-   marked `[assumed]` goes under Open. Where the file and `PRD.yaml` disagree, plan from the PRD and
+   each exit code. Read the entry of the feature matched in the PRD, the features it takes from and
+   passes on to, and each `states` item it moves. An entry with `mirrors` holds only what differs,
+   so take the rest from the entry it names. Each of the `cases` and each state the feature moves
+   an item to is covered by a phase Check, or goes under Out with its reason. A state the plan
+   would add, drop or rename goes under Open, for
+   `ceh-product-direction:write-functional-architecture` to change. A statement marked `[assumed]`
+   goes under Open and settles nothing. With no match in the PRD, skip this file. Where the file and `PRD.yaml` disagree, plan from the PRD and
    put the difference under Open, because the PRD holds the requirements.
 
    **When `.agents_workspace/product/ARCHITECTURE.yaml` exists, read its decisions.** Check it

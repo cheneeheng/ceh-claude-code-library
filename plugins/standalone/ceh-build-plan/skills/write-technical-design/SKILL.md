@@ -40,7 +40,9 @@ entry, diagram and answer assumed.
 
    `FUNCTIONAL_ARCHITECTURE.yaml` says what each feature passes on to which other one, and every
    state an item the product keeps can be in. The entries store each of those states and carry each
-   of those hand-overs. A statement in it marked `[assumed]` is a question for step 3. Where it and
+   of those hand-overs: decide how each is stored and named, never whether it exists. A feature
+   with `mirrors` holds only what differs, so take the rest from the feature it names. A statement
+   marked `[assumed]` settles nothing and is a question for step 3. Where it and
    `PRD.yaml` disagree, follow the PRD, which holds the requirements, and name the difference in the
    reply.
 
@@ -111,7 +113,7 @@ named.
 | Options    | Does each `reason` name an option rejected and why?                                                                | Only the chosen option appears                                   |
 | Exact      | Could a builder implement the topic from the entry alone?                                                          | A field, route or status the plans need is left to the builder   |
 | Covers     | Which component serves each feature in the PRD?                                                                    | A feature has none                                               |
-| States     | Which entry stores each state, and carries each hand-over, in `FUNCTIONAL_ARCHITECTURE.yaml`?                      | One has none                                                     |
+| States     | Which entry stores each state, and carries each hand-over, in `FUNCTIONAL_ARCHITECTURE.yaml`?                      | One has none and the reply does not list it as open              |
 | Qualities  | Which entry answers each `non_functional` item in the PRD?                                                         | An item has none and the reply does not list it as open          |
 | Consistent | Does every diagram show only what the entries say, and does no `Accepted` entry of `key_decisions` contradict one? | A node or entity has no entry behind it, or such a decision does |
 
