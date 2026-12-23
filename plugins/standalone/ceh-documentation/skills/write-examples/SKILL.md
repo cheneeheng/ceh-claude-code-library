@@ -10,7 +10,8 @@ user-invocable: true
 compatibility: >-
   Runs every example with the target project's own runtime and package manager (Python with its
   venv or uv, Node or Bun, cargo, go, …) and needs whatever services the examples call (a local
-  server, a database). Without the runtime the examples are still written but reported as not run.
+  server, a database). Without the runtime, tour examples are cut, and only
+  recipes users need are kept, reported as not run.
   Recipes with their own dependencies need network access to fetch them into a throwaway
   environment (`uv run --with`, `bunx`, a temp venv).
 license: Apache-2.0
@@ -149,9 +150,10 @@ Run each file exactly the way `examples/README.md` will tell the reader to, from
   as varying. Never show a secret the run printed.
 - **It failed:** fix the example, never the project. If the failure reveals a real bug in the
   project, stop editing that example, keep it out of the README, and report the bug.
-- **It cannot run here** (needs paid credentials, an external service, hardware): keep it only if
-  it is a recipe the survey showed users need. Mark it in the README as `not run: <reason>` and
-  list it in the report. A tour example that cannot run is cut. The tour exists to be run.
+- **It cannot run here** (needs paid credentials, an external service, hardware, or a runtime this
+  machine lacks): keep it only if it is a recipe the survey showed users need. Mark it in the
+  README as `not run: <reason>` and list it in the report. A tour example that cannot run is cut.
+  The tour exists to be run.
 - **Output that is not text** (a UI, an image, a written file): check the program exits cleanly and
   the artifact exists or builds, and say in the report how you checked it. You cannot confirm it
   looks right.
