@@ -45,6 +45,8 @@ the README contradicted each other.
 `ceh-python-library` was audited against the same guides. Its environment skill configured a project
 whose tests could not import the library and whose coverage command had no `pytest-cov`. Its
 `pyproject.toml` now lists `pytest-cov` and points to the build table that fixes the import.
+`publish-python-library` now runs `mypy` and `pytest` before it builds and stops when either fails,
+because a published version cannot be taken back. Until now it named both tools and ran neither.
 
 `ceh-codebase-explanation` was audited against the same guides, and four of its skills no longer
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
@@ -85,6 +87,8 @@ could not add its output file to git's local exclude file, because it used a fix
 - `ceh-product-direction`: `run-premortem` asks which failure the user fears most after §12 is saved,
   inside its limit of three questions. `find-product-market-fit` revises the plan after each answer,
   no longer after a small batch.
+- `ceh-python-library`: `publish-python-library` runs `uv run mypy .` and `uv run pytest` before
+  `uv build`, and stops with the failing command's output when one fails.
 - `ceh-documentation`: `write-project-docs` puts a single example in `docs/examples.md` instead of
   folding it into a how-to. `write-guides-and-runbooks` puts settings on their own page when there is
   no reference section. `write-examples` cuts a tour example when its runtime is missing.
