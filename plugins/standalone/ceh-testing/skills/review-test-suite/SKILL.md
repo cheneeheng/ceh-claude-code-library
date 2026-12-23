@@ -8,11 +8,10 @@ disable-model-invocation: false
 user-invocable: true
 compatibility: >-
   Requires the target project's own test runner already working (`pytest` via `uv run`, or
-  `vitest` via `bun`), since every check runs the suite. Mutation testing additionally needs a
-  mutation tool as a dev dependency (`mutmut` for Python, `@stryker-mutator/core` for JS/TS) plus
-  network access, and check 4 needs `pytest-randomly`, `pytest-repeat` and `pytest-xdist`; without
-  one, report that check as not run rather than assuming it is present. Needs uv
-  0.4.19+ for scripts/artifact.py; without it the test review goes unchecked and unrendered.
+  `vitest` via `bun`). Mutation testing needs a mutation tool as a dev dependency (`mutmut` or
+  `@stryker-mutator/core`) plus network access, and check 4 needs `pytest-randomly`,
+  `pytest-repeat` and `pytest-xdist`; without one, report that check as not run. Needs uv 0.4.19+
+  for scripts/artifact.py; without it the test review goes unchecked and unrendered.
 license: Apache-2.0
 ---
 
