@@ -56,6 +56,10 @@ that `render-page.py` never reads, and told the comparison to drop rows its form
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
+`ceh-session-orchestration` was audited against the same guides. The orchestrator now reminds you
+that a worker's approval prompt shows in agent view. Its old wording, that a request "may arrive from
+the worker", did not say where, although the orchestrator session never shows one.
+
 `ceh-python-service` was audited against the same guides. The query examples in
 `write-postgresql-code` read and changed a row by its id alone, so code copied from them could reach
 another user's data. They now also match on the owner. The three pytest agents name every file they
@@ -81,6 +85,7 @@ off, name their bundled files by full path, and say when they are done.
 | `ceh-python-library`           | 1.0.7   |
 | `ceh-python-service`           | 1.1.21  |
 | `ceh-session-learning`         | 2.0.19  |
+| `ceh-session-orchestration`    | 1.1.1   |
 
 ### Added
 
@@ -165,6 +170,10 @@ off, name their bundled files by full path, and say when they are done.
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-session-orchestration`: the orchestration file's format says to fill in the orchestrator's
+  session id when the file is created, as `orchestrate-worker-sessions` already did. The worker's
+  start prompt gives the reason for its 50-minute limit on waiting inside one turn, and a pointer in
+  the workspace-merge steps names the right list item.
 - `ceh-python-service`: the examples in `write-postgresql-code` match on the owner, and the update
   raises when no row matched. That skill no longer says Alembic does not support asyncpg.
   `write-fastapi-endpoints` logs each request at `DEBUG`, as its own rule says.
