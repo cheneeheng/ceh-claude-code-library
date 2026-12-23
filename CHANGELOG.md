@@ -65,6 +65,7 @@ which its own rules require.
 | `ceh-codebase-explanation`     | 1.3.33  |
 | `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
+| `ceh-git-workflow`             | 3.0.25  |
 | `ceh-session-learning`         | 2.0.20  |
 
 ### Added
@@ -133,6 +134,8 @@ which its own rules require.
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-git-workflow`: the period retro template says that `status_detail` can name the user decision
+  an open issue waits on, as `write-period-retro` already asked for.
 - `ceh-session-learning`: `turn-session-into-skill` names the session's transcript by its real id.
   `diagnose-session` counts a symptom as done with a hypothesis when no transcript line can be cited,
   and masks secrets as `<secret>` in the shareable copy too. The session retro format explains its
