@@ -13,7 +13,7 @@ relative to this file: its frontmatter, then its sections in that order. The
 - `kind`: `code repo` or `knowledge base`.
 - `components`: the number of components described.
 - `files_accounted`: files assigned to a component or covered by a group rule.
-- `files_excluded`: files excluded from the inventory.
+- `files_excluded`: inventory files under a named exclusion.
 
 ## Sections
 
@@ -22,13 +22,15 @@ relative to this file: its frontmatter, then its sections in that order. The
   and how it is organized.
 - **How it fits together:** a Mermaid `flowchart LR` of the components, then one paragraph naming
   the moving parts and the direction things flow.
-- **Components:** one `### \`<path>\` — <role>` per component, in the four-part shape below.
+- **Components:** one line naming the mode, component level or per file, and any area that differs.
+  Then one `### \`<path>\` — <role>` per component, in the four-part shape below.
 - **Key flows:** one `###` per flow, a numbered list of `<file> → <step>` lines.
 - **Repo meta:** the support cast as group rules: CI workflows, packaging config, editor and lint
   config, license.
 - **Gaps and oddities:** factual observations only: dead code, missing CI, a component whose
   purpose could not be determined and what was checked.
-- **Accounting:** the file counts. Excluded covers `.agents_workspace/`, lockfiles, and binaries.
+- **Accounting:** the file counts. Excluded counts every inventory file under a
+  named exclusion, including those the user put out of scope.
 
 ## Worked example
 
@@ -47,7 +49,7 @@ the same `deps.py` pair.
 ### Authenticated request
 
 1. `main.py` → routes registered at startup
-2. `api/deps.py` verifies the token
-3. `services/user.py` loads the record
-4. `store/pg.py` runs the query
+2. `api/deps.py` → verifies the token
+3. `services/user.py` → loads the record
+4. `store/pg.py` → runs the query
 ```
