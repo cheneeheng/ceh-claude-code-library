@@ -144,6 +144,12 @@ A blog post or a project listing now starts from the project's vision and PRD, n
 business plan. A project built for its owner's own use has no business plan, so `draft-post` and
 `write-project-listing-text` asked for what the vision and the PRD already said.
 
+A post in your blog's repo now stays in your blog's own format. `edit-post` replaced a published
+post's front matter with the plugin's own, so its slug, tags, image and layout were lost, and
+`draft-post` wrote new posts the same way. Both also put a YAML file beside the post, and no longer
+do. `edit-post` can now also run with nobody there to answer, where it used to stop at its first
+question with nothing written.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -242,8 +248,16 @@ business plan. A project built for its owner's own use has no business plan, so 
   reply as not run.
 - `ceh-ui-design`: `design-ui` changes only `theme.css` in a project whose template brings its own
   theme files, such as the `ceh-ag-ui` canvas.
+- `ceh-ag-ui`: the worked examples moved from `examples/README.md` to `docs/EXAMPLES.md`, because a
+  plugin folder in this repo has no `examples/`.
 
 ### Fixed
+
+- `ceh-blog-and-seo`: `edit-post` revises a tracked post in its own file and changes only its body,
+  title and meta description. `draft-post` writes a new post into a blog repo with the front-matter
+  keys the other posts use. A post that already has its YAML is still revised through it.
+- `ceh-blog-and-seo`: `edit-post` has a rule for a run with no human. It saves the revision, keeps the
+  shape of a draft that needs a full rewrite, and ends with the questions it would have asked.
 
 - `ceh-ag-ui`: the agent server of `build-ag-ui-agent` answers every stored tool call, also when a run
   ends early on `max_tokens`, a refusal, a full context window or a backend tool that raises. The

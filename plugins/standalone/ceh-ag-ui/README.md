@@ -47,7 +47,7 @@ This plugin reads no settings. The generated app reads `AGENT_ORIGIN` and `VITE_
 
 All five skills are **build-time**: Claude Code loads one while writing your app, and none runs
 inside the running app. Worked examples, prompt by prompt:
-[examples/README.md](examples/README.md).
+[docs/EXAMPLES.md](docs/EXAMPLES.md).
 
 ### What lands in your project
 

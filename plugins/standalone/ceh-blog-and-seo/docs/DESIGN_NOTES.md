@@ -20,8 +20,12 @@ On a blog with three or more posts, `draft-post` captures the author's voice onc
 it; one carried from an older profile that never named its post keeps its quote with no source.
 A profile saved before `v2` stays as `blog-voice.md`, which both skills still read.
 
-Every post the blog skills save is YAML with its Markdown rendered beside it, wherever it goes: a
-draft or revision (`blog-draft/v2`) and each repurposed format (`repurposed-post/v2`).
+A draft or revision (`blog-draft/v2`) and each repurposed format (`repurposed-post/v2`) is YAML with
+its Markdown rendered beside it. A post in a blog repo is not: it is what the user ships, so it keeps
+its site's front matter and gets no YAML. From 2026-11-14 to 2026-12-23 the format was rendered over
+such a post too, which dropped its slug, tags, image and layout, because the model allows no other
+key. The user chose the post's own format on 2026-12-23, over giving the format a place for site
+keys.
 
 ## Hooks
 

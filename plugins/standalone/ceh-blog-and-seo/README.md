@@ -132,10 +132,13 @@ always wins conflicts with SEO.
 
 ## Where its files live
 
-Every post the blog skills save is YAML with its Markdown rendered beside it, wherever it goes: a
-draft or revision, and each repurposed format. In a blog repo the rendered `.md` is the post, its
-front matter the format's keys. A post with its YAML is revised through the YAML, and one saved as
-plain Markdown before is still read as it is.
+A post in your blog's own repo stays in your blog's format. `edit-post` revises a published post in
+its file and leaves the rest of its front matter alone (slug, tags, image, layout), and `draft-post`
+writes a new one with the filename pattern and front-matter keys your other posts use. Neither puts
+a YAML file beside it.
+
+A draft or revision saved anywhere else, and each repurposed format, is YAML with its Markdown
+rendered beside it. A post that has its YAML is revised through the YAML.
 
 The voice profile goes to `.agents_workspace/product/blog/blog-voice.yaml`, with `blog-voice.md`
 rendered beside it. A profile saved at the older `.agents_workspace/product/` root is still read
