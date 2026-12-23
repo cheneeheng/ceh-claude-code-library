@@ -773,17 +773,18 @@ parallel-plugins: 1
                 with self.subTest(heading):
                     lines = self.summary_of(
                         f"## {heading}\n\nOnly the first is a rule.\n\n- one\n  more\n\n"
-                        "Then these.\n\n- two\n\nDone.\n\n## Kept changes\n\n- other\n"
+                        "Then these.\n\n- two\n\n### In docs\n\n- three\n\nDone.\n\n"
+                        "## Kept changes\n\n- other\n"
                     )
                     self.assertEqual(
                         [r for r in lines if r.startswith("| ceh-demo | ")][1:],
-                        ["| ceh-demo | one more |", "| ceh-demo | two |"],
+                        [f"| ceh-demo | {t} |" for t in ("one more", "three", "two")],
                     )
 
         def test_a_heading_with_no_list_to_copy_gets_a_warning_row(self):
             warning = (
-                "| ceh-demo | **WARNING:** no list was read under this heading in r.md. "
-                "Read the report. |"
+                "| ceh-demo | **WARNING:** the list under this heading in r.md could not be "
+                "read in full. Read the report. |"
             )
             for heading in ("Items left to the owner", "Copies to update"):
                 for name, body, warned in (
@@ -791,15 +792,18 @@ parallel-plugins: 1
                     ("prose only", "`a.md` needs the new wording.", True),
                     ("nothing", "", True),
                     ("None of", "None of these were edited:\n\n1. `a.md`", True),
+                    ("None. with an exception", "None. Only `a.md` needs it.", True),
+                    ("numbered after bullets", "- a\n\nThen:\n\n1. b", True),
+                    ("table after bullets", "- a\n\n| b |\n| --- |", True),
                     ("None.", "None.", False),
-                    ("None. with a reason", "None. No copy changes.", False),
                     ("None", "None", False),
+                    ("nested list", "- a\n  1. b", False),
                 ):
-                    with self.subTest(heading=heading, body=name):
-                        (self.repo / "SUMMARY.md").unlink(missing_ok=True)
-                        for level in ("##", "###"):
+                    for level in ("##", "###"):
+                        with self.subTest(heading=heading, body=name, level=level):
+                            (self.repo / "SUMMARY.md").unlink(missing_ok=True)
                             lines = self.summary_of(f"{level} {heading}\n\n{body}\n")
-                        self.assertEqual(lines.count(warning), int(warned))
+                            self.assertEqual(lines.count(warning), int(warned))
 
         def test_every_line_of_the_reviewer_checklist_is_an_empty_tick_box(self):
             for copies in ("", "\n\n### Copies to update\n\n- `docs/A.md:3`: old"):

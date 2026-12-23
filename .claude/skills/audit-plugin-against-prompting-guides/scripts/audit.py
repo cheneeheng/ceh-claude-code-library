@@ -160,19 +160,28 @@ def require_list(text: str, heading: str, applied: bool) -> None:
 
 def listed(report: Path, heading: str) -> list[str]:
     """The bullets under every `heading` of a report, one line each, after any text before them.
-    A section with no bullet that does not say `None.` adds a warning, so no list drops unseen."""
+    A warning is added for a section that has no bullet and says more than `None.`, or that also
+    holds a numbered list, another bullet mark or a table, which are not read."""
     text = report.read_text(encoding="utf-8")
+    # A section ends at the other list's heading, or at one of its own level or a higher one.
     sections = re.findall(
-        rf"^#{{2,3}} {heading}[ \t]*\n(.*?)(?=^#{{1,6}} |\Z)", text, re.M | re.S
+        rf"^(#{{2,3}}) {heading}[ \t]*\n(.*?)"
+        rf"(?=^(?!\1#)#{{1,6}} |^#{{2,3}} (?:{OWNER}|{COPIES})[ \t]*$|\Z)",
+        text,
+        re.M | re.S,
     )
+    bullet = r"^- (.*\n?(?:[ \t]+\S.*\n?|[ \t]*\n)*)"
     found = []
-    for section in sections:
-        bullets = re.findall(r"^- (.*\n?(?:[ \t]+\S.*\n?|[ \t]*\n)*)", section, re.M)
-        if not bullets and not re.match(r"\s*None(\.|\s*$)", section):
-            bullets = [
-                f"**WARNING:** no list was read under this heading in {report.name}. "
-                "Read the report."
-            ]
+    for _, section in sections:
+        bullets = re.findall(bullet, section, re.M)
+        unread = re.search(
+            r"^[ \t]*(\d+[.)] |[*+] |\|)", re.sub(bullet, "", section, flags=re.M), re.M
+        )
+        if unread or not (bullets or re.fullmatch(r"\s*None\.?\s*", section)):
+            bullets.append(
+                f"**WARNING:** the list under this heading in {report.name} could not be "
+                "read in full. Read the report."
+            )
         found += bullets
     return list(dict.fromkeys(" ".join(b.split()) for b in found))
 
