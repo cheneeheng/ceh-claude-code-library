@@ -54,7 +54,8 @@ def live_app():
 ```
 
 **Docker Compose (v2) for full infra:** `run-system-tests.sh` starts the stack and tears it down.
-Do not start or stop it from a fixture: with `--no-docker` the stack is the user's and stays up.
+Do not start or stop it from a fixture: with `--no-docker`, or when the stack was there before the
+run, it is the user's and stays up.
 
 Use an `autouse` fixture to reset every stateful service the scenarios touch after each scenario:
 the DB (truncate tables or re-run migrations), queues (purge), and any cache or file store.

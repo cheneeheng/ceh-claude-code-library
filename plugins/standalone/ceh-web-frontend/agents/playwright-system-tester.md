@@ -41,8 +41,8 @@ the process. You speak to it over its real protocols — HTTP, WebSocket, browse
    Default to `http://localhost:3000` only as a fallback.
 
 3. **Leave the stack to the runner.** `run-e2e.sh` brings a `docker-compose.test.yml` stack up
-   before the suite and tears it down after. If the stack is expected to be running already
-   (staging smoke test), document the assumption in the test file header.
+   before the suite and tears it down after, unless the stack was there before the run. If the
+   stack is expected to be running already (staging smoke test), document the assumption in the test file header.
 
 4. **Write the tests.**
    - Structure by user journey, not by page: `describe('checkout flow', ...)`,
