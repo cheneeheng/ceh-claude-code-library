@@ -18,8 +18,8 @@ license: Apache-2.0
 # Write a Build Plan
 
 Turn a request into one plan file that an agent can build from without asking again, in the format
-in `${CLAUDE_SKILL_DIR}/references/plan-schema.md`. Done means the plan is saved, audited, and
-summarized under Output.
+in `${CLAUDE_SKILL_DIR}/references/plan-schema.md`. Done means the plan is audited, saved,
+reviewed per step 8, and summarized under Output.
 
 Given the path of a `plan/v2` YAML plan with `status: draft`, or of a `.md` whose frontmatter has
 `generated_from: <slug>.yaml`, which resolves to that YAML, complete that plan in place. Another
@@ -159,7 +159,8 @@ draft: say so and write a new plan as usual.
    - Every In item is built by some phase, and nothing a phase builds is missing from In.
    - Every phase has a runnable Check, or names its manual check and why.
    - No placeholder (`TODO`, `...`, "adjust as needed"), no reference to a file, route, type, or
-     field the plan does not define, and no field named differently in two places.
+     field that neither the plan, the repo, nor an `ARCHITECTURE.yaml` entry the plan names
+     defines, and no field named differently in two places.
 
    Save the plan as `plan/v2`: `<YYYYMMDD-HHMMSS>-<slug>.yaml` in the plan folder, the time from
    one `date +%Y%m%d-%H%M%S` call, a filled copy of

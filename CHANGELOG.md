@@ -17,12 +17,30 @@ billed runs, and an audit with no `--plugins` includes them when a new guide mak
 `--apply` never edits them, because Claude Code protects `.claude/`: you make the edits you keep by
 hand. No plugin version changes for this.
 
+`ceh-build-plan` was audited against Anthropic's current prompting guides, and its skills no longer
+contradict each other on plans that must not be built yet. `implement-from-plan` now stops on a
+`draft` plan. A blocking review finding on a plan already being built goes under Open as
+`Blocks building: ...`, because the format does not let such a plan return to `draft`.
+
+### Plugin versions
+
+| Plugin           | Version |
+| ---------------- | ------- |
+| `ceh-build-plan` | 2.1.24  |
+
 ### Added
 
 - `.claude/skills/audit-plugin-against-prompting-guides`: `--plugins .claude` audits the repo-local
   skills as one unit, `repo-skills`, with its state in `.claude/prompting-guide-audit.yaml`.
 - `docs/IDEAS.md`: the idea of a plugin that runs this audit in other repositories, and what it
   waits on.
+
+### Changed
+
+- `ceh-build-plan`: `review-build-plan` reports minor and uncertain findings too, and grades them
+  afterwards. The verdict is set again after a finding is dropped, and a plan returns to `ready` once
+  nothing blocks it. `review-build-plan` and `write-build-plan` accept a reference that the repo or
+  a named `ARCHITECTURE.yaml` entry defines.
 
 ## 2026-12-22
 
