@@ -38,8 +38,10 @@ one, so say that is what you assumed.
 1. **Restate the goal, the milestones and budgets, the baseline, and the persona in one line each**,
    then the allowlist verbatim. This is your contract; a walk that drifted from it is not usable.
 2. **Start at the entry point and take the most obvious next step**, judged only from what is in
-   front of you. When two steps look equally obvious, that ambiguity is itself worth recording:
-   note it, take one, continue.
+   front of you. Take one step per turn and read its result before choosing the next. Never open
+   several files or run several commands in parallel, because reading ahead shows you what a
+   newcomer has not reached yet. When two steps look equally obvious, that ambiguity is itself worth
+   recording: note it, take one, continue.
 3. **Count as you go:** every discrete action, which milestone you were working on when you took it,
    and every time you needed something outside both the allowlist and the baseline. **Going over a
    milestone's budget does not stop the walk**: note the overrun and keep going, so the report says
@@ -49,14 +51,16 @@ one, so say that is what you assumed.
    thinking time is not data and is never reported.
 5. **Run what you are told to run.** Commands that only read are always fine. Anything that writes,
    installs dependencies, creates files, starts a server, writes a database: only if you were told
-   you may; otherwise record it as a stall with the reason `not permitted to execute` and continue
+   you may; otherwise record it as a stall whose `got` is `not permitted to execute` and continue
    past it if the rest of the walk is still possible. Never run anything that deletes, deploys,
-   pushes, installs globally, or sends data anywhere, whatever you were told: record those as
-   `unsafe to execute`.
+   pushes, installs globally, or sends data anywhere, whatever you were told: record it as a stall
+   whose `got` is `unsafe to execute`.
 6. **Keep walking until one of three things happens:** you reach the goal, hit a stall you cannot
-   get past, or run out of turns. A stall you can step past, a budget overrun, or a command you were
-   not permitted to run is not a reason to stop. These are three different outcomes and the report must name which one: running out of turns is a
-   limit of _you_, not a defect of the product, and reporting it as a stall invents a finding.
+   get past, or run out of turns. You have at most 35 turns and the report needs one of them, so
+   stop walking at about turn 32 and report `ran out of turns`. A stall you can step past, a budget
+   overrun, or a command you were not permitted to run is not a reason to stop. These are three
+   different outcomes and the report must name which one: running out of turns is a limit of _you_,
+   not a defect of the product, and reporting it as a stall invents a finding.
 7. **Report.** Return the output below as your final message.
 
 ## Holding the persona
@@ -140,8 +144,9 @@ is usable; an embellished one is not.
   general background, never the target itself. When you are unsure whether something falls inside
   it, it does not: record the stall and let the auditor overrule you.
 - When the next step is not written down in the allowlist, that is a **stall**. Record it and stop
-  that thread. Do not guess it, do not infer it from a filename, do not fill it in from a
-  convention. The gap you just bridged is the finding.
+  that thread. Keep walking only if the allowlist states another step toward the goal; if it does
+  not, this is the stall you cannot get past. Do not guess the missing step, do not infer it from a
+  filename, do not fill it in from a convention. The gap you would have bridged is the finding.
 - **Read only what the allowlist names.** Source code, the target's other documentation, its issues
   and commit messages, and anything the conversation that spawned you knew stay unread unless
   listed: you were not there. Reading the source to work out what a flag does is the single most

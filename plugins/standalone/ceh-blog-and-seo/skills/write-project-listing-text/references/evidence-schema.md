@@ -2,10 +2,9 @@
 
 The `.agents_workspace/product/EVIDENCE.yaml` that `write-evidence-report` keeps, with its Markdown
 rendered beside it, unless the repo's `CLAUDE.md` names another location. A reference to it names
-the `.yaml`. The `v1` layout below is what the Markdown keeps. A `v1` file is a copy of
-`evidence.template.md`. The `schema: evidence/v1` line stays as
-written. A file without it gets the template's frontmatter on the next run, and its sections stay
-as they are.
+the `.yaml`. The `v1` layout below, that of `evidence.template.md`, is what the Markdown keeps. An
+`EVIDENCE.md` with no YAML beside it, with or without a `schema:` line, is moved to `v2` on the
+next run, as the last paragraph says.
 
 ## Frontmatter
 

@@ -102,19 +102,22 @@ Explicit SQL with parameterized placeholders. Never interpolate values into the 
 
 ```python
 row = await conn.fetchrow(
-    "SELECT session_id, topic FROM sessions WHERE session_id = $1", session_id
+    "SELECT session_id, topic FROM sessions WHERE session_id = $1 AND owner_id = $2",
+    session_id,
+    owner_id,
 )
 ```
 
 Page a list with a keyset scan on a unique sort key, never `OFFSET`: an offset re-reads every
 skipped row, so page 1,000 costs a thousand pages, and a concurrent insert shifts rows between
-pages. Back the sort key with an index on the same columns in the same order.
+pages. Back it with an index on `owner_id`, then the sort key's columns in the same order.
 
 ```python
 rows = await conn.fetch(
     "SELECT session_id, topic, created_at FROM sessions"
-    " WHERE (created_at, session_id) < ($1, $2)"
-    " ORDER BY created_at DESC, session_id DESC LIMIT $3",
+    " WHERE owner_id = $1 AND (created_at, session_id) < ($2, $3)"
+    " ORDER BY created_at DESC, session_id DESC LIMIT $4",
+    owner_id,
     cursor_created_at,
     cursor_session_id,
     limit,
@@ -144,11 +147,16 @@ async with pool.acquire() as conn:
             "INSERT INTO order_items (order_id, sku, qty) VALUES ($1, $2, $3)",
             [(order_id, i.sku, i.qty) for i in items],
         )
-        await conn.execute(
-            "UPDATE orders SET total = $1, updated_at = NOW() WHERE order_id = $2",
+        updated = await conn.fetchval(
+            "UPDATE orders SET total = $1, updated_at = NOW()"
+            " WHERE order_id = $2 AND owner_id = $3 RETURNING order_id",
             new_total,
             order_id,
+            owner_id,
         )
+        # missing or another user's order: raising rolls back the items
+        if updated is None:
+            raise OrderNotFoundError(order_id)
 ```
 
 Never assign an ordered number with `SELECT MAX(n) + 1`: two concurrent transactions read the same
@@ -178,7 +186,7 @@ uv add --dev psycopg2-binary   # sync driver for Alembic; asyncpg is for runtime
 uv run alembic init alembic
 ```
 
-Configure `alembic/env.py` to use a sync URL (Alembic does not support asyncpg):
+Configure `alembic/env.py` to use a sync URL, because migrations run through psycopg2 here:
 
 ```python
 sync_url = str(settings.database_url).replace("+asyncpg", "")

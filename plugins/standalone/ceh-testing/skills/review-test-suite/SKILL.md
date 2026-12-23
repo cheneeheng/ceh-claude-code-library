@@ -20,8 +20,9 @@ license: Apache-2.0
 Green means the tests ran, not that they check anything. A suite generated in bulk — by a person in
 a hurry or by a model — reliably contains tests that pass on broken code. This skill finds them.
 
-The task is done when checks 1 and 2 have run, every later check has run or is named as unrun with
-its command, and each finding in the report quotes the code it is about.
+The task is done when checks 1 and 2 have run (check 1 alone in report-only mode), every later check
+has run or is named as unrun with its command, and each finding in the report quotes the code it is
+about.
 
 Run the checks in order: each is cheaper than the one after it, and the cheap ones find most of it.
 Where a check names a fix, that is the right fix, applied only to the findings the user chooses, as
@@ -107,8 +108,10 @@ The automated form of check 2: mutate the source, re-run the tests, report which
 A surviving mutant is a change to production code that no test noticed.
 
 ```bash
-# Python — changed files only
-mutmut run --paths-to-mutate "$(git diff --name-only main...HEAD -- '*.py' | tr '\n' ',')"
+# Python (mutmut 3): one module pattern per changed file, src/app/pricing.py -> app.pricing.*
+# With no changed source file, skip this: mutmut without a pattern mutates the whole repo.
+mutmut run $(git diff --name-only --diff-filter=d main...HEAD -- '*.py' ':!tests' |
+  sed 's#^src/##; s#\.py$##; s#/#.#g; s#$#.*#')
 mutmut results
 
 # TypeScript
@@ -214,11 +217,11 @@ every finding quotes the code it is about, as `path:line` plus the line itself. 
 cannot anchor to quoted code goes below the list as unverified, never in it.
 
 ```
-blocking  tests/unit/test_billing.py:41  no assertion — only checks no exception raised
-blocking  tests/unit/test_pricing.py:88  expectation computed with the code's own formula
-blocking  src/discount.py               3 surviving mutants (boundary `>=` → `>` unnoticed)
-blocking  tests/integration/test_orders.py  fails under --random-order (shared session fixture)
-advisory  tests/unit/test_parse.py:12   1.4s in tests/unit — real filesystem I/O
+blocking  tests/unit/test_billing.py:41  `def test_charge_card(client):` no assertion, only checks no exception raised
+blocking  tests/unit/test_pricing.py:88  `assert total == price * (1 - rate)` repeats the code's own formula
+blocking  src/discount.py:17  `if total >= threshold:` 3 surviving mutants (`>=` → `>` unnoticed)
+blocking  tests/integration/test_orders.py:12  `@pytest.fixture(scope="session")` shared state, fails in random order
+advisory  tests/unit/test_parse.py:12  `path.write_text(sample)` 1.4s in tests/unit, real filesystem I/O
 ```
 
 Save the review to `.agents_workspace/product/review/test/<YYYYMMDD-HHMMSS>-<target>.yaml`, with

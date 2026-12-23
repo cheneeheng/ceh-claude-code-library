@@ -104,8 +104,8 @@ the product as a whole. This file is the one answer.
 
 - Every figure is copied from a report or this session's test run, never estimated, reworded, or
   softened. A critical security finding stays critical.
-- The file stands alone. Copy the numbers in, because a later run replaces the source reports.
-  Name the source path only as a pointer for the author.
+- The file stands alone. Copy the numbers in, because later runs add attempts and rounds to the
+  performance and usability reports. Name the source path only as a pointer for the author.
 - Never run the other checks from here. They are their own skills, and some need a running app or
   a person. Report them `not run` and name the skill.
 - Open issues are listed, not judged: critical and high security findings, confirmed QA bugs not

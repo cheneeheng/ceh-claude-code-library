@@ -27,7 +27,7 @@ less accurately and asks questions the transcript already answers.
 1. **Recover the run.** List, in order, the tool calls that moved the task forward: commands with
    their exact flags, files read and written, and checks that proved a step worked. If the context
    was compacted and early steps are only summarized, read the session transcript at
-   `~/.claude/projects/<project-slug>/<session-id>.jsonl` for the exact calls. Drop steps that
+   `~/.claude/projects/<project-slug>/${CLAUDE_SESSION_ID}.jsonl` for the exact calls. Drop steps that
    failed and were redone, and keep only the version that worked.
 2. **Collect the corrections.** Every time the user corrected the agent ("no, use X", "don't touch
    Y") is a rule the next run must follow without being told. Write each one as a rule with the
@@ -41,9 +41,9 @@ less accurately and asks questions the transcript already answers.
    the nearest neighbor. Name the skill with a verb phrase. Check `.claude/skills/` and the
    session's skill list for one that already covers the task. Extend that one instead of adding a
    twin.
-5. **Check it is one skill.** If the steps need a pause for approval mid-run, must resume after an
-   interruption, or fan out over many items, a single skill is the wrong shape. Say so, and stop
-   without writing the file.
+5. **Check it is one skill.** If the steps need an approval other than the confirmation line an
+   irreversible step gets, must resume after an interruption, or fan out over many items, a single
+   skill is the wrong shape. Say so, and stop without writing the file.
 6. **Write the file** to `.claude/skills/<name>/SKILL.md` in the target repo, or to
    `~/.claude/skills/<name>/` when the user says the skill is personal. Use the shape under Output.
 7. **Prove it traces.** Walk the written steps against step 1's list: each command appears in the

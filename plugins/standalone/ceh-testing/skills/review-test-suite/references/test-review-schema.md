@@ -51,8 +51,8 @@ into each review format's schema, and only the Targets line differs.
   `won't fix: <reason>`. For example:
 
   ```
-  - `tests/unit/test_billing.py:41` [blocking] no assertion — only checks no exception raised (round 1, open)
-  - `src/discount.py` [blocking] 3 surviving mutants (boundary `>=` → `>` unnoticed) (round 1, open)
+  - `tests/unit/test_billing.py:41` [blocking] `def test_charge_card(client):` no assertion, only checks no exception raised (round 1, open)
+  - `src/discount.py:17` [blocking] `if total >= threshold:` 3 surviving mutants (`>=` → `>` unnoticed) (round 1, open)
   ```
 
 - **Labels and severities:** `blocking`, the work cannot be called done until it is fixed.
