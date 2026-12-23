@@ -58,7 +58,10 @@ feature that was never built. Done means every plan item has a status and the re
    what to fix (step 6 only appends its Record line, and Output saves the report), because filling
    a gap is building and belongs to whoever owns the build. Fix the chosen Gaps and Deviations
    whose correct form the plan states, as Fixing findings says, rerun the affected Checks, and
-   leave the rest reported.
+   leave the rest reported. A round keeps each item's status and evidence, and the verdict, as the
+   check found them, and its `fixed` list notes each fix. The status and verdict after a fix show
+   only in a new round, which a rerun of the whole check adds. A gate round is not a new round. So
+   the result of the rerun Checks goes in the reply, not in the round's items.
 5. **Gate the fix with two reviewers, when asked** ("gate it", "two reviewers", "don't trust one
    pass"). It costs two extra checks per round, so it runs only on request. After the fixes,
    dispatch two background subagents on the session's own model, in parallel, or one after the
@@ -96,15 +99,16 @@ feature that was never built. Done means every plan item has a status and the re
    those fixes to the same round's `fixed`, then gate again with two fresh reviewers. Each gate
    round, once both blocks are read, adds one entry to that round's `gate`: `reviewer_1` and
    `reviewer_2` each list `<item> | <status> | <evidence>`, copied from the block, for every item
-   the fix touched that it reported Gap, Deviation or Failing, `[]` when it passed. Stop after
-   three rounds and report what is still flagged, by which reviewer, and the fixes each round
-   tried.
+   the fix touched that it reported Gap, Deviation or Failing, `[]` when it passed. A pass
+   changes no item and no verdict of that round. Stop after three gate rounds and report what is
+   still flagged, by which reviewer, and the fixes each gate round tried.
 
 6. **Record the check in the plan.** Append one Checked entry to the plan's Record, as a `record`
    entry in a `plan/v2` YAML or a line under `## Record` in a `plan/v1` plan: the count per status,
    each item that is not Built, and `report <path>` naming the saved report. It is the one write
-   to the plan a check makes, so the plan keeps how its build was checked. After a gated fix,
-   record the final round. Checking against a spec that is not a plan writes nothing.
+   to the plan a check makes, so the plan keeps how its build was checked. The entry gives its
+   round as found, also after a fix, and a rerun appends its own entry. Checking against a spec that
+   is not a plan writes nothing.
 
 ## Rules
 
@@ -132,9 +136,11 @@ feature that was never built. Done means every plan item has a status and the re
 ```
 
 Below the table: counts per status, Cannot verify items with what would settle them, Unverified
-findings, and, in fix mode, what was fixed and what was left. A gated fix keeps each gate round's
-per-reviewer result in the fixed round's `gate`, as step 5 says. End with a verdict: `Done` when no item is Gap,
-Deviation, Extra or Failing, `Not yet` when one is, `Cannot judge` when no item could be checked.
+findings, and, in fix mode, what was fixed, what was left and the result of the rerun Checks. A
+gated fix keeps each gate round's per-reviewer result in the fixed round's `gate`, as step 5 says.
+End with a verdict: `Done` when no item is Gap, Deviation, Extra or Failing, `Not yet` when one is,
+`Cannot judge` when no item could be checked. After a fix the verdict stays as found: say so, and
+that a rerun of the whole check adds the round that can change it.
 
 Save the report, checking against a plan, to
 `.agents_workspace/product/review/build/<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, filling
