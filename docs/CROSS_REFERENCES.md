@@ -1005,8 +1005,19 @@ check `BUSINESS_PLAN.yaml` before reading it.
 | ----------------------------------------------------------------------------------------------- | ---------- | -------- |
 | `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/assets/report-page.html` | whole file | none     |
 
-**Shared:** the HTML page shell: `render-page.py` takes its `<head>` and CSS for a competitor page,
-and `compare-competitors` fills it, COMPARISON-ONLY blocks included, for the comparison.
+**Shared:** the HTML page shell: `render-page.py` takes its `<head>` and CSS for a competitor page
+and for the comparison page.
+
+## Competitor page renderer
+
+**Canonical:** `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/scripts/render-page.py` — whole file
+
+| Copy                                                                                           | Section    | Diverges |
+| ---------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/scripts/render-page.py` | whole file | none     |
+
+**Shared:** the script that builds a competitor page from its YAML and the comparison page from
+`comparison.md`, with one theme, nav and `<head>` handling. Each skill runs its own copy.
 
 ## Docs standard
 

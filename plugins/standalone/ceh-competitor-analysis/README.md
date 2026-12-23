@@ -93,7 +93,8 @@ it, and whether it needs access or the target is unreadable.
 `compare-competitors` reads the per-competitor reports and re-measures your side with commands
 instead of trusting your README. It writes an at-a-glance table, an inventory by capability with
 `—` where a repo has nothing, and each repo's strengths and weaknesses. It writes no ranked adoption
-list unless you ask for one. The comparison gets an HTML page too, linked to each competitor's page.
+list unless you ask for one. A script builds the comparison's HTML page, linked to each competitor's
+page, and refuses a table with a missing column or a score with no evidence.
 
 ### How far to trust a report
 
@@ -124,5 +125,5 @@ All output goes to `.agents_workspace/competitor-analysis/`:
 The HTML pages fold detail into expandable cards. The comparison page carries the same content as
 `comparison.md`. A competitor page leaves some detail to the Markdown, such as the notes on what to
 take, any extra section you asked for, and the evidence path of each coverage row. Do not edit
-a competitor page by hand: it is generated from the YAML. Older reports saved as `<competitor>.md`
-are still read by the comparison.
+an HTML page by hand: a competitor page is generated from its YAML, and the comparison page from
+`comparison.md`. Older reports saved as `<competitor>.md` are still read by the comparison.
