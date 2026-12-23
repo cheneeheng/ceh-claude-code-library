@@ -160,6 +160,9 @@ your project, where the file does not exist.
 
 ### Added
 
+- `ceh-testing`: `write-evidence-report` gets the newest report per area, its check, figures, open
+  issues and the commits since from one script, `collect.py`, instead of finding, checking and
+  counting them by hand. Without `uv` it still reads them by hand.
 - `.claude/skills/audit-plugin-against-prompting-guides`: `--plugins .claude` audits the repo-local
   skills as one unit, `repo-skills`, with its state in `.claude/prompting-guide-audit.yaml`.
 - `docs/IDEAS.md`: the idea of a plugin that runs this audit in other repositories, and what it

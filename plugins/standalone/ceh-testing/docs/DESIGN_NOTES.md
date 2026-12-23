@@ -28,6 +28,14 @@ does. `review-test-suite` saves its review as a `.yaml` in `.agents_workspace/pr
 (`test-review/v1`), which the hook checks and renders too. An older `test-audit/v2` file has no
 model left, so the hook stays silent on it.
 
+## Evidence collector
+
+`write-evidence-report` runs its `scripts/collect.py`, which finds the newest report per area,
+checks it through the `artifact.py` beside it, and prints its commit, the commits since, its figures
+and its open issues. It is a script of its own because `artifact.py` is kept identical in every
+skill that carries a format, and only this skill rolls reports up. It sets no status and writes no
+claim. A new report format gets a function in its `FACTS` table.
+
 ## Skill checks
 
 Moved from the README Skills table on 2026-11-24.

@@ -11,10 +11,10 @@ passing functional suite structurally miss. Load it alongside a stack plugin, no
 
 See [Getting started](../../../docs/GETTING_STARTED.md). Some parts need more installed:
 
-| Needs                            | For                                                         | Without it                                                      |
-| -------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
-| `python3` on PATH                | All three hooks                                             | Not tested. A hook that fails blocks no work                    |
-| [uv](https://docs.astral.sh/uv/) | Checking saved reports and fix records against their format | The agent is told once per session that the file went unchecked |
+| Needs                            | For                                                                                                                    | Without it                                                                                     |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `python3` on PATH                | All three hooks                                                                                                        | Not tested. A hook that fails blocks no work                                                   |
+| [uv](https://docs.astral.sh/uv/) | Checking saved reports and fix records against their format, and collecting the newest reports for the evidence report | The agent is told once per session that the file went unchecked, and reads the reports by hand |
 
 It also arrives by itself with `ceh-python-library`, `ceh-python-service` and `ceh-web-frontend`,
 which depend on it.

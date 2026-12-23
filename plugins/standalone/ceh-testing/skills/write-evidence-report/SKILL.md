@@ -10,8 +10,8 @@ user-invocable: true
 compatibility: >-
   Needs git to pin the report to a commit. Running the test suite needs the project's own test
   runner; without it the Tests area is written as not run. Checking and rendering EVIDENCE.yaml,
-  and checking the QA, performance, security and usability YAML it reads, needs uv 0.4.19+; without it the
-  files go unchecked and the Markdown is not rendered.
+  and collecting the QA, performance, security and usability reports, needs uv 0.4.19+; without it the
+  reports are read by hand, unchecked, and the Markdown is not rendered.
 license: Apache-2.0
 ---
 
@@ -34,8 +34,24 @@ the product as a whole. This file is the one answer.
    manifest scripts, run it, and record the command and its summary line (passed, failed, skipped).
    This run is the task, so it needs no separate request. When it cannot run (missing service,
    secret, or runner), the Tests area is `not run` with the reason.
-3. **Collect the latest result per area.** Read, newest first, and take one per area (per metric
-   for performance, per target for usability):
+3. **Collect the latest result per area.** Run, from the repo root,
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/collect.py`, with the product folder as its argument
+   when the repo's `CLAUDE.md` names another one. It prints YAML: `commit` and `tree`, then per area
+   a list of the newest reports, one per metric for performance and per target and kind for
+   usability. Each entry has its `file` and a `check`:
+   - `ok`: take `commit`, `behind`, `figures` and `open_issues` from the entry. Open the file only
+     for a figure they lack.
+   - `errors`: the area is `not run`, naming the errors, because a broken report proves nothing.
+     When the area has other entries that are `ok`, use those and name the broken file.
+   - `no model`: read the named file by hand, its commit or date included, and say so in the reply.
+
+   A `plan` entry gives the plan's `status`, its phases `done` and `checked`, the last
+   check-against-plan result, instead. For a `.md` plan, read those from the file.
+
+   When uv is missing or the script exits 2, say so in the reply and read the same sources by hand,
+   newest first, each YAML by key (formats in `${CLAUDE_SKILL_DIR}/references/qa-report-schema.md`,
+   `perf-report-schema.md`, `security-audit-schema.md`, `first-run-review-schema.md`,
+   `interface-review-schema.md` and `error-messages-review-schema.md`):
 
    | Area        | Source                                                                                                                                                                                                                                                                                                             |
    | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -54,32 +70,14 @@ the product as a whole. This file is the one answer.
    `ceh-security-audit:audit-codebase-security`, usability
    `ceh-usability:simulate-newcomer-first-run`.
 
-   When a report's `.yaml` sits beside its `.md`, read the YAML by key, never the Markdown: first
-   run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` (formats in
-   `${CLAUDE_SKILL_DIR}/references/qa-report-schema.md`, `perf-report-schema.md`,
-   `security-audit-schema.md`, `first-run-review-schema.md`, `interface-review-schema.md` and
-   `error-messages-review-schema.md`). On exit 1,
-   the area is `not run`, naming the errors, because a broken report proves nothing. On exit 3,
-   read that report's `.md` instead and say so, because its key paths may not hold. On exit 2, or
-   without uv, say in the reply that the report went unchecked, and read the YAML anyway. The
-   commit each ran against is `commit`. QA's bugs are `bugs`, each with `severity`, `status` and
-   `fix`. Performance takes the last attempt in `attempts` whose `kept` is true, else the baseline
-   `attempts.0`, with its `median`, `low`, `high`, the file's `unit` and `machine`. Security
-   counts `findings` by `severity`, and its open issues are the `critical` and `high` ones, each
-   with its `location`. A `UX_REVIEW.yaml` is a first-run or an interface review, told apart by its
-   `schema:` key, and `artifact.py` picks the model by it: keep the newest of each format per
-   target. Both give `verdict`, `findings`, each with `severity`, and `gate` (`score`, `out_of`,
-   `na`). The error-messages review gives `verdict`, `rows`, each with `severity` and `applied`,
-   and `harvested` and `already_complete`. An older `UX_AUDIT.yaml` or `ERROR_MESSAGES.yaml` in
-   `audit/ux/` has no model left, so its check exits 3 and its `.md` is read.
+   By hand, performance takes the last attempt whose `kept` is true, else the baseline. In a folder
+   with both, the YAML is the report and its `.md` a copy.
 
-4. **Mark staleness.** For each result, find the commit it ran against (the report's `commit`, or
-   take the last commit before its date). When `git log --oneline <that>..HEAD` is not empty, the
-   area is `stale` with the commit count, because the code moved after the check. A QA report
-   whose `bugs` hold any `fix` counts from its fix commits instead: the smallest
-   `git rev-list --count <fix.commit>..HEAD` over them, skipping a `fix.commit` that
-   `git cat-file -e <fix.commit>^{commit}` rejects, and with none left, from `commit`. The run made
-   those commits and re-ran each bug after its fix, so they are not code that moved after the check.
+4. **Mark staleness.** When an entry's `behind` is above 0, the area is `stale` with that count,
+   because the code moved after the check. `behind` counts the commits since the report's `commit`,
+   and for a QA report with fixes since its nearest fix commit, because the run re-ran each bug after
+   its fix. When it is `null`, git does not know the commit: count from the last commit before the
+   report's date. For a report read by hand, run `git rev-list --count <commit>..HEAD` yourself.
 5. **Write the claims.** List only what a reader outside the team may be told, each one sentence
    with the area and figure behind it: "All 212 tests pass at a1b2c3d", "p95 search latency 38 ms
    on <machine>". A `stale`, `not run`, or `open issues` area yields no positive claim about the
