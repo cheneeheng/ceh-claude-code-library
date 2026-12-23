@@ -193,8 +193,7 @@ later session needs the findings and which are still open. Follow the schema's R
    `fixed`, with the resolution `found fixed in round <n>`, where the plan no longer has the
    defect.
 3. Append the round, and add its findings with `round: <n>` and `status: open`, skipping one that
-   repeats an `open` finding. One that repeats a `fixed` finding is added as a new finding of this
-   round, and the older entry stays `fixed`.
+   repeats an `open` finding and reopening one that repeats a `fixed` finding.
 
 The main session does this, never the subagent, which returns only its block. A report with more
 than one fenced `yaml` block fails, even when one of them is right: take none of them. Before

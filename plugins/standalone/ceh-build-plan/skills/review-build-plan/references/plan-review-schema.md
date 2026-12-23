@@ -30,8 +30,8 @@ into each review format's schema, and only the Targets line differs.
 - **Re-check:** before a round is merged, each `open` finding is read against the current target
   and set `fixed`, with the resolution `found fixed in round <n>`, where the target no longer has
   the defect.
-- **Merge:** a finding that repeats an `open` one is not added again. One that repeats a `fixed`
-  one is added as a new finding of the round, and the older entry stays `fixed`.
+- **Merge:** a finding that repeats an `open` one is not added again, and one that repeats a
+  `fixed` one reopens it with a note in its resolution.
 - **Tick off:** the session that makes a fix sets the finding's status and resolution (the edit,
   commit or PR, or why it will not be fixed) when it knows of the review file.
 - **Targets:** a plan review's target is the plan's slug.

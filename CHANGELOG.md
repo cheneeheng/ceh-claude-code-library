@@ -133,8 +133,7 @@ contradict each other on plans that must not be built yet. `implement-from-plan`
   then the file is not checked. Update the three plugins together.
 - `ceh-build-plan` and `ceh-every-session`: read `prd/v2`.
 - `ceh-build-plan`: `review-build-plan` reports minor and uncertain findings too, and grades them
-  afterwards. A finding that repeats a fixed one is added as a new finding instead of reopening the
-  old one. The verdict is set again after a finding is dropped, and a plan returns to `ready` once
+  afterwards. The verdict is set again after a finding is dropped, and a plan returns to `ready` once
   nothing blocks it. `review-build-plan` and `write-build-plan` accept a reference that the repo or
   a named `ARCHITECTURE.yaml` entry defines.
 - `ceh-product-direction`: the rendered `FUNCTIONAL_ARCHITECTURE.md` opens with a sentence per
