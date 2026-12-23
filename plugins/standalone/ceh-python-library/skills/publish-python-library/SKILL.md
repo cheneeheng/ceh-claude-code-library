@@ -51,7 +51,8 @@ __all__ = ["RetryPolicy", "parse_duration"]
 
 The public API decides the level: a removed or renamed symbol, a changed signature, or changed
 behavior consumers depend on is MAJOR, a new symbol or optional parameter is MINOR, anything with no
-public effect is PATCH. When in doubt, bump the higher level. Never re-use or lower a version.
+public effect is PATCH. In doubt between PATCH and MINOR, take MINOR. In doubt between MINOR and
+MAJOR, follow the Stop conditions. Never re-use or lower a version.
 
 ### Deprecation before removal
 
@@ -59,15 +60,17 @@ Never remove or change a public symbol without a deprecation period.
 
 ```python
 import warnings
+from datetime import timedelta
 
 
-def old_name(*args, **kwargs):
+def parse_length(text: str) -> timedelta:
+    """Deprecated: use parse_duration()."""
     warnings.warn(
-        "old_name() is deprecated; use new_name(). Removed in 3.0.",
+        "parse_length() is deprecated; use parse_duration(). Removed in 2.0.",
         DeprecationWarning,
         stacklevel=2,
     )
-    return new_name(*args, **kwargs)
+    return parse_duration(text)
 ```
 
 - Emit `DeprecationWarning` with the replacement and the removal version.

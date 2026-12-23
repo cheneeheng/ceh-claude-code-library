@@ -38,6 +38,10 @@ and nothing after them. The run now says it carries on until the front pages pas
 report is written. The other edits remove places where the plugin's skills, their shared standard and
 the README contradicted each other.
 
+`ceh-python-library` was audited against the same guides. Its environment skill configured a project
+whose tests could not import the library and whose coverage command had no `pytest-cov`. Its
+`pyproject.toml` now lists `pytest-cov` and points to the build table that fixes the import.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -45,6 +49,7 @@ the README contradicted each other.
 | `ceh-build-plan`               | 2.1.25  |
 | `ceh-check-build-against-plan` | 1.1.32  |
 | `ceh-documentation`            | 1.0.22  |
+| `ceh-python-library`           | 1.0.7   |
 | `ceh-session-learning`         | 2.0.19  |
 
 ### Added
@@ -90,6 +95,11 @@ the README contradicted each other.
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-python-library`: `configure-python-library-env` lists the `dev` dependencies and points to the
+  `[build-system]` table. `write-pytest-library-tests` applies its naming pattern to test functions,
+  not files, and its examples have the import and return types they lacked. `publish-python-library`
+  no longer gives two rules for a bump that is unclear between MINOR and MAJOR: it asks. The README
+  says the test skill loads only on test files.
 
 ## 2026-12-22
 
