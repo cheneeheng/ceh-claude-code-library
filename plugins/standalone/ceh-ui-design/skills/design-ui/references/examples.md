@@ -73,9 +73,7 @@ below the chrome, width-aligned with the content column so its edges share the c
   </div>
   {/* center: the action, with a micro-caption */}
   <div className="flex flex-1 flex-col items-center justify-center gap-2 border-x p-4">
-    <Button className="h-8 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50">
-      End turn
-    </Button>
+    <Button className="rounded-full px-4">End turn</Button>
     <p className="text-xs text-muted-foreground">runs the 2 queued orders</p>
   </div>
   {/* right: outcome stat block, whole panel a quiet link */}
@@ -146,13 +144,23 @@ current-row highlight:
     </TableHeader>
     <TableBody>
       {/* current (non-done) row: keyed to state, not position */}
-      <TableRow tabIndex={0} className="cursor-pointer bg-muted">
+      <TableRow
+        tabIndex={0}
+        onClick={() => openRound(3)}
+        onKeyDown={(e) => e.key === "Enter" && openRound(3)}
+        className="cursor-pointer bg-muted"
+      >
         <TableCell className="border-l-2 border-primary">Round 3</TableCell>
         <TableCell><Badge>executing</Badge></TableCell>
         <TableCell className="text-muted-foreground">—</TableCell>
         <TableCell className="text-right tabular-nums">0.04</TableCell>
       </TableRow>
-      <TableRow tabIndex={0} className="cursor-pointer">
+      <TableRow
+        tabIndex={0}
+        onClick={() => openRound(2)}
+        onKeyDown={(e) => e.key === "Enter" && openRound(2)}
+        className="cursor-pointer"
+      >
         <TableCell>Round 2</TableCell>
         <TableCell><Badge variant="outline"><CheckIcon aria-hidden="true" /> done</Badge></TableCell>
         <TableCell className="whitespace-normal">
@@ -165,9 +173,9 @@ current-row highlight:
 </Card>
 ```
 
-`Card`, `Table` and `Badge` come from `shadcn add`, `CheckIcon` is from
-`lucide-react`. On a page without Tailwind, the same table is a plain `<table>` styled in plain CSS
-on `theme.css`'s variables, per _Humanized tables_ in `SKILL.md`.
+`Card`, `Table` and `Badge` come from `shadcn add`, `CheckIcon` is from `lucide-react`, and
+`openRound` is the app's own. On a page without Tailwind, the same table is a plain `<table>`
+styled in plain CSS on `theme.css`'s variables, per _Humanized tables_ in `SKILL.md`.
 
 ## Lifecycle stepper
 
@@ -325,7 +333,7 @@ pre.mermaid svg {
   <Textarea
     placeholder="add instruction…"
     title="optional — blank uses the project's instruction template"
-    className="max-h-[40vh] min-h-9 w-full resize-y rounded-lg border border-input bg-muted px-2.5 py-1 font-mono text-xs field-sizing-content wrap-anywhere hover:bg-muted/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+    className="max-h-[40vh] min-h-9 resize-y bg-muted py-1 font-mono text-xs wrap-anywhere hover:bg-muted/70 md:text-xs dark:bg-muted dark:hover:bg-muted/70"
   />
 </TableCell>
 ```
