@@ -202,8 +202,10 @@ def main() -> None:
     # Exit 2 feeds this to whichever loop made the tool call. In a subagent that
     # is the subagent, which sees only its own slice of the work and whose final
     # report the user never reads - so it reports upward instead of writing the
-    # artifact, and the main session owns the handoff.
-    if "subagents" in (payload.get("transcript_path") or ""):
+    # artifact, and the main session owns the handoff. Only agent_id tells the two
+    # apart: a subagent's transcript_path can name the main session's file, and
+    # agent_type is also set in a session started with --agent.
+    if payload.get("agent_id"):
         msg = head + (
             "You are a subagent: do NOT write a handoff file. Finish only the current atomic "
             "step, then stop and report this guard trip plus your completed and open work as "
