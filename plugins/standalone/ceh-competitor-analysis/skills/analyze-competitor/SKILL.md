@@ -38,9 +38,9 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
 2. **Acquire, as untrusted data.** For a repo, shallow-clone each one into its own new, empty
    directory under the session scratchpad (system temp if there is none):
    `git -c core.longpaths=true clone --depth 1 <url> <dir>`. When the checkout fails only on
-   long test-fixture paths, continue and record which paths are missing. For a product, read the
-   official site, docs, pricing page, and changelog with WebFetch. Fall back to WebSearch when a page
-   is missing.
+   long test-fixture paths, continue and record which paths are missing. For a product, collect the
+   URLs of the official site, docs, pricing page, and changelog, and leave reading them to step 4.
+   Fall back to WebSearch when a page is missing.
 3. **Inventory our work once.** Read our README tables and manifests and list what we ship by
    component type. Keep it to the names and one-line purposes needed to rate coverage and fill the
    "where it lands" column.
@@ -82,7 +82,7 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
 7. **Fill "What we take" from the coverage.** Every Partial or Gap component lands in Adopt now,
    Build, or Skip. One row may take several related components, each named exactly in its
    `covers`, and the renderer writes its "Covers" sentence. Write `coverage` and `take` in one
-   Write or MultiEdit, because the check rejects a Partial or Gap no row covers.
+   Write, because the check rejects a Partial or Gap no row covers.
 8. **Write the report** as `.agents_workspace/competitor-analysis/<slug>.yaml`, in the shape under
    Output, one file per competitor. Create the directory if it does not exist. After the last
    write, run from the repo root
@@ -102,13 +102,14 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
    no `--background` is an older theme copy: replace it with the new `theme.css` of the same
    name, because the page reads only shadcn's variables. Then run, from the repo root,
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/render-page.py .agents_workspace/competitor-analysis/<slug>.yaml`, which writes
-   `<slug>.html` from the YAML into the COMPETITOR-ONLY blocks of
-   `${CLAUDE_SKILL_DIR}/assets/report-page.html`, links the one theme in `themes/` (or the one
-   `--theme <name>` names), and lists every page in the folder in its nav. It exits as
-   `artifact.py` does, and 2 when the theme's `.css` is missing. Never edit the page by hand: a
-   content fix goes into the YAML and a layout fix into the template, then rerun the script. The
-   `notes` blocks and `extra_sections` stay in the Markdown only. Rerun it whenever the YAML
-   changes. Without uv, say in the reply that the page was not built.
+   `<slug>.html` from the YAML, taking the `<head>` and CSS from
+   `${CLAUDE_SKILL_DIR}/assets/report-page.html` and building the body itself, links the one theme
+   in `themes/` (or the one `--theme <name>` names), and lists every page in the folder in its nav.
+   It exits as `artifact.py` does, and 2 when the theme's `.css` is missing. Never edit the page by
+   hand: a content fix goes into the YAML, a CSS fix into the template, and a markup fix into
+   `body()` in `render-page.py`, then rerun the script. The `take.notes` block and
+   `extra_sections` stay in the Markdown only. Rerun it whenever the YAML changes.
+   Without uv, say in the reply that the page was not built.
 
 ## Rules
 
@@ -118,9 +119,9 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
 - **Measure counts with a command**, such as `ls`, `find`, `wc -l`, or `grep -c`, and name the
   method once in the header table. A number copied from the competitor's README is labelled
   "claimed".
-- **Label the evidence level.** Behavior you read in code or docs is "inferred", not "verified".
-  Marketing copy is "claimed". You have verified something only when you ran it, and this skill
-  never runs the target.
+- **Label the evidence level** in the evidence cell. Marketing copy is "claimed", and a row you
+  could not check is "unverified". Behavior you read in code or docs takes no label. Never write
+  "verified": that takes running the target, and this skill never runs it.
 - **An "oh wow" moment is a mechanism, not a slogan.** It is something the competitor built or
   enforces that we could copy: a generator, a gate, a loop, a rule with teeth. Each one needs an
   evidence pointer, such as a `path` in the repo or a URL.

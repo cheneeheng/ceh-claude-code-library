@@ -48,9 +48,17 @@ whose tests could not import the library and whose coverage command had no `pyte
 `publish-python-library` now runs `mypy` and `pytest` before it builds and stops when either fails,
 because a published version cannot be taken back. Until now it named both tools and ran neither.
 
+`ceh-competitor-analysis` was audited against Anthropic's current prompting guides, and its text now
+matches what its scripts and formats do. It sent layout fixes for a report page to template markup
+that `render-page.py` never reads, and told the comparison to drop rows its format calls fixed.
+
 `ceh-codebase-explanation` was audited against the same guides, and four of its skills no longer
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
+
+`ceh-every-session` was audited against Anthropic's current prompting guides. Eight of its skills
+and both of its agents changed. They delegate a lookup or a read only when it is large enough to pay
+off, name their bundled files by full path, and say when they are done.
 
 ### Plugin versions
 
@@ -61,7 +69,9 @@ could not add its output file to git's local exclude file, because it used a fix
 | `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
 | `ceh-codebase-explanation`     | 1.3.33  |
+| `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
+| `ceh-every-session`            | 2.11.32 |
 | `ceh-python-library`           | 1.0.7   |
 | `ceh-session-learning`         | 2.0.19  |
 
@@ -84,6 +94,12 @@ could not add its output file to git's local exclude file, because it used a fix
   a named `ARCHITECTURE.yaml` entry defines.
 - `ceh-build-plan`: `review-build-plan` opens `ARCHITECTURE.yaml` and checks that an entry the plan
   cites is there. A missing one is a finding.
+- `ceh-every-session`: `stress-test-plan` looks up a small fact itself and asks each question as a
+  decision block. `record-project-decisions` sends a subagent only for skill files past about 400
+  lines. `bulk-reader` checks its answer against the question and the file list before it returns,
+  and both reader agents make independent calls together.
+- `ceh-competitor-analysis`: `analyze-competitor` collects a product's URLs and leaves reading the
+  pages to the `competitor-analyst` subagent, so they stay out of the main session.
 - `ceh-product-direction`: `run-premortem` asks which failure the user fears most after §12 is saved,
   inside its limit of three questions. `find-product-market-fit` revises the plan after each answer,
   no longer after a small batch.
@@ -105,6 +121,15 @@ could not add its output file to git's local exclude file, because it used a fix
   log while a merge replaces it.
 - `ceh-session-learning`: the session retro format describes the `dropped` status, which its template
   and model already allowed.
+- `ceh-every-session`: skills cite their templates and schemas through `${CLAUDE_SKILL_DIR}`,
+  `delegate-bulk-reads` names the subagent as `ceh-every-session:bulk-reader`, and `hand-off-session`
+  and `whats-next` say how to read an old `.md` handoff instead of "read as before".
+- `ceh-competitor-analysis`: `analyze-competitor` sends a CSS fix to the page template and a markup
+  fix to `render-page.py`, names the parts the HTML page leaves out, uses only the evidence labels
+  "claimed" and "unverified", and no longer names the `MultiEdit` tool. `compare-competitors` keeps
+  the seven fixed "At a glance" rows.
+- `docs/CROSS_REFERENCES.md`, `plugins/CLAUDE.md`: say that `render-page.py` takes only the `<head>`
+  and CSS from `report-page.html`.
 - `ceh-codebase-explanation`: `explain-codebase` finds git's exclude file in a worktree too, records
   the repo kind and the mode in places its template has, and counts excluded files the same way
   everywhere. `document-architecture` renders the Markdown before the diagrams that are read from it,
