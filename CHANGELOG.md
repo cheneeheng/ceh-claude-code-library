@@ -46,6 +46,10 @@ the README contradicted each other.
 contradict themselves or name something that does not exist. In a git worktree, `explain-codebase`
 could not add its output file to git's local exclude file, because it used a fixed `.git/` path.
 
+`ceh-session-orchestration` was audited against the same guides. The orchestrator now reminds you
+that a worker's approval prompt shows in agent view. Its old wording, that a request "may arrive from
+the worker", did not say where, although the orchestrator session never shows one.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -57,6 +61,7 @@ could not add its output file to git's local exclude file, because it used a fix
 | `ceh-codebase-explanation`     | 1.3.33  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-session-learning`         | 2.0.19  |
+| `ceh-session-orchestration`    | 1.1.1   |
 
 ### Added
 
@@ -116,6 +121,10 @@ could not add its output file to git's local exclude file, because it used a fix
   check of them no longer creates `.venv` and `uv.lock` in a Python project. `write-concept-docs`
   looks for `ARCHITECTURE.yaml` in `.agents_workspace/product/`, or where `CLAUDE.md` says, and does
   not link to it when git ignores it. The README lists every need for uv and the network.
+- `ceh-session-orchestration`: the orchestration file's format says to fill in the orchestrator's
+  session id when the file is created, as `orchestrate-worker-sessions` already did. The worker's
+  start prompt gives the reason for its 50-minute limit on waiting inside one turn, and a pointer in
+  the workspace-merge steps names the right list item.
 
 ## 2026-12-22
 
