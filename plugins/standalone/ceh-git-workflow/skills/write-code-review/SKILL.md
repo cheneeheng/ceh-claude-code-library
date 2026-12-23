@@ -180,7 +180,7 @@ Save each returned block to `<scratch>/<name>.yaml` and check it before merging 
 the saved brief block as a third argument in Gate mode from round 2:
 
 ```bash
-uv run --with "pydantic>=2,<3" --with "pyyaml>=6,<7" python -c "
+uv run --no-project --with "pydantic>=2,<3" --with "pyyaml>=6,<7" python -c "
 import importlib.util as iu, sys, yaml
 from typing import Annotated, Literal, Optional
 from pydantic import StringConstraints, model_validator

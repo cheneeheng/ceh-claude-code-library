@@ -132,10 +132,6 @@ after editing one by hand. They refuse an unusable `known-model-guides.yaml` or 
 the same way, and `audit.py` an unusable `config.yaml`. The state file passes
 `claude plugin validate <plugin-dir> --strict`.
 
-The `tuning.json` files that some plugins still hold are the record of audits made before this file
-existed: no script reads them, and they can be deleted once each of those plugins has a
-`prompting-guide-audit.yaml`.
-
 ## How a plugin is audited
 
 Which guides: each guide in use brings its same-generation predecessors, because a guide only lists
