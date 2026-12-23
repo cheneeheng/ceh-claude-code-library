@@ -36,6 +36,11 @@ git was replacing it. An audit also reports wording it left out of date in other
 run at the same time when a phase check uses a database or port both would share, because a clash
 there looks like a failing build.
 
+A `ceh-check-build-against-plan` report now keeps what a check found after the findings are fixed.
+The skill said to record the final round after a gated fix, which could be read as replacing a
+failing item with its fixed state. The fix is noted in the same round, and running the check again
+adds a round with the new state.
+
 `ceh-product-direction` was audited against the same guides. Its business-plan format no longer
 describes the plan as Markdown in some places and YAML in others, and `run-premortem` saves the plan
 before it asks its first question.
@@ -121,7 +126,7 @@ your project, where the file does not exist.
 | `ceh-blog-and-seo`             | 2.0.25  |
 | `ceh-build-plan`               | 2.1.27  |
 | `ceh-product-direction`        | 2.2.4   |
-| `ceh-check-build-against-plan` | 1.1.33  |
+| `ceh-check-build-against-plan` | 1.1.34  |
 | `ceh-codebase-explanation`     | 1.3.35  |
 | `ceh-coding-conduct`           | 2.5.31  |
 | `ceh-competitor-analysis`      | 1.2.29  |
@@ -189,6 +194,9 @@ your project, where the file does not exist.
   have example reports for a pass, a failure and a run that could not start.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
+- `ceh-check-build-against-plan`: after a fix, a round keeps its items and verdict as found, and so
+  does the plan's Checked entry. The reply gives the result of the rerun checks and says that a
+  rerun of the whole check adds the round that can change the verdict.
 
 ### Fixed
 

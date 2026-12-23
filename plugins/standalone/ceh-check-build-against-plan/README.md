@@ -48,6 +48,11 @@ undo it.
 
 ## How it works
 
+### What the report shows after a fix
+
+The report keeps each finding and the verdict as the check found them, and lists what was fixed. To
+see the state after the fixes, ask for the check again, which adds a new round to the report.
+
 ### Gate the fix with two reviewers
 
 When you ask it to fix the gaps, say "gate it" to have two fresh reviewers recheck the fix, both
