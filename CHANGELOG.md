@@ -32,11 +32,16 @@ git was replacing it. An audit also reports wording it left out of date in other
 run at the same time when a phase check uses a database or port both would share, because a clash
 there looks like a failing build.
 
+`ceh-product-direction` was audited against the same guides. Its business-plan format no longer
+describes the plan as Markdown in some places and YAML in others, and `run-premortem` saves the plan
+before it asks its first question.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-build-plan`               | 2.1.25  |
+| `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
 | `ceh-session-learning`         | 2.0.19  |
 
@@ -59,6 +64,9 @@ there looks like a failing build.
   a named `ARCHITECTURE.yaml` entry defines.
 - `ceh-build-plan`: `review-build-plan` opens `ARCHITECTURE.yaml` and checks that an entry the plan
   cites is there. A missing one is a finding.
+- `ceh-product-direction`: `run-premortem` asks which failure the user fears most after §12 is saved,
+  inside its limit of three questions. `find-product-market-fit` revises the plan after each answer,
+  no longer after a small batch.
 - `.claude/skills/audit-plugin-against-prompting-guides`: needs Claude Code v2.1.353 or later. The
   Run cost table has one row per model when a run used several.
 
@@ -76,6 +84,10 @@ there looks like a failing build.
   variable stands for, which a reviewer reading `SKILL.md` by path gets unfilled. The check of a
   reviewer's block no longer creates `.venv` and `uv.lock` in the user's project. The README and
   design notes say the artifact check covers saved build reports too, not only plans.
+- `ceh-product-direction`: the business-plan schema names the YAML as the source of the Markdown and
+  the HTML, and gives `pmf_gate` as an integer. `develop-business-plan` lists the edits it really
+  makes. `write-investor-materials` takes unit economics from §08, where the plan keeps them, and
+  `find-product-market-fit` points to §09 for the channel.
 
 ## 2026-12-22
 

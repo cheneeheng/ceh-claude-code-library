@@ -25,7 +25,7 @@ written as a number.
    every `[assumption]` tag. Those are the candidate causes of death.
 2. Set the scene and write it down: it is 18 months from today and the business has failed. Write
    five to seven failure stories, each a specific sequence of events with a cause and a month.
-   Draft them yourself from the plan, then ask the user which one they privately fear most.
+   Draft them yourself from the plan.
 3. Cover the standing causes. At least one story for each that applies:
    - Cash ran out before the model worked.
    - Customers agreed it was a problem and did not care enough to pay or switch.
@@ -50,8 +50,9 @@ written as a number.
    remains if it fails (skills, customers, code, relationships, reputation).
 9. Write §12 now, and schedule each test and kill date in §13 as one line ending
    `(run-premortem)`. Writing before asking keeps the guards if the session is interrupted.
-10. Ask about the weakest guard, one question per turn, three questions at most. Revise §12 in
-    place after each answer. A guard still open stays tagged `[assumption]`. Then re-score
+10. Ask which failure story the user privately fears most, and give it the three guards of step 5
+    if it has none. Then ask about the weakest guard. One question per turn, three questions at
+    most in all. Revise §12 in place after each answer. A guard still open stays tagged `[assumption]`. Then re-score
     criterion 8 of the PMF gate.
 
 ## What a good guard looks like
