@@ -151,6 +151,11 @@ The three review skills of `ceh-usability` and `review-test-suite` no longer edi
 straight from a review. On a screen or test suite already merged into the default branch, each
 finding you choose goes to a fix record or a plan first, as after an audit.
 
+`write-code-review` now takes the bugs from Claude Code's built-in `/code-review` instead of hunting
+for them itself, so a review also costs that run. It still judges scope, the spec, security, tests
+and design. The text for its panel and two-reviewer modes is read only when a review starts other
+agents, which cuts what a plain review reads by about a third.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -170,7 +175,7 @@ finding you choose goes to a fix record or a plan first, as after an audit.
 | `ceh-security-audit`           | 1.1.28  |
 | `ceh-session-learning`         | 2.0.22  |
 | `ceh-session-orchestration`    | 1.1.2   |
-| `ceh-testing`                  | 2.0.12  |
+| `ceh-testing`                  | 2.0.14  |
 | `ceh-ui-design`                | 1.0.24  |
 | `ceh-usability`                | 2.0.10  |
 | `ceh-web-frontend`             | 1.3.13  |
@@ -371,6 +376,9 @@ finding you choose goes to a fix record or a plan first, as after an audit.
 - `ceh-git-workflow`: `pull-request` reads GitHub's `reviewDecision` to tell whether an approval is
   required, and takes the default branch from `git ls-remote --symref origin HEAD` in every command.
   The hotfix path of `release` asks for the approvals the repository requires instead of one.
+- `ceh-git-workflow`: `write-code-review` starts `/code-review` for correctness bugs, and hunts for
+  them itself only when that is missing or fails. Panel mode, Gate mode and the subagent return
+  blocks moved to `references/subagent-reviews.md`.
 - `ceh-usability`, `ceh-testing`: `review-interface`, `simulate-newcomer-first-run`,
   `review-error-messages` and `review-test-suite` check whether the reviewed work has shipped before
   they fix a finding.

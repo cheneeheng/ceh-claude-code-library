@@ -794,7 +794,7 @@ names what would settle it.
 
 ## Review subagent return
 
-**Canonical:** `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md` — § Subagent returns
+**Canonical:** `plugins/standalone/ceh-git-workflow/skills/write-code-review/references/subagent-reviews.md` — § Subagent returns
 
 | Copy                                                                      | Section  | Diverges                                                                 |
 | ------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------ |

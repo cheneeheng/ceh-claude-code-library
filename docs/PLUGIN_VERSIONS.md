@@ -30,7 +30,7 @@ a removed plugin loses its row.
 | `ceh-security-audit`           | 1.1.28  | `2026-12-23` |
 | `ceh-session-learning`         | 2.0.22  | `2026-12-23` |
 | `ceh-session-orchestration`    | 1.1.2   | `2026-12-23` |
-| `ceh-testing`                  | 2.0.12  | `2026-12-23` |
+| `ceh-testing`                  | 2.0.14  | `2026-12-23` |
 | `ceh-ui-design`                | 1.0.24  | `2026-12-23` |
 | `ceh-usability`                | 2.0.10  | `2026-12-23` |
 | `ceh-web-frontend`             | 1.3.13  | `2026-12-23` |

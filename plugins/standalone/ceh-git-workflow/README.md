@@ -153,7 +153,8 @@ repository that requires none, it does not wait for one.
 
 - Language toolchains, coverage targets and package management: the stack plugins, such as
   `ceh-python-service` and `ceh-web-frontend`.
-- Finding defects in a diff: Claude Code's built-in `/code-review`.
+- Finding defects in a diff: Claude Code's built-in `/code-review`. `write-code-review` starts it for
+  the bugs, at the effort level you typed last, and adds its own checks and the verdict.
 
 ## Where its files live
 
