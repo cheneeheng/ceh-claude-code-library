@@ -135,12 +135,21 @@ A conversation with the agent server from `build-ag-ui-agent` could fail for goo
 reply. When Claude ran out of output tokens in the middle of a tool call, the call stayed in the
 history without a result, and the Claude API rejects such a history on every later message.
 
+An AG-UI canvas and its server now each come with a test that is one command, with no browser and no
+API key. Until now every `ceh-ag-ui` skill was done only after checks in a browser, or a paid model
+run, so an agent without them could not finish or had to write its own test. The browser and paid
+checks stay, and the reply names the ones that were not run.
+
+A blog post or a project listing now starts from the project's vision and PRD, not only from a
+business plan. A project built for its owner's own use has no business plan, so `draft-post` and
+`write-project-listing-text` asked for what the vision and the PRD already said.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.2.0   |
-| `ceh-blog-and-seo`             | 2.0.25  |
+| `ceh-blog-and-seo`             | 2.0.26  |
 | `ceh-build-plan`               | 2.1.27  |
 | `ceh-product-direction`        | 2.2.4   |
 | `ceh-check-build-against-plan` | 1.1.34  |
@@ -170,6 +179,13 @@ history without a result, and the Claude API rejects such a history on every lat
   other files, and every item `/doctor` left to the owner, as applied with its old and new wording or
   not applied with the reason. When applied edits come without that list, it shows a warning instead.
   Its reviewer checklist is printed as tick boxes.
+- `ceh-ag-ui`: the canvas template has a catalogue test, `bun run test`, which covers every component,
+  and the agent server has `test_main.py`, which runs it against a scripted model.
+  `add-live-state-panel` and `add-human-approval` each carry a short test for the code they add.
+- `ceh-blog-and-seo`: `draft-post` and `write-project-listing-text` read `VISION.yaml` and `PRD.yaml`
+  when they exist, and the business plan's go-to-market section for where the audience is. They
+  describe a feature as existing only when the PRD marks it `built`, and keep the plan's prices,
+  targets and test results out of public text.
 
 ### Changed
 
@@ -222,6 +238,8 @@ history without a result, and the Claude API rejects such a history on every lat
   Meridian and Tidewater `theme.css`, and `add-canvas-component` builds on the canvas's own files.
   The theme check in `add-canvas-component` and `add-live-state-panel` changes two tokens instead of
   swapping in the other theme, which the canvas does not hold.
+- `ceh-ag-ui`: each skill is done when its test passes and its browser checks pass or are named in the
+  reply as not run.
 - `ceh-ui-design`: `design-ui` changes only `theme.css` in a project whose template brings its own
   theme files, such as the `ceh-ag-ui` canvas.
 

@@ -224,12 +224,14 @@ editing both.
 
 **Canonical:** `plugins/standalone/ceh-blog-and-seo/skills/draft-post/SKILL.md` — § Procedure, 2. Read the material, "Product handoff files"
 
-| Copy                                                                             | Section                                        | Diverges                                         |
-| -------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------ |
-| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/SKILL.md` | § Procedure, 1. Read the product handoff files | a numbered step, not a paragraph; same sentences |
+| Copy                                                                             | Section                                        | Diverges                                                                                       |
+| -------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/SKILL.md` | § Procedure, 1. Read the product handoff files | a numbered step, not a paragraph; the go-to-market section chooses the surfaces, not the angle |
 
-**Shared:** what Tell takes from `.agents_workspace/product/business/BUSINESS_PLAN.yaml` (user, problem, differentiator), that
-`.agents_workspace/product/EVIDENCE.yaml` bounds every product claim to the Claims of its newest section with nothing said about a
+**Shared:** what Tell takes from `.agents_workspace/product/VISION.yaml` (what the product is and is not, and why),
+`.agents_workspace/product/PRD.yaml` (who each feature is for, only `built` ones described as existing) and
+`.agents_workspace/product/business/BUSINESS_PLAN.yaml` (user, problem, differentiator, where the audience is), that
+`.agents_workspace/product/EVIDENCE.yaml` bounds every product claim to the claims of its newest run with nothing said about a
 `stale`, `not run`, or `open issues` area, and the missing-file fallback. The file names and
 statuses must match `ceh-testing:write-evidence-report` and `docs/STRATEGY.md`.
 
@@ -595,10 +597,15 @@ when a copy differs from the canonical file.
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/vision-model.py`               | whole file | none     |
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/strategy-schema.md`            | whole file | none     |
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/strategy-model.py`             | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/vision-schema.md`                        | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/vision-model.py`                         | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/vision-schema.md`        | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/vision-model.py`         | whole file | none     |
 
 **Shared:** the `vision/v2` and `strategy/v2` formats.
 `write-vision-and-strategy` owns both files, and `write-product-requirements`, `write-build-plan`,
 `review-build-plan` and `write-technical-design` read them, so each carries a copy to check `VISION.yaml` and `STRATEGY.yaml` before reading them.
+`draft-post` and `write-project-listing-text` read only `VISION.yaml`, so they carry only its two files.
 `validate.py` fails when a copy differs from the canonical file.
 
 ## PRD format
@@ -617,13 +624,18 @@ when a copy differs from the canonical file.
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/prd-model.py`                | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/prd-schema.md` | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/prd-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/prd-schema.md`                         | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/prd-model.py`                          | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/prd-schema.md`         | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/prd-model.py`          | whole file | none     |
 
 **Shared:** the `prd/v2` format. `write-product-requirements` owns the file.
 `write-build-plan` reads the feature it plans and links the plan back, and `implement-from-plan`
 sets a feature `built`, so each carries a copy to check `PRD.yaml` before reading it and to render
 it after its edit. `whats-next` only reads it, to name the next feature to plan, and
-`write-technical-design` only reads it, for the features the design must serve, and each carries
-a copy to check it first. `validate.py` fails when a copy differs from the canonical file.
+`write-technical-design` only reads it, for the features the design must serve. `draft-post` and
+`write-project-listing-text` only read it, for who each feature is for and which are built. Each
+carries a copy to check it first. `validate.py` fails when a copy differs from the canonical file.
 
 ## Fix record format
 

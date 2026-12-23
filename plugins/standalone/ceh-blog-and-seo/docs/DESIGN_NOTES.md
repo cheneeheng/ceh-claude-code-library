@@ -29,8 +29,10 @@ Two hooks on `Edit|Write|MultiEdit`, both Python scripts that need `python3` on 
 
 - `artifact-render-hook.py` (PostToolUse) checks a written voice profile, blog draft or
   repurposed post YAML against its model and renders its Markdown. Because `draft-post` and
-  `write-project-listing-text` also carry the evidence and business plan models, it checks and
-  renders `EVIDENCE.yaml` and `BUSINESS_PLAN.yaml` writes too. The check needs `uv`; without it
+  `write-project-listing-text` also carry the vision, PRD, evidence and business plan models, it
+  checks and renders `VISION.yaml`, `PRD.yaml`, `EVIDENCE.yaml` and `BUSINESS_PLAN.yaml` writes too.
+  The vision and PRD models came on 2026-12-23, because a project built for its owner's own use has
+  no business plan, and the two skills then read nothing about who it is for. The check needs `uv`; without it
   the agent is told once per session that the file went unchecked.
 - `generated-md-guard.py` (PreToolUse) denies a hand edit to the generated Markdown, which the
   next render would overwrite.
