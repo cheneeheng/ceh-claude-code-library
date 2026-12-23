@@ -22,6 +22,11 @@ passed every check, although Claude Code cannot read it, because no check ran a 
 renamed skill's old name passed in the docs, READMEs, rules and hook scripts, which the name check
 did not read. Neither wider check found a fault in the tree. No plugin version changes for this.
 
+`tools/skills-sync` is now one Python script. Its bash, PowerShell and browser versions are gone,
+because four versions had to be fixed alike and already behaved differently. Lost with them: syncing
+on a machine with no Python, and the browser form. The Python version no longer replaces a skill the
+user wrote when the source holds one of the same name. No plugin version changes for this.
+
 The validator unit tests run in under half the time on Windows: 161 s instead of 352 s for
 `python -m unittest discover -s tools/validate-plugins/tests`, measured on one machine. A git or
 `uv` call is a process start of about 0.1 s there, and the tests made 1,529 git calls. The
@@ -219,6 +224,8 @@ your project, where the file does not exist.
 - `ceh-check-build-against-plan`: after a fix, a round keeps its items and verdict as found, and so
   does the plan's Checked entry. The reply gives the result of the rerun checks and says that a
   rerun of the whole check adds the round that can change the verdict.
+- `tools/skills-sync`: only the Python version is left. The bash, PowerShell and browser versions are
+  removed.
 
 ### Fixed
 
@@ -238,9 +245,13 @@ your project, where the file does not exist.
   copies to update, or of items left to the owner, that has a sentence before its first bullet. The
   `ceh-every-session` audit of 2026-12-23 lost 32 copies this way. A section with no bullet and more
   than "None.", or with a numbered list or a table, now shows as a `WARNING` row.
-- `tools/skills-sync` (`.py`, `.sh` and `.ps1`): `remove` deletes only skills its manifest lists, and
-  leaves any other name alone with a warning. A name that is a path, such as `../../docs`, is an
-  error and nothing is deleted.
+- `tools/skills-sync`: `remove` deletes only skills its manifest lists, and leaves any other name
+  alone with a warning. A name that is a path, such as `../../docs`, is an error and nothing is
+  deleted.
+- `tools/skills-sync`: `install`, `update` and `add` stop with an error that names the folder when
+  they would replace one the manifest does not list, and copy nothing.
+- `tools/skills-sync`: the manifest and `.claude/.gitignore` keep LF line endings on Windows. Each
+  run turned them into CRLF.
 - `tools/validate-plugins`: the `scalars` check parses the frontmatter of every skill, agent, output
   style and `.claude/rules/` file as YAML. It needs `uv` for that, skips it locally without, and
   fails in CI without.
