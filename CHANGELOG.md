@@ -62,7 +62,7 @@ finding only locally. They see nothing of the skill, and it did not say to pass 
 | `ceh-build-plan`               | 2.1.25  |
 | `ceh-product-direction`        | 2.2.3   |
 | `ceh-check-build-against-plan` | 1.1.32  |
-| `ceh-codebase-explanation`     | 1.3.33  |
+| `ceh-codebase-explanation`     | 1.3.34  |
 | `ceh-competitor-analysis`      | 1.2.27  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-security-audit`           | 1.1.27  |
@@ -137,8 +137,9 @@ finding only locally. They see nothing of the skill, and it did not say to pass 
 - `ceh-security-audit`: `audit-codebase-security` first saves a report with every key filled, because
   the report check rejects one holding only the attack surface. The brief for each subagent also
   carries the row format, what to look for, and whether the user allowed network use. The report is
-  fixed once the findings are merged, no longer at its first render. The README says which hook
-  needs uv and that both need `python3`.
+  fixed once the findings are merged, no longer at its first render.
+- `ceh-security-audit`, `ceh-codebase-explanation`: the README says which hook needs uv and that both
+  need `python3`, which its table of needs now lists.
 
 ## 2026-12-22
 

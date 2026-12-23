@@ -15,6 +15,7 @@ dependency. Some parts need more installed:
 | ------------------------------------------------------------------ | --------------------------------------- | --------------------------------------------------------------- |
 | `git`                                                              | The search for secrets through history  | The audit runs, and lists that search as not run                |
 | The ecosystem's audit tool (`pip-audit`, `npm audit`, `bun audit`) | The dependency check                    | The report lists the command to run                             |
+| `python3` on PATH                                                  | Both hooks                              | Neither hook runs, and no work is blocked                       |
 | [uv](https://docs.astral.sh/uv/)                                   | Checking and rendering the saved report | The report is saved unchecked, and its Markdown is not rendered |
 
 The audit tool sends your dependency list to an advisory database. So the dependency check runs
