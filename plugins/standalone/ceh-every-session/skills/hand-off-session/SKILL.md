@@ -86,7 +86,7 @@ spare handoff file costs nothing and a missing one loses the state.
    wrote when it exits 1:
 
    ```bash
-   uv run --with "pyyaml>=6,<7" python -c '
+   uv run --no-project --with "pyyaml>=6,<7" python -c '
    import sys, yaml
    d = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
    if not isinstance(d, list):
