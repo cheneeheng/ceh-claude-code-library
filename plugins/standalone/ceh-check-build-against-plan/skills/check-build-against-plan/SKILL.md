@@ -61,8 +61,11 @@ feature that was never built. Done means every plan item has a status and the re
    leave the rest reported.
 5. **Gate the fix with two reviewers, when asked** ("gate it", "two reviewers", "don't trust one
    pass"). It costs two extra checks per round, so it runs only on request. After the fixes,
-   dispatch two background subagents in parallel on the session's own model, each with the same
-   brief: the plan path, `${CLAUDE_SKILL_DIR}/SKILL.md`, and "run steps 1 to 3, report only: save
+   dispatch two background subagents on the session's own model, in parallel, or one after the
+   other when a phase Check uses state both would share (a database, a port), because a clash
+   there looks like a Failing item. Give each the same brief: the plan path,
+   `${CLAUDE_SKILL_DIR}/SKILL.md`, that the skill-folder variable in that file's commands is not
+   set for it and stands for the folder holding the file, and "run steps 1 to 3, report only: save
    no file, append no Record line, and end your final message with one fenced `yaml` block,
    nothing after it", in this shape:
 
@@ -82,7 +85,7 @@ feature that was never built. Done means every plan item has a status and the re
    Write tool and check it before using it:
 
    ```bash
-   uv run --with "pyyaml>=6,<7" python -c "import sys,yaml; d=yaml.safe_load(open(sys.argv[1],encoding='utf-8')); S={'Built','Gap','Deviation','Extra','Failing','Cannot verify'}; assert isinstance(d,dict) and set(d)=={'items','unverified'}, 'top keys must be items and unverified'; assert all(isinstance(i,dict) and set(i)=={'item','status','evidence'} and i['status'] in S for i in d['items']), 'each item needs exactly item, status, evidence, with status one of the six'; print('ok')" <block file>
+   uv run --no-project --with "pyyaml>=6,<7" python -c "import sys,yaml; d=yaml.safe_load(open(sys.argv[1],encoding='utf-8')); S={'Built','Gap','Deviation','Extra','Failing','Cannot verify'}; assert isinstance(d,dict) and set(d)=={'items','unverified'}, 'top keys must be items and unverified'; assert all(isinstance(i,dict) and set(i)=={'item','status','evidence'} and i['status'] in S for i in d['items']), 'each item needs exactly item, status, evidence, with status one of the six'; print('ok')" <block file>
    ```
 
    It prints `ok` on a good block and exits 1 with the error otherwise. On a failure, send that
