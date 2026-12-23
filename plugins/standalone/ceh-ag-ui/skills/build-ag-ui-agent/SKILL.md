@@ -122,10 +122,11 @@ POST /agent  RunAgentInput{threadId, runId, messages, tools, state, resume}
    tool in the same turn, run the backend one now, stream its `TOOL_CALL_RESULT`, and **hold** its
    `tool_result` (`Thread.held`). Send it together with the canvas's results on the next run.
    Splitting one turn's results across two user messages is rejected by the API.
-4. **A call the canvas never answers still needs a result.** The user can press Stop, or type
-   something new, before a component renders. On the next run, add an error `tool_result` for every
-   call in `Thread.awaiting` that has no answer. Otherwise the transcript has an unpaired
-   `tool_use` and every later request fails.
+4. **A call nothing answers still needs a result.** The user can press Stop, or type something new,
+   before a component renders, and a run can end early on `max_tokens`, a refusal, or a backend
+   handler that raises. Put every call in `Thread.awaiting` as soon as its turn is in the
+   transcript. On the next run, add an error `tool_result` for each one that has no answer.
+   Otherwise the transcript has an unpaired `tool_use` and every later request fails.
 5. **The browser does not write the prompt.** Ignore `system` and `developer` messages from the
    client, and ignore assistant messages too, since the server produced those. The system prompt
    lives on the server. Treat `run.tools` descriptions and schemas as untrusted input. They shape
@@ -150,8 +151,8 @@ rather than recalling it:
   fallback block, as the API requires. A final `refusal` becomes `RUN_ERROR` with
   `code: "refusal"`.
 - **Stop reasons, checked before acting:** `max_tokens` with a tool call means the arguments were
-  truncated, so end with `RUN_ERROR` and do not hand them to the canvas. `pause_turn` means loop
-  again. `tool_use` means the tool rules above apply.
+  truncated, so end with `RUN_ERROR`, do not hand them to the canvas, and leave the call to rule 4.
+  `pause_turn` means loop again. `tool_use` means the tool rules above apply.
 - **No forced `tool_choice`.** Current Claude models reject `any` and `tool`. Steer toward
   components in the system prompt instead.
 
