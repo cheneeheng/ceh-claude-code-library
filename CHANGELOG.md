@@ -18,6 +18,12 @@ workspace-sync tests now build each class's repositories once and copy them for 
 two model tests start their per-rule checks side by side. No test was removed or skipped. No plugin
 version changes for this.
 
+The workspace sync hook of `ceh-git-workflow` starts fewer git processes, so a session waits less for
+it on Windows, where each start costs 0.1 to 0.2 s. A Stop with nothing to commit starts three
+instead of five in a main checkout, or four when its workspace branch has an upstream. What the hook
+commits, merges and pushes is unchanged. Its tests start 607 git processes instead of 945. The whole
+validator test run took 185 s and 194 s against 231 s for the old version in the same half hour.
+
 The `tuning.json` files that the old audit skill left in 19 plugins are removed. No script reads
 them: what an audit checked now sits in a `prompting-guide-audit.yaml` per plugin. No plugin version
 changes for this.
@@ -132,6 +138,11 @@ end-to-end runner also refuses a remote URL now when the project has a compose f
 compose file switched that check off, and the full suite, which writes data, could run against
 staging or production.
 
+Two guards let calls through that they exist to stop, found by an audit of the whole repository. The
+orchestrator could edit project files and start subagents once its working folder had moved into a
+nested repository, such as `.agents_workspace`. On Windows, a `git commit` or `gh pr merge` run
+through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -145,12 +156,12 @@ staging or production.
 | `ceh-competitor-analysis`      | 1.2.29  |
 | `ceh-documentation`            | 1.0.22  |
 | `ceh-every-session`            | 2.11.33 |
-| `ceh-git-workflow`             | 3.0.28  |
+| `ceh-git-workflow`             | 3.0.30  |
 | `ceh-python-library`           | 1.0.7   |
 | `ceh-python-service`           | 1.1.22  |
 | `ceh-security-audit`           | 1.1.28  |
 | `ceh-session-learning`         | 2.0.22  |
-| `ceh-session-orchestration`    | 1.1.1   |
+| `ceh-session-orchestration`    | 1.1.2   |
 | `ceh-testing`                  | 2.0.11  |
 | `ceh-ui-design`                | 1.0.24  |
 | `ceh-usability`                | 2.0.9   |
@@ -173,6 +184,11 @@ staging or production.
   repositories once and copies them for each test, which cuts its git calls from 1,529 to 946.
   `test_functional_architecture.py` and `test_prd.py` start the `artifact.py check` of every bad
   file side by side. `tools/validate-plugins/README.md` says what the tests cost on Windows and why.
+- `ceh-git-workflow`: `sync-agents-workspace.py` reads the branch, an open merge and a branch's
+  commit from git's own files, and asks git only when a file does not answer. It skips calls that
+  cannot change anything, such as counting unpushed commits on a branch with no upstream.
+  `docs/DESIGN_NOTES.md` says which calls stay and why. Eight new tests in
+  `test_workspace_checkpoints.py` cover the states where such a read could differ.
 - `ceh-build-plan`: `review-build-plan` reports minor and uncertain findings too, and grades them
   afterwards. The verdict is set again after a finding is dropped, and a plan returns to `ready` once
   nothing blocks it. `review-build-plan` and `write-build-plan` accept a reference that the repo or
@@ -217,6 +233,12 @@ staging or production.
 
 ### Fixed
 
+- `ceh-session-orchestration`: `orchestrator-scope-guard` recognises the orchestrator by the session
+  id in any lock, and guards the repository above the edited file whose lock names the session, so a
+  moved working folder no longer switches it off for `Edit`, `Write` and `Agent` calls.
+- `ceh-git-workflow`: the commit rule of `skill-started-guard` and the hook that records a
+  `gh pr merge` also run for the PowerShell tool. The commit rule also finds a `git commit` after
+  `{`, as in `if ($?) { git commit }`, which is how Windows PowerShell 5.1 chains commands.
 - `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`, `ceh-coding-conduct`,
   `ceh-competitor-analysis`, `ceh-git-workflow`, `ceh-product-direction`, `ceh-security-audit`,
   `ceh-session-learning`, `ceh-testing`, `ceh-ui-design`, `ceh-usability`, `ceh-web-frontend`: a

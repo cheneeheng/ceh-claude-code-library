@@ -2,16 +2,17 @@
 """PreToolUse and UserPromptSubmit hook: stop the orchestrator doing delegated work itself.
 
 PreToolUse matches Edit|Write|MultiEdit|NotebookEdit|Agent|Read|Grep|Glob|Bash|PowerShell|Skill. The
-session is the orchestrator only when the lock file `load-orchestrator.py` writes names it, by
-CLAUDE_PID or by session id. Then it denies an Agent call, and a file edit inside the repository
-other than the orchestration file, a handoff, the decision log, the backlog and `.gitignore`.
+session is the orchestrator only when a lock file `load-orchestrator.py` writes names it: the lock
+of the cwd's repository by CLAUDE_PID or session id, or any lock by session id, since its cwd may
+sit in a nested repository such as `.agents_workspace`. Then it denies an Agent call, and a file
+edit inside the locked repository other than the orchestration file, a handoff, the decision log,
+the backlog and `.gitignore`.
 Until the next incoming message, it also denies an edit outside the repository to a file of the
 same name as one it denied, because an orchestrator wrote its denied retro to the scratchpad and
 carried on.
 
 It also counts the orchestrator's Read, Grep, Glob, Bash and PowerShell calls on each incoming
-message, recognising it as well by any lock whose sessionId matches, since its cwd may sit in a
-nested repository such as `.agents_workspace`. Past LIMIT it denies each counted call, and the
+message. Past LIMIT it denies each counted call, and the
 same call run again passes once. UserPromptSubmit, which fires on typed prompts, messages from
 other sessions and subagent reports, starts the count again and clears the denied names. Every
 other session is left alone.
@@ -244,34 +245,32 @@ def main() -> None:
 
     cwd = Path(payload.get("cwd") or os.getcwd()).resolve()
     root = os.path.normcase(str(repo_root(cwd)))
-    # The lock path, as load-orchestrator.py writes it.
-    lock = (
-        Path(tempfile.gettempdir())
-        / "ceh-session-orchestration"
-        / f"{hashlib.sha256(root.encode()).hexdigest()[:16]}.json"
-    )
-    held = read_lock(lock) or {}
+
+    def lock_of(repo: str) -> dict:
+        # The lock path, as load-orchestrator.py writes it.
+        name = f"{hashlib.sha256(repo.encode()).hexdigest()[:16]}.json"
+        return read_lock(folder / name) or {}
+
+    held = lock_of(root)
     pid = os.environ.get("CLAUDE_PID", "")
-    is_me = (pid and isinstance(held.get("pid"), int) and str(held["pid"]) == pid) or (
+    here = (pid and isinstance(held.get("pid"), int) and str(held["pid"]) == pid) or (
         sid and held.get("sessionId") == sid
     )
     if cloud:
-        is_me = cloud_lock.exists()
+        here = cloud_lock.exists()
+    # Any lock with this session id also makes it the orchestrator, wherever its cwd is: by session
+    # id only, since a stale lock of another repository may hold a reused pid.
+    is_me = here or (
+        sid
+        and any(
+            (read_lock(p) or {}).get("sessionId") == sid for p in folder.glob("*.json")
+        )
+    )
 
     tool = payload.get("tool_name")
     if tool in COUNTED:
-        # A subagent's call is not the orchestrator's. Any lock with this session id also counts,
-        # by session id only, since a stale lock of another repository may hold a reused pid.
-        if payload.get("agent_id") or not (
-            is_me
-            or (
-                sid
-                and any(
-                    (read_lock(p) or {}).get("sessionId") == sid
-                    for p in folder.glob("*.json")
-                )
-            )
-        ):
+        # A subagent's call is not the orchestrator's.
+        if payload.get("agent_id") or not is_me:
             return
         reason = count(folder, sid, tool, payload["tool_input"])
         if reason:
@@ -290,7 +289,14 @@ def main() -> None:
             return
         resolved = (cwd / path).resolve()
         target = os.path.normcase(str(resolved))
-        in_project = inside(target, root)
+        # The cwd may sit in a nested repository or outside this one, so the repository is the
+        # outermost folder above the file whose lock names this session. Outermost, because a
+        # compaction in a nested repository writes a second lock there.
+        for d in resolved.parents:
+            above = os.path.normcase(str(d))
+            if sid and lock_of(above).get("sessionId") == sid:
+                root, here = above, True
+        in_project = here and inside(target, root)
         workspace = os.path.join(root, ".agents_workspace")
         own = [os.path.join(root, ".gitignore")]
         if cloud:

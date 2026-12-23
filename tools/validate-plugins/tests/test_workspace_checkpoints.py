@@ -219,6 +219,8 @@ def run_git(repo, *args):
 
 
 BUILT = {}  # builder -> the folder holding what it made
+# Without git's 14 or so sample hooks, which every test would copy for every repository.
+NO_SAMPLES = "--template="
 
 
 def fill(folder, build):
@@ -253,10 +255,15 @@ def fixture(test, build):
     return scratch
 
 
+def identify(repo):
+    """Name a committer, in the file two `git config` calls would write."""
+    with (repo / ".git" / "config").open("a") as config:
+        config.write("[user]\n\temail = test@example.com\n\tname = test\n")
+
+
 def clone(remote, path):
-    run_git(remote.parent, "clone", "-q", str(remote), str(path))
-    run_git(path, "config", "user.email", "test@example.com")
-    run_git(path, "config", "user.name", "test")
+    run_git(remote.parent, "clone", "-q", NO_SAMPLES, str(remote), str(path))
+    identify(path)
     return path
 
 
@@ -269,10 +276,10 @@ def commit_file(repo, name, text):
 def pushed_workspace(root):
     """A project whose workspace is a clone of a bare remote, with one commit pushed."""
     remote = root / "remote.git"
-    run_git(root, "init", "-q", "--bare", "-b", "main", str(remote))
+    run_git(root, "init", "-q", NO_SAMPLES, "--bare", "-b", "main", str(remote))
     top = root / "project"
     top.mkdir()
-    run_git(top, "init", "-q", "-b", "main")
+    run_git(top, "init", "-q", NO_SAMPLES, "-b", "main")
     workspace = clone(remote, top / ".agents_workspace")
     commit_file(workspace, "root.md", "root\n")
     run_git(workspace, "push", "-q", "-u", "origin", "main")
@@ -283,9 +290,8 @@ def project(root):
     main = root / "project"
     for repo, branch in ((main, "main"), (main / ".agents_workspace", "project")):
         repo.mkdir()
-        run_git(repo, "init", "-q", "-b", branch)
-        run_git(repo, "config", "user.email", "test@example.com")
-        run_git(repo, "config", "user.name", "test")
+        run_git(repo, "init", "-q", NO_SAMPLES, "-b", branch)
+        identify(repo)
         run_git(repo, "commit", "-q", "--allow-empty", "-m", "root")
     worktree = main / ".claude" / "worktrees" / "w1"
     run_git(main, "worktree", "add", "-q", "-b", "worktree-w1", str(worktree))
@@ -293,7 +299,7 @@ def project(root):
 
 def project_with_copy(root):
     """project(), and w1's workspace copy holding one uncommitted file."""
-    project(root)
+    fill(root, project)
     main = root / "project"
     nested = main / ".claude" / "worktrees" / "w1" / ".agents_workspace"
     run_git(
@@ -308,7 +314,7 @@ PLANS = ["a.md", "b.md", "c.md"]
 
 def project_with_plans(root):
     """project(), with three plans committed in the main workspace."""
-    project(root)
+    fill(root, project)
     workspace = root / "project" / ".agents_workspace"
     for name in PLANS:
         (workspace / name).write_text(f"plan {name}\n" * 3)
@@ -318,7 +324,7 @@ def project_with_plans(root):
 
 def project_started(root):
     """project_with_plans(), and the workspace copy a session start adds to w1."""
-    project_with_plans(root)
+    fill(root, project_with_plans)
     top = root / "project" / ".claude" / "worktrees" / "w1"
     run_hook("start", "SessionStart", str(top), str(root))
 
@@ -415,6 +421,11 @@ class WorkspacePushTests(unittest.TestCase):
         pushes = [call for call in commands.call_args_list if "push" in call.args]
         self.assertEqual(len(pushes), 1)
         self.assertEqual(run_git(self.workspace, "rev-parse", "HEAD"), before)
+
+    def test_a_workspace_another_process_works_in_is_not_pushed(self):
+        self.commit(self.workspace, "plan.md", "plan\n")
+        (self.workspace / ".git" / "index.lock").touch()
+        self.assertFalse(sync.push(self.workspace))
 
     def test_branch_without_upstream_is_never_pushed(self):
         run_git(self.workspace, "branch", "--unset-upstream")
@@ -945,6 +956,58 @@ class CutOffWorkspaceCopyTests(unittest.TestCase):
         shutil.rmtree(self.path)
         self.run_main("start", "SessionStart", self.workspace.parent)
         self.assertEqual(run_git(self.workspace, "branch", "--list", "ceh-ws/*"), "")
+
+    def test_a_copy_is_held_when_main_shares_no_commit_with_it(self):
+        self.cut_off(age=120)
+        run_git(self.workspace, "switch", "-q", "--orphan", "fresh")
+        run_git(self.workspace, "commit", "-q", "--allow-empty", "-m", "new root")
+        run_git(self.workspace, "branch", "-M", "project")
+        out = json.loads(self.run_main("commit", "Stop"))["systemMessage"]
+        self.assertIn("git merge-base or diff failed", out)
+        self.assertTrue(self.hold().exists())
+
+    def test_a_repo_of_its_own_in_the_copys_place_is_not_cut_off(self):
+        self.path.mkdir()
+        run_git(self.path, "init", "-q")
+        self.assertIn("commit them in it", self.run_main("start", "SessionStart"))
+
+    def test_start_never_concludes_a_merge_in_the_main_workspace(self):
+        merge_head = self.workspace / ".git" / "MERGE_HEAD"
+        merge_head.write_text(run_git(self.workspace, "rev-parse", "HEAD") + "\n")
+        (self.workspace / "a.md").write_text("half resolved\n")
+        self.run_main("start", "SessionStart")
+        self.assertTrue(merge_head.exists())
+
+    def test_start_reuses_a_branch_git_has_packed(self):
+        run_git(self.workspace, "branch", self.branch)
+        run_git(self.workspace, "pack-refs", "--all")
+        self.assertIn("commit them in it", self.run_main("start", "SessionStart"))
+        self.assertTrue((self.path / "a.md").exists())
+
+    def test_a_branch_another_process_merged_is_not_reported_as_failed(self):
+        unmerged = [self.branch, ""]  # what git lists before the merge and after it
+
+        def git(repo, *args):
+            return 0, unmerged.pop(0) if "--no-merged=HEAD" in args else ""
+
+        with (
+            patch.object(sync, "git", git),
+            patch.object(sync, "merge", return_value=False),
+        ):
+            self.assertEqual(sync.catch_up(self.workspace, "project"), ([], []))
+
+    def test_a_stop_with_nothing_to_do_starts_three_git_processes(self):
+        with patch.object(sync, "git", wraps=sync.git) as commands:
+            self.run_main("commit", "Stop", self.workspace.parent)
+        # Find the checkout, check the workspace, ask for its status.
+        self.assertEqual(commands.call_count, 3)
+
+    def test_the_branch_name_is_the_one_git_prints(self):
+        run_git(self.workspace, "switch", "-q", "-c", "plän")
+        _, printed = sync.git(self.workspace, "branch", "--show-current")
+        self.assertEqual(sync.current_branch(self.workspace), printed)
+        run_git(self.workspace, "switch", "-q", "--detach")
+        self.assertEqual(sync.current_branch(self.workspace), "")
 
 
 if __name__ == "__main__":
