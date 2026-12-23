@@ -23,19 +23,19 @@
     {
       "name": "ceh-codebase-explanation",
       "source": "./plugins/standalone/ceh-codebase-explanation",
-      "version": "1.3.33",
+      "version": "1.3.34",
       "description": "CEH codebase explanation: leave a codebase understood — a whole-repo walkthrough file, explaining a subsystem, design, or diff until it lands, the living architecture document, and why code is the way it is, traced through git history."
     },
     {
       "name": "ceh-git-workflow",
       "source": "./plugins/standalone/ceh-git-workflow",
-      "version": "3.0.24",
+      "version": "3.0.26",
       "description": "CEH Git workflow: branching, commits, pull requests from open to merge (with definition-of-done gate), changelog entries, README upkeep, releases including hotfixes, code review, and addressing review comments. Stack-agnostic."
     },
     {
       "name": "ceh-testing",
       "source": "./plugins/standalone/ceh-testing",
-      "version": "2.0.9",
+      "version": "2.0.10",
       "description": "CEH testing techniques: stack-agnostic test design and verification moments — write the failing test before new code, reproduce a bug before fixing it, choose test inputs systematically, review whether a green suite is trustworthy, prove a refactor preserved behavior, explore the running app for bugs, and close the risk gaps functional tests structurally miss."
     },
     {
@@ -53,19 +53,19 @@
     {
       "name": "ceh-web-frontend",
       "source": "./plugins/standalone/ceh-web-frontend",
-      "version": "1.3.10",
+      "version": "1.3.11",
       "description": "CEH web frontend: SvelteKit and React (Vite) conventions, Bun, TypeScript style, ESLint/Prettier, Vitest, Testing Library, Playwright, screenshot parity checks, accessibility, Cytoscape.js graph visualization, and testing agents (unit/integration/system). UI visual design comes from the ceh-ui-design dependency."
     },
     {
       "name": "ceh-ui-design",
       "source": "./plugins/standalone/ceh-ui-design",
-      "version": "1.0.22",
+      "version": "1.0.23",
       "description": "CEH UI design: visual design for any UI or HTML page — layout archetypes, hierarchy, navigation placement (including in-page contents), empty/loading/error states, density, a variants board, finishing recipes, and on React with Vite, shadcn's nova components on the UI SDK base, set up by shadcn's installer, on two shadcn themes (Meridian, Tidewater)."
     },
     {
       "name": "ceh-blog-and-seo",
       "source": "./plugins/standalone/ceh-blog-and-seo",
-      "version": "2.0.24",
+      "version": "2.0.25",
       "description": "CEH blog and SEO: tell people about what you built. Blog posts in a personal voice, run as a series when the blog is one, drafted from an idea via structured interview or from notes, edited, and repurposed for Twitter/X, LinkedIn, TL;DR, and newsletters. And discoverability for anything exposed to the internet: technical SEO/GEO for public web pages (meta tags, structured data, sitemap, rendering strategy), the llms.txt agent index, and findability of public-facing text (README first screen, package descriptions and keywords, repo topics, landing copy)."
     },
     {
@@ -95,7 +95,7 @@
     {
       "name": "ceh-usability",
       "source": "./plugins/standalone/ceh-usability",
-      "version": "2.0.7",
+      "version": "2.0.8",
       "description": "CEH usability: measure whether a non-expert can actually use what you built: cold zero-context walkthroughs by persona-constrained subagents that report where they stalled and how many steps each milestone cost against a budget set before the walk, a five-question interface review across web UI/CLI/library/app surfaces, a three-part rewrite pass over every user-reachable error message, and a plain-language pass over labels and copy. Findings are ranked by observed outcome, not by how bad they look."
     },
     {
@@ -107,19 +107,19 @@
     {
       "name": "ceh-session-learning",
       "source": "./plugins/standalone/ceh-session-learning",
-      "version": "2.0.19",
+      "version": "2.0.20",
       "description": "CEH session learning: turn one Claude Code session's transcript into something durable. When the session went wrong, parallel analysts find why, every finding citing a transcript line and each root cause routed to a fix, with a scrubbed copy for sharing. When it went right, the steps that worked become a reusable SKILL.md, with the user's corrections as rules and per-run values as arguments."
     },
     {
       "name": "ceh-session-orchestration",
       "source": "./plugins/standalone/ceh-session-orchestration",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "CEH session orchestration: talk to one long-running main session per repository that starts a full worker session per task, briefs it by cross-session message, takes its report back, and keeps a checked file of its workers per machine, so the state survives compaction and a new session. In a cloud session, each worker is its own cloud session."
     },
     {
       "name": "ceh-security-audit",
       "source": "./plugins/standalone/ceh-security-audit",
-      "version": "1.1.26",
+      "version": "1.1.27",
       "description": "CEH security audit: audit a whole codebase, not one diff, by mapping the attack surface and tracing each entry point to its sinks, and report every exploitable finding with the attack it enables, its severity, and a fix."
     },
     {

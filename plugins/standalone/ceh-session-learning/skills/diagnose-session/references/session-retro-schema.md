@@ -4,9 +4,8 @@ The report `diagnose-session` saves:
 `.agents_workspace/product/retro/<YYYYMMDD-HHMMSS>-<session-id>-session-<diagnosed-id>.yaml`,
 with its `.md` rendered beside it, unless the repo's `CLAUDE.md` names another location. A
 reference to it names the `.yaml`. One file holds every root cause, whether its fix lands in this
-repo or outside it, the other findings and the hypotheses, because the two files of `v1` would
-share one name in one folder. Its root causes are scrubbed and audited before it is saved. Its
-layout is `../assets/session-retro.template.md`, relative to this file. A new file is written as
+repo or outside it, the other findings and the hypotheses. Its root causes are scrubbed and
+audited before it is saved. Its layout is `../assets/session-retro.template.md`, relative to this file. A new file is written as
 `session-retro/v3` YAML, per the section at the end. Secrets in every quote are masked as
 `<secret>`.
 
@@ -56,7 +55,7 @@ root cause 1.
 
 **Keys**, each required, and no other key allowed, every value one line:
 
-- `schema`: `session-retro/v3`. `session`: as in `v2`. `date`: an unquoted date.
+- `schema`: `session-retro/v3`. `session`: the session id diagnosed. `date`: an unquoted date.
 - `transcript`: the transcript path. `subagent_transcripts`: how many subagent transcripts were
   read, an integer. `symptom`: one line.
 - `root_causes`: `kind` (`Request`, `Guidance`, `Environment`, `Model` or `Claude Code`),

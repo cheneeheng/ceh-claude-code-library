@@ -60,7 +60,6 @@ export function ItemPanel({ items, onItemClick }: Props) {
 
 ### Hooks
 
-- Follow the Rules of Hooks: call hooks at the top level only, never conditionally.
 - Custom hooks are named `use*` and own one concern (data fetching, subscription, derived state).
 - Specify exhaustive `useEffect` dependency arrays — do not silence the lint rule.
 - Prefer derived values computed during render over `useState` + `useEffect` mirrors.

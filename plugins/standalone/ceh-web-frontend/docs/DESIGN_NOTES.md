@@ -10,8 +10,9 @@ data converter, and six reference files.
 
 ## No hooks
 
-The plugin ships no hooks. The skills load from their descriptions alone, so nothing is injected into
-a session that does not touch these moments. If `make-ui-accessible` is observed to under-trigger on
+The plugin ships no hooks. The skills load from their descriptions, and those with a paths
+list only when Claude works on a matching file, so nothing is injected into a session that does not
+touch these moments. If `make-ui-accessible` is observed to under-trigger on
 implicit mid-turn decisions, sharpen its description rather than add a hook.
 
 ## Scripts

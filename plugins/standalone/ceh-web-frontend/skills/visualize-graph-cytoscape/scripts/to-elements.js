@@ -29,7 +29,7 @@
       nodes.push({ group: 'nodes', data: Object.assign({}, d, { id: id }) });
     }
 
-    const seenEdge = new Set();
+    const seenEdge = new Set(ids); // an edge may not reuse a node id either
     for (const e of rawEdges) {
       const d = e.data || e;
       const s = d.source == null ? '' : String(d.source);

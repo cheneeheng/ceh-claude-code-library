@@ -26,6 +26,10 @@ You cannot run this review on yourself. You already know the answers, and every 
 gets silently bridged by what you know. The whole procedure below exists to buy back that ignorance
 by putting the walk in cold subagents and constraining what they are allowed to know.
 
+The run is finished when the report under Output is saved with its gate and verdict and the user,
+when one is present, has been asked which finding to fix. A failed gate makes the verdict `Not yet`,
+it does not keep the run open.
+
 ## Procedure
 
 ### 1. Write the success goal, the milestones, and the budget
@@ -96,14 +100,15 @@ fixes it is a stall, because a newcomer who pastes it gets the error instead.
 
 ### 4. Dispatch cold walkers
 
-Spawn one `ceh-usability:newcomer-simulator` agent **per persona** (below). Each gets exactly six
-things:
+Spawn one `ceh-usability:newcomer-simulator` agent **per persona** (below). Each gets these six
+things, plus step 3's code-block instruction for a library, CLI, or API:
 
 1. The success goal from step 1, **and its milestones with their action budgets**.
 2. The audience baseline from step 2, verbatim.
-3. The entry point (a path, a URL, a command).
+3. The entry point (a path, a command, or a page's text).
 4. Its persona constraint, verbatim.
-5. The frozen artifact set, as an explicit allowlist of paths/URLs.
+5. The frozen artifact set, as an explicit allowlist of paths, commands, and page texts. The walker
+   cannot open a URL, so save a page's text to a file and list that file.
 6. Whether it may run state-changing setup commands, see the isolation rule below.
 
 And one hard rule, which the agent restates back: **stop at the first point you cannot proceed
@@ -122,7 +127,7 @@ produce five corrupted transcripts and a dirty working tree.
 
 Deciding this is your job, not the walker's: it only knows what you told it it may run.
 
-Browser caveat: **subagents lose the Chrome tools** (background subagents keep a reduced tool set).
+Browser caveat: **the walker has no browser tools**: its `tools` list is Read, Glob, Grep and Bash.
 For a live web UI, run the walk yourself in the main session, holding one persona at a time and
 narrating the stall points into the same format, or hand the walker screenshots and page text
 instead of a URL.
@@ -168,6 +173,11 @@ exactly its five keys is an instrument failure too: resume the walker once with 
 for the block alone, then re-dispatch as for turn exhaustion. Merge nothing from it until it
 parses.
 
+A stall recorded as `not permitted to execute` or `unsafe to execute` is a limit set on the walk,
+not a defect of the product. List it under `not_covered`, never as a finding. When it ended the
+walk, the milestones after it are unwalked, not missed: mark each gate criterion it left unmeasured
+N/A with that reason.
+
 #### The budget: how long "too long" is
 
 Without an upper bound, a README that takes forty steps passes as long as nobody stalls outright.
@@ -202,11 +212,11 @@ number. Never write it as an observation, and never write "users take N minutes"
 
 Overrun feeds the existing severities: it does not add a new axis:
 
-| Overrun                                        | Severity                                                    |
-| ---------------------------------------------- | ----------------------------------------------------------- |
-| Within budget                                  | not a finding                                               |
-| Over budget, milestone still reached           | **Detour**: name the steps that were not in the doc's count |
-| Over 2× budget, or a milestone missed entirely | **Blocker**                                                 |
+| Overrun                                                                       | Severity                                                    |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Within budget                                                                 | not a finding                                               |
+| Over budget, milestone still reached                                          | **Detour**: name the steps that were not in the doc's count |
+| Over 2× budget, or a milestone missed on a walk that did not run out of turns | **Blocker**                                                 |
 
 If you set a budget you cannot defend, say so and mark criterion 5 N/A rather than tuning the
 budget after the walk to make it pass. A budget revised upward to fit the result measures nothing.
@@ -223,7 +233,7 @@ so a walker's copy made with `git worktree add` or a clone holds the fix. A full
 edit is waste, and re-running a persona that already passed tells you nothing. Add the round to the
 report and ask again.
 
-The gate is the review's done condition, not a reason to loop unasked: a user may stop at any round
+The gate decides the `Done` verdict, and is not a reason to loop unasked: a user may stop at any round
 or accept a lower score, and the verdict records it. Report the gate honestly at every round: a
 3/5 that is stated is worth more than a 5/5 that was argued into place.
 

@@ -26,7 +26,7 @@ into one. Worst case without it is `eles.length × numOps` style updates.
 
 **Cut labels.** Drawing text is expensive.
 
-- `min-zoomed-font-size: 8` — skips labels that would be unreadable anyway. Biggest
+- `min-zoomed-font-size: 7` — skips labels that would be unreadable anyway. Biggest
   single win.
 - Drop edge labels entirely, or show them only on hover.
 - Label backgrounds and outlines add cost; keep the outline (legibility) and skip the

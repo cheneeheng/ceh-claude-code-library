@@ -29,8 +29,9 @@ this plugin's standards, and return ranked findings the calling review merges in
    the client, unvalidated URLs), accessibility (labels, keyboard reach, focus, semantics), types
    (`any`, casts that hide a mismatch), render cost, tests, then the loaded standards.
 5. **Check every finding against the file**, not only the diff: open the file at head and confirm
-   the quoted line is there and means what you think. A finding that rests on code outside the
-   diff you could not see goes in `cannot_verify`.
+   the quoted line is there and means what you think. Open files whose reads do not depend on each
+   other's results together, in one turn. A finding that rests on code outside the diff you could
+   not see goes in `cannot_verify`.
 6. **Report.** Once every finding has been checked against the file, stop and return the output
    below as your final message. Do not start a second review pass. If part of the diff deserves a
    deeper look than one pass gives, name it in the optional `deeper_look` list.

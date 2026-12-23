@@ -159,7 +159,7 @@ Put everything you will style or query into `data`. Style with `data(...)` and
 `mapData(...)` mappers or with selectors on data fields — not with per-element `style`
 overrides, which bypass the stylesheet and are hard to undo.
 
-Use `classes` for _state_ that changes at runtime (`highlighted`, `dimmed`, `faded`) and
+Use `classes` for _state_ that changes at runtime (`hot`, `dimmed`, `hidden`) and
 `data` for _facts_ about the entity. This split keeps interaction code to
 `addClass` / `removeClass`.
 
@@ -220,6 +220,7 @@ are literal strings: for theme colours, follow rule 3 above and `references/them
           "background-color": "#7F77DD",
           label: "data(label)",
           "font-size": 11,
+          "min-zoomed-font-size": 7,
           color: "#26215C",
           "text-valign": "bottom",
           "text-margin-y": 4,
@@ -240,7 +241,7 @@ are literal strings: for theme colours, follow rule 3 above and `references/them
       },
       { selector: ".dimmed", style: { opacity: 0.15 } },
       {
-        selector: ".highlighted",
+        selector: ".hot",
         style: { "border-width": 3, "border-color": "#D85A30" },
       },
     ],
@@ -257,12 +258,12 @@ are literal strings: for theme colours, follow rule 3 above and `references/them
 
   cy.on("tap", "node", (evt) => {
     const hood = evt.target.closedNeighborhood();
-    cy.elements().addClass("dimmed").removeClass("highlighted");
-    hood.removeClass("dimmed").addClass("highlighted");
+    cy.elements().addClass("dimmed").removeClass("hot");
+    hood.removeClass("dimmed").addClass("hot");
   });
 
   cy.on("tap", (evt) => {
-    if (evt.target === cy) cy.elements().removeClass("dimmed highlighted");
+    if (evt.target === cy) cy.elements().removeClass("dimmed hot");
   });
 </script>
 ```

@@ -31,7 +31,7 @@ each confirmed bug after the report is written. Fix mode runs only when the user
    point this at production or a shared environment: exploring creates, edits, and deletes data.
 2. **Write the charters.** From the diff against the main branch (or the area the user names), list
    what changed and every flow that passes through it. Write one charter per risk, in this form:
-   `Explore <area> with <technique> to find <risk>`, each with a budget of about 20 actions. Three
+   `Explore <area> with <technique> to find <risk>`, each with a budget of at most 20 actions. Three
    to six charters is a session. Without a diff or a named area, chart the app's main flows.
 3. **Run each charter.** Drive a web UI through the Claude in Chrome tools, a CLI through the
    shell, an HTTP API with `curl`. Work through the techniques that fit the charter:
@@ -42,8 +42,11 @@ each confirmed bug after the report is written. Fix mode runs only when the user
    - State: a new user with no data, a user with a lot of data, logged out, a role without the
      permission, an expired session.
    - Environment: a slow or dropped network, a narrow window, a dependency that is down.
-     After every action, read the console errors and the failed requests (4xx and 5xx), not only the
-     screen: a page that looks fine while a request fails is a bug.
+
+   After every action, whichever technique it belongs to, read the console errors and the failed
+   requests (4xx and 5xx), not only the screen: a page that looks fine while a request fails is a
+   bug.
+
 4. **Confirm each bug.** Reproduce it a second time from a clean start with the fewest steps that
    still trigger it. Capture the evidence: a screenshot, the console line, the response body, or
    the command output. A bug that would not happen twice is listed as unconfirmed, never dropped.

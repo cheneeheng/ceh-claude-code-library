@@ -32,6 +32,10 @@ built it:
 
 Neither is fixed by looking harder. Both are found by constraining who does the looking.
 
+The run is finished when the report under Output is saved with its gate and verdict and the user,
+when one is present, has been asked which finding to fix. A failed gate makes the verdict `Not yet`,
+it does not keep the run open.
+
 ## Procedure
 
 ### 1. Pick the surface
@@ -40,7 +44,7 @@ Neither is fixed by looking harder. Both are found by constraining who does the 
 
 | Surface                  | The interface is                                                                       | Probe it by                                                                                                                                                |
 | ------------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Web UI**               | Screens, flows, states (empty, loading, error, success)                                | Driving it in the **main session** with the Chrome tools: subagents lose them. One state per screenshot; capture the unhappy paths, not just the happy one |
+| **Web UI**               | Screens, flows, states (empty, loading, error, success)                                | Driving it in the **main session** with the Chrome tools: the walker has none. One state per screenshot; capture the unhappy paths, not just the happy one |
 | **CLI**                  | Flags, `--help`, prompts, stdout/stderr, exit codes                                    | Running it. `--help` is the entire manual: if the answer is not there, it does not exist                                                                   |
 | **Library / public API** | Signatures, names, defaults, required arguments, errors, the README's first code block | Writing the smallest real caller **from the docs alone**, without reading the source. Where you have to open the source, that is a finding                 |
 | **Desktop / mobile app** | Screens                                                                                | Screenshots the user supplies. Do **not** infer what a screen looks like from its source: you will review the code's intent, not the product               |
@@ -66,10 +70,9 @@ Question 4 is the one most often failed and least often noticed, because the bui
 action worked. **Every action gets visible feedback within about a second**, and anything past ~3
 seconds gets progress or an estimate, not a bare spinner.
 
-### 3. Sweep for anti-patterns: reject on sight
+### 3. Sweep for anti-patterns
 
-Each is one line, each is common, and each has a mechanical fix. Sweep for all of them; a surface
-that is clean on all twelve is genuinely rare.
+Sweep for all twelve.
 
 | Anti-pattern              | What it is                                                   | Fix                                                                                                        |
 | ------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
@@ -115,7 +118,7 @@ The three passes above find the failures you can see. The personas find the ones
 they constrain what the reader is allowed to know. Dispatch
 `ceh-usability:newcomer-simulator` per persona with a concrete in-product goal (not "explore":
 **"change the account email"**), the surface's entry point, an explicit allowlist of what they may
-read, and two things without which the battery misreports:
+read, and three things without which the battery misreports:
 
 - **An audience baseline**: one line naming what this product's intended audience already knows
   ("a developer who has used a terminal, but has never seen this tool"). Without it, `Blank Slate`
@@ -123,8 +126,11 @@ read, and two things without which the battery misreports:
   existed. Everything inside the baseline is free; everything about _this_ product is not.
 - **An action budget for the goal**: the number of steps the interface's own affordances imply.
   A walker who reaches the goal in triple that has found a real defect that no stall would catch.
+- **Whether it may run state-changing commands**: left unsaid, the walker assumes no and records
+  each one as a stall. When you allow them, run one persona at a time or give each walker its own
+  copy of the target.
 
-Web UI reminder: **the walkers cannot drive a browser**: subagents lose the Chrome tools. For a
+Web UI reminder: **the walkers cannot drive a browser**: their `tools` list has none. For a
 live web UI, either hold each persona yourself in the main session (accepting that you already know
 too much) or hand the walker screenshots and page text instead of a URL. Say in the report which you
 did.
@@ -154,6 +160,11 @@ re-dispatch it over a narrower goal. Overrunning the action budget (the last `mi
 `actions` against its `budget`) is a **Detour** (a **Blocker** past 2×), which keeps "technically
 possible but absurdly long" from passing as clean.
 
+A stall recorded as `not permitted to execute` or `unsafe to execute` is a limit set on the walk,
+not a defect of the product. List it under `not_covered`, never as a finding. When it ended the
+walk, the rest of the goal is unwalked, not failed: mark each gate criterion it left unmeasured N/A
+with that reason.
+
 An anti-pattern you spotted that no walker stalled on is a **Hypothesis**, not a finding. It is
 listed separately, unranked, and does not count against the gate. This will feel too strict on a
 real violation. Keep it anyway; the alternative is a report where the loud items are the ones the
@@ -168,7 +179,7 @@ only read in code stays a Hypothesis.
 Write the report described under Output, then ask which finding to fix, as Fixing findings says.
 On a yes, fix the **top Blocker only**, commit it, and re-run **only the personas that stalled on
 it**, once, from the commit that holds the fix, so a walker's copy holds the fix. Add the round to
-the report and ask again. The gate is the review's done condition, not a reason to loop unasked:
+the report and ask again. The gate decides the `Done` verdict, and is not a reason to loop unasked:
 a user may stop at any round or accept a lower score, and the verdict records it.
 
 **Report other defects, do not fix them.** A security hole or a logic bug found on the way is

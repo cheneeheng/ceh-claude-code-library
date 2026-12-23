@@ -25,6 +25,6 @@ issues:
     evidence: <commits or PRs>
     route: '<skill | user: <where>>'
     status: <handed off | open | dropped>
-    status_detail: <artifact | why>
+    status_detail: <artifact | decision | why>
 questions:
   - <question>

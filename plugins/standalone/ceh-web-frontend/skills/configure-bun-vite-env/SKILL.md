@@ -144,10 +144,11 @@ import tseslint from "typescript-eslint";
 import svelte from "eslint-plugin-svelte"; // SvelteKit projects
 // import react from 'eslint-plugin-react';   // React projects
 // import reactHooks from 'eslint-plugin-react-hooks';
+// import jsxA11y from 'eslint-plugin-jsx-a11y';
 
 export default tseslint.config(
   ...tseslint.configs.recommendedTypeChecked,
-  ...svelte.configs["flat/recommended"], // or react / react-hooks configs
+  ...svelte.configs["flat/recommended"], // or react / react-hooks / jsx-a11y configs
   {
     languageOptions: {
       parserOptions: {
@@ -166,7 +167,13 @@ export default tseslint.config(
 );
 ```
 
-Install it with `bun add -d eslint typescript-eslint`. The type-checked rules need
-`parserOptions.projectService`, or every file fails with a parsing error. typescript-eslint 8
+Install it with the framework's plugins:
+
+- SvelteKit: `bun add -d eslint typescript-eslint eslint-plugin-svelte`
+- React: `bun add -d eslint@9 typescript-eslint eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-jsx-a11y`.
+  Keep `eslint@9` until `eslint-plugin-react` and `eslint-plugin-jsx-a11y` accept ESLint 10 as a
+  peer.
+
+The type-checked rules need `parserOptions.projectService`, or every file fails with a parsing error. typescript-eslint 8
 refuses TypeScript 7 ("typescript-eslint does not support TS 7.0"), so pin `typescript@6` until it
 supports it.

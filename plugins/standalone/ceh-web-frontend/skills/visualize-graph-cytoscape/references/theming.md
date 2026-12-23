@@ -165,7 +165,7 @@ resolved token there keeps exports matching the screen.
   in dark mode.
 - Edges need less contrast than nodes. A mid-grey that reads as "quiet structure" beats a
   strong line colour that competes with the nodes.
-- `min-zoomed-font-size: 8` stops unreadable label mush at low zoom and speeds up
+- `min-zoomed-font-size: 7` stops unreadable label mush at low zoom and speeds up
   rendering at the same time.
 
 ## Fonts
