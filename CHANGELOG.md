@@ -9,6 +9,21 @@ before this repo live in
 
 ---
 
+## 2026-12-23
+
+The repo-local `/audit-plugin-against-prompting-guides` skill can now audit this repo's own four
+skills in `.claude/skills/`, which it could not see. `--plugins .claude` audits them together in 2
+billed runs, and an audit with no `--plugins` includes them when a new guide makes them stale.
+`--apply` never edits them, because Claude Code protects `.claude/`: you make the edits you keep by
+hand. No plugin version changes for this.
+
+### Added
+
+- `.claude/skills/audit-plugin-against-prompting-guides`: `--plugins .claude` audits the repo-local
+  skills as one unit, `repo-skills`, with its state in `.claude/prompting-guide-audit.yaml`.
+- `docs/IDEAS.md`: the idea of a plugin that runs this audit in other repositories, and what it
+  waits on.
+
 ## 2026-12-22
 
 A worker's report now brings at most one question about its worker. Until now each report asked
@@ -70,12 +85,6 @@ name read as if it audited models. Its settings, flags, prompts and reports now 
 checked now sits in a `prompting-guide-audit.yaml` per plugin, checked before any billed call. The
 old `tuning.json` files stay in place but nothing reads them, so every plugin counts as never
 audited, and auditing all 20 takes 49 billed runs. No plugin version changes for this.
-
-The same skill can now audit this repo's own four skills in `.claude/skills/`, which it could not
-see. `--plugins .claude` audits them together in 2 billed runs, and an audit with no `--plugins`
-includes them when a new guide makes them stale, so a full audit is 51 runs. `--apply` never edits
-them, because Claude Code protects `.claude/`: you make the edits you keep by hand. No plugin version
-changes for this.
 
 `ceh-session-orchestration` now works in a Claude Code cloud session. There `claude --bg --worktree`
 stops at "Workspace not trusted", and the plugin's start hook would have made every cloud session,
@@ -139,10 +148,6 @@ said to commit.
 - `.claude/skills/evaluate-plugin`: `claude plugin test` for mods, `--disallow-tools`, and mock
   replays, plus a `README.md` for a person, with the Windows limits and the commands that would
   settle what is still unverified.
-- `.claude/skills/audit-plugin-against-prompting-guides`: `--plugins .claude` audits the repo-local
-  skills as one unit, `repo-skills`, with its state in `.claude/prompting-guide-audit.yaml`.
-- `docs/IDEAS.md`: the idea of a plugin that runs this audit in other repositories, and what it
-  waits on.
 
 ### Changed
 
