@@ -9,6 +9,21 @@ before this repo live in
 
 ---
 
+## 2026-12-23
+
+The repo-local `/audit-plugin-against-prompting-guides` skill can now audit this repo's own four
+skills in `.claude/skills/`, which it could not see. `--plugins .claude` audits them together in 2
+billed runs, and an audit with no `--plugins` includes them when a new guide makes them stale.
+`--apply` never edits them, because Claude Code protects `.claude/`: you make the edits you keep by
+hand. No plugin version changes for this.
+
+### Added
+
+- `.claude/skills/audit-plugin-against-prompting-guides`: `--plugins .claude` audits the repo-local
+  skills as one unit, `repo-skills`, with its state in `.claude/prompting-guide-audit.yaml`.
+- `docs/IDEAS.md`: the idea of a plugin that runs this audit in other repositories, and what it
+  waits on.
+
 ## 2026-12-22
 
 A worker's report now brings at most one question about its worker. Until now each report asked

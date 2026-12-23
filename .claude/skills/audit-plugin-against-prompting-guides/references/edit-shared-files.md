@@ -1,7 +1,7 @@
-Review the plugin at `{plugin_dir}`, starting from the `/doctor prompt-audit` report at
-`{raw_report}`.
+Review the plugin or skills folder at `{plugin_dir}`, starting from the `/doctor prompt-audit`
+report at `{raw_report}`.
 
-The plugin's shared files, its skills and agents with no `model:` of their own, run on every
+The shared files there, the skills and agents with no `model:` of their own, run on every
 in-use model, so a change must fit all of them. Fetch every page below before judging anything.
 
 General best practices, which apply to every model:
@@ -16,7 +16,7 @@ Other in-use model guides, which a change must not hurt:
 
 {other_guide_urls}
 
-Read the report and the files it cites, then the plugin's other skill and agent files. Add any
+Read the report and the files it cites, then the other skill and agent files there. Add any
 change the pages call for that the report missed. Keep a change when one of these holds:
 
 1. The general page backs it. Removals, rewrites, and additions all count, but add a technique

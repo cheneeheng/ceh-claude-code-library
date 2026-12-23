@@ -1,7 +1,9 @@
 # Prompting-guide audit schema
 
 What one plugin was checked against, saved at
-`<plugin>/.claude-plugin/prompting-guide-audit.yaml`. `audit.py` creates it on the plugin's first
+`<plugin>/.claude-plugin/prompting-guide-audit.yaml`. The repo's own skills in `.claude/skills/`
+count as one plugin here, with `.claude/` as its folder and its file at
+`.claude/prompting-guide-audit.yaml`. `audit.py` creates it on the plugin's first
 audit and rewrites it on each later one, and `detect.py` reads it to decide whether the plugin is
 stale. A missing file means nothing has been checked. Its layout is
 `../assets/prompting-guide-audit.template.yaml`, relative to this file.
