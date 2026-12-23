@@ -162,7 +162,8 @@ After each answer, fold it into `BUSINESS_PLAN.yaml`, then render it:
 - Regenerate §01 Executive Summary and §12 Risks ranking — they shift as the plan firms up.
   Leave every specialist subsection and tagged line as it is (see "Specialist subsections" in the
   schema): the premortem's kill criteria in §12 are fixed in advance on purpose.
-- Re-score `pmf_gate: N` and bump `updated`.
+- Re-score `pmf_gate: N` and bump `updated`. When that takes a `validated` plan below `8`, set
+  `status: draft` in the same edit, because the check refuses the two together.
 - Tell the user, in one or two lines, what just moved (e.g. _"Criterion 4 went from assumption to
   evidence — you have two LOIs at $49. Lowest now is criterion 5: the market math is still
   top-down. Next question is about that."_).

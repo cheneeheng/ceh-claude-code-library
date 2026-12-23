@@ -49,6 +49,8 @@ are sold. Done is a unit model, a cash timeline, and a sensitivity table in §08
 10. Show the user the three tables and ask about the kill input first, one question per turn,
     three questions at most. Revise the tables in place after each answer. An input still open
     stays tagged `[assumption]`. Then re-score criteria 5 and 6 of the PMF gate.
+    When that takes `pmf_gate` of a `validated` plan below `8`, set `status: draft` in the same
+    edit, because the check refuses the two together.
 
 ## Checks on the model
 

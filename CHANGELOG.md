@@ -137,13 +137,17 @@ decides what to build read `EVIDENCE.yaml` or a competitor report, so a step whe
 stuck never became a feature unless you carried it over by hand. Three `ceh-product-direction`
 skills now read both when they exist, and you decide what the product gets.
 
+A business plan whose readiness gate drops below 8/8 no longer stays unrendered for a while. A
+`ceh-product-direction` specialist lowered the score and left the plan `validated`, which the format
+check refuses, so `BUSINESS_PLAN.md` kept showing 8/8 until the status was repaired.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-blog-and-seo`             | 2.0.25  |
 | `ceh-build-plan`               | 2.1.27  |
-| `ceh-product-direction`        | 2.2.5   |
+| `ceh-product-direction`        | 2.2.6   |
 | `ceh-check-build-against-plan` | 1.1.34  |
 | `ceh-codebase-explanation`     | 1.3.35  |
 | `ceh-coding-conduct`           | 2.5.31  |
@@ -241,6 +245,8 @@ skills now read both when they exist, and you decide what the product gets.
 - `ceh-build-plan`, `ceh-coding-conduct`, `ceh-competitor-analysis`, `ceh-every-session`,
   `ceh-git-workflow`, `ceh-session-learning`: the `uv run ... python -c` YAML checks pass
   `--no-project`, so they no longer create `.venv` and `uv.lock` in a Python project.
+- `ceh-product-direction`: the five skills that re-score the business plan's gate set `status: draft`
+  in the edit that takes it below 8. `test_business_plan_gate.py` covers it.
 - `.claude/skills/audit-plugin-against-prompting-guides`: a report keeps the answers of every turn,
   so its list of changes is no longer lost, and applied edits with no list fail the plugin. The state
   file names the model that was asked for, not the one that wrote the most. The `ceh-build-plan`

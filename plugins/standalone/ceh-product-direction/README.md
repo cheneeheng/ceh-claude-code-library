@@ -41,8 +41,8 @@ and the HTML is skipped.
 | `write-investor-materials`      | Called by `develop-business-plan`                                                                                          | A deck outline and outreach notes from a validated plan, every claim citing its plan section                 |
 
 You invoke the first four. The other eight have no slash command: `develop-business-plan` calls
-the right one and then names the one to run next. When the gate drops below 8/8, it sets the plan
-back to `status: draft`.
+the right one and then names the one to run next. When a specialist drops the gate below 8/8, it
+sets the plan back to `status: draft` in the same edit.
 
 ## Agents
 
