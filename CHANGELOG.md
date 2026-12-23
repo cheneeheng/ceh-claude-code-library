@@ -42,7 +42,8 @@ git was replacing it. An audit also reports wording it left out of date in other
 - `docs/IDEAS.md`: the idea of a plugin that runs this audit in other repositories, and what it
   waits on.
 - `.claude/skills/audit-plugin-against-prompting-guides`: `SUMMARY.md` lists the copies to update in
-  other files, and a report marks each edit that `/doctor` had left to the owner.
+  other files, and every item `/doctor` left to the owner, as applied with its old and new wording or
+  not applied with the reason. Its reviewer checklist is printed as tick boxes.
 
 ### Changed
 

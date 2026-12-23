@@ -84,7 +84,10 @@ parallel-plugins: 1
             self.calls: list[dict] = []
             self.on_call = None  # called with each run's label, may raise
             self.denied = 0  # denied tool calls each run reports
-            self.reply = "## Kept changes\n\nNone.\n\n### Proposed edits\n\nNone."
+            self.reply = (
+                "## Kept changes\n\nNone.\n\n## Items left to the owner\n\nNone.\n\n"
+                "### Proposed edits\n\nNone."
+            )
             self.failing = None  # a word of the command line that makes it exit 1
             self.commands: list[list[str]] = []  # every subprocess audit.py starts
             for target, name, value in (
@@ -659,7 +662,18 @@ parallel-plugins: 1
         def test_applied_edits_without_their_list_fail_the_plugin(self):
             for name, args, reply, want in (
                 ("no list", ["--apply"], "The kept changes stand.", 1),
-                ("no pinned list", ["--apply"], "## Kept changes\n\nNone.", 1),
+                (
+                    "no owner list",
+                    ["--apply"],
+                    "## Kept changes\n\nNone.\n\n### Proposed edits\n\nNone.",
+                    1,
+                ),
+                (
+                    "no pinned list",
+                    ["--apply"],
+                    "## Kept changes\n\nNone.\n\n## Items left to the owner\n\nNone.",
+                    1,
+                ),
                 ("nothing was applied", [], "The kept changes stand.", 0),
             ):
                 with self.subTest(name):
@@ -694,6 +708,47 @@ parallel-plugins: 1
             self.assertEqual(second.splitlines().count(row), 1)
             self.run_main(audit, "--plugins", "plugins/standalone/ceh-demo")
             self.assertNotIn("Copies to update", path.read_text(encoding="utf-8"))
+
+        def test_items_left_to_the_owner_reach_the_summary_with_their_status(self):
+            self.plugin("ceh-other")
+            applied = "applied: `a.md:3`, the stop rule. Old: `x | y`. New: `z`"
+            skipped = "not applied: `b.md:9`, who commits. Reason: two skills disagree"
+            self.reply = self.reply.replace(
+                "owner\n\nNone.", f"owner\n\n- {applied}\n\n- {skipped}\n\nAll done."
+            )
+            rows = [
+                f"| ceh-demo | {t} |" for t in (applied.replace("|", "\\|"), skipped)
+            ]
+            demo, other = (f"plugins/standalone/{p}" for p in ("ceh-demo", "ceh-other"))
+            code, _ = self.run_main(audit, "--apply", "--plugins", demo)
+            self.assertEqual(code, 0)
+            path = self.reports() / "SUMMARY.md"
+            self.reply = "## Kept changes\n\nNone."
+            for name in ("first audit", "a second plugin that fails"):
+                with self.subTest(name):
+                    lines = path.read_text(encoding="utf-8").splitlines()
+                    self.assertIn("## Items left to the owner", lines)
+                    self.assertEqual([lines.count(r) for r in rows], [1, 1])
+                    self.assertNotIn("All done.", lines)
+                self.run_main(audit, "--apply", "--plugins", other)
+
+        def test_every_line_of_the_reviewer_checklist_is_an_empty_tick_box(self):
+            for copies in ("", "\n\n### Copies to update\n\n- `docs/A.md:3`: old"):
+                with self.subTest(copies):
+                    self.reply += copies
+                    self.run_main(audit, "--plugins", "plugins/standalone/ceh-demo")
+                    text = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
+                    checklist = text.split("## Reviewer checklist\n\n")[1].splitlines()
+                    self.assertEqual(len(checklist), 6 if copies else 5)
+                    for line in checklist:
+                        self.assertRegex(line, r"^- \[ \] \S")
+
+        def test_the_shared_files_prompt_asks_for_every_item_left_to_the_owner(self):
+            self.run_main(audit)
+            prompt = self.calls[1]["prompt"]
+            self.assertRegex(prompt, r"(?m)^## Items left to the owner$")
+            self.assertIn("`applied:`", prompt)
+            self.assertIn("`not applied:`", prompt)
 
         def test_edit_prompts_ask_for_copies_and_leave_validating_to_the_caller(self):
             self.run_main(audit)

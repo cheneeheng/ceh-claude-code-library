@@ -56,11 +56,22 @@ Reply with only this Markdown, no preamble:
 
 One `### <file>:<line>` heading per change, then: the rule it keeps under (1 to 4), the
 backing quote with its URL, for rule 2 the models it benefits and why the others are unaffected,
-and the change as a before/after pair. Add the line "**Owner decision:** <what the report asked>"
-to a change the `/doctor` report left to the owner instead of proposing it. Write "None." if
-nothing survived.
+and the change as a before/after pair. Write "None." if nothing survived.
+
+## Items left to the owner
+
+One bullet, on one line, for every item the `/doctor` report leaves to the owner instead of proposing
+an edit, whether or not you kept a change for it. Start the bullet with one of these:
+
+- `applied:` when you edited a file for it. Then `<file>:<line>`, the item in a few words, the old
+  wording and the new wording. For an item applied in part, add what is still open.
+- `not applied:` in every other case. Then `<file>:<line>`, the item in a few words, and the reason,
+  such as "needs a decision on who commits", "pinned file, edited separately", or "proposed under
+  Kept changes, no file edited".
+
+Write "None." if the report leaves nothing to the owner.
 
 ## Copies to update
 
-One bullet per place outside `{plugin_dir}`: `<file>:<line>`, the old wording it still has, and the
+One bullet, on one line, per place outside `{plugin_dir}`: `<file>:<line>`, the old wording it still has, and the
 new wording it needs. Write "None." if there is none.

@@ -50,7 +50,21 @@ EFFORTS = detect.STATE.EFFORTS
 PAIRS = ("shared-files", "pinned-files")
 
 
-COPIES = "Edited plugin"  # heads the Copies to update table in SUMMARY.md
+# Report headings whose bullets SUMMARY.md repeats as a table: its two column heads, and its intro.
+# The first head must differ from every other table's, because earlier_rows finds a table by it.
+OWNER, COPIES = "Items left to the owner", "Copies to update"
+LISTS = {
+    OWNER: (
+        "Audited plugin",
+        "Status, item, and wording or reason",
+        "What `/doctor` did not propose but left to you. An applied one is already in the plugin.",
+    ),
+    COPIES: (
+        "Edited plugin",
+        "Where, and the wording it needs",
+        "Files outside the edited plugin that still carry wording an edit replaced.",
+    ),
+}
 RUNS: list[dict] = []  # cost rows for SUMMARY.md, one per headless run and model
 
 
@@ -140,11 +154,11 @@ def require_list(text: str, heading: str, applied: bool) -> None:
         )
 
 
-def copies_to_update(report: Path) -> list[str]:
-    """The bullets under every `Copies to update` heading of a report, one line each."""
+def listed(report: Path, heading: str) -> list[str]:
+    """The bullets under every `heading` of a report, one line each."""
     text = report.read_text(encoding="utf-8")
     blocks = re.findall(
-        r"^#{2,3} Copies to update\s*\n((?:- .*\n?|[ \t]+\S.*\n?)+)", text, re.M
+        rf"^#{{2,3}} {heading}[ \t]*\n((?:- .*\n?|[ \t]+\S.*\n?|[ \t]*\n)+)", text, re.M
     )
     bullets = [b for block in blocks for b in re.split(r"^- ", block, flags=re.M)[1:]]
     return list(dict.fromkeys(" ".join(b.split()) for b in bullets))
@@ -299,6 +313,7 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
         }
         save()
         require_list(text, "## Kept changes", apply)
+        require_list(text, f"## {OWNER}", apply)
 
     for p, entry in zip(state["pinned"], audit["pinned-files"]):
         if p["stale"]:
@@ -458,48 +473,38 @@ def write_summary(results: list[dict], run: dict, repo_valid: bool) -> Path:
     for r in sorted(runs, key=lambda r: r["label"]) + [total]:
         cells = [r["label"], *(f"{r[k]:,}" for k in keys), f"{r['cost']:.2f}"]
         lines.append(f"| {' | '.join(cells)} |")
-    # Read from the reports, so a plugin that failed after its first run still shows its copies.
-    copies = [
-        # earlier_rows splits a `\|` in the text as a cell border: put it back.
-        [c[0], " | ".join(c[1:]).replace("\\ |", "\\|")]
-        for c in earlier_rows(earlier, COPIES, audited)
-    ] + [
-        [r["plugin"], c.replace("|", "\\|")]
-        for r in results
-        if r["report"]
-        for c in copies_to_update(run["out_dir"] / r["report"])
-    ]
-    if copies:
-        lines += [
-            "",
-            "## Copies to update",
-            "",
-            "Files outside the edited plugin that still carry wording an edit replaced.",
-            "",
-            f"| {COPIES} | Where, and the wording it needs |",
-            "| --- | --- |",
-            *(f"| {' | '.join(c)} |" for c in sorted(copies)),
+    # Read from the reports, so a plugin that failed after its first run still shows its lists.
+    for heading, (first, second, intro) in LISTS.items():
+        rows = [
+            # earlier_rows splits a `\|` in the text as a cell border: put it back.
+            [c[0], " | ".join(c[1:]).replace("\\ |", "\\|")]
+            for c in earlier_rows(earlier, first, audited)
+        ] + [
+            [r["plugin"], text.replace("|", "\\|")]
+            for r in results
+            if r["report"]
+            for text in listed(run["out_dir"] / r["report"], heading)
         ]
-    lines += [
-        "",
-        "## Reviewer checklist",
-        "",
-        "- Keep or drop each proposed edit. Without `--apply`, apply the kept ones from the reports.",
-        *(
-            [
-                "- In this PR, make each change under Copies to update whose edit you keep."
-            ]
-            if copies
-            else []
-        ),
-        "- For each plugin whose edits you keep: PATCH-bump `plugin.json` and `marketplace.json`, "
+        if rows:
+            lines += ["", f"## {heading}", "", intro, ""]
+            lines += [f"| {first} | {second} |", "| --- | --- |"]
+            lines += [f"| {' | '.join(c)} |" for c in sorted(rows)]
+    checklist = [
+        "Keep or drop each proposed edit. Without `--apply`, apply the kept ones from the reports.",
+        "For each plugin whose edits you keep: PATCH-bump `plugin.json` and `marketplace.json`, "
         "and update its `docs/PLUGIN_VERSIONS.md` row. `repo-skills` has no version.",
-        "- Before merging, add this PR's `CHANGELOG.md` entry under the date it was opened.",
-        "- For each pinned file whose edits you accept: set its `edits-accepted-for` to its "
+        "Before merging, add this PR's `CHANGELOG.md` entry under the date it was opened.",
+        "For each pinned file whose edits you accept: set its `edits-accepted-for` to its "
         "`runs-on` in the plugin's `prompting-guide-audit.yaml`, then run `detect.py`, which "
         "refuses a malformed file.",
-        "- Optional: run `claude plugin eval` from a plugin root before merging.",
+        "Optional: run `claude plugin eval` from a plugin root before merging.",
     ]
+    if f"## {COPIES}" in lines:
+        checklist.insert(
+            1,
+            "In this PR, make each change under Copies to update whose edit you keep.",
+        )
+    lines += ["", "## Reviewer checklist", "", *(f"- [ ] {c}" for c in checklist)]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 

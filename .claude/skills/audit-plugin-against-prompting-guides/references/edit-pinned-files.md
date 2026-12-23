@@ -31,5 +31,5 @@ a before/after pair. Write "None." if the file already fits the model.
 
 ### Copies to update
 
-One bullet per place in another file: `<file>:<line>`, the old wording it still has, and the new
+One bullet, on one line, per place in another file: `<file>:<line>`, the old wording it still has, and the new
 wording it needs. Write "None." if there is none.
