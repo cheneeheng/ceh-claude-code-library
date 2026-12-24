@@ -283,10 +283,6 @@ it installed be disabled. A document carries the route at no install cost. The b
   cost.
 - **No shared base plugin for handoff formats.** It would force an extra install on every run.
   Formats are duplicated, per `.claude/rules/decision-shared-standards-duplication.md`.
-- **No stage for operating a launched product.** The route ends at Tell. Deploying, monitoring,
-  handling an incident and holding its post-mortem stay with a person, and no skill covers them.
-  The hotfix path of `ceh-git-workflow:release` ends at publishing and lists those steps for that
-  person. `ceh-documentation:write-guides-and-runbooks` writes the runbook they follow.
 
 ## Where the repo does not match yet
 
@@ -302,6 +298,12 @@ This list shrinks as the gaps close. Remove a line in the PR that closes it.
   `ceh-testing:verify-behavior-preserved` covers only the proof that an upgrade changed no
   behavior. Both are open ideas in [`IDEAS.md`](IDEAS.md), "Issue triage" and "Dependency upgrade
   pass", and wait there until a run or a real project shows the break.
+- **Operating a launched product has no skill.** The route ends at Tell, and nothing covers
+  deploying, monitoring, handling an incident or holding its post-mortem. The hotfix path of
+  `ceh-git-workflow:release` ends at publishing and lists those steps for a person, and
+  `ceh-documentation:write-guides-and-runbooks` writes the runbook that person follows. Closing
+  this adds a stage after Tell, which first needs a change to [`VISION.md`](VISION.md) in a pull
+  request of its own.
 
 ## Open questions
 
