@@ -23,8 +23,8 @@ from pathlib import Path
 # (tools, (what the rule matches, pattern), owning skills: any one started is enough)
 RULES = [
     (
-        {"Bash"},
-        ("command", re.compile(r"(?:^|[;&|(\n])\s*git(?:\s+-[cC]\s+\S+)*\s+commit\b")),
+        {"Bash", "PowerShell"},
+        ("command", re.compile(r"(?:^|[;&|({\n])\s*git(?:\s+-[cC]\s+\S+)*\s+commit\b")),
         ["ceh-git-workflow:commit"],
     ),
     (

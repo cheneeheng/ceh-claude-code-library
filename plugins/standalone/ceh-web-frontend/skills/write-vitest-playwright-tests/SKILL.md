@@ -41,7 +41,9 @@ behavior and nothing reaches the real network outside E2E.
 1. Choose the inputs and scenarios first (see Hands off to).
 2. Put each test in `tests/unit/`, `tests/component/`, or `tests/e2e/` by what it needs.
 3. Intercept the network with MSW, never by mocking `fetch`.
-4. Run coverage and read the untested regions. Never add a test just to reach the floor.
+4. Run the new tests and the test files the change touches. The full suite and coverage wait for a
+   request: without one, name the command and say it was not run. When coverage is requested, read
+   the untested regions. Never add a test just to reach the floor.
 
 ## Rules
 

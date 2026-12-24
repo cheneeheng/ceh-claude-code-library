@@ -4,7 +4,8 @@
 Matches Edit|Write|MultiEdit. It acts on a `.yaml` whose `schema: <name>/v<N>` names a model in
 this plugin, and on a `.yaml` in the place a format lives (`place_format`) when this plugin holds
 that format's model, so a spine file, glossary, voice profile or repeat-mistake report missing its
-schema key is reported, not skipped.
+schema key is reported, not skipped. A plan or spine file outside `.agents_workspace` needs a
+`schema:` key to count, because without one it may be the project's own.
 A relative `file_path` is resolved against the payload's `cwd`. It runs `scripts/artifact.py render` through uv. Errors go back to the agent as a block
 reason. The tool has already run, so the file stays on disk until the agent fixes it, and the
 Markdown is not regenerated. When the check cannot run (no uv, a failed install, an unknown
@@ -145,9 +146,15 @@ def main() -> None:
     path = str(file)
     if file.suffix != ".yaml" or not file.is_file():
         return
-    m = SCHEMA.search(file.read_text(encoding="utf-8"))
+    text = file.read_text(encoding="utf-8")
+    m = SCHEMA.search(text)
     names = model_names()
     fmt = m.group(1) if m and m.group(1) in names else place_format(file, root)
+    # A project may keep a plan folder or a VISION.yaml of its own, so for these the place
+    # decides alone only in a workspace.
+    ours = ".agents_workspace" in file.parts or re.search(r"^schema:", text, re.M)
+    if fmt in ("plan", *SPINE.values()) and not ours:
+        return
     if fmt not in names:
         return
 

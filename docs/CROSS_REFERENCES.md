@@ -262,7 +262,8 @@ test files that mirror source files, `test_<what>_<expected_behavior>` function 
 for coverage, the one-behavior-per-test rule, the mocking rules (mock external boundaries,
 `unittest.mock` or `pytest-mock`), and the Coverage floor block — the two-sentence floor-not-goal intro and two rows at 80% and 95%. The service copy names them
 `Python application package` and `Core business logic / domain services`.
-The service copy adds the `--cov=app` command, the library copy `--cov=your_library`.
+The service copy adds the `--cov=app` command, the library copy `--cov=your_library`, both with
+`--cov-branch` and the sentence that says why.
 
 ## What waits for a request (proof by default)
 
@@ -280,7 +281,9 @@ so `ceh-testing` keeps no dependency, and matching `docs/VISION.md` principle 3:
 the tests that prove the change is part of the task and happens unasked; only a slow or paid run (the
 full suite, coverage, mutation testing, repeated passes over the whole suite) waits for a request;
 when one would help and was not requested, name the command and what it would reveal, and state what
-stays unverified. The contract's Validation policy states the same split.
+stays unverified. The contract's Validation policy states the same split. The three stack testing
+skills state it in the last step of their Procedure, word for word the same, and
+`pytest-unit-tester`, `pytest-integration-tester` and `vitest-unit-tester` in their run step.
 
 ## Choosing what to test (hand-off to design-test-cases)
 
@@ -1041,8 +1044,19 @@ check `BUSINESS_PLAN.yaml` before reading it.
 | ----------------------------------------------------------------------------------------------- | ---------- | -------- |
 | `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/assets/report-page.html` | whole file | none     |
 
-**Shared:** the HTML page shell: `render-page.py` takes its `<head>` and CSS for a competitor page,
-and `compare-competitors` fills it, COMPARISON-ONLY blocks included, for the comparison.
+**Shared:** the HTML page shell: `render-page.py` takes its `<head>` and CSS for a competitor page
+and for the comparison page.
+
+## Competitor page renderer
+
+**Canonical:** `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/scripts/render-page.py` — whole file
+
+| Copy                                                                                           | Section    | Diverges |
+| ---------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/scripts/render-page.py` | whole file | none     |
+
+**Shared:** the script that builds a competitor page from its YAML and the comparison page from
+`comparison.md`, with one theme, nav and `<head>` handling. Each skill runs its own copy.
 
 ## Docs standard
 
@@ -1155,10 +1169,10 @@ exploratory scales keep their own conditions.
 
 **Canonical:** `plugins/standalone/ceh-session-orchestration/scripts/load-orchestrator.py` — `repo_root()` and the `lock` path
 
-| Copy                                                                               | Section                                       | Diverges                                                                                                                |
-| ---------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-session-orchestration/scripts/orchestrator-scope-guard.py` | `repo_root()` and the `lock` path in `main()` | none                                                                                                                    |
-| `plugins/standalone/ceh-session-orchestration/hooks/role-label.tsx`                | `findRole()`                                  | reads every lock in the `<temp>/ceh-session-orchestration/` folder and matches its `sessionId` key, not the hashed name |
+| Copy                                                                               | Section                                   | Diverges                                                                                                                |
+| ---------------------------------------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-session-orchestration/scripts/orchestrator-scope-guard.py` | `repo_root()` and `lock_of()` in `main()` | also looks up the lock of each folder above an edited file, and any lock by its `sessionId`                             |
+| `plugins/standalone/ceh-session-orchestration/hooks/role-label.tsx`                | `findRole()`                              | reads every lock in the `<temp>/ceh-session-orchestration/` folder and matches its `sessionId` key, not the hashed name |
 
 **Shared:** the nearest folder holding a `.git` entry as the root, and the lock at
 `<temp>/ceh-session-orchestration/<sha256 of the normcased root, 16 hex>.json`. The guard reads
