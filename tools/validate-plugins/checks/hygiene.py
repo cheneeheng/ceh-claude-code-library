@@ -1,5 +1,5 @@
 """hygiene: no invisible Unicode and no personal absolute path in tracked text; every skill and
-agent is named in backticks in its plugin README."""
+agent is named in backticks in its plugin README and linked in docs/CATALOG.md."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 
-from common import REPO, fail, main, plugin_dirs, rel
+from common import REPO, doc_files, fail, main, plugin_dirs, rel
 
 INVISIBLE_PAT = re.compile("[\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u2064\\ufeff]")
 # A separator repeats because JSON and source strings double each backslash.
@@ -87,6 +87,13 @@ def check() -> None:
         for name in sorted(names):
             if f"`{name}`" not in text:
                 fail(rel(readme), f"no row names component `{name}`")
+
+    # The link, not the name: a name also turns up in another row's prose.
+    catalog = REPO / "docs/CATALOG.md"
+    text = catalog.read_text(encoding="utf-8") if catalog.exists() else ""
+    for path in doc_files():
+        if f"(../{rel(path)})" not in text:
+            fail(rel(catalog), f"no row links {rel(path)}")
 
 
 if __name__ == "__main__":

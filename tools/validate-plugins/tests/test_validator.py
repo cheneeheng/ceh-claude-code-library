@@ -539,6 +539,39 @@ class RepoSkillsTests(unittest.TestCase):
         self.assertEqual(found, [".claude/skills/new: skill directory has no SKILL.md"])
 
 
+class CatalogTests(unittest.TestCase):
+    def test_skill_and_agent_need_a_catalog_link(self):
+        import hygiene
+
+        plugin = "plugins/standalone/ceh-demo"
+        components = [f"{plugin}/skills/one/SKILL.md", f"{plugin}/agents/two.md"]
+        links = [f"[X](../{c})" for c in components]
+        for catalog, missing in (
+            (" ".join(links), []),
+            (links[0] + " `two`", components[1:]),  # a name in prose is no row
+            (links[1], components[:1]),
+        ):
+            with self.subTest(catalog=catalog), tempfile.TemporaryDirectory() as tmp:
+                repo = Path(tmp)
+                for name, text in {
+                    **dict.fromkeys(components, "x\n"),
+                    f"{plugin}/README.md": "`one` `two`\n",
+                    "docs/CATALOG.md": catalog,
+                }.items():
+                    (repo / name).parent.mkdir(parents=True, exist_ok=True)
+                    (repo / name).write_text(text, encoding="utf-8")
+                with (
+                    patch.object(common, "REPO", repo),
+                    patch.object(hygiene, "REPO", repo),
+                    patch.object(hygiene, "committable_files", return_value=[]),
+                ):
+                    found = common.run_check(hygiene.check)
+                common.errors.clear()
+                self.assertEqual(
+                    found, [f"docs/CATALOG.md: no row links {m}" for m in missing]
+                )
+
+
 class LocalPlansTests(unittest.TestCase):
     def test_gate_does_not_check_git_ignored_plans(self):
         mod = importlib.import_module("artifact_models")
