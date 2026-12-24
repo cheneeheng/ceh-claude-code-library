@@ -74,6 +74,22 @@ post's front matter with the plugin's own, so its slug, tags, image and layout w
 do. `edit-post` can now also run with nobody there to answer, where it used to stop at its first
 question with nothing written.
 
+A whole-repository audit found two faults in the repo tools, both fixed. `skills-sync remove` could
+delete a skill the user wrote, or a folder outside `.claude/skills/`, because it deleted the named
+folder before it looked at its manifest. The home-path check of `validate.py` missed a Windows path
+with doubled backslashes and never read TypeScript, JavaScript, CSS or TOML files. The wider check
+found no home path in the tree. No plugin version changes for this.
+
+The same audit found two gaps in `validate.py`, both closed. A badly indented frontmatter block
+passed every check, although Claude Code cannot read it, because no check ran a YAML parser. A
+renamed skill's old name passed in the docs, READMEs, rules and hook scripts, which the name check
+did not read. Neither wider check found a fault in the tree. No plugin version changes for this.
+
+`tools/skills-sync` is now one Python script. Its bash, PowerShell and browser versions are gone,
+because four versions had to be fixed alike and already behaved differently. Lost with them: syncing
+on a machine with no Python, and the browser form. The Python version no longer replaces a skill the
+user wrote when the source holds one of the same name. No plugin version changes for this.
+
 `implement-from-plan` no longer marks work built that the build check found unfinished. It set the
 plan and its PRD feature to `built` first, ran the check afterwards and never read the verdict. The
 check now runs first, when `ceh-check-build-against-plan` is installed, and a `Not yet` leaves the
@@ -230,6 +246,8 @@ characters. The scripts need `python3`, and without it the skills work by hand a
   theme files, such as the `ceh-ag-ui` canvas.
 - `ceh-ag-ui`: the worked examples moved from `examples/README.md` to `docs/EXAMPLES.md`, because a
   plugin folder in this repo has no `examples/`.
+- `tools/skills-sync`: only the Python version is left. The bash, PowerShell and browser versions are
+  removed.
 - `ceh-testing`: `write-evidence-report` gets the newest report per area, its check, figures, open
   issues and the commits since from one script, `collect.py`, instead of finding, checking and
   counting them by hand. Without `uv` it still reads them by hand.
@@ -285,6 +303,20 @@ characters. The scripts need `python3`, and without it the skills work by hand a
 - `ceh-ag-ui`: the agent server of `build-ag-ui-agent` answers every stored tool call, also when a run
   ends early on `max_tokens`, a refusal, a full context window or a backend tool that raises. The
   examples name Meridian as the default theme, as the skill does.
+- `tools/skills-sync`: `remove` deletes only skills its manifest lists, and leaves any other name
+  alone with a warning. A name that is a path, such as `../../docs`, is an error and nothing is
+  deleted.
+- `tools/skills-sync`: `install`, `update` and `add` stop with an error that names the folder when
+  they would replace one the manifest does not list, and copy nothing.
+- `tools/skills-sync`: the manifest and `.claude/.gitignore` keep LF line endings on Windows. Each
+  run turned them into CRLF.
+- `tools/validate-plugins`: the `scalars` check parses the frontmatter of every skill, agent, output
+  style and `.claude/rules/` file as YAML. It needs `uv` for that, skips it locally without, and
+  fails in CI without.
+- `tools/validate-plugins`: the `skill-refs` check reads every text file the `hygiene` check reads,
+  apart from `CHANGELOG.md`, `docs/IDEAS.md` and `docs/IDEAS_DONE.md`.
+- `tools/validate-plugins`: the `hygiene` check finds a home path written with doubled backslashes,
+  and it and `retired-names` also read `.ts`, `.tsx`, `.js`, `.cjs`, `.mjs`, `.css` and `.toml` files.
 - `ceh-build-plan`: `implement-from-plan` runs the build check before it sets a plan and its PRD
   feature to `built`, and does so only on the verdict `Done` or when you accept the open items.
   Without `ceh-check-build-against-plan` it says the build was not checked against the plan.

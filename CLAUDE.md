@@ -54,7 +54,7 @@ plugins/                      # All plugins — one directory per plugin, no sta
 tools/
 ├── audit-plugin-against-prompting-guides/ # README.md pointer only — the tools live in the .claude/skills/ folder of the same name
 ├── setup/                     # setup.py — installs the tools, plugins and settings a machine needs, after asking; own README.md
-├── skills-sync/               # Copies skills into a project's .claude/skills/ — py/sh/ps1/html, own README.md
+├── skills-sync/               # Copies skills into a project's .claude/skills/ — one Python script, own README.md
 └── validate-plugins/          # The CI gate — stdlib-only Python, own README.md
 ```
 
