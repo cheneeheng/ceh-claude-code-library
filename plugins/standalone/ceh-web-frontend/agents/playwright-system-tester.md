@@ -32,8 +32,7 @@ the process. You speak to it over its real protocols — HTTP, WebSocket, browse
 
 ## Process
 
-1. **Detect the runner.** Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/detect-test-framework.sh"` (it also reports
-   Playwright/Cypress presence). Check for `playwright.config.ts`, `cypress.config.ts`,
+1. **Find the runner.** Check for `playwright.config.ts`, `cypress.config.ts`,
    or a `docker-compose.test.yml`. Match what exists; don't introduce a second E2E tool.
 
 2. **Locate the target environment.** Look for a `BASE_URL` / `E2E_BASE_URL` env var,

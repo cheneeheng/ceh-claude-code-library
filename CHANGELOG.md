@@ -24,6 +24,9 @@ The stack testing skills and three tester agents no longer run the full suite or
 ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
 pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
 
+A repository audit found text that a run reads twice and a check whose answer nothing used. Four
+plugins and the setup script drop it. What the agents and skills do stays the same.
+
 ### Plugin versions
 
 | Plugin                    | Version |
@@ -31,8 +34,10 @@ pytest skills measure branch coverage, because line coverage hides an untested s
 | `ceh-product-direction`   | 2.2.5   |
 | `ceh-competitor-analysis` | 1.2.30  |
 | `ceh-python-library`      | 1.0.8   |
-| `ceh-python-service`      | 1.1.23  |
-| `ceh-web-frontend`        | 1.3.14  |
+| `ceh-python-service`      | 1.1.24  |
+| `ceh-web-frontend`        | 1.3.15  |
+| `ceh-blog-and-seo`        | 2.0.26  |
+| `ceh-documentation`       | 1.0.23  |
 
 ### Added
 
@@ -49,6 +54,16 @@ pytest skills measure branch coverage, because line coverage hides an untested s
 - `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
   which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
   evidence. A table of more than six competitors splits into panels with your column in each.
+- `ceh-python-service`, `ceh-web-frontend`: the unit and integration tester agents no longer repeat
+  what their preloaded skills say. `write-pytest-service-tests` now carries the rule to mock every
+  external dependency in a unit test.
+- `ceh-web-frontend`: the three tester agents no longer run `detect-test-framework.sh`, and the script
+  is gone. `run-unit-tests.sh` and `run-e2e.sh` still pick the runner from `package.json`.
+- `ceh-blog-and-seo`: `draft-post` and `edit-post` read the six post-type outlines from one shared
+  file, `references/post-type-structures.md`, instead of each carrying its own version.
+- `ceh-documentation`: a skill that `write-project-docs` calls no longer reads the docs standard again.
+- `tools/setup/setup.py` lists a plugin's skills only where a missing tool stops the plugin from being
+  installed, the one case that prints them. The `setup-registry` check fails on a list anywhere else.
 
 ### Fixed
 

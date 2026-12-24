@@ -7,6 +7,12 @@ the person installing the plugin. The site does not publish this file.
 
 The rules live in `references/ask-the-author.md`, copied into each of the three blog skills.
 
+## Post-type outlines
+
+The six outlines live in `references/post-type-structures.md`, copied into `draft-post` and
+`edit-post`. They left the skill bodies because a run follows one outline of the six, and the two
+bodies had drifted into two versions.
+
 ## Discoverability skill split
 
 Discoverability is one activity applied to many surfaces. The skills split on surface mechanics,
