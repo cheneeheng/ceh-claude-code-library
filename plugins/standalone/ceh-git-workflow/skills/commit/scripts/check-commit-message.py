@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Check a commit message against the format in this skill's SKILL.md.
+
+Usage:
+    python3 check-commit-message.py <file>
+    python3 check-commit-message.py -m "<subject>"
+
+Exit 0: the format holds. Exit 1: one error per line. Exit 2: wrong arguments or no such file.
+Mood, a lowercase first word and a body that says why are not checked: no pattern gets them right.
+
+Requires: Python 3.6+, stdlib only.
+"""
+
+import re
+import sys
+
+TYPES = "feat fix refactor perf test docs style build ci chore revert".split()
+SUBJECT = re.compile(r"(?P<type>\w+)(?:\((?P<scope>[^()]+)\))?!?: \S.*")
+WIDTH = 72
+# A line that cannot be wrapped: indented code, a link, or a trailer.
+UNWRAPPABLE = re.compile(r" {4}|\t|.*://|\w+(-\w+)+: |\w+: \S+$")
+
+
+def errors(message):
+    lines = [line.rstrip() for line in message.strip("\r\n").splitlines()]
+    if not lines or not lines[0].strip():
+        return ["the message is empty"]
+    subject, body = lines[0], lines[1:]
+    found = []
+    match = SUBJECT.fullmatch(subject)
+    if not match or match["type"] not in TYPES:
+        found.append(
+            f"subject: start with `<type>(<scope>): `, type one of {', '.join(TYPES)}"
+        )
+    elif match["scope"] and match["scope"] != match["scope"].lower():
+        found.append(f"subject: write the scope `{match['scope']}` in lowercase")
+    if len(subject) > WIDTH:
+        found.append(f"subject: {len(subject)} characters, at most {WIDTH}")
+    if subject.endswith("."):
+        found.append("subject: drop the final period")
+    if body and body[0]:
+        found.append("line 2: leave it blank, between the subject and the body")
+    for number, line in enumerate(body, start=2):
+        if len(line) > WIDTH and " " in line.strip() and not UNWRAPPABLE.match(line):
+            found.append(f"line {number}: {len(line)} characters, wrap at {WIDTH}")
+    if match and match["type"] == "revert" and "Reverts " not in message:
+        found.append("body: a revert names its commit, `Reverts <sha>`")
+    return found
+
+
+def main(args):
+    if len(args) == 2 and args[0] == "-m":
+        message = args[1]
+    elif len(args) == 1:
+        try:
+            with open(args[0], encoding="utf-8-sig") as f:
+                message = f.read()
+        except OSError as e:
+            print(e, file=sys.stderr)
+            return 2
+    else:
+        print(__doc__, file=sys.stderr)
+        return 2
+    found = errors(message)
+    for error in found:
+        print(error, file=sys.stderr)
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.stderr.reconfigure(encoding="utf-8")
+    sys.exit(main(sys.argv[1:]))

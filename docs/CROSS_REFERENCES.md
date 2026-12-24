@@ -17,7 +17,7 @@ bottom of this file.
 | none yet in this repo — see note below |         |          |
 
 **Shared:** the hotfix process: branch `fix/critical-<description>` from `main`, minimal scope,
-1-approval review, CI must pass, merge commit to `main`, bump PATCH + tag, then staging →
+only the approvals the repository requires, CI must pass, merge commit to `main`, bump PATCH + tag, then staging →
 production reported as a person's step.
 In agent-skills `ceh-ops:incidents` carries the same steps without commands. Add it here as a copy
 if `ceh-ops` is ever migrated.
@@ -879,7 +879,7 @@ names what would settle it.
 
 ## Review subagent return
 
-**Canonical:** `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md` — § Subagent returns
+**Canonical:** `plugins/standalone/ceh-git-workflow/skills/write-code-review/references/subagent-reviews.md` — § Subagent returns
 
 | Copy                                                                      | Section  | Diverges                                                                 |
 | ------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------ |
@@ -1195,7 +1195,22 @@ with no fix record or plan, a request that itself asks for the change counting a
 commit on a fitting feature branch or a new fix branch and never on the default branch, no push
 and no pull request unless asked, no commit outside git, the `.agents_workspace/` subject left to
 the workspace sync, and no fix with no user present. A skill whose loop has its own order
-(blocking first per its rounds, or one Blocker at a time) keeps it and names it here.
+(blocking first per its rounds, or one Blocker at a time) keeps it and names it here. The first
+four copies open the section with the two paragraphs of "Shipped-work test" below.
+
+## Shipped-work test
+
+**Canonical:** `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md` — § Fixing findings, first two paragraphs
+
+| Copy                                                                           | Section                                 | Diverges |
+| ------------------------------------------------------------------------------ | --------------------------------------- | -------- |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md` | § Fixing findings, first two paragraphs | none     |
+| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`       | § Fixing findings, first two paragraphs | none     |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`             | § Fixing findings, first two paragraphs | none     |
+
+**Shared:** when the reviewed work counts as shipped, how to check it, and that a chosen finding on
+shipped work goes to a fix record or a plan before any edit. The state test is the one of "Generic
+review and audit routing" above, shortened, per `.claude/rules/decision-review-audit-retro.md`.
 
 ## Finding labels and severities
 
