@@ -226,20 +226,26 @@ Everything else that happens gets one short line that ends with the open cards. 
 card again, also in a new session, because the orchestration file now holds it. The folded replies
 of `ceh-every-session` color the line and let you press the names.
 
+Each requirement in a PRD now has exactly one outcome. `write-product-requirements` asked for "one
+behaviour per requirement", and a converted PRD still held a requirement that promised two things,
+where one can be built and the other forgotten. An outcome is one result that one check can pass or
+fail, so an "and" in the outcome splits the requirement. AND and OR chain its conditions and do not
+split it.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.2.0   |
-| `ceh-blog-and-seo`             | 2.0.32  |
-| `ceh-build-plan`               | 2.1.30  |
-| `ceh-product-direction`        | 2.2.10  |
+| `ceh-blog-and-seo`             | 2.0.33  |
+| `ceh-build-plan`               | 2.1.31  |
+| `ceh-product-direction`        | 2.2.11  |
 | `ceh-check-build-against-plan` | 1.1.37  |
 | `ceh-codebase-explanation`     | 1.3.39  |
 | `ceh-coding-conduct`           | 2.5.34  |
 | `ceh-competitor-analysis`      | 1.2.33  |
 | `ceh-documentation`            | 1.0.25  |
-| `ceh-every-session`            | 2.11.38 |
+| `ceh-every-session`            | 2.11.39 |
 | `ceh-git-workflow`             | 3.0.34  |
 | `ceh-python-library`           | 1.0.8   |
 | `ceh-python-service`           | 1.1.26  |
@@ -296,6 +302,10 @@ of `ceh-every-session` color the line and let you press the names.
 
 ### Changed
 
+- `ceh-product-direction`: `write-product-requirements` splits a requirement with two outcomes, also
+  when it converts an older PRD, and shows one example that is split and one that stays whole. The
+  PRD format file says the same, in this plugin and its copies in `ceh-build-plan`,
+  `ceh-every-session` and `ceh-blog-and-seo`. Existing PRDs stay valid.
 - `ceh-session-orchestration`: `orchestrate-worker-sessions` writes a card once and one line per other
   event. Details such as CI run ids and the merge commit wait for `w182?`. The list of all waiting
   workers, the `Still open:` line and the per-task summary of a finished split request are gone. A

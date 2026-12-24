@@ -48,7 +48,7 @@ A `prd/v1` file was written before its items had numbers. No current model check
     a plan or a commit that names it stays right.
   - `name`: one line, with no em dash, what the feature does, starting with a verb. `user`: one
     line, who the feature is for and what makes them need it.
-  - `requirements`: at least one, each a behaviour a user or caller can observe, never an
+  - `requirements`: at least one, each with one outcome a user or caller can observe, never an
     implementation. Each opens with its number, `R<n>. `, counted from 1 in each feature.
   - `acceptance`: at least one, each a statement a command or a named manual check can pass or
     fail. Each opens with its number, the requirements it checks and how it is checked:
@@ -106,14 +106,26 @@ of the YAML knows the forms of the sentences. No check sees it.
 # `test` is a check a command decides, `manual` one a person has to look at.
 # R3 is a requirement of the same feature, and F01 R3 one of another feature.
 # A term with a special sense is defined where it is first used.
-# One behaviour per requirement, and at least one acceptance item that checks all of it.
-# A requirement joins its conditions with OR and AND, read from left to right, and is split when it
-# cannot be written that way. It may end with its reason, as "because ...", and it holds no example:
-# an example goes in a comment beside it.
+# One outcome per requirement: one result that one check can pass or fail. An "and" in the outcome
+# splits the requirement. OR and AND chain its conditions, read from left to right, and do not split
+# it, unless it cannot be read that way.
+# At least one acceptance item checks all of a requirement.
+# A requirement may end with its reason, as "because ...", and it holds no example: an example goes
+# in a comment beside it.
 # A dropped number stays empty, and a new item takes the next free number.
 # Features are built in this order. An acceptance item that needs a later feature has to pass only
 # once that feature is built too.
 ```
+
+Two examples of the outcome rule, which stay out of the comment because they are not about the
+product:
+
+- Split, two outcomes: "When the user adds a note with a title of 1 to 100 characters AND a width
+  and a height from 1 to 4000 pixels each, Wordy adds a note with that title and size." becomes one
+  requirement for the title and one for the size, each with its own condition. Width and height
+  stay together, because the size is one result.
+- Whole, three conditions and one outcome: "When a note is added OR a note is edited OR a note is
+  deleted, Wordy adds one history entry."
 
 ## Marks
 
