@@ -20,10 +20,12 @@ for individual functions and classes.
 2. **Match conventions** — use Glob/Grep to find existing test files; match their import style,
    fixture patterns, and assertion style
 3. **Write tests** — see rules below
-4. **Run & fix** — run the new tests with the script below, fix failures, then run the full suite
-   to confirm no regressions. A run counts only when pytest collected and executed the tests. An
-   import check, or a command that failed to start, does not count. If all that is missing is the
-   project's declared dependencies, install them with `uv sync`, never via sudo or the system package manager.
+4. **Run & fix** — run the new tests with the script below and fix failures. After changing a shared
+   file such as `conftest.py`, also run the test files that use it. Run the full suite or coverage
+   only when the task asks for it, and otherwise report it as not run. A run counts
+   only when pytest collected and executed the tests. An import check, or a command that failed to
+   start, does not count. If all that is missing is the project's declared dependencies, install
+   them with `uv sync`, never via sudo or the system package manager.
 5. **Report.** Return the output below as your final message.
 
 ## Test file layout
@@ -54,7 +56,7 @@ Cover these for every function and method you were asked to test, not only the f
 # New tests only
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/run-unit-tests.sh" <test_file_path>
 
-# Full suite — confirm no regressions
+# Full suite, only when the task asks for it
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/run-unit-tests.sh"
 ```
 
@@ -75,15 +77,16 @@ Lead with the pass/fail result, then list:
 <example>
 ```
 PASS — 9 tests added in tests/unit/test_slugs.py, frozen_clock fixture added in
-tests/unit/conftest.py, full suite green (207 passed).
+tests/unit/conftest.py. The 2 other files that use it pass (31 passed).
+Full suite: not run, not requested.
 Bugs: none.
 Needs context: none.
 ```
 </example>
 <example>
 ```
-FAIL — 14 tests added in tests/unit/test_pricing.py, 13 pass, 1 fails. Full suite: 211 passed,
-1 failed.
+FAIL — 14 tests added in tests/unit/test_pricing.py, 13 pass, 1 fails.
+Full suite, as requested: 211 passed, 1 failed.
 Bugs: apply_discount() returns a negative total when discount > price (pricing.py:41). The
 docstring says the total is never below 0, so test_discount_above_price_gives_zero stays red.
 Needs context: rounding rule for currencies without minor units.
@@ -104,7 +107,7 @@ Needs context: none. Parent: provide the index credentials, then rerun the scrip
 - You cannot ask questions, so keep working until every test you were asked for is written and
   run. Stop early only when you can't go on, and then make the blocker your final message: what
   you finished, what stopped you, what the parent should decide.
-- When the requested tests are written and the suite has run, stop and report. Don't add tests for
+- When the requested tests are written and have run, stop and report. Don't add tests for
   code you were not asked to cover, docs, helpers, or refactors of existing tests.
 - Report a check you could not run as "not run" with the reason. Never imply it passed.
 - Within the output's items, name every file you created or changed, `conftest.py` included, any

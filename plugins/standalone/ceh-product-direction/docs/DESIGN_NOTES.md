@@ -151,6 +151,15 @@ Meridian theme with a contents rail and the diagrams rendered.
 `write-investor-materials` writes `INVESTOR_DECK.yaml` and `INVESTOR_OUTREACH.yaml`, each with its
 rendered `.md`, and leaves the plan itself unchanged.
 
+## How the unit economics are calculated
+
+`stress-test-unit-economics` gives its inputs to `scripts/calculate-unit-economics.py`, which prints
+the unit model, the 18-month cash series and the sensitivity table. Before 2026-12-23 the model
+worked these out in its head and nothing checked a figure. The inputs file is a scratch file with no
+saved format, because the printed tables carry every input with its source and tag. The cash rules
+are in the comment at the top of the script. Choosing the bad cases, the two weakest inputs and the
+kill input stays with the model.
+
 ## Where the specialist skills come from
 
 Six of the specialist skills turn widely published operating principles into checks an agent can

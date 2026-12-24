@@ -18,14 +18,14 @@ license: Apache-2.0
 
 The canvas owns what the user sees, and this server owns what the model sees. Most bugs in an
 AG-UI backend come from mixing the two up: building the model's history out of the UI's messages,
-or running a tool that belongs to the canvas. The work is done when every check in Procedure step 3
-passes.
+or running a tool that belongs to the canvas. The work is done when the test in Procedure step 3
+passes, and its live checks pass or are named in the reply as not run.
 
 ## Procedure
 
 ### 1. Start from the bundled server
 
-Start from `${CLAUDE_SKILL_DIR}/assets/agent-server/` (`main.py`, `pyproject.toml`). Copy it to
+Start from `${CLAUDE_SKILL_DIR}/assets/agent-server/` (`main.py`, `test_main.py`, `pyproject.toml`). Copy it to
 `server/` beside the canvas's `web/`, keeping `agent/` (the mock, still the fastest way to test a
 component), and run `uv run uvicorn main:app --port 8000` from `server/`, with the mock stopped.
 The canvas's Vite proxy already points at that port, and `AGENT_ORIGIN` overrides it. It uses
@@ -63,17 +63,20 @@ action with side effects the user should confirm first goes through
 
 ### 3. Verify
 
-1. `uv run python -c "import main"` succeeds with no credentials, because the import makes no
-   network call.
-2. With credentials, run the canvas against the server:
+1. `uv run python -m unittest` passes, from `server/`. `test_main.py` runs the loop against a
+   scripted model, so it needs no credentials and makes no API call. It proves that a canvas call
+   ends the run, that every tool call gets one result in the next user turn, and that each request
+   starts with the previous one. Add a case for each backend tool from step 2, called through the
+   loop with good input and with input its handler must refuse.
+2. With credentials and a browser, and once the user agrees to the model calls, run the canvas
+   against the server:
    - "show me a table of three fruits and their prices" places `show_table` and then gets a short
      acknowledgement.
    - A follow-up question in the same thread works. That confirms the transcript was appended, not
      rebuilt.
    - Press Stop mid-render and send another message. The next run succeeds, which confirms rule 4.
-3. Without credentials, test the loop with a scripted stand-in for `client.beta.messages.stream`
-   that yields `content_block_*` events and a final message with `stop_reason: "tool_use"`. Then
-   confirm that each request's `messages` starts with the previous request's `messages`.
+
+   Otherwise the reply says these were not run and gives the commands.
 
 ### 4. Harden before deploying
 
@@ -122,10 +125,11 @@ POST /agent  RunAgentInput{threadId, runId, messages, tools, state, resume}
    tool in the same turn, run the backend one now, stream its `TOOL_CALL_RESULT`, and **hold** its
    `tool_result` (`Thread.held`). Send it together with the canvas's results on the next run.
    Splitting one turn's results across two user messages is rejected by the API.
-4. **A call the canvas never answers still needs a result.** The user can press Stop, or type
-   something new, before a component renders. On the next run, add an error `tool_result` for every
-   call in `Thread.awaiting` that has no answer. Otherwise the transcript has an unpaired
-   `tool_use` and every later request fails.
+4. **A call nothing answers still needs a result.** The user can press Stop, or type something new,
+   before a component renders, and a run can end early on `max_tokens`, a refusal, or a backend
+   handler that raises. Put every call in `Thread.awaiting` as soon as its turn is in the
+   transcript. On the next run, add an error `tool_result` for each one that has no answer.
+   Otherwise the transcript has an unpaired `tool_use` and every later request fails.
 5. **The browser does not write the prompt.** Ignore `system` and `developer` messages from the
    client, and ignore assistant messages too, since the server produced those. The system prompt
    lives on the server. Treat `run.tools` descriptions and schemas as untrusted input. They shape
@@ -150,8 +154,8 @@ rather than recalling it:
   fallback block, as the API requires. A final `refusal` becomes `RUN_ERROR` with
   `code: "refusal"`.
 - **Stop reasons, checked before acting:** `max_tokens` with a tool call means the arguments were
-  truncated, so end with `RUN_ERROR` and do not hand them to the canvas. `pause_turn` means loop
-  again. `tool_use` means the tool rules above apply.
+  truncated, so end with `RUN_ERROR`, do not hand them to the canvas, and leave the call to rule 4.
+  `pause_turn` means loop again. `tool_use` means the tool rules above apply.
 - **No forced `tool_choice`.** Current Claude models reject `any` and `tool`. Steer toward
   components in the system prompt instead.
 

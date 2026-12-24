@@ -35,11 +35,12 @@ if [[ -z "${TEST_DATABASE_URL:-}" && -z "${APP_BASE_URL:-}" ]]; then
   echo "         System tests may fail if the app cannot connect to infrastructure."
 fi
 
-# Cleanup trap — always tear down Docker on exit (success or failure). Set before the start,
-# so a start that fails halfway is torn down too.
+# Cleanup trap — on exit (success or failure), tear down a Docker stack this run started. Set
+# before the start, so a start that fails halfway is torn down too.
+OWNS_STACK=false
 cleanup() {
   local exit_code=$?
-  if [[ "$NO_DOCKER" == false && -f "docker-compose.test.yml" ]]; then
+  if [[ "$OWNS_STACK" == true ]]; then
     echo "==> Tearing down Docker test services..."
     docker compose -f docker-compose.test.yml down -v || true
   fi
@@ -53,8 +54,15 @@ cleanup() {
 trap cleanup EXIT
 
 # Start the Docker services and wait until they are running, or healthy where they define a
-# healthcheck. This script owns the stack: it starts it here and the trap above tears it down.
+# healthcheck. A stack that was there before this run is not this script's to tear down, because
+# `down -v` deletes its volumes.
 if [[ "$NO_DOCKER" == false && -f "docker-compose.test.yml" ]]; then
+  existing="$(docker compose -f docker-compose.test.yml ps -aq)"
+  if [[ -z "$existing" ]]; then
+    OWNS_STACK=true
+  else
+    echo "==> The Docker stack was there before this run; it stays up afterwards."
+  fi
   echo "==> Starting Docker test services..."
   docker compose -f docker-compose.test.yml up -d --wait
 fi

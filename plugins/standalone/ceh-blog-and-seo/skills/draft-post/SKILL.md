@@ -9,7 +9,7 @@ disable-model-invocation: false
 user-invocable: true
 compatibility: >-
   Uses uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check a
-  BUSINESS_PLAN or EVIDENCE YAML before reading it, and to check and render the post and the voice
+  VISION, PRD, BUSINESS_PLAN or EVIDENCE YAML before reading it, and to check and render the post and the voice
   profile. Without uv they are read or written unchecked, and no Markdown is rendered.
 license: Apache-2.0
 ---
@@ -78,21 +78,29 @@ before asking anything.
 - **Pasted content**: read it directly.
 
 **Product handoff files.** When the repo has them, read them before inferring anything, because
-they hold what earlier stages settled. `.agents_workspace/product/business/BUSINESS_PLAN.yaml` gives who the product is for,
-the problem, and the differentiator: take them from it rather than asking. `.agents_workspace/product/EVIDENCE.yaml`
-bounds every claim about what the product does or how well it does it (tested, fast, secure,
-usable). Read only its newest section, the first one, because earlier sections describe older
-commits. State only what that section's Claims list, and nothing about an area it marks `stale`,
-`not run`, or `open issues`. When either file is missing, carry on from the repo and say which
-claims rest on nothing proven. Where only the `.md` of a file
-exists, read that. Before reading a YAML, run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` (formats in
-`${CLAUDE_SKILL_DIR}/references/business-plan-schema.md` and `evidence-schema.md`). On exit 1,
-stop and report its errors, unless the only error is a stale `.md`. On exit 2 or 3, or without
-uv, say in the reply that the file went unchecked, and go on. The user, problem and
-differentiator are `sections.target_customer.body`, `sections.problem.body` and
-`sections.value_proposition.body`, the newest run is `runs.0`, its claims `runs.0.claims`, and
-each area's status `runs.0.areas.<area>.status`.
+they hold what earlier stages settled. Take from them what they answer rather than asking. Many
+projects have a vision and a PRD and no business plan. All four are in `.agents_workspace/product/`:
+
+- `VISION.yaml` gives what the product is and is not (`identity`) and why it exists (`vision`).
+- `PRD.yaml` gives who each feature is for and what makes them need it (`features.<n>.user`).
+  Describe a feature as existing only when its `status` is `built`.
+- `business/BUSINESS_PLAN.yaml` gives the user, the problem and the differentiator
+  (`sections.target_customer.body`, `sections.problem.body`, `sections.value_proposition.body`),
+  and wins over the other two on them. Its `sections.go_to_market.body` says where that audience
+  is and what reaches them: use it to choose the angle and the words. Its prices, targets and test
+  results stay out of public text.
+- `EVIDENCE.yaml` bounds every claim about what the product does or how well it does it (tested,
+  fast, secure, usable). Read only its newest run, `runs.0`, because the others describe older
+  commits. State only what `runs.0.claims` lists, and nothing about an area whose
+  `runs.0.areas.<area>.status` is `stale`, `not run`, or `open issues`.
+
+A statement marked `[assumed]` is not settled: confirm it with the author or leave it out. When a
+file is missing, carry on from the others and the repo, and without `EVIDENCE.yaml` say which
+claims rest on nothing proven. Where only the `.md` of a file exists, read that. Before reading a
+YAML, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` (formats in
+`${CLAUDE_SKILL_DIR}/references/vision-schema.md`, `prd-schema.md`, `business-plan-schema.md` and
+`evidence-schema.md`). On exit 1, stop and report its errors, unless the only error is a stale
+`.md`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked, and go on.
 
 Infer without asking: **what it does** (README, module names, entry points); **who it's for**
 (docs, example usage); **stack and key design decisions** (structure, dependencies); **current
@@ -292,7 +300,11 @@ they cost the author, not warnings issued to the reader.
 
 **Final draft**: complete post, ready to copy-paste: title; body (subheadings only if length warrants); one-line meta description `> **Meta:** [description]`, ~150 chars, specific angle, readable without the title.
 
-**Where it goes:** the post is always YAML with its Markdown rendered beside it, filling `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.yaml`, per the `blog-draft/v2` section of `${CLAUDE_SKILL_DIR}/references/blog-draft-schema.md`, with `status: draft` (its `title` and `description` replace the title line and the `> **Meta:**` line). Inside a blog repo (a posts directory was found), save it there as a new `.yaml` named in the existing posts' filename pattern, so the rendered `.md` sits where the other posts do, its front matter the format's keys. Otherwise save it to `.agents_workspace/product/blog/<YYYY-MM-DD>-<slug>.yaml`, the slug from the title in kebab case. Then run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the `.md` in the layout of `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.md`, and fix the YAML for each error it lists. Never edit the generated `.md`: a later revision goes through the YAML. On exit 2 or 3, or without uv, say in the reply that the draft went unchecked and unrendered. Show the post in chat too, so an interview's post outlives the session.
+**Where it goes:** show the post in chat, so an interview's post outlives the session, and save it.
+
+**Inside a blog repo** (a posts directory was found), save it there as a new file in the existing posts' own format: their filename pattern and extension, and the front-matter keys they share, because the site builds the page from those. The title and the meta description go in the keys the posts use for them. Mark it as a draft the way the repo does (a `draft: true` key, a `_drafts/` folder), and when the repo shows no way, say in the reply that the next site build publishes it. Name in the reply each key you could not fill, such as an image, and never invent its value. Write no YAML beside it.
+
+**Anywhere else**, fill `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.yaml`, per the `blog-draft/v2` section of `${CLAUDE_SKILL_DIR}/references/blog-draft-schema.md`, with `status: draft` (its `title` and `description` replace the title line and the `> **Meta:**` line), and save it to `.agents_workspace/product/blog/<YYYY-MM-DD>-<slug>.yaml`, the slug from the title in kebab case. Then run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the `.md` in the layout of `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.md`, and fix the YAML for each error it lists. Never edit the generated `.md`: a later revision goes through the YAML. On exit 2 or 3, or without uv, say in the reply that the draft went unchecked and unrendered.
 
 ## Hands off to
 

@@ -208,6 +208,7 @@ Wait for their answers, then address what they raise specifically.
 - **Very long draft (3,000+ words)**: same process, with the Padding test applied to every section. Flag if it would be stronger as two pieces.
 - **No identifiable thesis**: name it in the diagnosis, offer your best inference as a question with options, and confirm before editing, because editing toward the wrong thesis polishes the wrong post.
 - **Already published**: treat the same as unpublished. Updating a live post or learning for the next one is the same editing work.
+- **No human to answer** (a headless run, or called by another agent): wait for nothing, and save the revision as Output says. A draft that needs a full rewrite keeps its shape and gets the language cleanup, because replacing the author's structure is their choice. Edit toward your best inference of the thesis and name it in the diagnosis, or edit the language only when you can infer none. When the earlier posts cannot be found, skip the series check and say so. List every `[specific needed]` marker you left in the file, and end with the questions you would have asked, as one numbered batch with options. Given bullet notes instead of prose, write nothing and report that `ceh-blog-and-seo:draft-post` fits.
 
 ## Output
 
@@ -221,11 +222,25 @@ Wait for their answers, then address what they raise specifically.
 > **Meta:** [~150-character description: the post's specific angle, not just the broad topic; readable without the title]
 ```
 
-**Where it goes:** the revision is always YAML with its Markdown rendered beside it, filling `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.yaml`, per the `blog-draft/v2` section of `${CLAUDE_SKILL_DIR}/references/blog-draft-schema.md`, the meta description in its `description` instead of the `> **Meta:**` line. If the draft came from a file, show the diagnosis in chat and check that git tracks the file (`git ls-files --error-unmatch <file>`). A draft that already has its YAML gets the revision written into that YAML. A tracked `<name>.md` with no YAML gets `<name>.yaml` beside it, rendered over `<name>.md`: its front matter is replaced by the format's, with `title`, `date` and the `published` or `draft` status carried over from it. An untracked file is left as it is, because overwriting it loses the author's original: save the revision beside it as `<name>-edited.yaml`. A draft pasted into chat gets its revision in chat, also saved to `.agents_workspace/product/blog/<YYYY-MM-DD>-<slug>-edited.yaml`, the slug from the title in kebab case, so the revision outlives the session. Then run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the `.md` in the layout of `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.md`, and fix the YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the revision went unchecked and unrendered.
+**Where it goes:** if the draft came from a file, show the diagnosis in chat and check whether git tracks the file (`git ls-files --error-unmatch <file>`). The first row that matches decides:
+
+| The draft                                                                                | The revision goes to                                                                                                                                                    |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A file with a YAML of the same name                                                      | That YAML, then render it                                                                                                                                               |
+| A tracked file with no YAML, such as a published post                                    | The file itself, in its own format, with no YAML                                                                                                                        |
+| An untracked file with front matter of its own, meaning no `schema: blog-draft/...` line | `<name>-edited` beside it with the same extension, in its own format, with no YAML                                                                                      |
+| Any other untracked file                                                                 | `<name>-edited.yaml` beside it, then render it                                                                                                                          |
+| Pasted into chat                                                                         | Chat, and `.agents_workspace/product/blog/<YYYY-MM-DD>-<slug>-edited.yaml`, the slug from the title in kebab case, so the revision outlives the session, then render it |
+
+An untracked original is never overwritten, because git cannot bring it back.
+
+**In its own format:** the site builds the page from the front matter, so a lost `slug`, `tags`, `image` or `layout` breaks or moves a live page. Change the body, the title where the post keeps it, and the key the post uses for its meta description. Leave every other line of the front matter as it is. When the post has no key for the meta description, give it in chat and add no key.
+
+**As YAML:** fill `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.yaml`, per the `blog-draft/v2` section of `${CLAUDE_SKILL_DIR}/references/blog-draft-schema.md`, the meta description in its `description` instead of the `> **Meta:**` line. Then run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the `.md` in the layout of `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.md`, and fix the YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the revision went unchecked and unrendered.
 
 ## Stop conditions
 
-- Draft needs a full rewrite → flag it before editing and wait for the author to choose between a rewrite and a language cleanup, in the batch with any other pre-edit question.
+- Draft needs a full rewrite → flag it before editing and wait for the author to choose between a rewrite and a language cleanup, in the batch with any other pre-edit question. With no human to answer, follow that rule instead.
 
 ## Hands off to
 

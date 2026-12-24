@@ -28,12 +28,13 @@ touching a real (test) database, services calling internal APIs.
    reuse existing fixture infrastructure
 3. **Set up fixtures** — see below
 4. **Write tests** — see below
-5. **Run & fix** — run the new tests with the script below, then the full suite to confirm no
-   regressions. A run that fails to start, such as a connection error or a missing
-   `TEST_DATABASE_URL`, does not count as a check. Check the env vars and the test database, and
-   if only the project's declared dependencies are missing, install them with `uv sync`, never
-   sudo or the system package manager. If no real run is possible, report it as "not run" with
-   the reason. When a test fails because the source behaves wrongly, keep the assertion that
+5. **Run & fix** — run the new tests with the script below. After changing a shared file such as
+   `conftest.py`, also run the test files that use it. Run the full suite or coverage only when the
+   task asks for it, and otherwise report it as not run. A run that fails to start, such as a
+   connection error or a missing `TEST_DATABASE_URL`, does not count as a check. Check the env vars
+   and the test database, and if only the project's declared dependencies are missing, install
+   them with `uv sync`, never sudo or the system package manager. If no real run is possible, report
+   it as "not run" with the reason. When a test fails because the source behaves wrongly, keep the assertion that
    states the correct behavior and report the bug. Do not loosen the assertion to make it pass.
 6. **Report.** Return the output below as your final message.
 
@@ -96,7 +97,7 @@ the report.
 
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/run-integration-tests.sh" <test_file_or_dir>
-bash "${CLAUDE_PLUGIN_ROOT}/scripts/run-integration-tests.sh"  # full suite
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/run-integration-tests.sh"  # full suite, only when the task asks for it
 ```
 
 ## Output to parent session
@@ -113,7 +114,8 @@ Lead with the pass/fail result, then list:
 <example>
 ```
 PASS — 9 tests added in tests/integration/test_user_service_integration.py, db_conn and
-async_client fixtures added in tests/integration/conftest.py.
+async_client fixtures added in tests/integration/conftest.py, which no other test file uses.
+Full suite: not run, not requested.
 Boundary: POST /users -> UserService -> users table.
 Needs: TEST_DATABASE_URL pointing at a migrated test database.
 Bugs: none.

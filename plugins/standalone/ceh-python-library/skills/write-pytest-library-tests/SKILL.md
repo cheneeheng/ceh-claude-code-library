@@ -32,7 +32,9 @@ I/O. Done when each test asserts one behavior and the suite touches no network o
 2. Put a test of one class or function in `tests/unit/`, and a test of the package's exported surface,
    imported as a consumer would, in `tests/api/`.
 3. Mock external boundaries only, never the code under test.
-4. Run coverage and read the untested regions. Never add a test just to reach the floor.
+4. Run the new tests and the test files the change touches. The full suite and coverage wait for a
+   request: without one, name the command and say it was not run. When coverage is requested, read
+   the untested regions. Never add a test just to reach the floor.
 
 ## Rules
 
@@ -90,8 +92,11 @@ Reaching it proves nothing and is never a reason to add tests.
 | Public API and core logic | 95%   |
 
 ```bash
-uv run pytest --cov=your_library --cov-report=term-missing
+uv run pytest --cov=your_library --cov-branch --cov-report=term-missing
 ```
+
+Always pass `--cov-branch`: line coverage counts an `if` with no `else` as covered when only its true
+side ran.
 
 ## Hands off to
 

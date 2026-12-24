@@ -61,7 +61,7 @@ Every path below is under `.agents_workspace/product/` in the target repo.
 | Shape | an idea, a conversation, the repo, the competitor reports, and from the second round `EVIDENCE.yaml`, each checked first                      | `business/BUSINESS_PLAN.yaml`, `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` and `FUNCTIONAL_ARCHITECTURE.yaml`, each with its generated `.md` |
 | Build | `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` and `ARCHITECTURE.yaml` when present, each checked first (the `.md` when no YAML exists), the repo | `plan/<slug>.yaml` and its generated `<slug>.md`, the code, `ARCHITECTURE.yaml` and its generated `.md`                                     |
 | Prove | the plan, the code                                                                                                                            | `EVIDENCE.yaml` and its generated `EVIDENCE.md`: tests, QA, security, usability, performance                                                |
-| Tell  | `business/BUSINESS_PLAN.yaml`, `EVIDENCE.yaml`, each checked first (the `.md` when no YAML exists)                                            | posts, listings, SEO pages                                                                                                                  |
+| Tell  | `VISION.yaml`, `PRD.yaml`, `business/BUSINESS_PLAN.yaml` and `EVIDENCE.yaml` when present, each checked first (the `.md` when no YAML exists) | posts, listings, SEO pages                                                                                                                  |
 
 Shape to Build: `ceh-product-direction` writes `VISION.yaml` and `STRATEGY.yaml`, and
 `ceh-build-plan` reads them, putting what a plan would contradict under Open, and writes the
@@ -74,7 +74,9 @@ built, and `ceh-every-session:whats-next` names the next one to plan. After the 
 keeps can become, which no Build skill reads yet. `ceh-product-direction` also writes
 `business/BUSINESS_PLAN.yaml`, which no Build skill reads. Prove to
 Tell: `ceh-testing:write-evidence-report` rolls the checks' reports into `EVIDENCE.yaml`, and
-`ceh-blog-and-seo:draft-post` and `ceh-blog-and-seo:write-project-listing-text` read it with `business/BUSINESS_PLAN.yaml`. Each YAML has its
+`ceh-blog-and-seo:draft-post` and `ceh-blog-and-seo:write-project-listing-text` read it with
+`VISION.yaml`, `PRD.yaml` and `business/BUSINESS_PLAN.yaml`, so a project built for its owner's
+own use, which has no business plan, still starts from what Shape settled. Each YAML has its
 Markdown rendered beside it, and a reader takes the `.md` only where no YAML exists.
 
 Prove to Shape, the second round: `ceh-product-direction:write-product-requirements`,
