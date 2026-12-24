@@ -234,12 +234,17 @@ Save the review to `.agents_workspace/product/review/test/<YYYYMMDD-HHMMSS>-<tar
 `<target>` the suite's folder named as a path, filling `${CLAUDE_SKILL_DIR}/assets/test-review.template.yaml` per the
 `test-review/v1` section of `${CLAUDE_SKILL_DIR}/references/test-review-schema.md`, and name the path in the reply.
 Follow the schema's Review lifecycle: a later review of the same suite finds its file and adds a
-round, re-checking each `open` finding first. Take `<YYYYMMDD-HHMMSS>` from one
-`date +%Y%m%d-%H%M%S` call when the file is first saved. An older report in
-`.agents_workspace/product/audit/test/` is read, never edited. After the last edit, run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
-`.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/test-review.template.md`, and fix the YAML for each error
-it lists. Before editing a saved review, run it with `check` and stop on exit 1 with its errors.
+round, re-checking each `open` finding first. Start a new file with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/test-review.template.yaml .agents_workspace/product/review/test/STAMP-<target>.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template. An older report in
+`.agents_workspace/product/audit/test/` is read, never edited.
+
+The plugin's hook checks the YAML on each write, renders the `.md` beside it in the layout of
+`${CLAUDE_SKILL_DIR}/assets/test-review.template.md` and returns each error to fix. When it says the
+check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Before editing a saved
+review, run the same command with `check` and stop on exit 1 with its errors.
 Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the review
 went unchecked and unrendered.
 

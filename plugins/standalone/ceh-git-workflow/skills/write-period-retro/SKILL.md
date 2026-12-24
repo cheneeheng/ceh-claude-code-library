@@ -95,8 +95,14 @@ Save one file, creating the directory if needed:
 `.agents_workspace/product/retro/<YYYYMMDD-HHMMSS>-<session-id>-period.yaml`, holding the retro and
 every issue, those fixed in this repo and those left for the user, because the next retro and the
 routed work read it. It fills `${CLAUDE_SKILL_DIR}/assets/period-retro.template.yaml`, per the `period-retro/v3`
-section of `${CLAUDE_SKILL_DIR}/references/period-retro-schema.md`. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`.
-After the last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
-which writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/period-retro.template.md`, and fix the
-YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
-in the reply that the retro went unchecked and unrendered.
+section of `${CLAUDE_SKILL_DIR}/references/period-retro-schema.md`. Start it with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/period-retro.template.yaml .agents_workspace/product/retro/STAMP-${CLAUDE_SESSION_ID}-period.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template.
+
+The plugin's hook checks the YAML on each write, renders the `.md` beside it in the layout of
+`${CLAUDE_SKILL_DIR}/assets/period-retro.template.md` and returns each error to fix. When it says the
+check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
+generated `.md`. On exit 2 or 3, or without uv, say in the reply that the retro went unchecked and
+unrendered.

@@ -100,8 +100,9 @@ sits beside its Markdown. An existing Markdown file with no YAML beside it is mo
 schema says.
 
 Before editing a YAML, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>`
-and stop on exit 1 with its errors. After the last edit, run it with `render` and fix the YAML for
-each error it lists. On exit 2 or 3, or without uv, say in the reply that the file went unchecked
+and stop on exit 1 with its errors. The plugin's hook checks the YAML on each write, renders the
+`.md` beside it and returns each error to fix. When it says the check could not run, or no `.md`
+appears, run the same command with `render`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked
 and unrendered. Close the reply with each file's path and status, the result of each test, and the
 open questions.
 

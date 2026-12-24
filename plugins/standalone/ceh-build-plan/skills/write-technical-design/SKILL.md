@@ -79,8 +79,9 @@ entry, diagram and answer assumed.
    `planned: true` and showing the whole target. It replaces the built entry once the code
    matches it.
 7. **Run the tests below,** and rewrite or cut what fails.
-8. **Render.** Run `artifact.py render` on the file and fix the YAML for each error it lists.
-   When the Mermaid CLI can run, render each new Mermaid block with
+8. **Check the Markdown.** The plugin's hook checks the YAML on each write, renders the `.md` beside
+   it and returns each error to fix. When it says the check could not run, or no `.md` appears, run
+   `artifact.py render` on the file. When the Mermaid CLI can run, render each new Mermaid block with
    `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md` and look at the images.
    Otherwise say in the reply that the diagrams were not rendered.
 

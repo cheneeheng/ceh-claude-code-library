@@ -44,7 +44,8 @@ reason recorded.
    with errors, stop and report them, because a stage that acts on a broken plan builds the wrong
    thing. When its only error is a stale `.md`, run the same command with `render` and go on.
    When it exits 3 or uv is missing, say in the reply that the plan went unchecked, and go on.
-   After the last write to the YAML, run `render`. In the YAML, a phase's Status is its `status`
+   The plugin's hook checks and renders the YAML on each write: run `render` yourself only when it
+   says the check could not run, or no `.md` appears. In the YAML, a phase's Status is its `status`
    and `evidence`, the reason or failure the steps below put in a Status goes in its `note`, and a
    Record line is a `record` entry, with `phase` set on a Built Phase entry.
 
@@ -91,10 +92,10 @@ reason recorded.
    `.agents_workspace/product/PRD.yaml` exists, run `artifact.py check` on it (format in
    `${CLAUDE_SKILL_DIR}/references/prd-schema.md`). When a feature's `plans` holds this plan's
    path, read the `status` of every plan that feature lists: when all are `built`, set the
-   feature's `status` to `built` and the PRD's `updated`, and run `artifact.py render` on it.
+   feature's `status` to `built` and the PRD's `updated`, which the hook renders as it does the plan.
    Otherwise leave the feature as it is. A PRD whose check lists errors is reported and left
    alone, because the build is already proven and does not stop here. When the only error is a
-   stale `.md`, go on, since the render fixes it. When the check exits 2 or 3 or uv is missing,
+   stale `.md`, go on, since the next render fixes it. When the check exits 2 or 3 or uv is missing,
    make the edit and say in the reply that the PRD went unchecked and unrendered.
 
 5. **Copy the lasting decisions, once the plan is `built`.** The built plan stays in the plan
@@ -104,7 +105,7 @@ reason recorded.
    `${CLAUDE_SKILL_DIR}/assets/architecture.template.yaml`, per the `architecture/v3` section of
    `${CLAUDE_SKILL_DIR}/references/architecture-schema.md` (a missing file starts as a copy of the template, and an
    `ARCHITECTURE.md` with no YAML beside it is moved first, as that section says). Check the YAML with
-   `artifact.py check` before the edit and `render` it after, as for the plan, and never edit the
+   `artifact.py check` before the edit. The hook renders it after, as for the plan. Never edit the
    generated `ARCHITECTURE.md`. Skip a decision the log already holds, under the same title or
    with the same decision, or that a `technical_design` entry already states, and say which
    were skipped. When the plan's Design, or one of its Design changed entries, states a

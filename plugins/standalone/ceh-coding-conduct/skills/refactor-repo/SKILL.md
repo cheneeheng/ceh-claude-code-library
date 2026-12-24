@@ -133,8 +133,14 @@ Save the report to `.agents_workspace/product/refactor/<YYYYMMDD-HHMMSS>-<sessio
 `${CLAUDE_SKILL_DIR}/assets/refactor-report.template.yaml` per the `refactor-report/v2` section of
 `${CLAUDE_SKILL_DIR}/references/refactor-report-schema.md`, one cluster entry per cluster, and name the path in the
 reply, because the skipped candidates and the unfixed bugs have no other record.
-Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`.
-After the last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
-which writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/refactor-report.template.md`, and fix
-the YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv,
-say in the reply that the report went unchecked and unrendered.
+Start it with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/refactor-report.template.yaml .agents_workspace/product/refactor/STAMP-${CLAUDE_SESSION_ID}-refactor.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template.
+
+The plugin's hook checks the YAML on each write, renders the `.md` beside it in the layout of
+`${CLAUDE_SKILL_DIR}/assets/refactor-report.template.md` and returns each error to fix. When it says
+the check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
+generated `.md`. On exit 2 or 3, or without uv, say in the reply that the report went unchecked and
+unrendered.

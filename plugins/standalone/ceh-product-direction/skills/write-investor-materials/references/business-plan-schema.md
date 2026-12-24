@@ -177,8 +177,9 @@ The format in code is `business-plan-model.py` beside this file, and
    `1` lists each error with its field path: stop and report them. When the only error is a stale
    `.md`, run `render` and go on. Exit `2` or `3`, or no uv, is said in the reply as "not checked",
    and the skill goes on with the YAML.
-2. A skill that writes runs `render` after its last edit, and fixes the YAML for each error it
-   lists.
+2. The plugin's hook checks the YAML on each write, renders the `.md` beside it and returns each
+   error to fix. A skill that writes runs `render` itself only when the hook says the check could not
+   run, or no `.md` appears.
 3. With only a Markdown plan and no YAML, `develop-business-plan` moves it before it dispatches a
    specialist, and `find-product-market-fit` moves it when it runs without the router. Any other
    skill stops and names `develop-business-plan`. The move first brings an

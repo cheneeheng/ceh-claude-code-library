@@ -37,10 +37,11 @@ the code or text that still uses a rejected alias is reported.
    amend. When both places hold one and they differ, stop and report it, overwriting neither. A
    retry edits the entry already there, never adds a second one for the same term. A
    `GLOSSARY.md` with no YAML beside it is converted first, as the schema's "Converting a `v1`
-   file" says, and when an entry or paragraph would be lost, stop and report why. After the last
-   edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render GLOSSARY.yaml`, with
-   the YAML's path, which checks the YAML and writes `GLOSSARY.md` beside it. On exit 1, fix each
-   error it lists and render again. On exit 2 or 3, without uv, or when the command is denied, say in the report that the
+   file" says, and when an entry or paragraph would be lost, stop and report why. The plugin's
+   hook checks the YAML on each write, renders `GLOSSARY.md` beside it and returns each error to fix.
+   When it says the check could not run, or no `.md` appears, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render GLOSSARY.yaml`, with the YAML's
+   path. On exit 2 or 3, without uv, or when the command is denied, say in the report that the
    glossary went unchecked and its Markdown was not rendered.
 5. **Report the stragglers**: each file still using a rejected alias, as `path:line`. Rename
    nothing yourself. Renaming identifiers or rewriting prose is a separate change the user decides

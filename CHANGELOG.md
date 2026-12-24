@@ -97,6 +97,11 @@ whole.
 random-order, repeat and parallel runs need `pytest-randomly`, `pytest-repeat` and `pytest-xdist`,
 which it did not say and the Python plugins do not install.
 
+Saving a plan, review, audit, retro or other checked file now takes fewer calls. The skills told
+Claude to render the readable copy after every save, though the plugin's hook had already done it,
+and to run `date` for the file name before opening the template. The hook now does the render alone,
+and one command gives the dated path and the template together.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -142,8 +147,15 @@ which it did not say and the Python plugins do not install.
 - `ceh-build-plan`: `write-technical-design` and `write-build-plan` check and read
   `FUNCTIONAL_ARCHITECTURE.yaml` when it exists. The design carries every state and hand-over in it,
   and a plan covers its feature's cases with phase checks. The PRD wins where the two disagree.
+- Every plugin that carries `artifact.py`: `artifact.py new <template> <path>` prints the path with
+  the current time in place of `STAMP`, then the template's text. It creates no file.
 
 ### Changed
+
+- Every plugin with the artifact hook, except `ceh-session-orchestration`: a skill that saves a YAML
+  file runs `artifact.py render` only when the hook says the check could not run, or no `.md`
+  appears. A skill whose file name holds the time starts the file with `artifact.py new`, and runs
+  `date` only without `uv`.
 
 - `ceh-product-direction`: `stress-test-unit-economics` runs that script and copies its tables. The
   plan's §11 now also holds the cash inputs and the 18 months. Without `uv` it writes the inputs and

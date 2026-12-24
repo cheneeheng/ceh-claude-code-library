@@ -42,7 +42,8 @@ quotes the plan, and the verdict is delivered.
    with errors, stop and report them, because a stage that acts on a broken plan builds the wrong
    thing. When its only error is a stale `.md`, run the same command with `render` and go on.
    When it exits 3 or uv is missing, say in the reply that the plan went unchecked, and go on.
-   After the last write to the YAML, run `render`.
+   The plugin's hook checks and renders the YAML on each write: run `render` yourself only when it
+   says the check could not run, or no `.md` appears.
 
 2. **Review from a fresh context when this session wrote the plans, or a plan already has a
    review file.** Dispatch one background subagent on the session's own model with every plan path
@@ -178,11 +179,12 @@ not known up front, so asking once at that point is still asking once.
 
 The review fills `${CLAUDE_SKILL_DIR}/assets/plan-review.template.yaml`, per the `plan-review/v3` section of
 `${CLAUDE_SKILL_DIR}/references/plan-review-schema.md`, one file per plan that every review of the plan adds a round
-to. After the last edit, run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
-`.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/plan-review.template.md`, and fix the YAML for each error
-it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the
-review went unchecked and unrendered.
+to. The plugin's hook checks the YAML on each write, renders the `.md` beside it in the layout of
+`${CLAUDE_SKILL_DIR}/assets/plan-review.template.md` and returns each error to fix. When it says the
+check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
+generated `.md`. On exit 2 or 3, or without uv, say in the reply that the review went unchecked and
+unrendered.
 
 | Verdict            | When                                                                               |
 | ------------------ | ---------------------------------------------------------------------------------- |
@@ -195,8 +197,11 @@ because the Record line keeps only the verdict and counts, and the author fixing
 later session needs the findings and which are still open. Follow the schema's Review lifecycle:
 
 1. Find the plan's file by its slug. With none, the file is
-   `<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, the time from one `date +%Y%m%d-%H%M%S` call. A found
-   `plan-review/v2` file is converted to `v3` in place first.
+   `<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, started with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/plan-review.template.yaml .agents_workspace/product/review/plan/STAMP-<plan-slug>.yaml`,
+   which prints the path with the time in place of STAMP, then the template to fill. Without uv,
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found `plan-review/v2` file is
+   converted to `v3` in place first.
 2. Before merging the new round, re-check each `open` finding against the current plan and set it
    `fixed`, with the resolution `found fixed in round <n>`, where the plan no longer has the
    defect.

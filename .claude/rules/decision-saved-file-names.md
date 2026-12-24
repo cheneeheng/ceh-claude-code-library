@@ -1,7 +1,9 @@
 # Saved file names
 
-A file or folder a skill saves takes one of three name forms, by how it behaves. The time comes
-from one `date +%Y%m%d-%H%M%S` call when the file is first saved and never changes on later edits.
+A file or folder a skill saves takes one of three name forms, by how it behaves. The time is
+taken once, when the file is first saved, and never changes on later edits. A skill with
+`scripts/artifact.py` gets it from `artifact.py new` (`decision-output-templates.md`), any other from
+one `date +%Y%m%d-%H%M%S` call.
 
 - **Written once** (a handoff, an audit, an eval, an experiment run, a retro):
   `<YYYYMMDD-HHMMSS>-<session-id>-<name>`, with the whole session id (`${CLAUDE_SESSION_ID}` in a

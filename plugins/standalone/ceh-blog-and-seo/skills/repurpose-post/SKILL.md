@@ -142,10 +142,11 @@ Single format: output directly with a format label. Multiple: `##` heading per f
 
 Save each format to its own file, `<slug>-<format>.yaml` (`thread`, `linkedin`, `tldr`, `newsletter`): next to the post when it is on disk, otherwise in `.agents_workspace/product/blog/` with the slug from the post's title in kebab case. Each file fills
 `${CLAUDE_SKILL_DIR}/assets/repurposed-post.template.yaml`, per the `repurposed-post/v2` section of
-`${CLAUDE_SKILL_DIR}/references/repurposed-post-schema.md`. Then run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml` for each, which writes
-the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/repurposed-post.template.md`, and
-fix the YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without
+`${CLAUDE_SKILL_DIR}/references/repurposed-post-schema.md`. The plugin's hook checks each YAML on each
+write, renders the `.md` beside it in the layout of
+`${CLAUDE_SKILL_DIR}/assets/repurposed-post.template.md` and returns each error to fix. When it says
+the check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml` for each. Never edit the generated `.md`. On exit 2 or 3, or without
 uv, say that the files went unchecked and unrendered. A re-run overwrites the format files, never the post. Say where they were saved.
 
 After delivering, ask for feedback as one batch in the same format, one atomic question per

@@ -95,10 +95,11 @@ path.
 
 5. **Save a new file on every run**, per Output, never updating an earlier audit. Inside a git
    repository, set `commit` to the output of `git rev-parse --short HEAD`, the commit the subject
-   was read at, and leave the key out elsewhere. Then run
-   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
-   `.md` beside it, and fix the YAML for each error it lists. Without uv, say that the audit went
-   unchecked and unrendered. Reply with the findings worst first, what was not covered, and the
+   was read at, and leave the key out elsewhere. The plugin's hook checks the YAML on each write,
+   renders the `.md` beside it and returns each error to fix. When it says the check could not run,
+   or no `.md` appears, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. On exit 2 or 3, or
+   without uv, say that the audit went unchecked and unrendered. Reply with the findings worst first, what was not covered, and the
    file path.
 6. **Act on findings** only as the next section says.
 
@@ -134,11 +135,13 @@ file and the finding as its source, the finding by its `id` where the format has
 
 ## Output
 
-A `general-audit/v1` file, a copy of `${CLAUDE_SKILL_DIR}/assets/general-audit.template.yaml`,
-saved to
+A `general-audit/v1` file, saved to
 `.agents_workspace/product/audit/general/<YYYYMMDD-HHMMSS>-${CLAUDE_SESSION_ID}-<target>.yaml`,
-the time from one `date +%Y%m%d-%H%M%S` call, with its `.md` rendered beside it in the layout of
-`${CLAUDE_SKILL_DIR}/assets/general-audit.template.md`. Every key, the target name rule and the
+with its `.md` rendered beside it in the layout of
+`${CLAUDE_SKILL_DIR}/assets/general-audit.template.md`. Start it with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/general-audit.template.yaml .agents_workspace/product/audit/general/STAMP-${CLAUDE_SESSION_ID}-<target>.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template. Every key, the target name rule and the
 ordering rule are in `${CLAUDE_SKILL_DIR}/references/general-audit-schema.md`. The reader's
 findings, each with `location`, `severity` and `finding`, go to `findings` as they are, and its
 `not_covered` to `not_covered`. Its `coverage` goes to no key.

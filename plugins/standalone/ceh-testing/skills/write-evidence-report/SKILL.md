@@ -98,9 +98,9 @@ the product as a whole. This file is the one answer.
    move it first, as the schema's `evidence/v2` section says (a file in the older single-run
    layout becomes one run dated from its **Written** line). Before the edit, run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check .agents_workspace/product/EVIDENCE.yaml`
-   and stop on exit 1 with its errors. After the last edit, run it with `render`, which writes the
-   `EVIDENCE.md` beside it, and fix the YAML for each error it lists. Never edit the generated
-   `.md`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked and
+   and stop on exit 1 with its errors. The plugin's hook checks the YAML on each write, renders
+   `EVIDENCE.md` beside it and returns each error to fix. When it says the check could not run, or no
+   `.md` appears, run the same command with `render`. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked and
    unrendered.
 7. **Record the evidence in each plan.** Append an Evidence line to the `## Record` of each plan in
    the Plan area: the run date, the short SHA, and every area that is not `passed`. A plan
@@ -109,8 +109,8 @@ the product as a whole. This file is the one answer.
    the `.md`, which can lag behind it, and append to the YAML's `record` list instead, as `date`,
    `event: Evidence`, and a quoted `details`. Before the edit, run `artifact.py check` on it, as in
    step 6. On errors other than a stale `.md`, leave that plan as it is and name the errors in the
-   reply. After the edit, run `render`, which writes the `.md`, and fix the line you added for each
-   error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply
+   reply. The hook checks and renders the plan as in step 6: fix the line you added for each error it
+   returns. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply
    that the plan went unchecked and unrendered.
 
 ## Rules

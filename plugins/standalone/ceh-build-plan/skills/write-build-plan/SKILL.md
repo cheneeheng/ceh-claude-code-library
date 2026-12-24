@@ -177,21 +177,24 @@ draft: say so and write a new plan as usual.
      field that neither the plan, the repo, nor an `ARCHITECTURE.yaml` entry the plan names
      defines, and no field named differently in two places.
 
-   Save the plan as `plan/v2`: `<YYYYMMDD-HHMMSS>-<slug>.yaml` in the plan folder, the time from
-   one `date +%Y%m%d-%H%M%S` call, a filled copy of
-   `${CLAUDE_SKILL_DIR}/assets/plan.template.yaml`, with `status: ready`, or `status: draft` when
-   an Open question blocks building, and a Planned entry in its `record`. Leave `depends_on` out
-   when the plan needs no other built first. Then run
-   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml` and fix the YAML
-   for each error it lists until it exits 0, which writes the `.md` beside it. Never write the
-   `.md` by hand: it is generated. When the command exits 3 or uv is missing, say in the reply
-   that the plan was saved unchecked and unrendered.
+   Save the plan as `plan/v2`, `<YYYYMMDD-HHMMSS>-<slug>.yaml` in the plan folder. Start it with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/plan.template.yaml .agents_workspace/product/plan/STAMP-<slug>.yaml`,
+   which prints the path with the time in place of STAMP, then the template to fill. Without uv,
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. Set `status: ready`, or
+   `status: draft` when an Open question blocks building, and a Planned entry in its `record`. Leave
+   `depends_on` out when the plan needs no other built first.
+
+   The plugin's hook checks the YAML on each write, renders the `.md` beside it and returns each
+   error to fix. When it says the check could not run, or no `.md` appears, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never write the
+   `.md` by hand: it is generated. On exit 2 or 3, or without uv, say in the reply that the plan was
+   saved unchecked and unrendered.
 
    **Link the plan in the PRD,** only when step 2 matched a feature. Add the plan's repo-relative
    YAML path to that feature's `plans`, unless it is already there, so a second run adds
    nothing. Set the feature's `status` to `planned` when it was `todo` or `built`, since a built
-   feature with a new plan is in flight again. Set the PRD's `updated`, then run `artifact.py
-render` on `PRD.yaml` as for the plan.
+   feature with a new plan is in flight again. Set the PRD's `updated`. The hook checks and renders
+   `PRD.yaml` as it does the plan.
 
 8. **Have them reviewed, once.** After the last plan of the session's batch is saved (the split
    from step 3, or the plans a caller such as a retro asked for), invoke the Skill tool with

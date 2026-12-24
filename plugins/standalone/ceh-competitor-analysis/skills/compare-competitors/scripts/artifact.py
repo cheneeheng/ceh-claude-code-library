@@ -2,21 +2,24 @@
 # requires-python = ">=3.10"
 # dependencies = ["pydantic>=2,<3", "pyyaml>=6,<7"]
 # ///
-"""Check a YAML artifact against its model, render its Markdown, or list the build plans.
+"""Check a YAML artifact against its model, render its Markdown, start a new one, or list the build
+plans.
 
     uv run --script artifact.py check <file.yaml>
     uv run --script artifact.py render <file.yaml>
+    uv run --script artifact.py new <template> <path with STAMP>
     uv run --script artifact.py list [folder ...] [--status <status>]...
 
 The model is `<name>-model.py` in a `references/` folder of this plugin, matched on the file's
 `schema: <name>/v<N>` key. `check` also reports a `.md` beside the YAML that differs from its
-rendering. `render` checks, then writes that `.md`. `list` prints one tab-separated line per plan,
-newest first: file, status, creation time, title. The folders default to `plan/` and the older
-`plans/` in `.agents_workspace/product/`. A plan whose status is no known one is `invalid`, and is
-listed whatever `--status` asks for. It checks nothing else.
+rendering. `render` checks, then writes that `.md`. `new` prints the path with the current
+`YYYYMMDD-HHMMSS` in place of STAMP, then the template's text, and creates nothing. `list` prints
+one tab-separated line per plan, newest first: file, status, creation time, title. The folders
+default to `plan/` and the older `plans/` in `.agents_workspace/product/`. A plan whose status is no
+known one is `invalid`, and is listed whatever `--status` asks for. It checks nothing else.
 
-Exit codes: 0 valid (and rendered) or listed, 1 errors as `<path>: <where>: <error>` lines, 2 any other
-failure, 3 no model for the file's `<name>/v<N>`.
+Exit codes: 0 valid (and rendered), printed or listed, 1 errors as `<path>: <where>: <error>` lines,
+2 any other failure, 3 no model for the file's `<name>/v<N>`.
 """
 
 from __future__ import annotations
@@ -190,11 +193,28 @@ def list_plans(argv: list[str]) -> int:
     return 0
 
 
+def new_file(argv: list[str]) -> int:
+    if len(argv) != 2 or argv[1].count("STAMP") != 1:
+        print("usage: artifact.py new <template> <path with STAMP once>")
+        return 2
+    # Read first, so a missing template prints no path to save to. Nothing is created: the Write
+    # tool refuses to overwrite a file the agent has not read.
+    text = Path(argv[0]).read_text(encoding="utf-8")
+    print(argv[1].replace("STAMP", time.strftime("%Y%m%d-%H%M%S")))
+    print(text, end="")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["list"]:
         return list_plans(argv[1:])
+    if argv[:1] == ["new"]:
+        return new_file(argv[1:])
     if len(argv) != 2 or argv[0] not in ("check", "render"):
-        print("usage: artifact.py check|render <file.yaml>, or list [folder ...]")
+        print(
+            "usage: artifact.py check|render <file.yaml>, new <template> <path>, "
+            "or list [folder ...]"
+        )
         return 2
     command, path = argv[0], Path(argv[1])
     try:

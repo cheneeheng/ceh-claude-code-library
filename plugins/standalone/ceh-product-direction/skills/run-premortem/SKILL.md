@@ -21,7 +21,7 @@ written as a number.
 ## Procedure
 
 1. Check and read the plan's `BUSINESS_PLAN.yaml`, as the `business-plan/v3` section of
-   `${CLAUDE_SKILL_DIR}/references/business-plan-schema.md` says, and render it after your edit. List
+   `${CLAUDE_SKILL_DIR}/references/business-plan-schema.md` says. List
    every `[assumption]` tag. Those are the candidate causes of death.
 2. Set the scene and write it down: it is 18 months from today and the business has failed. Write
    five to seven failure stories, each a specific sequence of events with a cause and a month.

@@ -55,8 +55,7 @@ change the user never hears of. Done means the file passes the tests below and i
    choice with a recommended answer, never a silent fix, because closing a gap is often a new
    requirement, and which requirements a product gets is the owner's to say. In the draft it is
    the recommended answer, marked `[assumed]`.
-5. **Look at the diagram.** Run `artifact.py render` on the file, then render the diagram from
-   the Markdown with `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md -e png` and
+5. **Look at the diagram.** Render it from the Markdown the hook wrote (per Output), with `bunx -p @mermaid-js/mermaid-cli mmdc -i <file>.md -o <out>.md -e png` and
    look at the image, `<out>-1.png`. When the Mermaid CLI cannot run, say in the reply that the diagram was not
    rendered.
 6. **Walk the features with the owner,** in the order the data flows. Stop only at a feature
@@ -72,7 +71,7 @@ change the user never hears of. Done means the file passes the tests below and i
 9. **Ask once more, for everything left:** every `[assumed]` still in the state tables, and
    whether the owner confirms the file. On their yes, set `status: adopted`. Otherwise it stays
    `draft`, because an assumption must not bind later sessions.
-10. **Render.** After the last edit, run `artifact.py render` on the file, per Output.
+10. **Check the Markdown** beside the file, per Output.
 11. **Offer a review** of the PRD and this file together by a reader who has not seen the
     session, with `ceh-every-session:review-anything`, and say that it costs a model run. Most
     of what such a review finds is a sentence here that an earlier PRD change left behind.
@@ -168,9 +167,9 @@ Ask these of every state, every question and every feature:
 `.agents_workspace/product/`, beside `PRD.yaml`. `FUNCTIONAL_ARCHITECTURE.md` is rendered beside
 it and never edited by hand.
 
-After the last edit, run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>` and fix the YAML for each
-error it lists. On exit 2 or 3, or without uv, say in the reply that the file went unchecked and
+The plugin's hook checks the YAML on each write, renders the `.md` beside it and returns each error
+to fix. When it says the check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked and
 unrendered.
 
 Close the reply with the file's path and status, the features in flow order, each gap found, each

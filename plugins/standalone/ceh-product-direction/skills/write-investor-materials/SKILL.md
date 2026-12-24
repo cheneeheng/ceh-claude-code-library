@@ -79,11 +79,11 @@ claim.
 `.agents_workspace/product/business/INVESTOR_OUTREACH.yaml`, beside it, fills `${CLAUDE_SKILL_DIR}/assets/investor-outreach.template.yaml`, per
 the `investor-outreach/v2` section of `${CLAUDE_SKILL_DIR}/references/investor-outreach-schema.md`.
 
-After the last edit to each, run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
-`.md` beside it in the layout of its `${CLAUDE_SKILL_DIR}/assets/<schema>.template.md`, and fix the YAML for each
-error it lists. Before editing a saved YAML, run it with `check` and stop on exit 1 with its
-errors. Never edit the generated `.md`. A deck or notes saved as `.md` with no YAML beside it is
+The plugin's hook checks each YAML on each write, renders the `.md` beside it in the layout of its
+`${CLAUDE_SKILL_DIR}/assets/<schema>.template.md` and returns each error to fix. When it says the
+check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Before editing a saved
+YAML, run the same command with `check` and stop on exit 1 with its errors. Never edit the generated `.md`. A deck or notes saved as `.md` with no YAML beside it is
 edited in place, as its schema says. On exit 2 or 3, or without uv, say in the reply that the file
 went unchecked and unrendered.
 
