@@ -23,8 +23,7 @@ The prompts below are what you type into Claude Code. Any wording that describes
 triggers the skill, and you can always invoke one directly with `/ceh-ag-ui:<skill>`.
 
 Install from a terminal in your project folder:
-`claude plugin install ceh-ag-ui@ceh-claude-code-library --scope local`. This brings
-`ceh-ui-design` with it, for the theme.
+`claude plugin install ceh-ag-ui@ceh-claude-code-library --scope local`.
 
 ---
 
@@ -32,14 +31,14 @@ Install from a terminal in your project folder:
 
 > Build me an AG-UI canvas for a sales assistant. Put it in `apps/assistant`.
 
-**Skill:** `build-ag-ui`. It uses Tidewater without asking, unless you name another theme.
+**Skill:** `build-ag-ui`. It uses the Meridian theme without asking, unless you name Tidewater or
+bring your own.
 
 **What happens:**
 
-1. The bundled template is copied to `apps/assistant/web` and `apps/assistant/agent`.
-2. `ceh-ui-design:design-ui` is loaded, and its `global.css` and Tidewater's `theme.css` are
-   copied to `web/src/global.css` and `web/src/theme.css`.
-3. The seven default components are kept, unless you said which ones the app does not need.
+1. The bundled template is copied to `apps/assistant/web` and `apps/assistant/agent`, with
+   Meridian as `web/src/theme.css`.
+2. The seven default components are kept, unless you said which ones the app does not need.
 
 **Run it** (two terminals):
 
@@ -52,6 +51,8 @@ cd apps/assistant/web && bun install && bun run dev      # http://localhost:5173
 `show a bar chart`. The mock agent has no LLM. It places whichever component you name, using the
 example data defined for it.
 
+**Check it without a browser:** `bun run test` in `web/` checks every component in the catalogue.
+
 ---
 
 ## 2. Start from your own template
@@ -63,8 +64,7 @@ example data defined for it.
 **What happens:** Claude Code looks for four parts in your template: a component catalogue, the
 agent connection, the canvas and the theme. It adds only the parts that are missing, in your
 template's own style. Your layout and design system stay. If you already have a token file with
-shadcn's token names, the ones `design-ui`'s `theme.css` defines, it is kept in place of
-Tidewater.
+shadcn's token names, the ones the bundled `theme.css` defines, it is kept in place of Meridian.
 
 ---
 
@@ -105,12 +105,12 @@ to token utilities, so the agent picks the meaning and the theme picks the look.
 
 ## 4. Change the look
 
-> Switch the canvas to the Meridian theme.
+> /ceh-ag-ui:build-ag-ui Switch the canvas to the Tidewater theme.
 
-**Skill:** `ceh-ui-design:design-ui` (the theme layer). This works because every `ceh-ag-ui`
-component uses only theme tokens.
+**Skill:** `build-ag-ui`, which bundles both themes. This works because every `ceh-ag-ui` component
+uses only theme tokens.
 
-**What happens:** `web/src/theme.css` is replaced with Meridian's `theme.css`. No component file
+**What happens:** `web/src/theme.css` is replaced with Tidewater's `theme.css`. No component file
 changes. Both themes define the same shadcn token names.
 
 ---
@@ -121,13 +121,16 @@ changes. Both themes define the same shadcn token names.
 
 **Skill:** `build-ag-ui-agent`.
 
-**What happens:** `server/main.py` and `server/pyproject.toml` are written next to `agent/`.
+**What happens:** `server/main.py`, its test and `server/pyproject.toml` are written next to `agent/`.
 `agent/` stays, because it is still the fastest way to test a new component. The new server:
 
 - sends the canvas's components to Claude as tools on every run
 - streams Claude's text and tool calls back as AG-UI events
 - stops as soon as Claude picks a component, so the canvas can draw it and send the result back
 - keeps Claude's own conversation history for each thread and only ever appends to it
+
+**Check it without an API key:** `uv run python -m unittest` in `server/` runs it against a scripted
+model.
 
 **Run it:**
 

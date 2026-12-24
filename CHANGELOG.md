@@ -40,11 +40,36 @@ software product in a git repo. In a folder of writing, research or ops work, `w
 README and the latest files, and a tool built for your own use no longer looks unfinished because it
 has no business plan.
 
+`ceh-ag-ui` no longer installs `ceh-ui-design`. Its canvas needs three CSS files of `design-ui`, and
+two of its skills loaded that whole skill to get them. The files are now bundled, so the copied
+canvas is themed from the start. If you use `design-ui` for other work, install `ceh-ui-design`
+yourself.
+
+A conversation with the agent server from `build-ag-ui-agent` could fail for good after one cut-off
+reply. When Claude ran out of output tokens in the middle of a tool call, the call stayed in the
+history without a result, and the Claude API rejects such a history on every later message.
+
+An AG-UI canvas and its server now each come with a test that is one command, with no browser and no
+API key. Until now every `ceh-ag-ui` skill was done only after checks in a browser, or a paid model
+run, so an agent without them could not finish or had to write its own test. The browser and paid
+checks stay, and the reply names the ones that were not run.
+
+A blog post or a project listing now starts from the project's vision and PRD, not only from a
+business plan. A project built for its owner's own use has no business plan, so `draft-post` and
+`write-project-listing-text` asked for what the vision and the PRD already said.
+
+A post in your blog's repo now stays in your blog's own format. `edit-post` replaced a published
+post's front matter with the plugin's own, so its slug, tags, image and layout were lost, and
+`draft-post` wrote new posts the same way. Both also put a YAML file beside the post, and no longer
+do. `edit-post` can now also run with nobody there to answer, where it used to stop at its first
+question with nothing written.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
-| `ceh-blog-and-seo`             | 2.0.26  |
+| `ceh-ag-ui`                    | 1.2.0   |
+| `ceh-blog-and-seo`             | 2.0.27  |
 | `ceh-build-plan`               | 2.1.28  |
 | `ceh-product-direction`        | 2.2.6   |
 | `ceh-check-build-against-plan` | 1.1.35  |
@@ -59,6 +84,7 @@ has no business plan.
 | `ceh-session-learning`         | 2.0.23  |
 | `ceh-session-orchestration`    | 1.1.3   |
 | `ceh-testing`                  | 2.0.12  |
+| `ceh-ui-design`                | 1.0.25  |
 | `ceh-usability`                | 2.0.10  |
 | `ceh-web-frontend`             | 1.3.14  |
 
@@ -68,6 +94,13 @@ has no business plan.
   month, the lowest balance, the default-alive answer and the sensitivity table from one inputs file.
   It refuses an input with no tag or source, an impossible value, and a bad case that is no worse than
   the base.
+- `ceh-ag-ui`: the canvas template has a catalogue test, `bun run test`, which covers every component,
+  and the agent server has `test_main.py`, which runs it against a scripted model.
+  `add-live-state-panel` and `add-human-approval` each carry a short test for the code they add.
+- `ceh-blog-and-seo`: `draft-post` and `write-project-listing-text` read `VISION.yaml` and `PRD.yaml`
+  when they exist, and the business plan's go-to-market section for where the audience is. They
+  describe a feature as existing only when the PRD marks it `built`, and keep the plan's prices,
+  targets and test results out of public text.
 
 ### Changed
 
@@ -77,6 +110,16 @@ has no business plan.
 - `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
   which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
   evidence. A table of more than six competitors splits into panels with your column in each.
+- `ceh-ag-ui`: the dependency on `ceh-ui-design` is gone. `build-ag-ui` bundles `global.css` and the
+  Meridian and Tidewater `theme.css`, and `add-canvas-component` builds on the canvas's own files.
+  The theme check in `add-canvas-component` and `add-live-state-panel` changes two tokens instead of
+  swapping in the other theme, which the canvas does not hold.
+- `ceh-ag-ui`: each skill is done when its test passes and its browser checks pass or are named in the
+  reply as not run.
+- `ceh-ui-design`: `design-ui` changes only `theme.css` in a project whose template brings its own
+  theme files, such as the `ceh-ag-ui` canvas.
+- `ceh-ag-ui`: the worked examples moved from `examples/README.md` to `docs/EXAMPLES.md`, because a
+  plugin folder in this repo has no `examples/`.
 
 ### Fixed
 
@@ -104,6 +147,14 @@ has no business plan.
   `BUSINESS_PLAN.yaml`, any one of them, as the sign that Shape was reached, no longer the business
   plan alone. `record-project-decisions seed` also reads a brief, outline or style guide, and asks
   about market, stack, hosting, data and authentication only in a software product.
+- `ceh-blog-and-seo`: `edit-post` revises a tracked post in its own file and changes only its body,
+  title and meta description. `draft-post` writes a new post into a blog repo with the front-matter
+  keys the other posts use. A post that already has its YAML is still revised through it.
+- `ceh-blog-and-seo`: `edit-post` has a rule for a run with no human. It saves the revision, keeps the
+  shape of a draft that needs a full rewrite, and ends with the questions it would have asked.
+- `ceh-ag-ui`: the agent server of `build-ag-ui-agent` answers every stored tool call, also when a run
+  ends early on `max_tokens`, a refusal, a full context window or a backend tool that raises. The
+  examples name Meridian as the default theme, as the skill does.
 
 ## 2026-12-23
 

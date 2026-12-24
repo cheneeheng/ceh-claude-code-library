@@ -23,7 +23,6 @@ Arrow = "the left plugin cannot do its job unless the right plugin is installed"
 ceh-python-service       ──► ceh-testing
 ceh-python-library       ──► ceh-testing
 ceh-web-frontend         ──► ceh-testing, ceh-ui-design
-ceh-ag-ui                ──► ceh-ui-design
 ceh-competitor-analysis  ──► ceh-ui-design
 ```
 
@@ -38,6 +37,10 @@ and `docs/GETTING_STARTED.md` now says which plugins to install for each stage.
 `ceh-documentation`, `ceh-blog-and-seo`, `ceh-python-service` and `ceh-python-library` skills are all
 conditional hand-offs or negative routing, which stay prose.
 
+`ceh-ag-ui` declares none since 2026-12-23. Its canvas uses three CSS files of
+`ceh-ui-design:design-ui`, which `build-ag-ui` bundles as registered copies (see
+`docs/CROSS_REFERENCES.md`), so no skill loads `design-ui` for them.
+
 ## Edge evidence
 
 | From                                          | To            | Forcing reference                                                                                                                                                                                                                                                                                                                                                       |
@@ -45,7 +48,6 @@ conditional hand-offs or negative routing, which stay prose.
 | `ceh-python-service` ──► `ceh-testing`        | every run     | `skills:` preload of `ceh-testing:design-test-cases` in `pytest-{unit,integration,system}-tester`, and an explicit invocation in `write-pytest-service-tests`                                                                                                                                                                                                           |
 | `ceh-python-library` ──► `ceh-testing`        | every run     | Explicit invocation of `ceh-testing:design-test-cases` in `write-pytest-library-tests`                                                                                                                                                                                                                                                                                  |
 | `ceh-web-frontend` ──► `ceh-testing`          | every run     | `skills:` preload of `ceh-testing:design-test-cases` in `vitest-{unit,integration}-tester` and `playwright-system-tester`, and an explicit invocation in `write-vitest-playwright-tests`                                                                                                                                                                                |
-| `ceh-ag-ui` ──► `ceh-ui-design`               | every run     | Explicit invocation of `ceh-ui-design:design-ui` in `build-ag-ui` (copies `global.css` and a `theme.css` from it) and `add-canvas-component` (shadcn's tokens through Tailwind): every canvas and every component is built against it                                                                                                                                   |
 | `ceh-competitor-analysis` ──► `ceh-ui-design` | every run     | Explicit invocation of `ceh-ui-design:design-ui` in `analyze-competitor` (step 9) and `compare-competitors` (step 7), which copy its `theme.css`: every report and comparison is rendered as an HTML page. A Shape plugin installing a Build plugin goes against vision principle 6, kept by user decision (2026-11-17) until design is something every skill can reach |
 | `ceh-web-frontend` ──► `ceh-ui-design`        | **exception** | No skill invokes it. Kept by user decision (2026-10-07) when `design-ui` moved out of `ceh-web-frontend`, so installing the web stack still installs the design skill. Do not cite it as precedent                                                                                                                                                                      |
 

@@ -55,7 +55,7 @@ class Thread:
     seen: set[str] = field(default_factory=set)  # AG-UI message ids already folded in
     awaiting: set[str] = field(
         default_factory=set
-    )  # frontend tool_use ids with no result yet
+    )  # tool_use ids in the transcript with no result yet
     held: list[dict[str, Any]] = field(
         default_factory=list
     )  # backend results sent with those
@@ -94,13 +94,13 @@ def fold_in(thread: Thread, run: RunAgentInput) -> None:
             texts.append(text_of(message.content))
         # Assistant messages are this server's own output; client-sent system/developer
         # messages are ignored so the browser cannot rewrite the system prompt.
-    # A call the canvas never answered (the user pressed Stop) still needs a result.
+    # A call nothing answered (the user pressed Stop, or the run failed) still needs a result.
     for call_id in thread.awaiting - results.keys():
         results[call_id] = {
             "type": "tool_result",
             "tool_use_id": call_id,
             "is_error": True,
-            "content": "The user interrupted before this was shown.",
+            "content": "The run ended before this call was answered.",
         }
     blocks = (
         thread.held
@@ -184,10 +184,12 @@ async def run_claude(thread: Thread, run: RunAgentInput) -> AsyncIterator[BaseEv
                         yield TextMessageEndEvent(message_id=block_id)
             final = await stream.get_final_message()
 
-        thread.transcript.append(
-            {"role": "assistant", "content": echoable(final.content)}
-        )
-        calls = [b for b in final.content if b.type == "tool_use"]
+        content = echoable(final.content)
+        thread.transcript.append({"role": "assistant", "content": content})
+        calls = [b for b in content if b.type == "tool_use"]
+        # Until answered below, every call is owed a result, so a run that ends early (max_tokens,
+        # refusal, a handler that raises) leaves none unpaired: the next fold_in answers them.
+        thread.awaiting = {c.id for c in calls}
         if final.stop_reason == "refusal":
             yield RunErrorEvent(
                 message="The model declined this request.", code="refusal"

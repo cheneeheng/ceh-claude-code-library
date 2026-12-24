@@ -17,7 +17,8 @@ license: Apache-2.0
 Catalogue components are **snapshots**: once placed, a component never changes. Shared state is for
 the opposite case, a **value that changes while the user watches**. A progress tracker ticks, a
 plan gets rewritten, a counter climbs. The agent owns the value and streams its changes, and one
-fixed panel on the canvas renders it. The work is done when the three checks in step 5 pass.
+fixed panel on the canvas renders it. The work is done when the test in step 5 passes, and its browser
+checks pass or are named in the reply as not run.
 
 ## Procedure
 
@@ -142,12 +143,36 @@ For keys the UI writes, call `agent.setState({ ...agent.state, filters })` befor
 and pass the relevant part to the model as text in the new user turn. Do not put it in the system
 prompt: rewriting the prompt on every run breaks the prompt cache and the append-only transcript.
 
-### 5. Verify against the mock
+### 5. Verify
+
+Test the panel with a value it draws and one it must refuse, then run `bun run test` and
+`bun run typecheck` from `web/`:
+
+```tsx
+// tests/progress.test.tsx
+import { expect, test } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ProgressPanel } from "../src/state/progress";
+
+const value = { title: "Report", steps: ["Collect", "Write"], done: 2 };
+const draw = (value: unknown) =>
+  renderToStaticMarkup(createElement(ProgressPanel, { value }));
+
+test("draws the agent's value", () => {
+  expect(draw(value)).toContain('aria-valuenow="2"');
+});
+test("draws nothing for a malformed value", () => {
+  expect(draw({ ...value, done: "2" })).toBe("");
+});
+```
+
+Then, when a browser is available, against the mock. With none, the reply says these were not run:
 
 1. "show progress" draws the panel. `aria-valuenow` ends at the step count, and the chat says
    "Report ready."
-2. A malformed snapshot, such as `done` as a string, renders no panel and does not crash.
-3. The panel still looks right with the other theme's `theme.css`.
+2. The panel follows a changed `--card` and `--primary` in `web/src/theme.css`, which proves it uses
+   only tokens. Put the values back.
 
 ## Rules
 
