@@ -39,6 +39,9 @@ page shell and `brand.css` in `assets/`, and `stress-test-unit-economics`'s
 `scripts/calculate-unit-economics.py`, which works out its tables), `ceh-competitor-analysis`
 (`scripts/render-page.py` in both skills, which builds a report page from its YAML and the
 comparison page from `comparison.md`, with the `<head>` and CSS of `assets/report-page.html`),
+`ceh-git-workflow` (`update-changelog`'s `scripts/check-semver.py`, which checks the versions, dates
+and order of a `CHANGELOG.md`, and its `scripts/collect-changes.py`, `commit`'s
+`scripts/check-commit-message.py`, and `write-period-retro`'s `scripts/collect-period-history.py`),
 `ceh-session-orchestration` (`orchestrate-worker-sessions`'s `scripts/last-reply.py`, which
 prints the previous orchestrator's last reply from its transcript), `ceh-testing`
 (`write-evidence-report`'s `scripts/collect.py`, which prints the facts of the newest report per

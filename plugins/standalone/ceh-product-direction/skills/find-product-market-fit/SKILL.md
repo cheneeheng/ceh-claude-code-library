@@ -64,6 +64,18 @@ Before any question, gather everything that already constrains the plan.
    description. Read it directly. A GitHub URL: fetch the README.
 3. **Other plan-shaped files** — `PRD.md`, `BRIEF.md`, `docs/` product notes. Use them as input,
    not gospel.
+4. **What the last round learned** — read both where they exist, each checked first with the
+   command in item 1 (formats in `${CLAUDE_SKILL_DIR}/references/evidence-schema.md` and
+   `competitor-report-schema.md`). On exit 1, leave that file out and name its errors in the
+   reply, because it only adds to the draft. A stale `.md` alone, exit 2 or 3, and no uv go as in
+   item 1.
+   - `.agents_workspace/product/EVIDENCE.yaml`: only the newest run, `runs.0`. Its `claims` say
+     what the product is shown to do, and its `open_issues` what does not work yet, which bounds
+     the solution section. It proves the product works, never that anyone wants it, so it tags no
+     claim about demand, price or market `[evidence]`.
+   - each `.agents_workspace/competitor-analysis/<slug>.yaml`: only `competitor`, `verdict` and
+     `take`. Each is a named competitor for the competition section, `verdict` holds its moat, and
+     an `adopt_now` or `build` idea is something it has and the product lacks.
 
 Extract without asking: what the product does, who it seems to be for, the core flow, the stage
 (idea / prototype / launched / revenue), and any pricing or competitor hints already written down.
@@ -152,7 +164,8 @@ After each answer, fold it into `BUSINESS_PLAN.yaml`:
 - Regenerate §01 Executive Summary and §12 Risks ranking — they shift as the plan firms up.
   Leave every specialist subsection and tagged line as it is (see "Specialist subsections" in the
   schema): the premortem's kill criteria in §12 are fixed in advance on purpose.
-- Re-score `pmf_gate: N` and bump `updated`.
+- Re-score `pmf_gate: N` and bump `updated`. When that takes a `validated` plan below `8`, set
+  `status: draft` in the same edit, because the check refuses the two together.
 - Tell the user, in one or two lines, what just moved (e.g. _"Criterion 4 went from assumption to
   evidence — you have two LOIs at $49. Lowest now is criterion 5: the market math is still
   top-down. Next question is about that."_).

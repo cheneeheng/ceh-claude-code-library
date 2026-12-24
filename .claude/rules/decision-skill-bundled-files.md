@@ -26,7 +26,9 @@ inline. Exceptions: `ceh-ui-design:design-ui` and `ceh-web-frontend:visualize-gr
 keep their catalog files, a new catalog skill argues its own exception in its PR, and scaffold or
 script bundles a skill executes or copies are allowed (`ceh-ag-ui`, `ceh-product-direction`,
 `scripts/render-page.py` in `ceh-competitor-analysis`'s `analyze-competitor` and
-`compare-competitors`,
+`compare-competitors`, `ceh-git-workflow:update-changelog`'s `scripts/check-semver.py`,
+the history and message scripts of `ceh-git-workflow`'s `commit`, `update-changelog` and
+`write-period-retro`,
 `ceh-session-orchestration:orchestrate-worker-sessions`'s `scripts/last-reply.py`,
 `ceh-testing:write-evidence-report`'s `scripts/collect.py`, and
 `scripts/artifact.py` in each skill that carries a YAML format's model, except a format only

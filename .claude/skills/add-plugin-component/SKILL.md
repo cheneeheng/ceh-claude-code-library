@@ -185,9 +185,10 @@ branches back.
   and every environment variable the plugin reads, with its default and whether it is required.
   A new variable also gets a row in `docs/ENVIRONMENT_VARIABLES.md`, the index across plugins.
   The README's sections and their order are fixed by `.claude/rules/decision-plugin-readme-sections.md`.
-- `tools/setup/setup.py` — a new plugin gets an entry in `PLUGINS`, and a new skill its name in that
-  entry's `skills`. Keep the entry's `dependencies` equal to `plugin.json`, and its `requires`,
-  `degrades` and `min_claude` in step with each skill's `compatibility`.
+- `tools/setup/setup.py` — a new plugin gets an entry in `PLUGINS`. An entry whose `requires`
+  names a tool lists the plugin's skills in `skills`, so a new skill there adds its name.
+  Keep the entry's `dependencies` equal to `plugin.json`, and its `requires`, `degrades` and
+  `min_claude` in step with each skill's `compatibility`.
 - `tools/validate-plugins/checks/budget.py` — when a new component takes the total over
   `MAX_TOTAL_DESCRIPTION_LEN`, raise it by that component's description length only. For a longer
   description on an existing component, trim instead.

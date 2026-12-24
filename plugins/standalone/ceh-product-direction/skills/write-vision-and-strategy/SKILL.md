@@ -46,6 +46,20 @@ way.
    the file and its errors in the reply and leave it out, because one broken source does not stop
    a vision. On a stale `.md` alone, read the YAML. On exit 2 or 3, or without uv, say in the reply
    that the file went unchecked, and go on.
+
+   **Then read what the last round learned,** where the files exist, because a revised direction
+   starts from it. Check each first with the same command and the same result on each exit code
+   (formats in `${CLAUDE_SKILL_DIR}/references/evidence-schema.md` and
+   `competitor-report-schema.md`). A file left out only costs candidates.
+   - `.agents_workspace/product/EVIDENCE.yaml`: only the newest run, `runs.0`. Take its
+     `open_issues` and each area in `areas` whose `status` is not `passed`, and drop an issue the
+     commits since `runs.0.sha` fixed. One that shows a goal or principle unmet is a difference
+     for step 6. The others are bugs, not direction.
+   - each `.agents_workspace/competitor-analysis/<slug>.yaml`: only `verdict` and `take`. A `skip`
+     idea with its `why_not` is a candidate for what the repo refuses, and an `adopt_now` or
+     `build` idea a candidate to try the work rule on. Each is a hypothesis for step 4, never a
+     statement of the owner's intent.
+
 3. **Draft each doc that does not exist, now,** with `status: draft`, because a draft on disk survives
    an interrupted session. Mark every statement of intent no source backs with `[assumed]`. An
    `adopted` doc stays `adopted` and never gets an `[assumed]`: a change the owner has not confirmed

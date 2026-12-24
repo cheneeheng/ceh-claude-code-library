@@ -15,10 +15,17 @@ license: Apache-2.0
 
 # Pull request
 
-Gets a branch into `main` through a merge commit: open the PR once the definition of done holds,
-merge only on a green gate, then clean up and report whether the remote branch survived.
+Gets a branch into the default branch through a merge commit: open the PR once the definition of
+done holds, merge only on a green gate, then clean up and report whether the remote branch survived.
 
 ## Procedure
+
+`<default>` stands for the repository's default branch, which is not always `main`. Read it once,
+from the `ref: refs/heads/<default>` line of:
+
+```bash
+git ls-remote --symref origin HEAD
+```
 
 Pick the path from the request, then run only that path:
 
@@ -56,7 +63,7 @@ Pick the path from the request, then run only that path:
    (`ceh-build-plan`) is not installed, say so in the reply.
 4. Open as a **draft** while CI runs or the work is still settling, and mark it ready only once the
    self-review passes. A draft is safe to queue: auto-merge waits until the PR is marked ready.
-   Request the reviewers the [approval rules](#approvals-and-merge-strategy) require.
+   Request reviewers as the [approval rules](#approvals-and-merge-strategy) say.
 
 ### Merge
 
@@ -83,21 +90,21 @@ Pick the path from the request, then run only that path:
    the branch still lands as one merge commit that reverts as a unit:
 
    ```bash
-   git checkout <branch-name> && git fetch origin && git rebase origin/main
-   git checkout main && git pull origin main
+   git checkout <branch-name> && git fetch origin && git rebase origin/<default>
+   git checkout <default> && git pull origin <default>
    git merge --no-ff <branch-name>
-   git push origin main
+   git push origin <default>
    ```
 
    In a worktree (`git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`),
-   `git checkout main` fails because the main checkout holds `main`. Build the merge on a detached
-   `HEAD` instead:
+   `git checkout <default>` fails because the main checkout holds that branch. Build the merge on a
+   detached `HEAD` instead:
 
    ```bash
-   git fetch origin && git rebase origin/main
-   git checkout --detach origin/main
+   git fetch origin && git rebase origin/<default>
+   git checkout --detach origin/<default>
    git merge --no-ff <branch-name>
-   git push origin HEAD:main
+   git push origin HEAD:<default>
    ```
 
 3. Clean up once merged. In a worktree, skip this block: run only `git fetch --prune`, and tell
@@ -106,7 +113,7 @@ Pick the path from the request, then run only that path:
    Otherwise:
 
    ```bash
-   git checkout main && git pull origin main
+   git checkout <default> && git pull origin <default>
    git worktree list                          # a worktree on the branch blocks `branch -d`
    git branch -d <branch-name>                # lowercase: refuses an unmerged branch
    git fetch --prune
@@ -124,8 +131,8 @@ Pick the path from the request, then run only that path:
 Changelog → README → commit → open → merge, on the branch you are already on. Each step gates
 the next.
 
-1. **On `main`?** Create a branch first with `git checkout -b`, which carries uncommitted work over.
-   **Behind `main`?** Rebase before opening, so the gate measures the right tree.
+1. **On `<default>`?** Create a branch first with `git checkout -b`, which carries uncommitted work
+   over. **Behind it?** Rebase before opening, so the gate measures the right tree.
 2. Log the change under `## [Unreleased]`: invoke the Skill tool with
    skill="ceh-git-workflow:update-changelog" in **Unreleased mode**. A genuinely invisible change
    (typo, test-only tweak) is the one exception; record the skip.
@@ -202,11 +209,11 @@ code.
 
 ### Author self-review
 
-- Read the full diff (`git diff main...HEAD`) before requesting review.
+- Read the full diff (`git diff origin/<default>...HEAD`) before requesting review.
 - Every file in the diff serves the PR's What. Anything else moves to its own PR or gets named in
   the body.
 - No commented-out code, debug logs, or `TODO` without a linked issue.
-- Rebased on latest `main`, scoped to one concern.
+- Rebased on latest `<default>`, scoped to one concern.
 
 ### Size
 
@@ -223,11 +230,20 @@ has to deploy and roll back independently of the app code.
 
 ### Approvals and merge strategy
 
-- Approvals: 1 for bug fixes and small features, 2 for new API surfaces, schema, or security
-  changes, 1 minimum for an urgent fix. Those three are the hardest to undo once shipped, so they
-  get a second reviewer. Never bypass CI.
-- **Merge commit only.** Never squash, never rebase-merge. Commits land on `main` as written, and
-  the per-PR history is kept on purpose: each PR stays one revertable unit on `main`, and its
+- Approvals: the repository decides whether any are needed, and GitHub reports it:
+
+  ```bash
+  gh pr view <N> --json reviewDecision -q .reviewDecision
+  ```
+
+  Empty means none is required: do not wait for one, because in a solo repository nobody gives it.
+  `APPROVED` passes. `REVIEW_REQUIRED` and `CHANGES_REQUESTED` wait. A number of approvals stated in
+  the repo's `CLAUDE.md` or `CONTRIBUTING.md` counts as required too. Where the repository has other
+  reviewers, request one for a new API surface, a schema or a security change, the hardest to undo
+  once shipped, without making the merge wait on it. Never bypass CI.
+
+- **Merge commit only.** Never squash, never rebase-merge. Commits land on `<default>` as written,
+  and the per-PR history is kept on purpose: each PR stays one revertable unit there, and its
   commits stay available to bisect. Keep each commit Conventional Commits format and clean the
   branch as you go.
 - **Never pass `--delete-branch`.** Claude Code's permission classifier reads it as destructive
@@ -236,8 +252,8 @@ has to deploy and roll back independently of the app code.
 
 ### Pre-merge gate
 
-Do not merge until all hold: CI green, required approvals met, rebased on latest `main`, history
-clean (fixup/WIP/debug commits squashed or dropped). With no PR, the gate is whatever signals
+Do not merge until all hold: CI green, any required approvals met, rebased on latest `<default>`,
+history clean (fixup/WIP/debug commits squashed or dropped). With no PR, the gate is whatever signals
 exist: rebased, clean history, local checks green.
 
 A rebase or conflict fix after review can change what was reviewed without touching a check. When
@@ -245,7 +261,7 @@ a review or local test run finishes, record the change's patch id, and compare i
 before merging:
 
 ```bash
-git diff origin/main...HEAD | git patch-id --stable   # first field is the id
+git diff origin/<default>...HEAD | git patch-id --stable   # first field is the id
 ```
 
 The same id means the reviewed change is what lands, whatever the commit SHAs. A different id
@@ -274,11 +290,11 @@ diagnose.
 
 ### Resolving conflicts
 
-Rebase on `main` and resolve there, never inside the merge commit, where the resolution escapes
+Rebase on `<default>` and resolve there, never inside the merge commit, where the resolution escapes
 review and CI:
 
 ```bash
-git fetch origin && git rebase origin/main
+git fetch origin && git rebase origin/<default>
 git add <file> && git rebase --continue   # per resolved file
 git push --force-with-lease               # your own branch only
 ```
@@ -293,7 +309,7 @@ A PR merge takes its message from the repo's GitHub setting for merge commits (S
 General → Pull Requests → Default commit message). Never pass `--subject`, `--body`, or
 `--body-file` to `gh pr merge`, because they override that setting.
 
-A local merge, with no PR and no setting, reads on its own in `git log main`:
+A local merge, with no PR and no setting, reads on its own in `git log <default>`:
 
 ```
 Merge branch '<branch-name>': <the branch's Conventional Commits subject>
@@ -314,7 +330,7 @@ Report the same when auto-merge is only queued: the branch outlives the queue ei
 
 ## Stop conditions
 
-- CI red or approvals missing → surface the failing run and wait. Never merge around it.
+- CI red or a required approval missing → surface the failing run or the approval, and wait. Never merge around it.
 - The branch needs a version bump or tag, and `ceh-git-workflow:release` did not start this run →
   stop and switch to `ceh-git-workflow:release`.
 

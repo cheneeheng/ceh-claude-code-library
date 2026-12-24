@@ -80,7 +80,8 @@ thirty string changes with no rationale. Write the table to the file described u
 ### 5. Apply the rewrites on a yes
 
 Ask which rows to rewrite, as Fixing findings says. A request such as "improve the error messages"
-is already that yes. On a yes, apply the chosen rewrites following Writing the replacement and
+is already that yes. On shipped work, hand the chosen rows on as that section says, record each as
+left with the reason `shipped: handed to <record or plan>`, and stop here. Otherwise, on a yes, apply the chosen rewrites following Writing the replacement and
 Placement below, commit them, add a round to the report, and record in the file which rows you
 changed and which you left. A row left alone with a stated reason ("the vague wording is
 deliberate: auth") is a result; a row that silently vanished between the table and the diff is
@@ -200,6 +201,19 @@ running: **messages harvested** and **how many satisfied all three parts before 
 anything**. The second number is the one that moves when a codebase gets better.
 
 ## Fixing findings
+
+First tell whether the reviewed work has shipped. It has when it is merged into the default branch,
+published or released, or when the user says it is done, unless any part of it is uncommitted or on
+an unmerged branch. Check with `git status` and `git log <default-branch> -- <path>`. When the state
+cannot be told, as outside a git repository, treat it as not shipped.
+
+On shipped work, fix nothing directly, even when the request itself asks for the change. Ask which
+findings to act on, unless the request names them, then hand each chosen one on before any edit: a
+bug to `ceh-coding-conduct:find-root-cause`, which writes a fix record, any other change to
+`ceh-build-plan:write-build-plan`, each naming this review's file as its source. When that plugin is
+not installed, say so and leave the finding open. A finding outside this repository is left for the
+user. With no user present, hand nothing on. The rest of this section is for work that has not
+shipped.
 
 End by asking the user which findings to fix, once, after the report. Fix only the chosen ones,
 directly, with no fix record or plan, because the work has not landed. A request that itself asks

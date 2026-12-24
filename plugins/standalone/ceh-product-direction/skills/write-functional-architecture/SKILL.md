@@ -24,7 +24,10 @@ change the user never hears of. Done means the file passes the tests below and i
 ## Procedure
 
 1. **Find what exists.** Look for `PRD.yaml` in `.agents_workspace/product/` and any path the
-   repo's `CLAUDE.md` names. With none, stop, per Stop conditions. Run
+   repo's `CLAUDE.md` names. With none, invoke the Skill tool with
+   skill="ceh-product-direction:write-product-requirements", which drafts it and asks the owner its
+   questions, then go on here with the `PRD.yaml` it wrote, `draft` or `adopted`. Say in one line
+   that you start with the PRD, because the sections are drafted from its features. Run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>` on it (format in
    `${CLAUDE_SKILL_DIR}/references/prd-schema.md`) and stop on exit 1 with its errors, because a
    document drafted from a broken PRD carries the error. On a stale `.md` alone, read the YAML
@@ -177,11 +180,9 @@ change made to the PRD, the result of each test, and the open questions.
 
 ## Stop conditions
 
-- **No `PRD.yaml`:** stop and name `ceh-product-direction:write-product-requirements`. The
-  sections are drafted from the PRD's features, and two tests compare the file with it.
 - **No human to answer** (a headless run, or called by another agent): ask nothing. Write the
-  whole file with `status: draft`, change nothing in `PRD.yaml`, and report each change it would
-  need instead. End with the questions you would have asked, in flow order, each with the
+  whole file with `status: draft`, change nothing in a `PRD.yaml` that step 1 found, and report
+  each change it would need instead. With none, step 1 still has a `draft` one written. End with the questions you would have asked, in flow order, each with the
   assumption you used.
 
 ## Hands off to

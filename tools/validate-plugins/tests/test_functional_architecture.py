@@ -381,5 +381,17 @@ class FunctionalArchitectureTests(unittest.TestCase):
                 self.assertEqual(run("check", bad, tmp, script).returncode, 1)
 
 
+class MissingPrdTests(unittest.TestCase):
+    def test_without_a_prd_the_skill_starts_the_prd_skill_and_goes_on(self):
+        skill = SCRIPT.parents[1] / "skills/write-functional-architecture/SKILL.md"
+        text = " ".join(skill.read_text(encoding="utf-8").split())
+        self.assertIn(
+            "With none, invoke the Skill tool with "
+            'skill="ceh-product-direction:write-product-requirements"',
+            text,
+        )
+        self.assertNotIn("**No `PRD.yaml`:** stop", text)
+
+
 if __name__ == "__main__":
     unittest.main()

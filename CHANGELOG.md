@@ -20,9 +20,19 @@ scores.
 A competitor's HTML page linked only the pages that existed when it was built, so the first page of
 a set never linked the later ones. Each run now rebuilds every page in the folder.
 
+The repository audit of 2026-12-23 found six maintainer docs that no longer matched the repo, and
+they are corrected. `docs/IDEAS.md` was 604,767 bytes, too large for an agent to open before it
+proposes an idea. Its built ideas moved to `docs/IDEAS_DONE.md`, and both tables lost the padding
+that made up most of the size, so the files are now 77 KB and 42 KB. No idea was dropped. The docs
+site is now tested and built on the pull request, where a broken page showed only after the merge
+before. No plugin version changes for this.
+
 The stack testing skills and three tester agents no longer run the full suite or coverage unless you
 ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
 pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
+
+A repository audit found text that a run reads twice and a check whose answer nothing used. Four
+plugins and the setup script drop it. What the agents and skills do stays the same.
 
 The artifact check in 14 plugins no longer blocks a project's own files. It took any YAML in a
 `product/plan` folder for a build plan, and a `VISION.yaml` in a `product` or `business` folder for
@@ -102,30 +112,64 @@ Claude to render the readable copy after every save, though the plugin's hook ha
 and to run `date` for the file name before opening the template. The hook now does the render alone,
 and one command gives the dated path and the template together.
 
+The next version of a product now starts from what the last one proved. Until now no skill that
+decides what to build read `EVIDENCE.yaml` or a competitor report, so a step where newcomers got
+stuck never became a feature unless you carried it over by hand. Three `ceh-product-direction`
+skills now read both when they exist, and you decide what the product gets.
+
+A business plan whose readiness gate drops below 8/8 no longer stays unrendered for a while. A
+`ceh-product-direction` specialist lowered the score and left the plan `validated`, which the format
+check refuses, so `BUSINESS_PLAN.md` kept showing 8/8 until the status was repaired.
+
+Asking how a product's features connect no longer stops because no feature list exists.
+`write-functional-architecture` starts `write-product-requirements`, which drafts `PRD.yaml` and asks
+its questions, and then goes on. `docs/STRATEGY.md` now says why a review or check does stop when what
+it judges, or judges by, is missing.
+
+`pull-request` no longer waits for an approval your repository does not require. It asked for one or
+two on every pull request, so in a solo repository it could wait for a reviewer who does not exist.
+It also reads the name of the default branch instead of assuming `main`.
+
+The three review skills of `ceh-usability` and `review-test-suite` no longer edit shipped work
+straight from a review. On a screen or test suite already merged into the default branch, each
+finding you choose goes to a fix record or a plan first, as after an audit.
+
+`write-code-review` now takes the bugs from Claude Code's built-in `/code-review` instead of hunting
+for them itself, so a review also costs that run. It still judges scope, the spec, security, tests
+and design. The text for its panel and two-reviewer modes is read only when a review starts other
+agents, which cuts what a plain review reads by about a third.
+
+Three skills of `ceh-git-workflow` now get their facts from a script instead of several git commands
+and the model's own arithmetic. This fixes two errors: a period retro dropped commits of its first
+and last day, because git reads a bare date as the current time of that day, and a changelog entry
+missed a breaking change named only in a commit's footer. The commit skill checks the message before
+it commits: 64 of the last 600 subjects in this repository were longer than its own limit of 72
+characters. The scripts need `python3`, and without it the skills work by hand as before.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.2.0   |
-| `ceh-blog-and-seo`             | 2.0.28  |
+| `ceh-blog-and-seo`             | 2.0.29  |
 | `ceh-build-plan`               | 2.1.29  |
-| `ceh-product-direction`        | 2.2.7   |
+| `ceh-product-direction`        | 2.2.8   |
 | `ceh-check-build-against-plan` | 1.1.36  |
 | `ceh-codebase-explanation`     | 1.3.37  |
 | `ceh-coding-conduct`           | 2.5.33  |
 | `ceh-competitor-analysis`      | 1.2.32  |
-| `ceh-documentation`            | 1.0.23  |
+| `ceh-documentation`            | 1.0.24  |
 | `ceh-every-session`            | 2.11.35 |
-| `ceh-git-workflow`             | 3.0.32  |
+| `ceh-git-workflow`             | 3.0.33  |
 | `ceh-python-library`           | 1.0.8   |
-| `ceh-python-service`           | 1.1.24  |
+| `ceh-python-service`           | 1.1.25  |
 | `ceh-security-audit`           | 1.1.30  |
 | `ceh-session-learning`         | 2.0.24  |
 | `ceh-session-orchestration`    | 1.1.4   |
-| `ceh-testing`                  | 2.0.13  |
+| `ceh-testing`                  | 2.0.14  |
 | `ceh-ui-design`                | 1.0.25  |
-| `ceh-usability`                | 2.0.11  |
-| `ceh-web-frontend`             | 1.3.14  |
+| `ceh-usability`                | 2.0.12  |
+| `ceh-web-frontend`             | 1.3.15  |
 
 ### Added
 
@@ -156,13 +200,26 @@ and one command gives the dated path and the template together.
   file runs `artifact.py render` only when the hook says the check could not run, or no `.md`
   appears. A skill whose file name holds the time starts the file with `artifact.py new`, and runs
   `date` only without `uv`.
-
 - `ceh-product-direction`: `stress-test-unit-economics` runs that script and copies its tables. The
   plan's §11 now also holds the cash inputs and the 18 months. Without `uv` it writes the inputs and
   no calculated figure.
 - `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
   which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
   evidence. A table of more than six competitors splits into panels with your column in each.
+- `ceh-python-service`, `ceh-web-frontend`: the unit and integration tester agents no longer repeat
+  what their preloaded skills say. `write-pytest-service-tests` now carries the rule to mock every
+  external dependency in a unit test.
+- `ceh-web-frontend`: the three tester agents no longer run `detect-test-framework.sh`, and the script
+  is gone. `run-unit-tests.sh` and `run-e2e.sh` still pick the runner from `package.json`.
+- `ceh-blog-and-seo`: `draft-post` and `edit-post` read the six post-type outlines from one shared
+  file, `references/post-type-structures.md`, instead of each carrying its own version.
+- `ceh-documentation`: a skill that `write-project-docs` calls no longer reads the docs standard again.
+- `tools/setup/setup.py` lists a plugin's skills only where a missing tool stops the plugin from being
+  installed, the one case that prints them. The `setup-registry` check fails on a list anywhere else.
+- `docs/IDEAS.md` keeps the open, on-hold and rejected ideas, and the new `docs/IDEAS_DONE.md` holds
+  the built ones. The PR that builds an idea moves its row there.
+- `.github/workflows/docs.yml` also runs on a pull request that touches the site's sources. It tests
+  and builds the site there, and publishes only from `main`.
 - `ceh-ag-ui`: the dependency on `ceh-ui-design` is gone. `build-ag-ui` bundles `global.css` and the
   Meridian and Tidewater `theme.css`, and `add-canvas-component` builds on the canvas's own files.
   The theme check in `add-canvas-component` and `add-live-state-panel` changes two tokens instead of
@@ -176,12 +233,29 @@ and one command gives the dated path and the template together.
 - `ceh-testing`: `write-evidence-report` gets the newest report per area, its check, figures, open
   issues and the commits since from one script, `collect.py`, instead of finding, checking and
   counting them by hand. Without `uv` it still reads them by hand.
+- `ceh-product-direction`: `write-product-requirements`, `write-vision-and-strategy` and
+  `find-product-market-fit` read the newest run of `EVIDENCE.yaml` and the `verdict` and `take` of
+  each competitor report, each checked first. A finding is a candidate for the owner, and an issue
+  that breaks an existing requirement is named as a bug. The plugin's hooks now also check those two
+  formats.
+- `docs/STRATEGY.md`: the route has a second round, from Prove back to Shape.
 
 ### Fixed
 
 - `ceh-competitor-analysis`: `render-page.py` also rebuilds the other pages of the folder, each in its
   own theme, so every page links every other and the comparison links each report's page. A page with
   no source, or one that fails its check, stays as it was and is named.
+- `docs/STRATEGY.md`: test-suite and usability checks are listed as reviews, a retro and the business
+  plan are named `.yaml`, the YAML form is no longer called a trial, `orchestration/` is in the folder
+  list, and the gap list names the one open gap.
+- `CLAUDE.md`: the Structure tree names `docs.yml` and `docs/starlight/`, and says the prompting-guide
+  audit workflow is started by hand.
+- `docs/TESTING_WORKFLOW.md`: a `SubagentStart` hook does reach subagents. The preloaded skills are
+  the only channel for testing standards, not for every standard.
+- The bundled-files rule and `plugins/CLAUDE.md` name `update-changelog`'s `check-semver.py` among
+  the allowed scripts.
+- `docs/CROSS_REFERENCES.md`: the kill-switch table lists `load-orchestrator.py` and
+  `orchestrator-scope-guard.py`.
 - `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`: the full suite and coverage wait for
   a request in the three stack testing skills and in `pytest-unit-tester`,
   `pytest-integration-tester` and `vitest-unit-tester`. The two pytest coverage commands pass
@@ -232,6 +306,22 @@ and one command gives the dated path and the template together.
   report check now covers build plans too.
 - `ceh-testing`: with no plan in flight, `write-evidence-report` writes the Plan area as `passed` with
   the result `none in flight`, where it named a status `artifact.py` rejects.
+- `ceh-product-direction`: the five skills that re-score the business plan's gate set `status: draft`
+  in the edit that takes it below 8. `test_business_plan_gate.py` covers it.
+- `ceh-product-direction`: `write-functional-architecture` starts `write-product-requirements` when
+  there is no `PRD.yaml`, instead of stopping.
+- `ceh-git-workflow`: `pull-request` reads GitHub's `reviewDecision` to tell whether an approval is
+  required, and takes the default branch from `git ls-remote --symref origin HEAD` in every command.
+  The hotfix path of `release` asks for the approvals the repository requires instead of one.
+- `ceh-git-workflow`: `write-code-review` starts `/code-review` for correctness bugs, and hunts for
+  them itself only when that is missing or fails. Panel mode, Gate mode and the subagent return
+  blocks moved to `references/subagent-reviews.md`.
+- `ceh-git-workflow`: `write-period-retro` runs `collect-period-history.py`, `update-changelog` runs
+  `collect-changes.py`, and `commit` runs `check-commit-message.py` before `git commit`. The landing
+  commands of `pull-request` stay commands you can see and refuse one by one.
+- `ceh-usability`, `ceh-testing`: `review-interface`, `simulate-newcomer-first-run`,
+  `review-error-messages` and `review-test-suite` check whether the reviewed work has shipped before
+  they fix a finding.
 
 ## 2026-12-23
 

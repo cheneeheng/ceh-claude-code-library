@@ -70,8 +70,8 @@ The [Full release](#full-release) with these differences:
    skill="ceh-git-workflow:commit" to commit the fix itself as `fix(<scope>): <description>`.
    Minimal scope: nothing unrelated rides along.
 2. The bump is PATCH. It may commit on the same branch after the fix.
-3. Review is fast-tracked to 1 approval, but CI must pass. A broken hotfix is worse than a delayed
-   one.
+3. Review needs only the approvals the repository requires, but CI must pass. A broken hotfix is
+   worse than a delayed one.
 4. The PR body links the incident and names the symptom, so the merge commit explains itself.
 
 The hotfix path ends at publishing. Deploying is a person's step, so report what is left for them
