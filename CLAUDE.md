@@ -33,8 +33,9 @@ splitting are in `decision-plugin-boundaries.md`, `decision-no-bundles.md`,
 .claude/prompting-guide-audit.yaml # audit-plugin-against-prompting-guides state of the repo-local skills, written by their first audit
 .claude-plugin/               # Marketplace manifest (marketplace.json)
 archive/                      # Retired plugins or plugin contents — unpublished, not validated
-.github/workflows/            # validate.yml — runs validate.py on push and PR; audit-plugin-against-prompting-guides.yml — weekly audit draft PR
-docs/                         # GETTING_STARTED.md (user-facing install guide), CATALOG.md (every skill and agent), and maintainer docs — VISION.md, STRATEGY.md, CROSS_REFERENCES.md, PLUGIN_DEPENDENCIES.md, ENVIRONMENT_VARIABLES.md, TESTING_WORKFLOW.md, RETRO_WORKFLOW.md, REVIEW_AND_AUDIT_SKILLS.md, PLUGIN_VERSIONS.md, IDEAS.md
+.github/workflows/            # validate.yml — runs validate.py on push and PR; docs.yml — tests and builds docs/starlight/ on a PR that touches its sources, and publishes it from main; audit-plugin-against-prompting-guides.yml — audit draft PR, started by hand while its weekly schedule is off
+docs/                         # GETTING_STARTED.md (user-facing install guide), CATALOG.md (every skill and agent), and maintainer docs — VISION.md, STRATEGY.md, CROSS_REFERENCES.md, PLUGIN_DEPENDENCIES.md, ENVIRONMENT_VARIABLES.md, TESTING_WORKFLOW.md, RETRO_WORKFLOW.md, REVIEW_AND_AUDIT_SKILLS.md, PLUGIN_VERSIONS.md, IDEAS.md (open and rejected ideas), IDEAS_DONE.md (built ideas)
+docs/starlight/               # The docs site (Astro Starlight) — generates its pages from README.md, some of docs/ and the plugin READMEs
 plugins/                      # All plugins — one directory per plugin, no stage subfolders
 └── standalone/
     └── ceh-<plugin-name>/
@@ -53,7 +54,7 @@ plugins/                      # All plugins — one directory per plugin, no sta
 tools/
 ├── audit-plugin-against-prompting-guides/ # README.md pointer only — the tools live in the .claude/skills/ folder of the same name
 ├── setup/                     # setup.py — installs the tools, plugins and settings a machine needs, after asking; own README.md
-├── skills-sync/               # Copies skills into a project's .claude/skills/ — py/sh/ps1/html, own README.md
+├── skills-sync/               # Copies skills into a project's .claude/skills/ — one Python script, own README.md
 └── validate-plugins/          # The CI gate — stdlib-only Python, own README.md
 ```
 

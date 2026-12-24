@@ -55,9 +55,12 @@ def check() -> None:
         if name not in dirs:
             continue
         skill_dirs = sorted(p.parent.name for p in dirs[name].glob("skills/*/SKILL.md"))
-        skills = spec.get("skills", [])
-        if sorted(skills) != skill_dirs:
-            fail(where, f"{name}: skills {sorted(skills)} differ from {skill_dirs}")
+        # setup.py prints `skills` only for a plugin that a missing required tool drops.
+        skills = sorted(spec.get("skills", []))
+        if spec.get("requires") and skills != skill_dirs:
+            fail(where, f"{name}: skills {skills} differ from {skill_dirs}")
+        if "skills" in spec and not spec.get("requires"):
+            fail(where, f"{name}: drop skills, read only when requires names a tool")
         if sorted(spec.get("dependencies", [])) != sorted(deps.get(name, [])):
             fail(where, f"{name}: dependencies differ from its plugin.json")
         if spec.get("group") not in GROUPS:
@@ -72,7 +75,7 @@ def check() -> None:
                 fail(where, f"{name}: tool '{tool}' is not a TOOLS key")
         for tool, names in degrades.items():
             for skill in names:
-                if skill != "hooks" and skill not in skills:
+                if skill != "hooks" and skill not in skill_dirs:
                     fail(
                         where, f"{name}: degrades {tool} names unknown skill '{skill}'"
                     )

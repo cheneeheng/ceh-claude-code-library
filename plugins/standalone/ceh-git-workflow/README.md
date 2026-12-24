@@ -21,7 +21,7 @@ other plugin installs it as a dependency. Some parts need more installed:
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `git`                                                 | Every skill. The workspace sync hook needs git 2.27 or later                           | The skills cannot run                                                                                                  |
 | The GitHub CLI (`gh`), signed in with `gh auth login` | `pull-request`, `release`, replying on PR threads, PR times in a retro, PR checkpoints | `pull-request` can still merge a local branch, review replies come back as text, and the retro uses merge commits only |
-| `python3` on PATH                                     | Every hook, and the changelog check in `update-changelog`                              | The hooks fail open. The changelog is checked by hand                                                                  |
+| `python3` on PATH                                     | Every hook, and the scripts of `commit`, `update-changelog` and `write-period-retro`   | The hooks fail open. The agent checks the message and the changelog, and reads the history, by hand                    |
 | [uv](https://docs.astral.sh/uv/)                      | Checking and rendering a saved code review or retro                                    | The file is saved unchecked, and the agent says its Markdown was not rendered                                          |
 
 ## Skills
@@ -143,11 +143,18 @@ starts none. Landing a branch starts `update-changelog` and `commit`, and a rele
 user-facing. So "commit, PR and merge" loads three or four skills, and "ship a release" loads four
 or five.
 
+### When a merge waits for an approval
+
+`pull-request` merges once CI is green and any approval the repository requires is there. GitHub's
+branch rules decide whether one is, or a number your `CLAUDE.md` or `CONTRIBUTING.md` states. In a
+repository that requires none, it does not wait for one.
+
 ## Not this plugin
 
 - Language toolchains, coverage targets and package management: the stack plugins, such as
   `ceh-python-service` and `ceh-web-frontend`.
-- Finding defects in a diff: Claude Code's built-in `/code-review`.
+- Finding defects in a diff: Claude Code's built-in `/code-review`. `write-code-review` starts it for
+  the bugs, at the effort level you typed last, and adds its own checks and the verdict.
 
 ## Where its files live
 

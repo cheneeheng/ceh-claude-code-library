@@ -86,13 +86,18 @@ saved.
 ## Output
 
 Save to `.agents_workspace/product/audit/security/<YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml`, so a
-second audit keeps the first. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`. Reply
+second audit keeps the first. Start it with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/security-audit.template.yaml .agents_workspace/product/audit/security/STAMP-${CLAUDE_SESSION_ID}-security-audit.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template. Reply
 with the counts by severity and the critical and high rows. The report fills
 `${CLAUDE_SKILL_DIR}/assets/security-audit.template.yaml`, per the `security-audit/v2` section of
-`${CLAUDE_SKILL_DIR}/references/security-audit-schema.md`. After the last edit, run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
-`.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/security-audit.template.md`, and fix the YAML for each
-error it lists. Once the findings are merged and this render passes, the report is fixed,
+`${CLAUDE_SKILL_DIR}/references/security-audit-schema.md`. The plugin's hook checks the
+YAML on each write, renders the `.md` beside it in the layout of
+`${CLAUDE_SKILL_DIR}/assets/security-audit.template.md` and returns each error to fix. When it says
+the check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Once the findings are
+merged and the last write passes its check, the report is fixed,
 and a later audit is a new file. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the
 report went unchecked and unrendered.
 

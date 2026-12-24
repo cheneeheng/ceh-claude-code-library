@@ -3,7 +3,7 @@ name: docs
 on:
   push:
     branches: [main]
-    paths:
+    paths: &site-sources
       - "docs/starlight/**"
       - "README.md"
       - "docs/GETTING_STARTED.md"
@@ -17,6 +17,9 @@ on:
       - "plugins/standalone/*/README.md"
       - "plugins/standalone/*/.claude-plugin/plugin.json"
       - ".github/workflows/docs.yml"
+  # A pull request tests and builds the site and publishes nothing.
+  pull_request:
+    paths: *site-sources
   workflow_dispatch:
 
 permissions:
@@ -24,8 +27,9 @@ permissions:
   pages: write
   id-token: write
 
+# One group per ref, so a pull request's build never cancels a deploy from main.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -41,7 +45,9 @@ jobs:
       - run: npm ci && npm test && npm run build
         working-directory: docs/starlight
       - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
           path: docs/starlight/dist
 
@@ -49,6 +55,7 @@ jobs:
   # the upload in the same job can come back empty (actions/deploy-pages#451).
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

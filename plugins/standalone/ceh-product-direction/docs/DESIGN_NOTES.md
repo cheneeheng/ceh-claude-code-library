@@ -37,7 +37,11 @@ Markdown, or reports each error back to the agent and leaves the Markdown as it 
 vision, strategy or PRD that still holds `[assumed]` is one such error. A `PRD.yaml` is found by
 its `schema:` line only, so one that has lost that line is not reported. `find-product-market-fit` also carries the architecture
 model, to check `.agents_workspace/product/ARCHITECTURE.yaml` before reading it, so the hook acts on a write to that
-file too. It also checks and renders `review-business-plan`'s saved review
+file too. The same holds for a build plan, whose model the three skills that read plans carry, and
+for `EVIDENCE.yaml` and the competitor reports, whose models three skills
+carry to read what the last round learned. They read the evidence roll-up and not the reports
+behind it, and leave out a file that fails its check instead of stopping, because it only adds
+candidates. It also checks and renders `review-business-plan`'s saved review
 (`business-plan-review/v3`, one file whose rounds and lens findings later reviews update in place) and `write-investor-materials`' `INVESTOR_DECK.yaml`
 (`investor-deck/v2`) and `INVESTOR_OUTREACH.yaml` (`investor-outreach/v2`). `generated-md-guard.py` (`PreToolUse`) denies a direct
 edit to a generated Markdown file and names its YAML. Both need `uv`: without it the agent is told
@@ -106,7 +110,8 @@ used it yet. From now on a required key that changes bumps it to `v2`.
 The skill is an interview under the vision's exception, by the user's decision: it drafts the
 whole file first, then stops only at a feature with an open choice, one feature at a time. It
 never edits `PRD.yaml` itself. It calls `write-product-requirements` for that, so the two files
-cannot disagree. No Build skill reads the file yet: that waits for the second repo.
+cannot disagree. Since 2026-12-23 `ceh-build-plan`'s `write-technical-design` and
+`write-build-plan` read the file, by the user's decision, without waiting for a second repo.
 
 ## How the business plan works
 

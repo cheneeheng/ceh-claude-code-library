@@ -39,7 +39,27 @@ way.
 2. **Read what the repo shows:** the README, `CLAUDE.md`, `.claude/rules/`, plans, any architecture,
    ideas, or roadmap file, the changelog, and recent `git log`. Read no business plan: the vision
    feeds it, never the reverse, because its dated tests would become the docs' goals. When what
-   the repo does and what it claims differ, what it does is the evidence.
+   the repo does and what it claims differ, what it does is the evidence. Before reading a plan YAML
+   or `ARCHITECTURE.yaml` in `.agents_workspace/product/`, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` on it (formats in
+   `${CLAUDE_SKILL_DIR}/references/plan-schema.md` and `architecture-schema.md`). On exit 1, name
+   the file and its errors in the reply and leave it out, because one broken source does not stop
+   a vision. On a stale `.md` alone, read the YAML. On exit 2 or 3, or without uv, say in the reply
+   that the file went unchecked, and go on.
+
+   **Then read what the last round learned,** where the files exist, because a revised direction
+   starts from it. Check each first with the same command and the same result on each exit code
+   (formats in `${CLAUDE_SKILL_DIR}/references/evidence-schema.md` and
+   `competitor-report-schema.md`). A file left out only costs candidates.
+   - `.agents_workspace/product/EVIDENCE.yaml`: only the newest run, `runs.0`. Take its
+     `open_issues` and each area in `areas` whose `status` is not `passed`, and drop an issue the
+     commits since `runs.0.sha` fixed. One that shows a goal or principle unmet is a difference
+     for step 6. The others are bugs, not direction.
+   - each `.agents_workspace/competitor-analysis/<slug>.yaml`: only `verdict` and `take`. A `skip`
+     idea with its `why_not` is a candidate for what the repo refuses, and an `adopt_now` or
+     `build` idea a candidate to try the work rule on. Each is a hypothesis for step 4, never a
+     statement of the owner's intent.
+
 3. **Draft each doc that does not exist, now,** with `status: draft`, because a draft on disk survives
    an interrupted session. Mark every statement of intent no source backs with `[assumed]`. An
    `adopted` doc stays `adopted` and never gets an `[assumed]`: a change the owner has not confirmed
@@ -94,8 +114,9 @@ sits beside its Markdown. An existing Markdown file with no YAML beside it is mo
 schema says.
 
 Before editing a YAML, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>`
-and stop on exit 1 with its errors. After the last edit, run it with `render` and fix the YAML for
-each error it lists. On exit 2 or 3, or without uv, say in the reply that the file went unchecked
+and stop on exit 1 with its errors. The plugin's hook checks the YAML on each write, renders the
+`.md` beside it and returns each error to fix. When it says the check could not run, or no `.md`
+appears, run the same command with `render`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked
 and unrendered. Close the reply with each file's path and status, the result of each test, and the
 open questions.
 

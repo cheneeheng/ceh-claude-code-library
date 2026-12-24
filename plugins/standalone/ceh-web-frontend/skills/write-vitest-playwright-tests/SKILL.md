@@ -23,7 +23,7 @@ license: Apache-2.0
 
 Frameworks: **Vitest** (unit + component), **Testing Library** (`@testing-library/svelte` or `@testing-library/react`), **MSW** (API mocking), **Playwright** (E2E)
 
-> The examples below use Vitest APIs. If the project already uses Jest or Mocha instead, adapt the equivalent calls and match the runner in the repo — the `ceh-web-frontend:vitest-unit-tester` agent detects which one applies.
+> The examples below use Vitest APIs. If the project already uses Jest or Mocha instead, adapt the equivalent calls and match the runner in the repo's `package.json`.
 
 | Folder             | Contents                                           |
 | ------------------ | -------------------------------------------------- |

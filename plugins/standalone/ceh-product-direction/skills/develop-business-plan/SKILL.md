@@ -50,9 +50,11 @@ this moment has run and the plan's frontmatter agrees with its content.
    business, so ask whether it is one now.
 4. When the specialist returns, re-read the YAML. If `pmf_gate` is below `8` and `status`
    is not `dormant`, set `status: draft`. Set `updated` to today.
-5. Render: `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <plan>.yaml`, which
-   writes every heading number and the `**Contents**` list, and fix the YAML for each error it
-   lists. Without uv, say the Markdown was not rendered.
+5. Check the Markdown: the plugin's hook renders it on each write, with every heading number and the
+   `**Contents**` list, and returns each error to fix. When it says the check could not run, or no
+   `.md` appears, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <plan>.yaml`. Without uv, say the
+   Markdown was not rendered.
 6. Rebuild the HTML: `node ${CLAUDE_SKILL_DIR}/scripts/build-plan-html.cjs <plan>.md`, which
    writes `BUSINESS_PLAN.html` next to the plan. When Node is missing or the run fails, say so in
    one line and go on: the YAML is the source.
@@ -88,9 +90,10 @@ test or kill criterion in the plan (`find-product-market-fit`, `run-premortem`,
   an error the render lists (step 5). The renderer writes the numbers and the contents list.
 - When a specialist stops on a missing input (no price, no ranked risks, no named customer), it
   names the skill that supplies it. Offer that skill as the next step.
-- The status rule in step 4 runs after every specialist, because several of them re-score
-  `pmf_gate` and only `find-product-market-fit` sets `status`, to `validated` when the gate
-  passes, apart from the router's status rows.
+- A specialist that lowers `pmf_gate` below `8` sets `status: draft` in the same edit, because the
+  check refuses a `validated` plan with a lower gate. Step 4 looks again after every specialist,
+  for a plan written without uv, where no check ran. Only `find-product-market-fit` sets
+  `validated`, when the gate passes.
 - **No human to answer** (a headless run, or called by another agent): when several plans exist,
   take the most recently updated and say which. The specialist drafts and revises from what exists,
   asks nothing, and ends with the questions it would have asked, in order, each with the assumption
