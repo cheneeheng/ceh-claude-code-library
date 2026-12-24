@@ -1,5 +1,5 @@
-"""hooks: every script a hooks.json runs has fixtures here. Each fixture pipes a hand-built payload
-into the script and checks its exit code and output. No model call."""
+"""hooks: every script a hooks.json or a mod's module runs has fixtures here. Each fixture pipes a
+hand-built payload into the script and checks its exit code and output. No model call."""
 
 from __future__ import annotations
 
@@ -2776,8 +2776,10 @@ def run_batch(batch: int, batches: int, bash: str | None) -> list[tuple[int, str
     # Keyed by <plugin>/<script>, and by the bare name while only one plugin ships it (else None).
     scripts: dict[str, Path | None] = {}
     for d in plugin_dirs():
-        hooks = d / "hooks" / "hooks.json"
-        if hooks.is_file():
+        # A mod's module may start a script too, as hooks/bulk-read-guards.ts does.
+        for hooks in [d / "hooks" / "hooks.json", *(d / "hooks").glob("*.ts*")]:
+            if not hooks.is_file():
+                continue
             for name in HOOK_SCRIPT_PAT.findall(hooks.read_text(encoding="utf-8")):
                 path = d / "scripts" / name
                 scripts[f"{d.name}/{name}"] = path

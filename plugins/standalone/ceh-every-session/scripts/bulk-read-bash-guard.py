@@ -6,7 +6,7 @@ nothing if `cat bigfile` still works. Covers the Bash and PowerShell tools, and
 every command of a multi-line script. A line inside a bracket group, such as a
 function body, is left alone, since the group's output may go elsewhere.
 
-Opt-in: does nothing unless CEH_BULK_READER_MIN_LINES is set.
+Opt-in: hooks/bulk-read-guards.ts starts it only when CEH_BULK_READER_MIN_LINES is set.
 
 Passes through:
   - piped commands (`cat f | grep x`) — the pipe is doing the narrowing

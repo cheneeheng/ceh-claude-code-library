@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """PreToolUse hook: deny whole-file Reads of large files, steer to delegate-bulk-reads.
 
-Opt-in: does nothing unless CEH_BULK_READER_MIN_LINES is set. Denying reads is too
-aggressive a default for a plugin that loads in most sessions.
+Opt-in: hooks/bulk-read-guards.ts starts it only when CEH_BULK_READER_MIN_LINES is
+set. Denying reads is too aggressive a default for a plugin that loads in most sessions.
 
 Targeted reads (offset/limit) always pass — knowing which region you need was
 never the expensive part. Fails open: anything unexpected allows the read.

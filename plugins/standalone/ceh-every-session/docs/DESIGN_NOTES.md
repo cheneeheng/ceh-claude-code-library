@@ -156,7 +156,7 @@ The mod's tests run with `claude plugin test plugins/standalone/ceh-every-sessio
 | Guard                    | Event                                         | Script(s)                                          |
 | ------------------------ | --------------------------------------------- | -------------------------------------------------- |
 | Usage-limit guard        | `PostToolUse` (every tool)                    | `usage-limit-watch.py`                             |
-| Bulk-read guards         | `PreToolUse` (`Read`, `Bash`, `PowerShell`)   | `bulk-read-guard.py`, `bulk-read-bash-guard.py`    |
+| Bulk-read guards         | The mod's `tool.call`, on the same tools      | `bulk-read-guard.py`, `bulk-read-bash-guard.py`    |
 | Question guard           | `PreToolUse` (`AskUserQuestion`)              | `ask-user-question-guard.py`                       |
 | Handoff render and guard | `PostToolUse`, `PreToolUse` (`Edit`, `Write`) | `artifact-render-hook.py`, `generated-md-guard.py` |
 
@@ -221,6 +221,17 @@ The `bulk-reader` agent itself is let through, since the guard sends work to it.
 images and archives, separated by the OS path separator so a pattern with a drive letter stays
 whole on Windows. Both variables lacked the `CEH_` prefix until 2026-12-13, and the guards read the
 old names until 2027-03-31.
+
+`hooks/bulk-read-guards.ts`, registered by the mod, reads the variable inside Claude Code and starts
+the matching script only when it is set, with the payload a `PreToolUse` hook would get. Until
+2026-12-24 `hooks.json` started both scripts, so every `Read`, `Bash` and `PowerShell` call paid for
+a shell and Python for a guard that was off, a median of 315 ms over 30 runs of the `Read` guard on
+one loaded Windows machine. A command hook cannot avoid that: `if` matches the tool and its arguments only, per the
+[hooks reference](https://code.claude.com/docs/en/hooks), while the
+[mods API](https://code.claude.com/docs/en/plugins/mods/api) has `$.env` and `$.process`. The price
+is that the guards do nothing where mods do not run, such as an older Claude Code or a session with
+`allowManagedModsOnly`. `fold-replies.tsx` registers them, because Claude Code takes one hooks
+module per plugin.
 
 Targeted reads always pass: `Read` with `offset`/`limit`, piped or redirected bash
 (`cat f | grep x`), and `head`/`tail` that genuinely print a small window. The bash guard resolves

@@ -26,7 +26,7 @@ See [Getting started](../../../docs/GETTING_STARTED.md). Some parts need more in
 | -------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `python3` on PATH                      | Every hook                                                            | Not tested. A hook that fails blocks no work                                                            |
 | [uv](https://docs.astral.sh/uv/)       | Checking saved files such as a handoff or a plan against their format | The file is read unchecked, and the agent says so                                                       |
-| A Claude Code build with mods          | Folded replies                                                        | Replies show as plain text                                                                              |
+| A Claude Code build with mods          | Folded replies, and the opt-in [bulk-read guards](#bulk-read-guards)  | Replies show as plain text, and the bulk-read guards do nothing                                         |
 | A statusline export of the rate limits | The usage-limit guard, see [Usage-limit guard](#usage-limit-guard)    | The guard does nothing, and warns once per session if you set its variables or the export folder exists |
 
 ## Skills
@@ -91,7 +91,8 @@ the threshold, the guard fires again every 5 further points of usage.
 ### Bulk-read guards
 
 The two guards stop a whole-file read of a file at or above a line threshold, and point the agent
-at `bulk-reader` instead. They do nothing until you set the threshold in `~/.claude/settings.json`:
+at `bulk-reader` instead. They do nothing, and start no process, until you set the threshold in
+`~/.claude/settings.json`:
 
 ```json
 { "env": { "CEH_BULK_READER_MIN_LINES": "350" } }

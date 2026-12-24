@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
 import type { SectionId } from '../types'
+import { registerBulkReadGuards } from './bulk-read-guards'
 import { split } from './split-summary'
 import { takeDecisions } from './take-decisions'
 
@@ -13,6 +14,8 @@ const showAll = atom({ plugin: 'ceh-every-session', key: 'showAll' } as const, f
 const FOLDED = 'folded replies (mod)'
 
 export const register: Register = on => {
+  registerBulkReadGuards(on)
+
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'details',

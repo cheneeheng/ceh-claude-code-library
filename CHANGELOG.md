@@ -78,6 +78,12 @@ Asking how a product's features connect no longer stops because no feature list 
 its questions, and then goes on. `docs/STRATEGY.md` now says why a review or check does stop when what
 it judges, or judges by, is missing.
 
+The bulk-read guards of `ceh-every-session` start no process while they are off. They are opt-in, but
+Claude Code started a shell and Python for them on every `Read`, `Bash` and `PowerShell` call, only to
+find that no threshold was set. The plugin's mod now reads the variable first and starts a guard only
+when it is set. The price: where mods do not run, such as on an older Claude Code, the guards do
+nothing even with a threshold.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -90,7 +96,7 @@ it judges, or judges by, is missing.
 | `ceh-codebase-explanation`     | 1.3.36  |
 | `ceh-coding-conduct`           | 2.5.32  |
 | `ceh-competitor-analysis`      | 1.2.31  |
-| `ceh-every-session`            | 2.11.34 |
+| `ceh-every-session`            | 2.11.35 |
 | `ceh-git-workflow`             | 3.0.31  |
 | `ceh-python-library`           | 1.0.8   |
 | `ceh-python-service`           | 1.1.23  |
@@ -161,6 +167,9 @@ it judges, or judges by, is missing.
   no longer by the transcript path.
 - `ceh-every-session`: the usage-limit guard falls back to its default when
   `CEH_USAGE_LIMIT_THRESHOLD` or `CEH_USAGE_STALE_MINUTES` is not a number, and says so.
+- `ceh-every-session`: the two bulk-read guards start only when `CEH_BULK_READER_MIN_LINES`, or its
+  old name, is set. The scripts and what they deny are unchanged. `validate.py` also finds hook
+  scripts that a mod's module starts.
 - `docs/ENVIRONMENT_VARIABLES.md` lists `CLAUDE_PLUGIN_ROOT`, and `functional-architecture/v1` among
   the formats `CEH_ARTIFACT_CHECK` covers.
 - `ceh-every-session`: `whats-next` takes `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` or
