@@ -72,11 +72,14 @@ the user:
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | `period`, `session-<id-prefix>`, `repeat-mistake`, with its `.md` beside | `.agents_workspace/product/retro/<YYYYMMDD-HHMMSS>-<session-id>-<kind>.yaml` |
 
-The routed work and the next retro read it. A repo whose `CLAUDE.md` names another location saves
-there. Each skill fills its own template, `period-retro/v3`, `session-retro/v3`, or
-`repeat-mistake/v2`, because the three reports differ. A report saved before 2026-11-14 as a pair,
-one file per side linked through `other_file`, is still read, and so is a period or session
-report saved as a `.md` with no YAML beside it.
+The routed work reads it. Whether a later retro does depends on the kind. `write-period-retro` looks
+only for earlier period retros, to find the date it starts from, and `prevent-repeat-mistake` reads
+only its own reports. Once a session has routed the issues of a `diagnose-session` report, no skill
+opens that report. A repo whose `CLAUDE.md` names another location saves there. Each skill fills its
+own template, `period-retro/v3`, `session-retro/v3`, or `repeat-mistake/v2`, because the three
+reports differ. A report saved before 2026-11-14 as a pair, one file per side linked through
+`other_file`, is still read, and so is a period or session report saved as a `.md` with no YAML
+beside it.
 
 The workspace may be pushed to a remote, so a report is cleaned before it is saved:
 `diagnose-session` scrubs and audits its root causes (secrets, home paths, hostnames, personal

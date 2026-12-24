@@ -328,6 +328,9 @@ and without it Claude does the step by hand as before.
   that breaks an existing requirement is named as a bug. The plugin's hooks now also check those two
   formats.
 - `docs/STRATEGY.md`: the route has a second round, from Prove back to Shape.
+- `docs/STRATEGY.md` and `docs/IDEAS.md` name four gaps the repository audit found. The strategy
+  lists three as gaps: session retros that nothing reads again, and no skills for upkeep between
+  versions or for operating a launched product. Setting up CI for a new repo is a new idea row.
 - `ceh-testing`: `test-a-bug-fix` no longer triggers on a stack trace, and points to
   `ceh-coding-conduct:find-root-cause` when the cause is unknown.
 - `ceh-codebase-explanation`: `document-architecture` records only decisions the built system
@@ -361,6 +364,8 @@ and without it Claude does the step by hand as before.
   audit workflow is started by hand.
 - `docs/TESTING_WORKFLOW.md`: a `SubagentStart` hook does reach subagents. The preloaded skills are
   the only channel for testing standards, not for every standard.
+- `docs/RETRO_WORKFLOW.md`: says which later retro reads each kind of report. It said the next retro
+  reads them all, but no skill opens a session retro again.
 - The bundled-files rule and `plugins/CLAUDE.md` name `update-changelog`'s `check-semver.py` among
   the allowed scripts, and the three new scripts of `ceh-blog-and-seo`.
 - `docs/CROSS_REFERENCES.md`: the kill-switch table lists `load-orchestrator.py` and
