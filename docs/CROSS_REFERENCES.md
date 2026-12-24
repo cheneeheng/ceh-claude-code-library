@@ -187,16 +187,16 @@ Thought Leadership, Personal Story), each ending on **The Open Thread**.
 
 **Canonical:** `plugins/standalone/ceh-blog-and-seo/skills/draft-post/SKILL.md` — § Procedure, 1. Read the blog first ("Finding the blog") + § Output ("Where it goes")
 
-| Copy                                                            | Section                                                                 | Diverges                                                                                                                                                                                                    |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-blog-and-seo/skills/edit-post/SKILL.md` | § Procedure, 3. Edit ("Series continuity") + § Output ("Where it goes") | looks for earlier posts in the draft's own directory first, and writes the revision back to the draft's file instead of a new one, or to `<slug>-edited.md` for a pasted draft; the diagnosis stays in chat |
+| Copy                                                            | Section                                                                 | Diverges                                                                                                                                                                                                              |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-blog-and-seo/skills/edit-post/SKILL.md` | § Procedure, 3. Edit ("Series continuity") + § Output ("Where it goes") | looks for earlier posts in the draft's own directory first, and writes the revision back to a tracked file or the draft's YAML, or to an `-edited` file for an untracked or pasted draft; the diagnosis stays in chat |
 
 **Shared:** the lookup order for the blog (a path or URL the user gave, then a posts directory in the
 current repo: `content/`, `posts/`, `_posts/`, `src/content/`, `blog/`), and the destination rule:
 inside a blog repo the post is a file matching the existing posts' filename pattern and front matter,
-with the title and meta description in the front matter, and otherwise a file in
-`.agents_workspace/product/blog/` named `<YYYY-MM-DD>-<slug>`, filling the plugin's
-`assets/blog-draft.template.md`, shown in chat too.
+with the title and meta description in the front matter and no YAML beside it, and otherwise a file in
+`.agents_workspace/product/blog/` named `<YYYY-MM-DD>-<slug>`, filling the skill's
+`assets/blog-draft.template.yaml`, shown in chat too.
 
 ## Blog repurpose handoff line
 
@@ -224,12 +224,14 @@ editing both.
 
 **Canonical:** `plugins/standalone/ceh-blog-and-seo/skills/draft-post/SKILL.md` — § Procedure, 2. Read the material, "Product handoff files"
 
-| Copy                                                                             | Section                                        | Diverges                                         |
-| -------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------ |
-| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/SKILL.md` | § Procedure, 1. Read the product handoff files | a numbered step, not a paragraph; same sentences |
+| Copy                                                                             | Section                                        | Diverges                                                                                       |
+| -------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/SKILL.md` | § Procedure, 1. Read the product handoff files | a numbered step, not a paragraph; the go-to-market section chooses the surfaces, not the angle |
 
-**Shared:** what Tell takes from `.agents_workspace/product/business/BUSINESS_PLAN.yaml` (user, problem, differentiator), that
-`.agents_workspace/product/EVIDENCE.yaml` bounds every product claim to the Claims of its newest section with nothing said about a
+**Shared:** what Tell takes from `.agents_workspace/product/VISION.yaml` (what the product is and is not, and why),
+`.agents_workspace/product/PRD.yaml` (who each feature is for, only `built` ones described as existing) and
+`.agents_workspace/product/business/BUSINESS_PLAN.yaml` (user, problem, differentiator, where the audience is), that
+`.agents_workspace/product/EVIDENCE.yaml` bounds every product claim to the claims of its newest run with nothing said about a
 `stale`, `not run`, or `open issues` area, and the missing-file fallback. The file names and
 statuses must match `ceh-testing:write-evidence-report` and `docs/STRATEGY.md`.
 
@@ -260,7 +262,8 @@ test files that mirror source files, `test_<what>_<expected_behavior>` function 
 for coverage, the one-behavior-per-test rule, the mocking rules (mock external boundaries,
 `unittest.mock` or `pytest-mock`), and the Coverage floor block — the two-sentence floor-not-goal intro and two rows at 80% and 95%. The service copy names them
 `Python application package` and `Core business logic / domain services`.
-The service copy adds the `--cov=app` command, the library copy `--cov=your_library`.
+The service copy adds the `--cov=app` command, the library copy `--cov=your_library`, both with
+`--cov-branch` and the sentence that says why.
 
 ## What waits for a request (proof by default)
 
@@ -278,7 +281,9 @@ so `ceh-testing` keeps no dependency, and matching `docs/VISION.md` principle 3:
 the tests that prove the change is part of the task and happens unasked; only a slow or paid run (the
 full suite, coverage, mutation testing, repeated passes over the whole suite) waits for a request;
 when one would help and was not requested, name the command and what it would reveal, and state what
-stays unverified. The contract's Validation policy states the same split.
+stays unverified. The contract's Validation policy states the same split. The three stack testing
+skills state it in the last step of their Procedure, word for word the same, and
+`pytest-unit-tester`, `pytest-integration-tester` and `vitest-unit-tester` in their run step.
 
 ## Choosing what to test (hand-off to design-test-cases)
 
@@ -595,10 +600,15 @@ when a copy differs from the canonical file.
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/vision-model.py`               | whole file | none     |
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/strategy-schema.md`            | whole file | none     |
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/strategy-model.py`             | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/vision-schema.md`                        | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/vision-model.py`                         | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/vision-schema.md`        | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/vision-model.py`         | whole file | none     |
 
 **Shared:** the `vision/v2` and `strategy/v2` formats.
 `write-vision-and-strategy` owns both files, and `write-product-requirements`, `write-build-plan`,
 `review-build-plan` and `write-technical-design` read them, so each carries a copy to check `VISION.yaml` and `STRATEGY.yaml` before reading them.
+`draft-post` and `write-project-listing-text` read only `VISION.yaml`, so they carry only its two files.
 `validate.py` fails when a copy differs from the canonical file.
 
 ## PRD format
@@ -617,13 +627,18 @@ when a copy differs from the canonical file.
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/prd-model.py`                | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/prd-schema.md` | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/prd-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/prd-schema.md`                         | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/prd-model.py`                          | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/prd-schema.md`         | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/prd-model.py`          | whole file | none     |
 
 **Shared:** the `prd/v2` format. `write-product-requirements` owns the file.
 `write-build-plan` reads the feature it plans and links the plan back, and `implement-from-plan`
 sets a feature `built`, so each carries a copy to check `PRD.yaml` before reading it and to render
 it after its edit. `whats-next` only reads it, to name the next feature to plan, and
-`write-technical-design` only reads it, for the features the design must serve, and each carries
-a copy to check it first. `validate.py` fails when a copy differs from the canonical file.
+`write-technical-design` only reads it, for the features the design must serve. `draft-post` and
+`write-project-listing-text` only read it, for who each feature is for and which are built. Each
+carries a copy to check it first. `validate.py` fails when a copy differs from the canonical file.
 
 ## Fix record format
 
@@ -761,6 +776,30 @@ visual choice is a semantic enum mapped to a theme class, agent output is render
 `safeParse`, and components use theme tokens and classes only. `add-live-state-panel` and
 `add-human-approval` also inline code that edits the template's `useAgent.ts` and the mock's
 `respond`, so a change to the shape of the template's hook or mock goes to both skills' snippets.
+
+## AG-UI canvas theme
+
+**Canonical:** whole files, `plugins/standalone/ceh-ui-design/skills/design-ui/references/global.css`, `plugins/standalone/ceh-ui-design/skills/design-ui/references/meridian/theme.css`
+
+| Copy                                                                                        | Section    | Diverges |
+| ------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-ag-ui/skills/build-ag-ui/assets/canvas-template/web/src/global.css` | whole file | none     |
+| `plugins/standalone/ceh-ag-ui/skills/build-ag-ui/assets/canvas-template/web/src/theme.css`  | whole file | none     |
+
+**Shared:** the Meridian tokens and their Tailwind wiring, part of the canvas template, so a copied
+canvas is themed without `ceh-ui-design` installed. A theme change starts in `tokens.json`, per
+`ceh-ui-design`'s `docs/DESIGN_NOTES.md`, and goes to these copies too.
+
+## AG-UI canvas theme, Tidewater
+
+**Canonical:** whole file, `plugins/standalone/ceh-ui-design/skills/design-ui/references/tidewater/theme.css`
+
+| Copy                                                                         | Section    | Diverges |
+| ---------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-ag-ui/skills/build-ag-ui/assets/tidewater/theme.css` | whole file | none     |
+
+**Shared:** the Tidewater tokens, for a user who names that theme. A separate entry, because the
+`copies` check pairs files by name inside an entry.
 
 ## Quote or suppress (review findings)
 
@@ -1005,8 +1044,19 @@ check `BUSINESS_PLAN.yaml` before reading it.
 | ----------------------------------------------------------------------------------------------- | ---------- | -------- |
 | `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/assets/report-page.html` | whole file | none     |
 
-**Shared:** the HTML page shell: `render-page.py` takes its `<head>` and CSS for a competitor page,
-and `compare-competitors` fills it, COMPARISON-ONLY blocks included, for the comparison.
+**Shared:** the HTML page shell: `render-page.py` takes its `<head>` and CSS for a competitor page
+and for the comparison page.
+
+## Competitor page renderer
+
+**Canonical:** `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/scripts/render-page.py` — whole file
+
+| Copy                                                                                           | Section    | Diverges |
+| ---------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/scripts/render-page.py` | whole file | none     |
+
+**Shared:** the script that builds a competitor page from its YAML and the comparison page from
+`comparison.md`, with one theme, nav and `<head>` handling. Each skill runs its own copy.
 
 ## Docs standard
 
@@ -1119,10 +1169,10 @@ exploratory scales keep their own conditions.
 
 **Canonical:** `plugins/standalone/ceh-session-orchestration/scripts/load-orchestrator.py` — `repo_root()` and the `lock` path
 
-| Copy                                                                               | Section                                       | Diverges                                                                                                                |
-| ---------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-session-orchestration/scripts/orchestrator-scope-guard.py` | `repo_root()` and the `lock` path in `main()` | none                                                                                                                    |
-| `plugins/standalone/ceh-session-orchestration/hooks/role-label.tsx`                | `findRole()`                                  | reads every lock in the `<temp>/ceh-session-orchestration/` folder and matches its `sessionId` key, not the hashed name |
+| Copy                                                                               | Section                                   | Diverges                                                                                                                |
+| ---------------------------------------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-session-orchestration/scripts/orchestrator-scope-guard.py` | `repo_root()` and `lock_of()` in `main()` | also looks up the lock of each folder above an edited file, and any lock by its `sessionId`                             |
+| `plugins/standalone/ceh-session-orchestration/hooks/role-label.tsx`                | `findRole()`                              | reads every lock in the `<temp>/ceh-session-orchestration/` folder and matches its `sessionId` key, not the hashed name |
 
 **Shared:** the nearest folder holding a `.git` entry as the root, and the lock at
 `<temp>/ceh-session-orchestration/<sha256 of the normcased root, 16 hex>.json`. The guard reads

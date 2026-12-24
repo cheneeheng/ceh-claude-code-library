@@ -300,9 +300,9 @@ Then start the plan with `/ceh-build-plan:write-build-plan`. When you build from
 claude plugin install ceh-python-service@ceh-claude-code-library --scope local
 ```
 
-The Tell stage reads `.agents_workspace/product/business/BUSINESS_PLAN.yaml` and
-`.agents_workspace/product/EVIDENCE.yaml` when they exist. Without them it still runs, and says
-which claims rest on nothing proven.
+The Tell stage reads `VISION.yaml`, `PRD.yaml`, `EVIDENCE.yaml` and `business/BUSINESS_PLAN.yaml`
+in `.agents_workspace/product/` when they exist. Without them it still runs, and without
+`EVIDENCE.yaml` it says which claims rest on nothing proven.
 
 ## 4. Add these only when the moment arrives
 

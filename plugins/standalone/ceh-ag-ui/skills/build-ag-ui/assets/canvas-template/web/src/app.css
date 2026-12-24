@@ -1,4 +1,4 @@
 /* The theme loads through global.css: theme.css holds the tokens, global.css wires them into
    Tailwind. Every component styles itself with utilities on those tokens, so replacing theme.css
-   re-themes the whole canvas. Both files come from ceh-ui-design:design-ui (Meridian by default). */
+   re-themes the whole canvas. */
 @import "./global.css";

@@ -17,7 +17,8 @@ license: Apache-2.0
 An approval is a **pause the protocol knows about**, not a chat message asking "are you sure?". The
 agent ends the run with an interrupt. The canvas shows a card whose look it controls. The user's
 decision comes back as a `resume` entry on the next run, and the agent acts only on that.
-The work is done when the five checks in step 3 pass.
+The work is done when the test in step 3 passes, and its browser checks pass or are named in the
+reply as not run.
 
 ## Procedure
 
@@ -183,14 +184,55 @@ looking:
 `{interrupts.map((i) => <ApprovalCard key={i.id} interrupt={i} decided={decisions[i.id]} onDecide={(ok) => void decide(i.id, ok)} />)}`.
 The card's spacing in the chat panel is in its own utilities, so `app.css` needs no new rule.
 
-### 3. Verify against the mock
+### 3. Verify
+
+Test the agent side, where an approval must act once and nothing else may act. Beside the mock's
+`main.py`, run with `uv run python -m unittest`:
+
+```python
+# agent/test_main.py
+import unittest
+from types import SimpleNamespace as NS
+
+import main
+
+
+def respond(text="", resume=None):
+    messages = [NS(role="user", content=text)]
+    run = NS(thread_id="t", run_id="r", tools=[], messages=messages, resume=resume)
+    return main.respond(run)
+
+
+def ask():
+    return respond("delete old records")[-1].outcome.interrupts[0].id
+
+
+def answer(interrupt_id, status="resolved", **payload):
+    entry = NS(interrupt_id=interrupt_id, status=status, payload=payload)
+    return "".join(getattr(e, "delta", "") for e in respond(resume=[entry]))
+
+
+class ApprovalTests(unittest.TestCase):
+    def test_an_approval_acts_once(self):
+        interrupt_id = ask()
+        self.assertIn("Done:", answer(interrupt_id, approved=True))
+        self.assertIn("no longer waiting", answer(interrupt_id, approved=True))
+
+    def test_a_rejection_or_no_answer_does_not_act(self):
+        self.assertIn("Not done:", answer(ask(), approved=False))
+        self.assertIn("Not done:", answer(ask(), status="cancelled"))
+```
+
+With a real server, add the same two cases to its `test_main.py`, asserting on whether the backend
+tool ran. `bun run typecheck` covers the canvas code.
+
+Then, when a browser is available, against the mock. With none, the reply says these were not run:
 
 1. "delete old records" shows one card with Approve and Reject, and nothing else runs.
 2. Approve: the chat says "Done: …" and the card disappears.
 3. Reject: "Not done: …".
 4. Ask again, then type a message instead of answering. The chat says "Not done: …" (cancelled),
    the new message gets its normal reply, and no client error appears.
-5. Server check: resending an already used interrupt id is refused ("no longer waiting").
 
 ## Rules
 
