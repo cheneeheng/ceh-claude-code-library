@@ -257,7 +257,8 @@ and without it Claude does the step by hand as before.
   plugin folder in this repo has no `examples/`.
 - `plugins/CLAUDE.md`: its rules on frontmatter scalars, invocation flags and catalog skills moved to
   the matching `.claude/rules/decision-*.md` files. The lists those files or the code already hold
-  are gone.
+  are gone. `decision-skill-bundled-files.md` now names the template and converter that
+  `visualize-graph-cytoscape` keeps, and each script of `ceh-git-workflow`.
 - `tools/skills-sync`: only the Python version is left. The bash, PowerShell and browser versions are
   removed.
 - `ceh-testing`: `write-evidence-report` gets the newest report per area, its check, figures, open
