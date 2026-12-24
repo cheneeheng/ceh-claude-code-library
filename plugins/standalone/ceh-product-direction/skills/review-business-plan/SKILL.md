@@ -76,17 +76,20 @@ in `.agents_workspace/product/review/business-plan/`, never into the plan, which
 reads, so the scores survive into the session that runs the next skill. Follow the schema's Review
 lifecycle, and score the plan before reading the file, so earlier rounds do not anchor this one:
 
-1. Find the file, `<YYYYMMDD-HHMMSS>-business-plan-review.yaml`. With none, take the time from one
-   `date +%Y%m%d-%H%M%S` call. A found `business-plan-review/v2` file is converted to `v3` in
-   place first.
+1. Find the file, `<YYYYMMDD-HHMMSS>-business-plan-review.yaml`. With none, start it with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.yaml .agents_workspace/product/review/business-plan/STAMP-business-plan-review.yaml`,
+   which prints the path with the time in place of STAMP, then the template to fill. Without uv,
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found
+   `business-plan-review/v2` file is converted to `v3` in place first.
 2. Set each `open` finding whose lens now scores 2 to `fixed`, with the resolution
    `found fixed in round <n>`.
 3. Append the round, and add an `open` finding for each lens below 2 that has none open.
 
-Name the path in the reply. After the last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
-which writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.md`, and
-fix the YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without
-uv, say in the reply that the review went unchecked and unrendered.
+Name the path in the reply. The plugin's hook checks the YAML on each write, renders the `.md` beside
+it in the layout of `${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.md` and returns each
+error to fix. When it says the check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
+generated `.md`. On exit 2 or 3, or without uv, say in the reply that the review went unchecked and unrendered.
 
 ## Stop conditions
 

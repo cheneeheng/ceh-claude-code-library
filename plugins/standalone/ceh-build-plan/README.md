@@ -26,11 +26,11 @@ This plugin has no agents.
 
 Three hooks run by themselves while the plugin is enabled. [Settings](#settings) turns them off.
 
-| Hook                 | What it does for you                                                                                                                                     |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Artifact check       | Checks each plan, and each architecture, vision, strategy and requirements file, when it is written. Errors go back to the agent to fix.                 |
-| Generated-file guard | Stops a hand edit to a Markdown file that is generated from a YAML file, and names the YAML to edit instead, so the edit is not lost at the next render. |
-| Build record guard   | Stops a "Built Phase" line being added to a plan unless `implement-from-plan` ran in the session, so the plan never records a build that was not proven. |
+| Hook                 | What it does for you                                                                                                                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Artifact check       | Checks each plan, and each architecture, functional architecture, vision, strategy and requirements file, when it is written. Errors go back to the agent to fix. |
+| Generated-file guard | Stops a hand edit to a Markdown file that is generated from a YAML file, and names the YAML to edit instead, so the edit is not lost at the next render.          |
+| Build record guard   | Stops a "Built Phase" line being added to a plan unless `implement-from-plan` ran in the session, so the plan never records a build that was not proven.          |
 
 A subagent has to start `implement-from-plan` itself for the build record guard: the session's own
 start does not count for it. For forked subagents, teammates and Workflow agents this is not
@@ -59,9 +59,12 @@ undo it.
 3. `review-build-plan` reads the plan from a fresh context and gives a verdict before anyone
    builds, checks only the fixes in a second round, and asks before a third.
 4. `implement-from-plan` builds the plan phase by phase and proves each phase with its own check
-   before starting the next. Without a plan, it writes a minimal one from the request first.
+   before starting the next. Without a plan, it starts `write-build-plan` on the request first.
 
 The evidence goes back into the plan, so the plan always says what is built and how it was proven.
+With `ceh-check-build-against-plan` installed, `implement-from-plan` checks the finished build
+against the plan before it marks the plan `built`. When the check finds a gap, the plan stays
+`building` until a rerun passes or you accept the gap.
 
 ### With a product requirements file
 
@@ -75,6 +78,23 @@ When the repo has a `.agents_workspace/product/PRD.yaml`, written by
 - A request that names a replaced feature is planned from the feature that replaced it.
 
 Without the file nothing changes.
+
+### With a functional architecture
+
+When the repo has a `.agents_workspace/product/FUNCTIONAL_ARCHITECTURE.yaml`, written by
+`ceh-product-direction:write-functional-architecture`, two skills read it:
+
+- `write-technical-design` makes sure the shared design stores every state an item can be in and
+  carries everything one feature passes on to another.
+- `write-build-plan` covers the planned feature's cases and state changes with phase checks.
+
+Where the file and the PRD disagree, both follow the PRD and tell you the difference.
+
+### Which plan a skill picks
+
+Ask for a review, a build or a build check without naming a plan, and the skill takes the newest
+plan with a fitting status and says which one it took. To see the list yourself, ask the agent to
+list the plans: it prints each plan's file, status, creation time and title, newest first.
 
 ### Plan mode comes before `write-build-plan`, not during it
 

@@ -8,17 +8,64 @@ here before.
 
 Any other key must not be a plain scalar containing ': ' - a strict YAML parser reads that as a
 nested mapping and rejects the block. Quote those values.
+
+The whole block, of a rule and an output style too, must also parse as YAML: a bad indent breaks
+it with no key looking wrong. Only a YAML parser can tell, so that part runs through uv.
 """
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
 
-from common import doc_files, fail, main, rel, repo_skill_files
+from common import (
+    REPO,
+    doc_files,
+    fail,
+    main,
+    output_style_files,
+    rel,
+    repo_skill_files,
+)
+
+SCRIPT = Path(__file__).resolve().parents[1] / "frontmatter_yaml.py"
+
+
+def _parses_as_yaml() -> None:
+    """Skipped without uv, as shellcheck is in checks/scripts.py, but required in CI."""
+    uv = shutil.which("uv")
+    if not uv:
+        if os.environ.get("CI"):
+            fail(
+                ".github/workflows/validate.yml",
+                "uv is not installed, frontmatter was not parsed as YAML",
+            )
+        else:
+            print(
+                "scalars: uv not installed, frontmatter not parsed as YAML",
+                file=sys.stderr,
+            )
+        return
+    rules = sorted((REPO / ".claude" / "rules").glob("*.md"))
+    files = doc_files() + repo_skill_files() + output_style_files() + rules
+    r = subprocess.run(
+        [uv, "run", "--quiet", "--script", str(SCRIPT)],
+        input="\n".join(rel(p) for p in files),
+        cwd=REPO, capture_output=True, text=True, encoding="utf-8", timeout=120,
+    )  # fmt: skip
+    for line in r.stdout.splitlines():
+        where, _, problem = line.partition(": ")
+        fail(where, f"frontmatter is not valid YAML: {problem}")
+    if r.returncode not in (0, 1) or (r.returncode == 1 and not r.stdout.strip()):
+        fail(SCRIPT.name, f"exited {r.returncode}: {r.stderr.strip()[-300:]}")
 
 
 def check() -> None:
+    _parses_as_yaml()
     for path in doc_files() + repo_skill_files():
         text = path.read_text(encoding="utf-8")
         if not text.startswith("---"):
