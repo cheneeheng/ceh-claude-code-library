@@ -88,6 +88,26 @@ Asking how a product's features connect no longer stops because no feature list 
 its questions, and then goes on. `docs/STRATEGY.md` now says why a review or check does stop when what
 it judges, or judges by, is missing.
 
+`pull-request` no longer waits for an approval your repository does not require. It asked for one or
+two on every pull request, so in a solo repository it could wait for a reviewer who does not exist.
+It also reads the name of the default branch instead of assuming `main`.
+
+The three review skills of `ceh-usability` and `review-test-suite` no longer edit shipped work
+straight from a review. On a screen or test suite already merged into the default branch, each
+finding you choose goes to a fix record or a plan first, as after an audit.
+
+`write-code-review` now takes the bugs from Claude Code's built-in `/code-review` instead of hunting
+for them itself, so a review also costs that run. It still judges scope, the spec, security, tests
+and design. The text for its panel and two-reviewer modes is read only when a review starts other
+agents, which cuts what a plain review reads by about a third.
+
+Three skills of `ceh-git-workflow` now get their facts from a script instead of several git commands
+and the model's own arithmetic. This fixes two errors: a period retro dropped commits of its first
+and last day, because git reads a bare date as the current time of that day, and a changelog entry
+missed a breaking change named only in a commit's footer. The commit skill checks the message before
+it commits: 64 of the last 600 subjects in this repository were longer than its own limit of 72
+characters. The scripts need `python3`, and without it the skills work by hand as before.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -102,15 +122,15 @@ it judges, or judges by, is missing.
 | `ceh-competitor-analysis`      | 1.2.31  |
 | `ceh-documentation`            | 1.0.23  |
 | `ceh-every-session`            | 2.11.34 |
-| `ceh-git-workflow`             | 3.0.31  |
+| `ceh-git-workflow`             | 3.0.32  |
 | `ceh-python-library`           | 1.0.8   |
 | `ceh-python-service`           | 1.1.24  |
 | `ceh-security-audit`           | 1.1.29  |
 | `ceh-session-learning`         | 2.0.23  |
 | `ceh-session-orchestration`    | 1.1.3   |
-| `ceh-testing`                  | 2.0.12  |
+| `ceh-testing`                  | 2.0.13  |
 | `ceh-ui-design`                | 1.0.25  |
-| `ceh-usability`                | 2.0.10  |
+| `ceh-usability`                | 2.0.11  |
 | `ceh-web-frontend`             | 1.3.15  |
 
 ### Added
@@ -215,6 +235,18 @@ it judges, or judges by, is missing.
   in the edit that takes it below 8. `test_business_plan_gate.py` covers it.
 - `ceh-product-direction`: `write-functional-architecture` starts `write-product-requirements` when
   there is no `PRD.yaml`, instead of stopping.
+- `ceh-git-workflow`: `pull-request` reads GitHub's `reviewDecision` to tell whether an approval is
+  required, and takes the default branch from `git ls-remote --symref origin HEAD` in every command.
+  The hotfix path of `release` asks for the approvals the repository requires instead of one.
+- `ceh-git-workflow`: `write-code-review` starts `/code-review` for correctness bugs, and hunts for
+  them itself only when that is missing or fails. Panel mode, Gate mode and the subagent return
+  blocks moved to `references/subagent-reviews.md`.
+- `ceh-git-workflow`: `write-period-retro` runs `collect-period-history.py`, `update-changelog` runs
+  `collect-changes.py`, and `commit` runs `check-commit-message.py` before `git commit`. The landing
+  commands of `pull-request` stay commands you can see and refuse one by one.
+- `ceh-usability`, `ceh-testing`: `review-interface`, `simulate-newcomer-first-run`,
+  `review-error-messages` and `review-test-suite` check whether the reviewed work has shipped before
+  they fix a finding.
 
 ## 2026-12-23
 

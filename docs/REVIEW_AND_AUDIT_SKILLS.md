@@ -14,7 +14,10 @@ In practice the two styles differ in what happens after the report:
 
 - **A review** ends in a verdict, then asks which findings to fix and fixes only the chosen ones,
   directly, on a feature or fix branch. Its file is edited in place, one per target, and a later
-  run adds a round.
+  run adds a round. `review-interface`, `simulate-newcomer-first-run`, `review-error-messages` and
+  `review-test-suite` have no audit counterpart with their method, so they also run on shipped work.
+  There they fix nothing directly: each chosen finding goes to a fix record or a plan, as in an
+  audit.
 - **An audit** ends in findings with a severity and fixes nothing itself. Each finding the user
   chooses goes to a fix record, a plan or a rule. Its file is written once, so a rerun is a new
   file.

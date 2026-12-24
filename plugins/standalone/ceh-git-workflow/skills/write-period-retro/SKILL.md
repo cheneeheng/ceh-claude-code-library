@@ -7,11 +7,13 @@ description: >-
 argument-hint: "[since] [until]"
 disable-model-invocation: false
 user-invocable: true
+allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/collect-period-history.py *)
 compatibility: >-
-  Requires the git CLI and a git working tree. The GitHub CLI (gh), authenticated, adds PR open and
-  merge times and review counts. Without it, the retro uses merge commits only and says so. Needs
-  uv 0.4.19+, which runs scripts/artifact.py to check the retro's YAML and render its Markdown.
-  Without uv the retro is saved unchecked and unrendered.
+  Requires the git CLI and a git working tree, and Python 3 (stdlib only) to collect the history.
+  Without Python, it is read with git. The GitHub CLI (gh), authenticated, adds PR times and review
+  counts. Without it, the retro uses merge commits only and says so. Needs uv
+  0.4.19+, which runs scripts/artifact.py to check the retro's YAML and render its Markdown. Without
+  uv the retro is saved unchecked and unrendered.
 license: Apache-2.0
 ---
 
@@ -28,23 +30,26 @@ repo's scope has been handed to its route, and the path, headline numbers, and r
    `*-period.md` for a retro saved before
    `v3` with no YAML beside it, its date read from the start of the name in either form
    (`<YYYYMMDD-HHMMSS>` or the older `<YYYY-MM-DD>`), otherwise the last 14 days. State both dates in the retro.
-2. **Collect the history.** Every number comes from a command, and the retro names the command:
+2. **Collect the history** with one command, both dates as `YYYY-MM-DD` and both whole days counted:
 
    ```bash
-   git log --since=<since> --until=<until> --no-merges --pretty='%h %ad %s' --date=short
-   git log --since=<since> --until=<until> --merges --first-parent <default-branch> --pretty='%h %ad %s' --date=short
-   git log --since=<since> --until=<until> --no-merges --name-only --pretty=format: | sort | uniq -c | sort -rn | head -10
-   git log --since=<since> --until=<until> --no-merges -E -i --grep='^revert([ :("!]|$)' --pretty='%h %s'
+   python3 "${CLAUDE_SKILL_DIR}/scripts/collect-period-history.py" <since> <until>
    ```
 
-   With `gh`, add the merged PRs:
-   `gh pr list --state merged --search "merged:<since>..<until>" --json number,title,createdAt,mergedAt,additions,deletions,reviews --limit 200`.
+   It works out every number of steps 3 and 4 and prints the `git` and `gh` commands behind them,
+   after a `$`. The retro names those as each number's source. When `gh` fails, it says why and the
+   merges stand in for the PRs. Without `python3`, run `git log` with
+   `--since=<since>T00:00:00 --until=<until>T23:59:59`, because a bare date takes the current time
+   of day and drops commits, and count from its output and `gh pr list --state merged`.
 
-3. **Group what shipped** by Conventional Commits type and scope, or by top-level directory when
-   the repo does not use them. One line per group, with the PRs or commits that make it up.
-4. **Read the flow.** Compute only what the history supports: PRs merged, median and slowest time
-   from open to merge, the largest diffs, reverts, fixes that touch a file changed earlier in the
-   same period (a fix-of-a-fix), and the files changed most often (churn hotspots).
+3. **Group what shipped.** Turn each printed group, a Conventional Commits type and scope, or a
+   top-level directory when the repo does not use them, into one line with the PRs or commits that
+   make it up.
+4. **Read the flow** from the output: PRs merged, median and slowest time from open to merge, the
+   largest diffs, reverts, fixes that touch a file changed earlier in the same period, and the files
+   changed most often (churn hotspots). A fix is listed on file names alone, so call it a
+   fix-of-a-fix only when the earlier commit caused it. One that shares only a changelog or a
+   version file is not.
 5. **Name at most three issues.** Each one states what went wrong and the commits or PRs that show
    it ("#41 and #47, each over 800 changed lines, took over 5 days to merge"). An issue with no
    evidence behind it is left out. Name the issue, not the fix: the routed skill finds the cause

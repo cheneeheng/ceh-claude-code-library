@@ -255,6 +255,19 @@ finding it saves and drops one whose line does not say what it claims, recording
 
 ## Fixing findings
 
+First tell whether the reviewed work has shipped. It has when it is merged into the default branch,
+published or released, or when the user says it is done, unless any part of it is uncommitted or on
+an unmerged branch. Check with `git status` and `git log <default-branch> -- <path>`. When the state
+cannot be told, as outside a git repository, treat it as not shipped.
+
+On shipped work, fix nothing directly, even when the request itself asks for the change. Ask which
+findings to act on, unless the request names them, then hand each chosen one on before any edit: a
+bug to `ceh-coding-conduct:find-root-cause`, which writes a fix record, any other change to
+`ceh-build-plan:write-build-plan`, each naming this review's file as its source. When that plugin is
+not installed, say so and leave the finding open. A finding outside this repository is left for the
+user. With no user present, hand nothing on. The rest of this section is for work that has not
+shipped.
+
 End by asking the user which findings to fix, once, after the report. Fix only the chosen ones,
 directly, with no fix record or plan, because the work has not landed. A request that itself asks
 for the change, such as "improve the error messages", counts as the yes for the findings it names.
