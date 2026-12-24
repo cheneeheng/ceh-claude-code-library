@@ -20,6 +20,13 @@ scores.
 A competitor's HTML page linked only the pages that existed when it was built, so the first page of
 a set never linked the later ones. Each run now rebuilds every page in the folder.
 
+The repository audit of 2026-12-23 found six maintainer docs that no longer matched the repo, and
+they are corrected. `docs/IDEAS.md` was 604,767 bytes, too large for an agent to open before it
+proposes an idea. Its built ideas moved to `docs/IDEAS_DONE.md`, and both tables lost the padding
+that made up most of the size, so the files are now 77 KB and 42 KB. No idea was dropped. The docs
+site is now tested and built on the pull request, where a broken page showed only after the merge
+before. No plugin version changes for this.
+
 The stack testing skills and three tester agents no longer run the full suite or coverage unless you
 ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
 pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
@@ -124,6 +131,10 @@ it judges, or judges by, is missing.
 - `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
   which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
   evidence. A table of more than six competitors splits into panels with your column in each.
+- `docs/IDEAS.md` keeps the open, on-hold and rejected ideas, and the new `docs/IDEAS_DONE.md` holds
+  the built ones. The PR that builds an idea moves its row there.
+- `.github/workflows/docs.yml` also runs on a pull request that touches the site's sources. It tests
+  and builds the site there, and publishes only from `main`.
 - `ceh-ag-ui`: the dependency on `ceh-ui-design` is gone. `build-ag-ui` bundles `global.css` and the
   Meridian and Tidewater `theme.css`, and `add-canvas-component` builds on the canvas's own files.
   The theme check in `add-canvas-component` and `add-live-state-panel` changes two tokens instead of
@@ -146,6 +157,17 @@ it judges, or judges by, is missing.
 - `ceh-competitor-analysis`: `render-page.py` also rebuilds the other pages of the folder, each in its
   own theme, so every page links every other and the comparison links each report's page. A page with
   no source, or one that fails its check, stays as it was and is named.
+- `docs/STRATEGY.md`: test-suite and usability checks are listed as reviews, a retro and the business
+  plan are named `.yaml`, the YAML form is no longer called a trial, `orchestration/` is in the folder
+  list, and the gap list names the one open gap.
+- `CLAUDE.md`: the Structure tree names `docs.yml` and `docs/starlight/`, and says the prompting-guide
+  audit workflow is started by hand.
+- `docs/TESTING_WORKFLOW.md`: a `SubagentStart` hook does reach subagents. The preloaded skills are
+  the only channel for testing standards, not for every standard.
+- The bundled-files rule and `plugins/CLAUDE.md` name `update-changelog`'s `check-semver.py` among
+  the allowed scripts.
+- `docs/CROSS_REFERENCES.md`: the kill-switch table lists `load-orchestrator.py` and
+  `orchestrator-scope-guard.py`.
 - `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`: the full suite and coverage wait for
   a request in the three stack testing skills and in `pytest-unit-tester`,
   `pytest-integration-tester` and `vitest-unit-tester`. The two pytest coverage commands pass
