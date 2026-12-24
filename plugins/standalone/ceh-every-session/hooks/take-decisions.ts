@@ -1,14 +1,16 @@
-export type Decision = { question: string; note: string; options: string[] }
+export type Decision = { handle?: string; question: string; note: string[]; options: string[] }
 
-// The written block number is dropped: the mod numbers blocks by position, so
-// the number it draws and the number a press fills in are always the same.
-const QUESTION = /^\*\*Decision(?:\s+\d+)?:\s*(.+?)\*\*\s*(.*)$/
+// A handle (`w182.2`, a worker's short name and a number inside that worker) is kept. A plain
+// written number is dropped: the mod numbers those blocks by position, so the number it draws and
+// the number a press fills in are always the same.
+const QUESTION = /^\*\*Decision(?:\s+(?:(w[1-9]\d*\.[1-9]\d*)|\d+))?:\s*(.+?)\*\*\s*(.*)$/
 const OPTION = /^\s*\d+[.)]\s+(.+)$/
 
 // The decision blocks that close a reply, and the text before them. A block is
-// a `**Decision: <question>**` or `**Decision <n>: <question>**` line and a
-// numbered list of two or more options. Text after the question, on its line
-// or on lines before the first option, is the block's note.
+// a `**Decision: <question>**`, `**Decision <n>: <question>**` or
+// `**Decision <handle>: <question>**` line and a numbered list of two or more
+// options. Text after the question, on its line or on lines before the first
+// option, is the block's note, one entry per line.
 // Only blocks with nothing but other blocks after them count, so a decision line
 // in the middle of a reply stays text.
 export const takeDecisions = (text: string): { rest: string; decisions: Decision[] } => {
@@ -28,10 +30,13 @@ const parse = (lines: string[]): Decision[] | null => {
     const question = QUESTION.exec(line)
     const option = OPTION.exec(line)?.[1]
     const current = decisions.at(-1)
-    if (question) decisions.push({ question: question[1]!, note: question[2]!.trim(), options: [] })
+    if (question) {
+      const note = question[3]!.trim()
+      decisions.push({ handle: question[1], question: question[2]!, note: note ? [note] : [], options: [] })
+    }
     else if (option !== undefined && current) current.options.push(option)
     else if (!line.trim()) continue
-    else if (current && current.options.length === 0) current.note = `${current.note} ${line.trim()}`.trim()
+    else if (current && current.options.length === 0) current.note.push(line.trim())
     else return null
   }
 
