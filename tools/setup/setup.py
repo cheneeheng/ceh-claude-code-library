@@ -283,7 +283,7 @@ PLUGINS = {
         "dependencies": [],
         "requires": [],
         "degrades": {
-            "python3": ["hooks"],
+            "python3": ["hooks", "measure-performance"],
             "uv": [
                 "hooks",
                 "review-test-suite",
@@ -393,7 +393,7 @@ PLUGINS = {
         "dependencies": [],
         "requires": [],
         "degrades": {
-            "python3": ["hooks"],
+            "python3": ["hooks", "explain-codebase"],
             "uv": [
                 "hooks",
                 "document-architecture",

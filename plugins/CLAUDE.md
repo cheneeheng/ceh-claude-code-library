@@ -42,6 +42,8 @@ comparison page from `comparison.md`, with the `<head>` and CSS of `assets/repor
 `ceh-git-workflow` (`update-changelog`'s `scripts/check-semver.py`, which checks the versions, dates
 and order of a `CHANGELOG.md`, and its `scripts/collect-changes.py`, `commit`'s
 `scripts/check-commit-message.py`, and `write-period-retro`'s `scripts/collect-period-history.py`),
+`ceh-testing` (`measure-performance`'s `scripts/time-command.py`), `ceh-codebase-explanation`
+(`explain-codebase`'s `scripts/list-uncovered-files.py`),
 `ceh-session-orchestration` (`orchestrate-worker-sessions`'s `scripts/last-reply.py`, which
 prints the previous orchestrator's last reply from its transcript), `ceh-testing`
 (`write-evidence-report`'s `scripts/collect.py`, which prints the facts of the newest report per

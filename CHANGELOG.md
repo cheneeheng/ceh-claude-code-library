@@ -162,6 +162,11 @@ missed a breaking change named only in a commit's footer. The commit skill check
 it commits: 64 of the last 600 subjects in this repository were longer than its own limit of 72
 characters. The scripts need `python3`, and without it the skills work by hand as before.
 
+`measure-performance` and `explain-codebase` each leave a fixed step to a script. Claude worked out
+the median and spread of ten runs itself, and compared a repository's file list with the finished
+document by eye, so a file the document left out could go unnoticed. Both scripts need `python3`,
+and without it Claude does the step by hand as before.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -171,7 +176,7 @@ characters. The scripts need `python3`, and without it the skills work by hand a
 | `ceh-build-plan`               | 2.1.29  |
 | `ceh-product-direction`        | 2.2.8   |
 | `ceh-check-build-against-plan` | 1.1.36  |
-| `ceh-codebase-explanation`     | 1.3.37  |
+| `ceh-codebase-explanation`     | 1.3.38  |
 | `ceh-coding-conduct`           | 2.5.33  |
 | `ceh-competitor-analysis`      | 1.2.32  |
 | `ceh-documentation`            | 1.0.24  |
@@ -182,7 +187,7 @@ characters. The scripts need `python3`, and without it the skills work by hand a
 | `ceh-security-audit`           | 1.1.30  |
 | `ceh-session-learning`         | 2.0.24  |
 | `ceh-session-orchestration`    | 1.1.4   |
-| `ceh-testing`                  | 2.0.14  |
+| `ceh-testing`                  | 2.0.15  |
 | `ceh-ui-design`                | 1.0.25  |
 | `ceh-usability`                | 2.0.12  |
 | `ceh-web-frontend`             | 1.3.15  |
@@ -257,6 +262,12 @@ characters. The scripts need `python3`, and without it the skills work by hand a
   that breaks an existing requirement is named as a bug. The plugin's hooks now also check those two
   formats.
 - `docs/STRATEGY.md`: the route has a second round, from Prove back to Shape.
+- `ceh-testing`: `measure-performance` times a command with `time-command.py`, which discards the
+  warm-up runs and prints the median, the lowest and the highest time. It has no pre-approved
+  permission, because it runs any command it is given. Other metrics still come from your stack's tool.
+- `ceh-codebase-explanation`: `explain-codebase` runs `list-uncovered-files.py`, which prints every
+  file that no component, group rule or exclusion covers, and the counts of the Accounting section.
+  That section now also lists the group rules and the exclusions.
 
 ### Fixed
 
