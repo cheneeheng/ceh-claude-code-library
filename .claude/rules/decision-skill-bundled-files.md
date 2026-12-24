@@ -25,7 +25,8 @@ Never general reference material a model already knows. A rule that applies on e
 inline. Exceptions: `ceh-ui-design:design-ui` and `ceh-web-frontend:visualize-graph-cytoscape`
 keep their catalog files, the second also its `assets/template.html` and `scripts/to-elements.js`,
 a new catalog skill argues its own exception in its PR, and scaffold or
-script bundles a skill executes or copies are allowed (`ceh-ag-ui`, `ceh-product-direction`,
+script bundles a skill executes or copies are allowed (`ceh-ag-ui`, `ceh-product-direction`, which
+includes `review-business-plan`'s `scripts/add-round.py`,
 `scripts/render-page.py` in `ceh-competitor-analysis`'s `analyze-competitor` and
 `compare-competitors`, `ceh-git-workflow:update-changelog`'s `scripts/check-semver.py` and
 `scripts/collect-changes.py`, `ceh-git-workflow:commit`'s `scripts/check-commit-message.py`,
@@ -33,7 +34,10 @@ script bundles a skill executes or copies are allowed (`ceh-ag-ui`, `ceh-product
 `ceh-testing:measure-performance`'s `scripts/time-command.py`,
 `ceh-codebase-explanation:explain-codebase`'s `scripts/list-uncovered-files.py`,
 `ceh-session-orchestration:orchestrate-worker-sessions`'s `scripts/last-reply.py`,
-`ceh-testing:write-evidence-report`'s `scripts/collect.py`, and
+`ceh-testing:write-evidence-report`'s `scripts/collect.py`,
+`scripts/read-handoff-files.py` in `ceh-blog-and-seo`'s `draft-post` and
+`write-project-listing-text`, `make-page-crawlable`'s `scripts/check-page-head.py`,
+`write-llms-txt`'s `scripts/check-llms-txt.py`, and
 `scripts/artifact.py` in each skill that carries a YAML format's model, except a format only
 scripts read, which the script that loads it checks (`decision-output-templates.md`), and the
 scripts of the repo-local skills `audit-plugin-against-prompting-guides`, `evaluate-plugin` and

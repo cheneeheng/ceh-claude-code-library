@@ -6,6 +6,9 @@ description: >-
   llms.txt", "llms-full.txt", "make the docs readable by AI agents".
 disable-model-invocation: false
 user-invocable: true
+compatibility: >-
+  The file check needs python3 3.9+ (stdlib only) and network access to the linked pages. Without
+  Python, the file is checked by hand.
 license: Apache-2.0
 ---
 
@@ -83,6 +86,12 @@ and the links are ordered by what a newcomer needs first.
    - Serve it at the path root it covers. Agents resolve the most specific applicable file, so
      `/docs/llms.txt` wins over `/llms.txt` for `/docs/*`. The spec names no media type: whatever
      the host serves markdown as is fine.
+6. Prove the file. Run
+   `python3 "${CLAUDE_SKILL_DIR}/scripts/check-llms-txt.py" <llms.txt file or URL>`, which prints a
+   `PASS` or `FAIL` line for the structure of step 1 and for each link. Pass the served URL when the
+   file holds relative links. Fix each `FAIL` and rerun until it exits 0. A page that is not
+   deployed yet fails: keep its link and name it in the reply. Which links to list, and their order,
+   stays your call. Without Python 3, check the structure and open each link by hand, and say so.
 
 ## Rules
 
@@ -98,4 +107,4 @@ and the links are ordered by what a newcomer needs first.
 ## Output
 
 `llms.txt` at the path root it covers, and `llms-full.txt` only when a build step generates it.
-Report the file written, and that every link in it resolves and every H2 section holds only links.
+Report the file written, and the lines `check-llms-txt.py` printed.
