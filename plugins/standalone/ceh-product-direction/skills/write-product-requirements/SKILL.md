@@ -43,6 +43,9 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
    `strategy-schema.md`). On exit 1, stop and report its errors, because features drafted from
    a broken source carry the error. On a stale `.md` alone, read the YAML instead. On exit 2 or
    3, or without uv, say in the reply that the file went unchecked, and go on.
+   Check each plan YAML the same way (format in `${CLAUDE_SKILL_DIR}/references/plan-schema.md`),
+   but on exit 1 name the plan and its errors in the reply and leave that plan out, because one
+   broken plan does not stop a feature list.
    Read no business plan: its dated tests would become the features' requirements.
 
    **Then read what the last round learned,** where the files exist, because the next version starts
@@ -105,7 +108,7 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
    the owner has not confirmed only as a question. An answer they gave in the skill that called
    this one is their confirmation. Converting a `prd/v1` file is the exception: it
    is written as `draft`, then confirmed.
-8. **Render.** After the last edit, run `artifact.py render` on the file, per Output.
+8. **Check the Markdown** beside the file, per Output.
 
 ## Rules
 
@@ -209,8 +212,9 @@ step 1 found it elsewhere. `PRD.md` is rendered beside it and never edited by ha
 
 Before editing an existing file, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>` and stop on exit 1 with
-its errors, unless the only one is a stale `.md`. After the last edit, run it with `render` and fix the YAML for each error it lists.
-On exit 2 or 3, or without uv, say in the reply that the file went unchecked and unrendered.
+its errors, unless the only one is a stale `.md`. The plugin's hook checks the YAML on each write,
+renders the `.md` beside it and returns each error to fix. When it says the check could not run, or
+no `.md` appears, run the same command with `render`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked and unrendered.
 
 Close the reply with the file's path and status, the feature table (id, name, status, depends
 on), the coverage list of step 5, each feature replaced in this run with its successor, the

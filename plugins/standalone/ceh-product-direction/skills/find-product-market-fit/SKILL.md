@@ -57,7 +57,9 @@ Before any question, gather everything that already constrains the plan.
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check .agents_workspace/product/ARCHITECTURE.yaml`
    first (format in `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`). On exit 1, stop and report its errors.
    On a stale `.md` alone, read the YAML instead. On exit 2 or 3, or without uv, say in the reply
-   that it went unchecked, and go on.
+   that it went unchecked, and go on. Check each plan YAML the same way before reading it (format in
+   `${CLAUDE_SKILL_DIR}/references/plan-schema.md`), but on exit 1 name the plan and its errors in
+   the reply and leave that plan out, because one broken plan does not stop the intake.
 2. **Anything the user provided** — a PRD, pitch deck, spec, README, landing page, a pasted
    description. Read it directly. A GitHub URL: fetch the README.
 3. **Other plan-shaped files** — `PRD.md`, `BRIEF.md`, `docs/` product notes. Use them as input,

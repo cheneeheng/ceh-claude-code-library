@@ -13,7 +13,7 @@ repo's `CLAUDE.md` names another plan folder. A plan shapes the repo for whoever
 lives with the project's other product artifacts. A workspace not yet migrated keeps its plans in
 the older `.agents_workspace/product/plans/`: a skill that looks for a plan also looks there, and
 saves a new plan only to `plan/`. `<slug>` is kebab-case from the goal: `mvp`, `checkout-flow`.
-The time is the plan's creation, from one `date +%Y%m%d-%H%M%S` call, and never changes on later
+The time is the plan's creation, printed by `artifact.py new`, and never changes on later
 edits. It carries no session id, because several sessions edit a plan in place. A plan saved
 before 2026-11-17 is `<slug>.yaml` and keeps that name. Where this file writes `<slug>.yaml` or
 `<slug>.md`, it means the plan's whole file stem.

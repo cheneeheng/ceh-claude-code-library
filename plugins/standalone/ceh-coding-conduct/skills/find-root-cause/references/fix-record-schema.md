@@ -3,7 +3,7 @@
 Every bug fix leaves a record, `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<slug>.yaml` in
 the target repo (`fix-record/v3`, below) with its `.md` generated beside it, unless the repo's
 `CLAUDE.md` names another location. A reference to it names the `.yaml`. The time is the record's
-creation, from one `date +%Y%m%d-%H%M%S` call, and never changes on later edits. It carries no
+creation, printed by `artifact.py new`, and never changes on later edits. It carries no
 session id, because several sessions edit a record in place. A record saved before 2026-11-17 is
 `<slug>.yaml` (`fix-record/v2`) or a `<slug>.md` with no YAML beside it (`fix-record/v1`), and
 keeps its name and contents. A workspace not yet migrated keeps its records in the older

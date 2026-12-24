@@ -144,11 +144,16 @@ holding every root cause, those fixed in this repo and those left for the user, 
 and the hypotheses, because the routed work reads it. Scrub and audit its root causes first, per
 the replacements and the audit of Sharing steps 1 and 2, applied to the YAML, because the
 workspace may be pushed to a remote. It fills `${CLAUDE_SKILL_DIR}/assets/session-retro.template.yaml`, per the
-`session-retro/v3` section of `${CLAUDE_SKILL_DIR}/references/session-retro-schema.md`. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`.
-`<diagnosed-id>` is the first 8 characters of the id of the session diagnosed. After the last
-edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which
-writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/session-retro.template.md`, and fix the YAML
-for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in
+`session-retro/v3` section of `${CLAUDE_SKILL_DIR}/references/session-retro-schema.md`. Start it with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/session-retro.template.yaml .agents_workspace/product/retro/STAMP-${CLAUDE_SESSION_ID}-session-<diagnosed-id>.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template. `<diagnosed-id>` is the first 8 characters
+of the id of the session diagnosed.
+
+The plugin's hook checks the YAML on each write, renders the `.md` beside it in the layout of
+`${CLAUDE_SKILL_DIR}/assets/session-retro.template.md` and returns each error to fix. When it says
+the check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in
 the reply that the report went unchecked and unrendered.
 
 Reply with the root causes one line each, their routes and status, and the report path.

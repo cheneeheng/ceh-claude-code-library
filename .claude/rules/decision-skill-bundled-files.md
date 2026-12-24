@@ -28,8 +28,10 @@ script bundles a skill executes or copies are allowed (`ceh-ag-ui`, `ceh-product
 `scripts/render-page.py` in `ceh-competitor-analysis`'s `analyze-competitor` and
 `compare-competitors`, `ceh-git-workflow:update-changelog`'s `scripts/check-semver.py`,
 the history and message scripts of `ceh-git-workflow`'s `commit`, `update-changelog` and
-`write-period-retro`,
-`ceh-session-orchestration:orchestrate-worker-sessions`'s `scripts/last-reply.py`, and
+`write-period-retro`, `ceh-testing:measure-performance`'s `scripts/time-command.py`,
+`ceh-codebase-explanation:explain-codebase`'s `scripts/list-uncovered-files.py`,
+`ceh-session-orchestration:orchestrate-worker-sessions`'s `scripts/last-reply.py`,
+`ceh-testing:write-evidence-report`'s `scripts/collect.py`, and
 `scripts/artifact.py` in each skill that carries a YAML format's model, except a format only
 scripts read, which the script that loads it checks (`decision-output-templates.md`), and the
 scripts of the repo-local skills `audit-plugin-against-prompting-guides`, `evaluate-plugin` and
