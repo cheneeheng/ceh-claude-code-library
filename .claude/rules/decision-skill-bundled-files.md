@@ -34,3 +34,6 @@ scripts of the repo-local skills `audit-plugin-against-prompting-guides`, `evalu
 `find-unstructured-outputs`).
 
 Why: a model can skip a link and never see it, so only what a run reads in part leaves the body.
+The two catalog skills stay because each is a catalog a run reads only part of: `design-ui`
+installs one of its two themes, and `visualize-graph-cytoscape` opens the topic file its task
+touches.

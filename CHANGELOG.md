@@ -64,6 +64,10 @@ post's front matter with the plugin's own, so its slug, tags, image and layout w
 do. `edit-post` can now also run with nobody there to answer, where it used to stop at its first
 question with nothing written.
 
+`plugins/CLAUDE.md` holds only context now. It repeated rules that `.claude/rules/` states, beside
+hand-kept lists of skills and scripts that went stale: the list of skills a hook names missed
+`orchestrate-worker-sessions`. No plugin version changes for this.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -120,6 +124,9 @@ question with nothing written.
   theme files, such as the `ceh-ag-ui` canvas.
 - `ceh-ag-ui`: the worked examples moved from `examples/README.md` to `docs/EXAMPLES.md`, because a
   plugin folder in this repo has no `examples/`.
+- `plugins/CLAUDE.md`: its rules on frontmatter scalars, invocation flags and catalog skills moved to
+  the matching `.claude/rules/decision-*.md` files. The lists those files or the code already hold
+  are gone.
 
 ### Fixed
 
