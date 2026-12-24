@@ -262,7 +262,8 @@ test files that mirror source files, `test_<what>_<expected_behavior>` function 
 for coverage, the one-behavior-per-test rule, the mocking rules (mock external boundaries,
 `unittest.mock` or `pytest-mock`), and the Coverage floor block — the two-sentence floor-not-goal intro and two rows at 80% and 95%. The service copy names them
 `Python application package` and `Core business logic / domain services`.
-The service copy adds the `--cov=app` command, the library copy `--cov=your_library`.
+The service copy adds the `--cov=app` command, the library copy `--cov=your_library`, both with
+`--cov-branch` and the sentence that says why.
 
 ## What waits for a request (proof by default)
 
@@ -280,7 +281,9 @@ so `ceh-testing` keeps no dependency, and matching `docs/VISION.md` principle 3:
 the tests that prove the change is part of the task and happens unasked; only a slow or paid run (the
 full suite, coverage, mutation testing, repeated passes over the whole suite) waits for a request;
 when one would help and was not requested, name the command and what it would reveal, and state what
-stays unverified. The contract's Validation policy states the same split.
+stays unverified. The contract's Validation policy states the same split. The three stack testing
+skills state it in the last step of their Procedure, word for word the same, and
+`pytest-unit-tester`, `pytest-integration-tester` and `vitest-unit-tester` in their run step.
 
 ## Choosing what to test (hand-off to design-test-cases)
 

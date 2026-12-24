@@ -35,7 +35,9 @@ external APIs. Done when each test asserts one behavior and the suite leaves no 
 2. Put each test in `tests/unit/`, `tests/integration/`, or `tests/system/` by what it needs.
 3. Mock external APIs only. Never mock PostgreSQL in an integration test.
 4. Roll back every database write after the test.
-5. Run coverage and read the untested regions. Never add a test just to reach the floor.
+5. Run the new tests and the test files the change touches. The full suite and coverage wait for a
+   request: without one, name the command and say it was not run. When coverage is requested, read
+   the untested regions. Never add a test just to reach the floor.
 
 ## Rules
 
@@ -100,8 +102,11 @@ Reaching it proves nothing and is never a reason to add tests.
 | Core business logic / domain services | 95%   |
 
 ```bash
-uv run pytest --cov=app --cov-report=term-missing
+uv run pytest --cov=app --cov-branch --cov-report=term-missing
 ```
+
+Always pass `--cov-branch`: line coverage counts an `if` with no `else` as covered when only its true
+side ran.
 
 ## Hands off to
 

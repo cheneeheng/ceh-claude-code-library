@@ -27,12 +27,19 @@ that made up most of the size, so the files are now 77 KB and 42 KB. No idea was
 site is now tested and built on the pull request, where a broken page showed only after the merge
 before. No plugin version changes for this.
 
+The stack testing skills and three tester agents no longer run the full suite or coverage unless you
+ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
+pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
+
 ### Plugin versions
 
 | Plugin                    | Version |
 | ------------------------- | ------- |
 | `ceh-product-direction`   | 2.2.5   |
 | `ceh-competitor-analysis` | 1.2.30  |
+| `ceh-python-library`      | 1.0.8   |
+| `ceh-python-service`      | 1.1.23  |
+| `ceh-web-frontend`        | 1.3.14  |
 
 ### Added
 
@@ -70,6 +77,10 @@ before. No plugin version changes for this.
   the allowed scripts.
 - `docs/CROSS_REFERENCES.md`: the kill-switch table lists `load-orchestrator.py` and
   `orchestrator-scope-guard.py`.
+- `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`: the full suite and coverage wait for
+  a request in the three stack testing skills and in `pytest-unit-tester`,
+  `pytest-integration-tester` and `vitest-unit-tester`. The two pytest coverage commands pass
+  `--cov-branch`.
 
 ## 2026-12-23
 
