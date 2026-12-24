@@ -16,7 +16,7 @@ rendered beside it.
 
 A single living `BUSINESS_PLAN.yaml` (`business-plan/v3`, 13 sections: problem, target customer,
 value prop, solution, competition, market math, business model, go-to-market, traction,
-financials, risks, milestones), revised in place across the loop, with a `pmf_gate` score out of 8. Every skill checks it against its model through `uv` before reading it, and `BUSINESS_PLAN.md`
+financials, risks, milestones), revised in place across the loop, with a `pmf_gate` score out of 8. Every specialist checks it against its model through `uv` before reading it, and `BUSINESS_PLAN.md`
 is rendered from it: Mermaid diagrams sit beside the text they show, every heading carries a
 nested number (`§12.01.02`), and a linked contents list opens it, all written by the renderer. The HTML needs Node.js 18+ and
 network access (npx fetches `marked`, the page loads Mermaid from a CDN); without them the
@@ -159,6 +159,23 @@ worked these out in its head and nothing checked a figure. The inputs file is a 
 saved format, because the printed tables carry every input with its source and tag. The cash rules
 are in the comment at the top of the script. Choosing the bad cases, the two weakest inputs and the
 kill input stays with the model.
+
+## How a review round is saved
+
+`review-business-plan` gives its seven lens scores to `scripts/add-round.py`, which works out the
+total, the verdict, the next skills and the status of each finding, and saves and renders the round.
+Before 2026-12-24 the model did this by hand and the format's check only refused a wrong result. The
+rows file is a scratch file with no saved format, because the round holds everything in it. The
+script renders the Markdown itself, because the hook sees only files the Edit and Write tools write.
+Scoring, the headline finding and whether the plan offers a path to a test stay with the model.
+
+## Where the plan is checked and rendered
+
+A routed run used to check and render the plan in `develop-business-plan`, again in the specialist,
+and again in the hook. Since 2026-12-24 the specialist checks it, because it reads the whole plan
+and also runs without the router, and the hook renders it on each write. The router reads only
+`status` and `pmf_gate`, and opens the schema only to move a Markdown plan or one at the old path. A
+skill runs `artifact.py render` itself only when the hook could not check, or no Markdown appeared.
 
 ## Where the specialist skills come from
 
