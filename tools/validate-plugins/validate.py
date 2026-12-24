@@ -24,6 +24,7 @@ from common import report, run_check  # noqa: E402
 # Report in this order. A module name with `_` shows as `-` in the report.
 CHECKS = [
     "manifests",
+    "version_bumps",
     "skills",
     "agents",
     "keys",

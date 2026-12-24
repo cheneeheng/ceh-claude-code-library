@@ -40,6 +40,12 @@ software product in a git repo. In a folder of writing, research or ops work, `w
 README and the latest files, and a tool built for your own use no longer looks unfinished because it
 has no business plan.
 
+A plugin's version is now bumped by one command instead of three hand edits, and `validate.py` fails
+when a changed plugin's version is not above the one on `main`. Two branches could pick the same
+number before, and git merges equal numbers without a conflict. `validate.py` also fails when a skill
+or agent has no row in `docs/CATALOG.md`, which only a reviewer could notice until now. No plugin
+version changes for this.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -68,6 +74,12 @@ has no business plan.
   month, the lowest balance, the default-alive answer and the sensitivity table from one inputs file.
   It refuses an input with no tag or source, an impossible value, and a bad case that is no worse than
   the base.
+- `.claude/skills/add-plugin-component/scripts/bump_version.py <plugin> <major|minor|patch>` writes the
+  next version to `plugin.json`, `marketplace.json` and `docs/PLUGIN_VERSIONS.md`, and prints the
+  `CHANGELOG.md` row.
+- `validate.py`: the `version-bumps` check compares each changed plugin with `origin/main`, for which
+  the validate workflow now checks out the full history. The `hygiene` check requires a
+  `docs/CATALOG.md` link to every skill and agent.
 
 ### Changed
 

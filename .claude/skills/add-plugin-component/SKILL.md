@@ -17,7 +17,7 @@ the same commit. Done when steps 3 to 5 are complete, `validate.py` is green, an
 check has run or is reported as not run. The content is the easy half. The half that gets forgotten is registration: the
 same fact lives in the plugin README and `docs/CATALOG.md`, both manifests,
 `tools/setup/setup.py`, and sometimes `docs/CROSS_REFERENCES.md`. CI catches most drift between
-them, but not a missing `docs/CATALOG.md` row.
+them.
 
 ## 1. Pick the plugin and the component type
 
@@ -204,19 +204,25 @@ copies. If you introduce new duplication, add an entry naming the canonical sour
 what is shared, and what deliberately diverges. A file shared by skills of one plugin needs an
 entry too, because each skill carries its own copy.
 
-## 5. Bump the version in both manifests
+## 5. Bump the version
 
-Same commit, both files, or CI fails:
+Run `git fetch`, then once per changed plugin, in the same commit as the change:
 
-- `plugins/standalone/ceh-<plugin>/.claude-plugin/plugin.json`
-- `.claude-plugin/marketplace.json`
+```bash
+python "${CLAUDE_SKILL_DIR}/scripts/bump_version.py" ceh-<plugin> <major|minor|patch>
+```
+
+It writes `plugin.json`, `.claude-plugin/marketplace.json` and the plugin's row in
+`docs/PLUGIN_VERSIONS.md`, dated today, and prints the row to add to `CHANGELOG.md` by hand. CI fails
+when a changed plugin's version is not above the one on `origin/main`, so run it again for each
+plugin whose number a merged `main` has taken.
 
 **PATCH** for content/description updates, **MINOR** for a new skill or agent or for adding or
 removing a `dependencies` entry, **MAJOR** for renaming or removing the plugin, or renaming one of
 its skills. Bump at commit
 time, not during iterative edits. The PR also adds its `CHANGELOG.md` entry under the date it is
-opened and updates `docs/PLUGIN_VERSIONS.md` — see `.claude/rules/decision-version-levels.md` and
-`decision-changelog-sections.md`.
+opened, and a PR opened on a later day than the bump takes that date in `docs/PLUGIN_VERSIONS.md`
+too — see `.claude/rules/decision-version-levels.md` and `decision-changelog-sections.md`.
 
 ## 6. Validate
 
@@ -227,6 +233,8 @@ python tools/validate-plugins/validate.py
 Same gate CI runs via `.github/workflows/validate.yml`. It checks:
 
 - manifests: `plugin.json` ↔ `marketplace.json` sync, semver, `name` matching the directory
+- a changed plugin's version is above the one on `origin/main`
+- every skill and agent is named in its plugin README and linked in `docs/CATALOG.md`
 - frontmatter: `name` format and match, `description` present, `>-`, ≤ 300 chars;
   `compatibility` ≤ 500 chars; only documented keys; no plugin-agent keys Claude Code ignores;
   `disable-model-invocation`, `user-invocable`, and `license` stated on every skill
