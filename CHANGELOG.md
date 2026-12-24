@@ -64,6 +64,20 @@ post's front matter with the plugin's own, so its slug, tags, image and layout w
 do. `edit-post` can now also run with nobody there to answer, where it used to stop at its first
 question with nothing written.
 
+The next version of a product now starts from what the last one proved. Until now no skill that
+decides what to build read `EVIDENCE.yaml` or a competitor report, so a step where newcomers got
+stuck never became a feature unless you carried it over by hand. Three `ceh-product-direction`
+skills now read both when they exist, and you decide what the product gets.
+
+A business plan whose readiness gate drops below 8/8 no longer stays unrendered for a while. A
+`ceh-product-direction` specialist lowered the score and left the plan `validated`, which the format
+check refuses, so `BUSINESS_PLAN.md` kept showing 8/8 until the status was repaired.
+
+Asking how a product's features connect no longer stops because no feature list exists.
+`write-functional-architecture` starts `write-product-requirements`, which drafts `PRD.yaml` and asks
+its questions, and then goes on. `docs/STRATEGY.md` now says why a review or check does stop when what
+it judges, or judges by, is missing.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -71,7 +85,7 @@ question with nothing written.
 | `ceh-ag-ui`                    | 1.2.0   |
 | `ceh-blog-and-seo`             | 2.0.27  |
 | `ceh-build-plan`               | 2.1.28  |
-| `ceh-product-direction`        | 2.2.6   |
+| `ceh-product-direction`        | 2.2.7   |
 | `ceh-check-build-against-plan` | 1.1.35  |
 | `ceh-codebase-explanation`     | 1.3.36  |
 | `ceh-coding-conduct`           | 2.5.32  |
@@ -120,6 +134,12 @@ question with nothing written.
   theme files, such as the `ceh-ag-ui` canvas.
 - `ceh-ag-ui`: the worked examples moved from `examples/README.md` to `docs/EXAMPLES.md`, because a
   plugin folder in this repo has no `examples/`.
+- `ceh-product-direction`: `write-product-requirements`, `write-vision-and-strategy` and
+  `find-product-market-fit` read the newest run of `EVIDENCE.yaml` and the `verdict` and `take` of
+  each competitor report, each checked first. A finding is a candidate for the owner, and an issue
+  that breaks an existing requirement is named as a bug. The plugin's hooks now also check those two
+  formats.
+- `docs/STRATEGY.md`: the route has a second round, from Prove back to Shape.
 
 ### Fixed
 
@@ -155,6 +175,10 @@ question with nothing written.
 - `ceh-ag-ui`: the agent server of `build-ag-ui-agent` answers every stored tool call, also when a run
   ends early on `max_tokens`, a refusal, a full context window or a backend tool that raises. The
   examples name Meridian as the default theme, as the skill does.
+- `ceh-product-direction`: the five skills that re-score the business plan's gate set `status: draft`
+  in the edit that takes it below 8. `test_business_plan_gate.py` covers it.
+- `ceh-product-direction`: `write-functional-architecture` starts `write-product-requirements` when
+  there is no `PRD.yaml`, instead of stopping.
 
 ## 2026-12-23
 
