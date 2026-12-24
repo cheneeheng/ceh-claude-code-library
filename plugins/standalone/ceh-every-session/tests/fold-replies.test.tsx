@@ -311,6 +311,160 @@ test('/details on boxes the summary and opens every topic, /details off folds ag
   await folded.unmount()
 })
 
+const CARD = [
+  'Reported: w182 (catalog check) is done. Waiting: w174.1, w182.2.',
+  '',
+  '**Decision w182.2: Keep `a b.md` beside w174 for now?**',
+  'About: the old file.',
+  'Example: a reader opens both.',
+  '',
+  'Waits on it: the landing.',
+  '',
+  '1. Keep it (recommended)',
+  '2. Delete it',
+].join('\n')
+
+// Stands for the prompt box the plugin reads back and fills.
+const promptBox = (on: On, draft = '') => {
+  const box = { text: draft }
+  on('prompt.read', () => ({ value: { text: box.text, cursor: box.text.length } }))
+  on('prompt.fill', (_$, e) => {
+    box.text = e.text
+    return { isFilled: true }
+  })
+
+  return box
+}
+
+test('a handle titles its block, and a press fills the handle and the option number', async ($, on) => {
+  const box = promptBox(on)
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(CARD) })
+  expect((await ui.find({ key: 'reply-1#d0t' }))?.text.replace(/\s+/g, '')).toBe('Decisionw182.2:Keepab.mdbesidew174fornow?')
+  await ui.press({ key: 'reply-1#d0o1' })
+  expect(box.text).toBe('w182.2: 2')
+  expect((await ui.find({ key: 'reply-1#d0o1' }))?.text).toMatch(/● 2\. Delete it/)
+  await ui.unmount()
+})
+
+test('the lines of a card with a handle fold, one line each, and /details on opens them', async $ => {
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(CARD) })
+  expect(await ui.find({ text: /the old file/ })).toBeUndefined()
+  expect((await ui.find({ key: 'reply-1#d0' }))?.text).toMatch(/▸ About this decision/)
+
+  await ui.press({ key: 'reply-1#d0' })
+  for (const line of ['About: the old file.', 'Example: a reader opens both.', 'Waits on it: the landing.'])
+    expect(await ui.find({ type: 'Markdown', text: line })).toBeDefined()
+  await ui.press({ key: 'reply-1#d0' })
+  expect(await ui.find({ text: /the old file/ })).toBeUndefined()
+  await ui.unmount()
+
+  await $.command.run(details('on'))
+  const shown = await $.ui.mount({ surface: 'terminal', ...message(CARD) })
+  expect(await shown.find({ type: 'Markdown', text: 'About: the old file.' })).toBeDefined()
+  await shown.unmount()
+})
+
+test('a card with a handle and no lines has no fold', async $ => {
+  const ui = await $.ui.mount({ surface: 'terminal', ...message('**Decision w4.1: Land it?**\n\n1. Land\n2. Close') })
+  expect(await ui.find({ key: 'reply-1#d0o0' })).toBeDefined()
+  expect(await ui.find({ key: 'reply-1#d0' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('presses on cards of two replies add up, replace their own line, and keep the draft', async ($, on) => {
+  const box = promptBox(on, 'w9: add a column')
+  const first = await $.ui.mount({ surface: 'terminal', ...message(CARD) })
+  const second = await $.ui.mount({
+    surface: 'terminal',
+    ...message(CARD.replaceAll('w182.2', 'w174.1')),
+    requestId: 'reply-2',
+  })
+  await first.press({ key: 'reply-1#d0o0' })
+  await second.press({ key: 'reply-2#d0o1' })
+  await first.press({ key: 'reply-1#d0o1' })
+  expect(box.text).toBe('w9: add a column\nw174.1: 2\nw182.2: 2')
+  await first.unmount()
+  await second.unmount()
+})
+
+test('a block with a handle beside one without: the second keeps its position number', async ($, on) => {
+  const box = promptBox(on)
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(`${CARD}\n\n**Decision: Which port?**\n\n1. 8080\n2. 3000`) })
+  expect(await ui.find({ type: 'Text', text: 'Decision 2: Which port?' })).toBeDefined()
+  await ui.press({ key: 'reply-1#d0o0' })
+  await ui.press({ key: 'reply-1#d1o1' })
+  expect(box.text).toBe('w182.2: 1\n2: 2')
+  await ui.unmount()
+})
+
+test('a malformed handle is no decision block', async ($, on) => {
+  engineDraws(on)
+  const ui = await $.ui.mount({ surface: 'terminal', ...message('**Decision w1.0: Which?**\n\n1. A\n2. B') })
+  expect(await ui.find({ type: 'Button' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('an event line colours its first word by kind, and its handles and names fill a question', async ($, on) => {
+  const box = promptBox(on)
+  const line = 'Failed: landing of w182 at `a b.sh`, see docs/w9.md and hub-w7. Waiting: w174.1, w182.2.'
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(line) })
+  expect((await ui.find({ type: 'Text', text: 'Failed:' }))?.props.color).toBe('error')
+  expect((await ui.find({ type: 'Text', text: 'a b.sh' }))?.props.color).toBe('permission')
+  const names = await ui.findAll({ type: 'Button' })
+  expect(names.map(one => one.text)).toEqual(['w182', 'w174.1', 'w182.2'])
+
+  await ui.press({ key: 'reply-1#e0' })
+  expect(box.text).toBe('w182?')
+  await ui.press({ key: 'reply-1#e1' })
+  await ui.press({ key: 'reply-1#e2' })
+  await ui.press({ key: 'reply-1#e2' })
+  expect(box.text).toBe('w182?\nw174.1?\nw182.2?')
+  await ui.unmount()
+})
+
+test('each first word has its colour', async $ => {
+  const colors = {
+    Started: 'suggestion',
+    Reported: 'success',
+    Merged: 'merged',
+    Closed: 'inactive',
+    Held: 'warning',
+    'No change': 'inactive',
+  }
+  for (const [word, color] of Object.entries(colors)) {
+    const ui = await $.ui.mount({ surface: 'terminal', ...message(`${word}: the job.`) })
+    expect((await ui.find({ type: 'Text', text: `${word}:` }))?.props.color).toBe(color)
+    await ui.unmount()
+  }
+})
+
+test('the event line above a card is drawn as one, below a line of plain text', async $ => {
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(`Picking one starts a worker.\n\n${CARD}`) })
+  expect(await ui.find({ type: 'Markdown', text: 'Picking one starts a worker.' })).toBeDefined()
+  expect((await ui.find({ type: 'Text', text: 'Reported:' }))?.props.color).toBe('success')
+  await ui.unmount()
+})
+
+test('a worker name in a card title fills a question about the worker', async ($, on) => {
+  const box = promptBox(on)
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(CARD) })
+  await ui.press({ key: 'reply-1#d0t0' })
+  expect(box.text).toBe('w182?')
+  await ui.press({ key: 'reply-1#d0t1' })
+  expect(box.text).toBe('w182?\nw174?')
+  await ui.unmount()
+})
+
+test('a one-line reply with another first word, and a longer reply, are drawn by the engine', async ($, on) => {
+  engineDraws(on)
+  for (const text of ['Done: w174.1 is settled.', 'Merged: the script.\n\nMore about w174.', 'merged: the script.']) {
+    const ui = await $.ui.mount({ surface: 'terminal', ...message(text) })
+    expect(await ui.find({ type: 'Text', text })).toBeDefined()
+    expect(await ui.find({ type: 'Button' })).toBeUndefined()
+    await ui.unmount()
+  }
+})
+
 test('the footer shows a folded replies mode while folding is on', async ($, on) => {
   on('ui.render', { component: 'SessionMode' }, ($, e) => {
     const { Text } = $.ui.resolve(e)

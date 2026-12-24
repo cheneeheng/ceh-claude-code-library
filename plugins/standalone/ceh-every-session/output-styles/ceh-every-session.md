@@ -54,7 +54,10 @@ force-for-plugin: true
   about 25 words and says what the choice changes, and each option names its effect within its
   one line. Several blocks may follow one another, numbered from 1 as `**Decision 1: <question>**`,
   and nothing comes after the last. The user answers one block with the option number, several
-  with one line each, `1: 3` meaning block 1, option 3. Its
+  with one line each, `1: 3` meaning block 1, option 3. When a loaded skill gives its decisions a
+  handle, the handle stands in place of the number, as in `**Decision w182.2: <question>**`,
+  answered `w182.2: 1`, and a few short lines that explain the question may stand between it and
+  the first option. Its
   summary item's Status is "your call". A choice you can make yourself is never a decision block: make
   it and say so. Ending the turn with the question, never a dialog that holds it open, leaves you
   free to act on background work or subagents that finish while the user decides.

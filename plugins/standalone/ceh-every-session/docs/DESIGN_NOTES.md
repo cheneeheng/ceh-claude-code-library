@@ -145,6 +145,17 @@ span in a Topic, a question, or an option draws as inline code, as it does in a 
   `**Decision: ...**` and `**Decision <n>: ...**` headings draw. With several blocks each
   question shows its number, taken from its position and never from the written number, so the
   number shown and the number filled in agree even when a reply numbers out of order.
+- **Handles.** `**Decision w182.2: ...**`, the form `ceh-session-orchestration` writes, keeps its
+  handle. Such cards come in separate replies, so a press reads the prompt box, drops the line about
+  the same handle, keeps the rest and adds its own line. The lines between the question and the
+  options draw one Markdown element each, because one block may join single line breaks, in a fold of
+  their own. A block with no handle draws and fills as before.
+- **Event lines.** `hooks/event-line.ts` holds the seven first words and their theme colors. The
+  words are a copy, registered in `docs/CROSS_REFERENCES.md`. A one-line reply with any other first
+  word draws as Claude Code draws it.
+- **Tappable names.** In the mod API of Claude Code 2.1.358 `Text` takes no press, and `Markdown`
+  answers presses on http, https and file links only. So an event line and a named card's title draw
+  word by word in a wrapping row, and each worker name or handle in them is a plain `Button`.
 - **`/details`.** `on` keeps the boxes and opens every Topic, and a press folds one. `off` folds
   again. The prompt footer shows the mode `folded replies (mod)` while folding is on.
 

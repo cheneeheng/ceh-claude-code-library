@@ -110,15 +110,18 @@ lowercased. With no such file, skip this step.
 
 6. First, when item 2 ran the script, give the user the earlier orchestrator's last replies,
    quoted as printed, in the printed order, under one line naming its session id, or the one line saying it could not
-   be read, because the user returns for the thread they left. Then tell the user, in one short list, each worker that did not report to this session's current
+   be read, because the user returns for the thread they left. Shorten each decision block in them
+   to its question line, because the open ones follow in full below. Then tell the user, in one short list, each worker that did not report to this session's current
    name, marked handed over or not yet, each worker of this name asked for its report again, and
    each worker set `lost`, handled as step 7 says. When
    this is the same session under a new name, say it was renamed. An `idle` worker's newest task
    that is a prepare task `reported` as `done` with `needs_user: none` is a landing that was under way: step 7's **Pick up a landing** says how to go on. A record task `reported` that way goes on with
    step 7's **A record task's report**. When `held` has entries,
    name them, start the fresh ones as slots allow, never a waiting one, and send each entry with
-   a `worker` when that worker may take it, as step 4 says. Last, when any worker waits for the
-   user, show the list of step 6.
+   a `worker` when that worker may take it, as step 4 says. Last, in a session new to the file,
+   show each open card of step 6 in full, oldest `asked` first, because none stands above it in
+   this conversation. A worker that waits for the user with no card in the file gets one first.
+   After compaction or a resume of the same session, show no card again.
 
 The handover message, plain text and not a task block, with the names filled in:
 
@@ -364,22 +367,22 @@ of step 2 and set `reports_to` first. Record the task in the worker's `tasks` wi
 `status: sent` and `session_id` set to the worker's `session_id`, and set the worker `busy`,
 before sending it. After sending it, subscribe again
 with `SendMessage` `notify_when_idle: true` and no message text, because each subscription brings
-one idle notice, and remind the user that a worker's approval prompt shows in agent view, not in
-this session.
+one idle notice.
 
 ### 6. Read a report
 
 - A message holding `kind: report` that parses as YAML and names a task id its sender holds is
   the done signal. Copy its fields into that task's `report` with `received`, set the task
-  `reported`, the worker `idle` and its `last_active`, and relay it in the list below, unless it
+  `reported`, the worker `idle` and its `last_active`, set the worker's open cards `answered`, and
+  relay it as **The reply to an event** below says, unless it
   is a `done` report on a prepare or record task with `needs_user: none`, which step 7 handles
   without asking the user. A report from a `closed` worker, or on a task that is no longer its
-  worker's newest, leaves the worker's `status` as it is, sets the task `answered` and starts no
-  landing: tell the user what it says. Then read this session's name as the Rules say, and send the
+  worker's newest, leaves the worker's `status` and cards as they are, sets the task `answered` and
+  starts no landing: its event line says what it reports. Then read this session's name as the Rules say, and send the
   handover message to each other worker, no `closed` one, whose newest task is `sent` and
   whose `reports_to` differs, setting its `reports_to`.
 - A `blocked` report saying the worker has no `.agents_workspace` copy always goes to the user, never
-  answered by this session. Its item says in plain words that the sync hook could not add the worker's workspace worktree, so no plan, record or log entry the
+  answered by this session. Its card says in plain words that the sync hook could not add the worker's workspace worktree, so no plan, record or log entry the
   worker writes reaches the main workspace, and that removing the worker deletes any file it wrote
   under its `.agents_workspace` folder, which this session lists with
   `ls -A "<repo>/<worktree>/.agents_workspace"`, `<worktree>` being the worker's `worktree`,
@@ -399,33 +402,97 @@ this session.
   `reports_to`, the report went to the old name: send the handover message, which asks for the
   report, set `reports_to`, and subscribe again. Otherwise ask the worker once for its report,
   unless a handover already went to it since its task was sent, which asked for it. When a later
-  idle notice still brings none, tell the user the worker's state and offer **ask again** or
-  **close**, unless that list shows it `working` or `blocked`: a worker whose command or subagent
-  still runs carries on by itself.
-- A reply to an idle notice after a report, a background-task notice or a progress note, while
-  any worker waits for the user, is one line: `Still open:` with the oldest waiting worker, its
-  label, task and options. Never add it to a reply to the user's own message.
+  idle notice still brings none, ask the user with a card that names the worker's state, **ask
+  again** or **close**, unless that list shows it `working` or `blocked`: a worker whose command or
+  subagent still runs carries on by itself.
 
-Relay reports as one list of the workers waiting for the user: each `idle` worker, except these two:
+**The reply to an event.** An event is anything but the user's own message: a report, an idle
+notice, a background-task notice, a progress note. The reply is one event line, and below it a card
+for each question the event raises. This replaces the output style's summary list for that reply,
+because in a long session with several workers the user scans for what changed and what waits. In
+order: any line this standard places before decision blocks, the event line, the new cards, and
+nothing after the last option. A reply to the user's own message keeps the output style, and may
+end in a new card.
+
+The event line is one line of about 15 words. It opens with one of these seven words, says what
+happened, and ends with `Waiting:` and every open handle, oldest `asked` first, left out when no
+card is open:
+
+| First word   | The event                                                     |
+| ------------ | ------------------------------------------------------------- |
+| `Started:`   | A worker or a task started, or a landing is under way         |
+| `Reported:`  | A report, a handover, or a progress note that helps the user  |
+| `Merged:`    | A branch is in                                                |
+| `Closed:`    | A worker was closed or removed                                |
+| `Held:`      | A task or landing waits for a slot or another worker          |
+| `Failed:`    | A start, a task or a landing step failed, or a worker is lost |
+| `No change:` | Anything else, such as an idle notice after a report          |
+
+```text
+Merged: version bump script (#628). Waiting: w174.1, w182.2.
+```
+
+- **Details wait for a question.** What any step says to tell the user, when an event set the reply
+  off, is held for `w<n>?` and stays out of the line: CI run ids, commits, the branch removed,
+  dropped held tasks, the base commit. When the event leaves something only the user can do, or
+  something they may lose, the line names it in a few words.
+- One reply to several events has one line for the event that matters most to the user, a failure
+  first, and names the others in it.
+- When the report that completes the last open task of a split request (step 4) comes in, the line
+  says that the request is complete. A task counts as open until its report is in.
+
+**A card** is one question about a worker in the file, whichever step asks it. Its handle is the
+worker's short name, `w<n>`, a dot, and a number inside that worker, one above the highest in the
+worker's `decisions` list, or 1. A question about no worker, such as which repository a task is in,
+stays the output style's plain decision block.
+
+```markdown
+**Decision w182.2: Keep the old catalog file next to the new one for a month?**
+About: the new catalog is a YAML file, and the old Markdown one still has readers.
+Example: a user who follows last year's guide opens the Markdown file and finds the list.
+Waits on it: the landing of the catalog change.
+
+1. Keep it for a month, then a backlog row removes it (recommended)
+2. Delete it now, so that link breaks today
+```
+
+- The question names the work in at most 25 words and not the worker, since the handle does.
+- About says what the user must know to answer, in plain words and as if they had not seen the work
+  before. Example is one concrete case the choice changes. Waits on it says what stands still until
+  the answer. The three lines stay under about 60 words together.
+- A land or close question that needs no explanation leaves the three lines out. A stopped
+  landing's About names the failed step.
+- Write the card to the worker's `decisions` in the file first, `state: open`, with `asked` from the
+  clock, then show it, because the reply ends the turn.
+- **Show a card in full once**, in the reply where it is new. A later reply names only its handle,
+  because a card shown again makes the user read it again to see that nothing changed.
+
+**What the user types:**
+
+- `w182.2: 1` answers that card with its option 1, one line per answer. It counts only while the
+  card is `open`. For an `answered` handle, or one the file does not hold, do nothing, say so, and
+  name the worker's open handle when it has one, so an old card never starts a landing. A bare
+  number counts only when exactly one card is open: otherwise ask which handle is meant.
+- `w182.2?` shows that card again in full, from the file, so it is the newest reply.
+- `w182?` answers with what the worker does, its state, its newest task and report, its open handles,
+  and any command the user has to run for it. A worker that has left the file is answered from this
+  conversation, else from the workspace repository's git log of the orchestration file and
+  `(cd "<repo>" && gh pr list --state merged --head "<branch>")`, else by saying it is gone.
+
+A card is settled, `state: answered`, in the write that records the answer, and in every write that
+sets its worker's `reported` tasks `answered` or that settles or replaces its question: a change
+typed, a close, a landing that stops or is cut off, a new report. An answered card stays in the
+list until its worker leaves the file, so no handle is used twice.
+
+A worker waits for the user when it is `idle`, except these two, which get no card:
 
 - Landing: its newest task is a prepare or record task (step 7) that is `sent`, or `reported` as
-  `done` with `needs_user: none`. List it as "landing, no answer needed", with its step. While
-  that landing waits for the user (whether to merge, the land word again, a sentence or command to
-  type), list it among the waiting workers with that question.
+  `done` with `needs_user: none`. While that landing waits for the user (whether to merge, the land
+  word again, a sentence or command to type), it gets a card with that question.
 - Queued: not Landing, `held` has a prepare task for it, and none of its prepare or record tasks is
-  `reported` as `blocked`, `failed` or with a question. List it as "landing queued, no answer
-  needed".
+  `reported` as `blocked`, `failed` or with a question.
 
-Every reply that relays a report opens with any lines this standard places before decision blocks,
-then those two kinds and each worker the report closes. Then come the waiting workers, numbered
-from 1, oldest `received` first, ties in file order, each with its worker, task id, summary and
-question in full, never one summary line, because that leaves an answer such as "1" ambiguous. A
-stopped landing shows the failed step in place of the task id and summary. With one worker
-waiting, say "To change something, type it instead." between its item and its block. With several,
-say "To change something, type w<n> and the change instead." once, above the list, `w<n>` being the
-worker's name without its `<hub>-`.
-
-Each worker gets one question, by the first row that holds:
+Each worker that waits gets one question, by the first row that holds:
 
 | The report                                                                | What the user sees                                         |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -437,14 +504,14 @@ Each worker gets one question, by the first row that holds:
 | `done`, anything else                                                     | No question: close the worker (step 7) and say so          |
 
 A record task's report gets the answers step 7 names instead. Add one more option only when it is a
-real alternative for this work, such as a fresh review before landing. On the last row, say why
-nothing lands, such as no files changed, and that a new task wakes the worker. When the branch has
-commits, the reason is such as `gh` not signed in, with `land w<n>` to type once that is fixed. When `git -C "<worker folder>" status --short` prints files, name the folder and say they
-stay there uncommitted until a new task commits them.
+real alternative for this work, such as a fresh review before landing. On the last row, the event
+line says why nothing lands, such as no files changed. When the branch has commits, the reason is
+such as `gh` not signed in, with `land w<n>` to type once that is fixed. When
+`git -C "<worker folder>" status --short` prints files, the line says they stay uncommitted in the
+worker's folder. A new task wakes the worker and can commit them.
 
-The question names the worker and the work in at most 25 words, as in "Land the 8 review fixes of
-ceh-nightshift-w27 (build step 3)?", numbered across the list as `**Decision <n>: ...**`. Each
-option is one line with the text below, the recommended one first and ending in "(recommended)":
+Each option of a card is one line with the text below, the recommended one first and ending in
+"(recommended)":
 
 - **Next task**: "Next task: <its goal>." **Try again**: "Try again: <what changes>."
 - **Land again**: "Land again: the worker fixes the failure and I retry, reusing what is already on
@@ -471,19 +538,17 @@ option is one line with the text below, the recommended one first and ending in 
   - Otherwise: "Land: merge into `<default>` and push, with no pull request, then remove the worker
     and its branch. You can still undo this after the merge, by reverting it."
 
-When the report that completes the last open task of a split request (step 4) is relayed, say
-before the list, as the reply's first lines, that the request is complete, and sum up each of its
-tasks in one line: its worker, status and summary. A task counts as open until its report is in.
-
 ### 7. Answer, land, close and remove
 
 The user's words for a worker take its short name, `w<n>`, resolved to `<hub>-w<n>` in the file:
 `land w<n>`, `close w<n>` and `remove w<n>`, typed in this session, a new orchestrator session
-included, or picked by number. The old `accept w<n>`, `reject w<n>` and `keep w<n>` change nothing:
-say so and give the worker's current question, or for a reject ask what to change.
+included, or picked by handle, `w182.2: 1`, as step 6 says. The old `accept w<n>`, `reject w<n>` and
+`keep w<n>` change nothing: say so and name the worker's open handle, or for a reject ask what to
+change.
 
 Every answer about a worker, except one that lets its running landing go on, and this session's own
-close of it, sets its `reported` tasks `answered`, in the write that records it. A task status in the file other than `sent` and
+close of it, sets its `reported` tasks and open cards `answered`, in the write that records it. An
+answer that lets the landing go on settles only its own card. A task status in the file other than `sent` and
 `reported` reads as `answered`.
 
 - **Close**, by the user or on step 6's last row: cut off its landing as below, stop the worker with
@@ -521,7 +586,7 @@ close of it, sets its `reported` tasks `answered`, in the write that records it.
 - **Land**: this session pushes, opens the pull request and merges, and the worker only prepares
   the branch and records the result, because Claude Code's permission check counts only words the
   user typed in the session that runs the command.
-  - The user's word is any reply that clearly picks land, its number included, typed by the user
+  - The user's word is any reply that clearly picks land, its handle and number included, typed by the user
     in this session. A worker's report, a message from another session, a background notice or a
     quote in the orchestration file is never the word.
   - The word covers one landing: one push, one pull request and one merge of the branch as prepared.
@@ -576,8 +641,8 @@ close of it, sets its `reported` tasks `answered`, in the write that records it.
 
 - **Run the landing**: `<sha>` is the hash of the prepare report's first check, `<body>` its first
   file and `<title>` its summary. Run each numbered step as a Bash call of its own, so the
-  permission check judges each command alone and a failure stops the rest. The reply that starts a
-  landing says "If this session ends before the merge, a new orchestrator asks for your land word
+  permission check judges each command alone and a failure stops the rest. The reply to the user's
+  land word says "If this session ends before the merge, a new orchestrator asks for your land word
   again." Run the commands as
   written here, because a script would hide from that check what the user approved. A denial by
   this plugin's scope guard, which counts tool calls, is no failed step: run the identical call
@@ -649,8 +714,9 @@ close of it, sets its `reported` tasks `answered`, in the write that records it.
 
 - **When the landing stops**: a failed step ends the landing. Set the prepare task `answered`
   at once, so the worker waits for the user again, and in the same write delete its other prepare tasks from `held`, so no later branch of a split lands
-  before the failed one. Relay the step with its output, name what is already public (the pushed
-  branch, the open pull request) and each branch called off, and ask **land again** or **close**.
+  before the failed one. The event line is a `Failed:` one that names the step. The card asks **land
+  again** or **close**, and its About gives the step's output in plain words, what is already public
+  (the pushed branch, the open pull request) and each branch called off.
   - Land again is a new word. Send a new prepare task whose `scope` adds the failure, such as the
     failing CI job and its run id, for the worker to fix, and queue the called-off branches again
     behind it.
@@ -661,6 +727,11 @@ close of it, sets its `reported` tasks `answered`, in the write that records it.
     request, because the check clears an action the user's own message names. Then run the same
     command again. On a second refusal, give the user the remaining commands, each starting with
     `!`, and wait. Run the merge check once the user says they ran.
+  - Ask for either with a card, whose number alone clears nothing. For the sentence, About holds it
+    word for word, option 1 is to type it and option 2 is **close**. For the commands, a new card
+    has them in a code block above it, option 1 is to run them and say so, and option 2 is
+    **close**. An answer that only picks option 1 gets the sentence or commands again and leaves
+    the card open. The typed sentence, or the word that the commands ran, settles it.
 
 - **Pick up a landing** whose prepare task is still `reported` as `done` with `needs_user: none`,
   after compaction, when the user's word still holds, or in a new session, which asks for it again
@@ -682,8 +753,8 @@ close of it, sets its `reported` tasks `answered`, in the write that records it.
 
   Then set the prepare task `answered`, in the one write that also adds the next prepare or record
   task below, because a session that ends between two writes would leave a merged branch that reads
-  as a stopped landing. Tell the user the branch is in, with the pull request
-  number, the CI run ids the wait printed, and the merge commit,
+  as a stopped landing. The event line is a `Merged:` one with the pull request number, and names
+  the pull command below when the user has to run it. Held for `w<n>?`, as step 6 says: the CI run ids the wait printed, and the merge commit,
   `(cd "<repo>" && gh pr view <number> --json mergeCommit -q .mergeCommit.oid)`, or
   `git -C "<repo>" rev-parse "origin/<default>"` with no pull request. Only when the checkout was
   not fast-forwarded, also tell them why, with the branch it is on or the pull's error, and to
@@ -802,7 +873,7 @@ close of it, sets its `reported` tasks `answered`, in the write that records it.
   say only that the worker is gone. Then delete the lost worker from the file, with every `held`
   entry naming it, telling the user which ones were dropped.
 - **A waiting entry whose worker ends without landing**: when the worker its `after` names is
-  closed, set `lost`, or removed, ask the user what to do with the waiting task: start it now,
+  closed, set `lost`, or removed, ask the user with a card of that worker what to do with the waiting task: start it now,
   keep waiting (only while the worker stays closed in the file, since it may still be landed), or
   drop it. Start removes `after`, drop deletes the entry, in the write that records the answer. A
   worker leaves the file only in a write that also settles each entry waiting for it.
@@ -835,10 +906,10 @@ close of it, sets its `reported` tasks `answered`, in the write that records it.
   up to the limit of step 4. Tasks go to the same worker only when they must run in sequence,
   never to save starting a worker.
 - **Write the file after every event**: worker started, task sent, held or started from `held`,
-  handover sent, message or report received, report answered, merge check run, worker woken,
-  closed, lost or removed.
+  handover sent, message or report received, report answered, card asked or settled, merge check
+  run, worker woken, closed, lost or removed.
 - **Take every time from the clock.** Each time in the file (`started`, `last_active`, `sent`,
-  `received`, `held`) comes from a `date "+%Y-%m-%d %H:%M"` call at the event, never typed,
+  `received`, `held`, `asked`) comes from a `date "+%Y-%m-%d %H:%M"` call at the event, never typed,
   because the times order the reports and the held tasks and show the user when a worker last
   spoke.
 - **Read this session's name fresh.** Before starting a worker, before sending a task, on a
@@ -847,9 +918,11 @@ close of it, sets its `reported` tasks `answered`, in the write that records it.
   resumed, taking its title as its name, and right after the user runs `/rename`, and a worker
   reports only to the name it holds.
 - **Name a worker with its label.** Every mention of a worker by name in a reply to the user,
-  in prose, lists, decision blocks and the relayed report list, reads `<name> (<label>)`, as in
+  in prose and lists, reads `<name> (<label>)`, as in
   `ceh-claude-code-library-w100 (fix changelog check)`, because the name alone does not say what
-  the worker does. Never inside a command, path, branch name, session name, message to a worker,
+  the worker does. An event line and a card use the short name instead,
+  `w100 (fix changelog check)`, because that is what the user types. A handle and `Waiting:` carry
+  no label. Never inside a command, path, branch name, session name, message to a worker,
   or a name field of the file. The label stays the same through the worker's prepare, record and
   follow-up tasks. A worker with no `label`, from a file written before the key, gets one from its
   first task's goal at the next write of its entry, before it is named to the user.
@@ -875,5 +948,5 @@ close of it, sets its `reported` tasks `answered`, in the write that records it.
 
 One file per repository per machine, `.agents_workspace/orchestration/<machine>.yaml`, a copy of
 `${CLAUDE_SKILL_DIR}/assets/orchestration-instance.template.yaml`, with its Markdown rendered
-beside it. Its keys, the six rules its model checks, and the quoting rule are in
+beside it. Its keys, the seven rules its model checks, and the quoting rule are in
 `${CLAUDE_SKILL_DIR}/references/orchestration-instance-schema.md`.

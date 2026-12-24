@@ -19,8 +19,8 @@ A worker that landed or was removed is out of the file, which is no state.
 A prepare task's goal is `Prepare branch <branch> for landing`, and a record task's is
 `Record the landing of branch <branch>`. One that comes back blocked, failed or with a question
 makes the worker Waiting for you, whatever else is queued. Otherwise a worker whose prepare task
-waits in `held` behind another landing has its answer already, and is listed as "landing queued, no
-answer needed". A worker holds one of the worker slots while Working, Waiting for you or Landing:
+waits in `held` behind another landing has its answer already, gets no question card, and shows in
+the Markdown view as "landing queued, no answer needed". A worker holds one of the worker slots while Working, Waiting for you or Landing:
 every `status` of `starting`, `busy` or `idle`.
 
 ## The diagram

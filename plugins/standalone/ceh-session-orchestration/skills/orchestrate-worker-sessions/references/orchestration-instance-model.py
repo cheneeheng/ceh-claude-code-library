@@ -24,6 +24,8 @@ WorkerName = Annotated[
 ]
 Time = Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")]
 TaskId = Annotated[str, StringConstraints(pattern=r"^t[1-9]\d*$")]
+# The worker's short name, a dot, and a number inside that worker.
+Handle = Annotated[str, StringConstraints(pattern=r"^w[1-9]\d*\.[1-9]\d*$")]
 # "." or /-joined segments inside the hub: no leading /, drive letter, backslash, or segment
 # starting with "." (so no "..", and no .claude/worktrees).
 RepoPath = Annotated[
@@ -73,6 +75,20 @@ class Task(_Strict):
     report: Optional[Report] = None
 
 
+class Decision(_Strict):
+    """A question put to the user as a card, kept so it can be shown again word for word."""
+
+    id: Handle
+    asked: Time
+    state: Literal["open", "answered"]
+    question: Line
+    # Absent on a land or close question that needs no explanation.
+    about: Optional[Line] = None
+    example: Optional[Line] = None
+    waits_on: Optional[Line] = None
+    options: list[Line] = Field(min_length=2, max_length=4)
+
+
 class Worker(_Strict):
     name: WorkerName
     # A few plain words on what the worker does. Absent on a worker added before labels.
@@ -90,6 +106,8 @@ class Worker(_Strict):
     status: Literal["starting", "busy", "idle", "closed", "lost"]
     started: Time
     last_active: Time
+    # Absent on a worker that was never asked about, and in a file written before cards.
+    decisions: list[Decision] = []
     tasks: list[Task]
 
 
@@ -123,7 +141,7 @@ class Instance(_Strict):
 
     @model_validator(mode="after")
     def _agree(self):
-        # The six cross-key rules of orchestration-instance-schema.md, and the only ones.
+        # The seven cross-key rules of orchestration-instance-schema.md, and the only ones.
         for w in self.workers:
             if (w.repo or ".") != "." and w.worktree == "none":
                 raise ValueError(f"{w.name} has repo {w.repo} with worktree none")
@@ -136,7 +154,15 @@ class Instance(_Strict):
             dupes = sorted({i for i in ids if ids.count(i) > 1})
             if dupes:
                 raise ValueError(f"{w.name} uses task id {', '.join(dupes)} twice")
-            if int(w.name.rsplit("-w", 1)[1]) > self.workers_started:
+            number = w.name.rsplit("-w", 1)[1]
+            handles = [d.id for d in w.decisions]
+            for handle in handles:
+                if handle.split(".")[0] != f"w{number}":
+                    raise ValueError(f"{handle} is not a decision of {w.name}")
+            dupes = sorted({h for h in handles if handles.count(h) > 1})
+            if dupes:
+                raise ValueError(f"{w.name} uses decision id {', '.join(dupes)} twice")
+            if int(number) > self.workers_started:
                 raise ValueError(
                     f"{w.name} is numbered above workers_started {self.workers_started}"
                 )
@@ -256,6 +282,11 @@ def render(doc: Instance, source: str) -> str:
             "",
             f"- Job: {f'{task.id}: {task.goal}' if task else 'no task yet'}",
             f"- Status: {_status(w, doc.held)}",
+            *(
+                f"- Decision {d.id}: {d.question}"
+                for d in w.decisions
+                if d.state == "open"
+            ),
             f"- Model: {_model(w.model, w.effort)}",
             f"- Branch: {w.branch}",
             *([f"- Repo: {w.repo}"] if (w.repo or ".") != "." else []),
