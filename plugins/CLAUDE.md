@@ -35,8 +35,9 @@ touches.
 
 The allowed scaffold and script bundles are `ceh-ag-ui` (`build-ag-ui`, `build-ag-ui-agent`
 `assets/`), `ceh-product-direction` (`develop-business-plan`'s HTML generator in `scripts/`, with its
-page shell and `brand.css` in `assets/`, and `stress-test-unit-economics`'s
-`scripts/calculate-unit-economics.py`, which works out its tables), `ceh-competitor-analysis`
+page shell and `brand.css` in `assets/`, `stress-test-unit-economics`'s
+`scripts/calculate-unit-economics.py`, which works out its tables, and `review-business-plan`'s
+`scripts/add-round.py`, which saves a review round), `ceh-competitor-analysis`
 (`scripts/render-page.py` in both skills, which builds a report page from its YAML and the
 comparison page from `comparison.md`, with the `<head>` and CSS of `assets/report-page.html`),
 `ceh-git-workflow` (`update-changelog`'s `scripts/check-semver.py`, which checks the versions, dates
