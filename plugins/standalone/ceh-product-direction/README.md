@@ -19,8 +19,8 @@ Decide what to build and whether it is worth it. The plugin has four entry point
 
 See [Getting started](../../../docs/GETTING_STARTED.md). Checking and rendering the YAML files
 needs [uv](https://docs.astral.sh/uv/). Without it each file is saved unchecked, its Markdown is
-not rendered, and the agent is told once per session that the file went unchecked. The business
-plan's HTML page needs Node.js 18+ and network access. Without them the Markdown is still written
+not rendered, and the agent is told once per session that the file went unchecked. The unit
+economics are then written without calculated figures. The business plan's HTML page needs Node.js 18+ and network access. Without them the Markdown is still written
 and the HTML is skipped.
 
 ## Skills
@@ -34,7 +34,7 @@ and the HTML is skipped.
 | `find-product-market-fit`       | Called by `develop-business-plan`                                                                                          | Drafts the plan, then asks and revises until the PMF readiness gate passes                                   |
 | `review-business-plan`          | Called by `develop-business-plan`                                                                                          | Report-only board review: scores seven lenses and names the one finding that most changes the plan           |
 | `sharpen-strategy`              | Called by `develop-business-plan`                                                                                          | Where to play, how to win, what to refuse, checked against nine tests                                        |
-| `stress-test-unit-economics`    | Called by `develop-business-plan`                                                                                          | Per-unit model with the arithmetic shown, the cash low point, and the one input that kills the business      |
+| `stress-test-unit-economics`    | Called by `develop-business-plan`                                                                                          | A script calculates the per-unit model, 18 months of cash and the one input that kills the business          |
 | `plan-go-to-market`             | Called by `develop-business-plan`                                                                                          | The first ten customers, one channel, its arithmetic, and a pass-or-fail channel test                        |
 | `run-premortem`                 | Called by `develop-business-plan`                                                                                          | Writes how the business failed, with a warning signal, kill criterion and loss cap per top risk              |
 | `set-operating-plan`            | Called by `develop-business-plan`                                                                                          | A 90-day plan: at most three objectives, owned key results, weekly inputs, a stop-doing list                 |

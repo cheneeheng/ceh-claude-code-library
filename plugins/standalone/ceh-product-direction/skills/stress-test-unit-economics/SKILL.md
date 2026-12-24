@@ -6,8 +6,9 @@ description: >-
 disable-model-invocation: false
 user-invocable: false
 compatibility: >-
-  Checking and rendering BUSINESS_PLAN.yaml needs uv 0.4.19+; without it the YAML is saved unchecked
-  and its Markdown is not rendered.
+  Checking and rendering BUSINESS_PLAN.yaml and calculating the figures need uv 0.4.19+; without it
+  the YAML is saved unchecked, its Markdown is not rendered, and the inputs are written with no
+  calculated figure.
 license: Apache-2.0
 ---
 
@@ -24,31 +25,69 @@ are sold. Done is a unit model, a cash timeline, and a sensitivity table in §08
    every number already stated and where it came from.
 2. Define the unit: one customer, one order, one seat, one job. Pick the thing the customer pays
    for. A wrong unit hides the loss, so state it before any arithmetic.
-3. Build the unit model in the Output table. Every input carries a confidence tag and a source.
-   Where the plan has no number, write your best estimate as a range and tag it `[assumption]`.
+3. Write the inputs as a YAML file in a scratch folder outside the repo, with every key below. Every
+   input carries a confidence tag and a source. Where the plan has no number, use your best estimate
+   as `value`, put its range in `source`, and tag it `assumption`.
+
+   ```yaml
+   unit: one customer
+   currency: "$"
+   first_month: 2027-01
+   inputs:
+     price: { value: 49, tag: evidence, source: "three signed orders" } # a month
+     variable_cost: { value: 12, tag: assumption, source: "10 to 15" } # a month
+     acquisition_cost: { value: 90, tag: assumption, source: "60 to 140" }
+     lifetime_months: { value: 14, tag: assumption, source: "8 to 20" } # 1 for a one-off sale
+     opening_cash: { value: 20000, tag: evidence, source: "bank balance" }
+     starting_units: { value: 5, tag: evidence, source: "paying today" }
+     new_units: { value: 10, tag: assumption, source: "5 to 12" } # won in month 1
+     growth_pct: { value: 8, tag: assumption, source: "4 to 10" } # of new units, a month
+     fixed_cost: {
+         value: 3000,
+         tag: evidence,
+         source: "rent, tools, founder wage",
+       } # a month
+     collect_days: { value: 0, tag: evidence, source: "card" } # sale to customer's payment
+     stock_days: { value: 0, tag: evidence, source: "no stock" } # stock bought to sale
+     pay_days: { value: 30, tag: evidence, source: "invoice" } # stock bought to paying for it
+   one_off_costs: [{ month: 2, amount: 1500, what: "trademark" }] # [] when none
+   bad_cases:
+     - { input: price, value: 29, why: "what the cheapest rival charges" }
+     - { input: lifetime_months, value: 8, why: "low end of the range" }
+   together: [price, lifetime_months] # the two weakest inputs
+   ```
+
 4. Find the cost floor. Break the largest cost into its components and ask what each must cost at
    minimum (Elon Musk's first-principles pass on battery and rocket costs). Then run it the other
    way: start from the price the customer will pay and state what the cost must come down to
    (Ingvar Kamprad designed IKEA products from the price tag backward).
-5. Lay out cash timing month by month for 18 months: when cash is paid out, when it is collected.
-   Record the cash conversion cycle, the lowest cash balance, and the month it falls in. Michael
+5. Set the cash timing from the real terms: when cash is paid out, when it is collected. Michael
    Dell collected from customers before paying suppliers, so growth funded itself. Most plans have
-   the reverse, where growth consumes cash.
-6. Answer the default-alive question: at the current cost base and a growth rate already observed
-   or conservatively assumed, does the business reach break-even before the cash runs out? (Paul
-   Graham's test.) State yes or no with the month.
-7. Run the sensitivity table. Flex each input to its own plausible bad case, not a uniform 10%,
-   because a uniform flex hides which input actually kills the business.
-   The input whose bad case flips the unit to a loss, or moves the cash-out month before
-   break-even, is the kill input.
-8. Apply the margin of safety: the plan must still work with the two weakest inputs at their bad
-   case together. (Benjamin Graham's principle, Buffett's first rule: do not lose the money.)
+   the reverse, where growth consumes cash. Use the current cost base and a growth rate already
+   observed or conservatively assumed.
+6. Set the bad cases. Flex each input to its own plausible bad case, not a uniform 10%, because a
+   uniform flex hides which input actually kills the business. For the margin of safety, name the
+   two weakest inputs in `together`: the plan must still work with both at their bad case.
+   (Benjamin Graham's principle, Buffett's first rule: do not lose the money.)
+7. Run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/calculate-unit-economics.py <inputs>.yaml`,
+   which prints the tables under Output with every figure worked out. On exit 1, fix the input each
+   line names and rerun. Never work out or change a figure by hand: change the input and rerun. The
+   rules behind the cash series are in the comment at the top of the script. When one does not fit
+   the business (prices paid a year ahead, seasonal sales), say so under the tables. Without uv, or
+   on exit 2, write the inputs with their tags and sources, leave out every calculated figure, and
+   say in the reply that the model was not calculated.
+8. Read the result. `Default alive` answers Paul Graham's test: does the business reach break-even
+   before the cash runs out? The kill input is the one whose bad case has `Survives: no`. When
+   several do, take the one whose bad case is most likely, and when only the pair fails, the less
+   certain of the two. When the base row is already `no`, no bad case is needed to kill the
+   business: say so first, and name the input that would have to change.
 9. Write §08 and §11 now, and add the kill input to §12 as one line with its cheapest test, ending
    `(stress-test-unit-economics)`. Writing before asking keeps the model if the session is
    interrupted.
-10. Show the user the three tables and ask about the kill input first, one question per turn,
-    three questions at most. Revise the tables in place after each answer. An input still open
-    stays tagged `[assumption]`. Then re-score criteria 5 and 6 of the PMF gate.
+10. Show the user the tables and ask about the kill input first, one question per turn,
+    three questions at most. After each answer, change the inputs file, rerun the script and replace
+    the tables. An input still open stays tagged `[assumption]`. Then re-score criteria 5 and 6 of
+    the PMF gate.
 
 ## Checks on the model
 
@@ -87,36 +126,45 @@ before applying one.
 
 `Unit model` goes into `business_model.subsections` (§08) and `Cash and sensitivity` into
 `financials.subsections` (§11) of `BUSINESS_PLAN.yaml`, each with
-`owner: stress-test-unit-economics`, and a re-run finds both by title and replaces them. Rendered,
-without the numbers the renderer adds:
+`owner: stress-test-unit-economics`, and a re-run finds both by title and replaces them. `Cash` and
+`Sensitivity` are `subsections` of the second. The script prints everything below except the
+`Kill input` line, which you add. Copy its output word for word. Rendered, without the numbers the
+renderer adds:
 
 ```markdown
 ### Unit model
 
-Unit: <one customer per month>
+Unit: <one customer>
 
-| Line                  | Value | Arithmetic or source    | Tag |
-| --------------------- | ----- | ----------------------- | --- |
-| Price                 |       |                         |     |
-| Variable cost         |       |                         |     |
-| Contribution per unit |       | price - variable        |     |
-| Cost to acquire       |       |                         |     |
-| Payback (months)      |       | acquire / contribution  |     |
-| Expected lifetime     |       |                         |     |
-| Lifetime value        |       | contribution x lifetime |     |
+| Line                  | Value | Arithmetic or source     | Tag |
+| --------------------- | ----- | ------------------------ | --- |
+| Price                 |       |                          |     |
+| Variable cost         |       |                          |     |
+| Contribution per unit |       | price - variable         |     |
+| Cost to acquire       |       |                          |     |
+| Payback (months)      |       | acquire / contribution   |     |
+| Expected lifetime     |       |                          |     |
+| Lifetime value        |       | contribution x lifetime  |     |
+| Unit result           |       | lifetime value - acquire |     |
 
 ### Cash and sensitivity
 
 #### Cash
 
-- Cash conversion cycle: <days>, <collect before or after paying>
+- Cash conversion cycle: <days>, <collect before or after paying> (<stock + collect - pay>)
 - Lowest balance: <amount> in <month>
 - Default alive: <yes | no>, break-even in <month> against cash-out in <month>
 
+| Cash input | Value | Source | Tag |
+| ---------- | ----- | ------ | --- |
+
+| Month | New units | Active units | Collected | Variable cost | Acquisition | Fixed and one-off | Net | Balance |
+| ----- | --------- | ------------ | --------- | ------------- | ----------- | ----------------- | --- | ------- |
+
 #### Sensitivity
 
-| Input | Base | Bad case | Why that bad case | Unit result | Cash-out month |
-| ----- | ---- | -------- | ----------------- | ----------- | -------------- |
+| Input | Base | Bad case | Why that bad case | Unit result | Cash-out month | Survives |
+| ----- | ---- | -------- | ----------------- | ----------- | -------------- | -------- |
 
 **Kill input:** <input> — <the cheapest test that would replace the estimate with a number>
 ```

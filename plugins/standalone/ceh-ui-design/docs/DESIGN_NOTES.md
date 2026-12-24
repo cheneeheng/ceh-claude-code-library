@@ -232,4 +232,5 @@ package: the four-line entry CSS imports it instead.
 check sit in the git-ignored workspace folder
 `.agents_workspace/product/design-variants/20261201-221352-shadcn-theme-tokens/`, beside the build
 plan `.agents_workspace/product/plan/20261201-225120-ui-design-on-shadcn.yaml`. A later token change
-starts there: edit `tokens.json`, run `theme_css.py write`, then `theme_css.py check`.
+starts there: edit `tokens.json`, run `theme_css.py write`, then `theme_css.py check`. Then copy the
+changed `theme.css` or `global.css` to `ceh-ag-ui`'s copies, listed in `docs/CROSS_REFERENCES.md`.

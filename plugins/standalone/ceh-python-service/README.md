@@ -60,7 +60,8 @@ skills whose files the diff touches.
 
 The testers run the suites with `uv run pytest` from a bash script, so they need bash and `uv` on
 `PATH`. Unit tests run with nothing else. Integration tests need `TEST_DATABASE_URL`. System tests
-start the services from `docker-compose.test.yml` with Docker when the project has that file.
+start the services from `docker-compose.test.yml` with Docker when the project has that file, and
+remove them with their volumes afterwards, unless they were there before the run.
 
 ## Not this plugin
 
