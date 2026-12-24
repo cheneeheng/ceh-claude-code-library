@@ -189,8 +189,8 @@ section of `${CLAUDE_SKILL_DIR}/references/error-messages-review-schema.md`: the
 rewrite was applied or left with a reason, with each round's `commit` from
 `git rev-parse --short HEAD` in the target as read, and the `verdict` the schema defines.
 
-The plugin's hook checks the YAML on each write, renders `ERROR_MESSAGES.md` beside it in the layout
-of `${CLAUDE_SKILL_DIR}/assets/error-messages-review.template.md` and returns each error to fix. When
+The plugin's hook checks the YAML on each write, renders `ERROR_MESSAGES.md` beside it
+and returns each error to fix. When
 it says the check could not run, or no `.md` appears, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/ERROR_MESSAGES.yaml`. Before
 editing a saved report, run the same command with `check` and stop on exit 1 with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say

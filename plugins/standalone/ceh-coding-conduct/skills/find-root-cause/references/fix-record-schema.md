@@ -90,7 +90,7 @@ in the fix folder against `^(\d{8}-\d{6}-)?<slug>\.yaml$`, newest by time prefix
 ## fix-record/v3: YAML with generated Markdown
 
 A `fix-record/v3` record is a copy of `fix-record.template.yaml`, and the `.md` of the same name is
-generated from it in the layout of `fix-record.template.md`, beside it. The YAML is the source:
+generated from it in the layout above, beside it. The YAML is the source:
 agents read and edit it, and nobody edits the Markdown, which opens with
 `generated_from: <file>.yaml` and a do-not-edit `generated_note`. A `v2` or `v1` record stays as written, and a `v2`
 record reports unchecked (exit 3), because the model is `v3` only. The templates named here are in

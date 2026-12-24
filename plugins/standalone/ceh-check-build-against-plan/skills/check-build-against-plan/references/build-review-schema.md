@@ -3,8 +3,8 @@
 The report `check-build-against-plan` saves on every run to
 `.agents_workspace/product/review/build/<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, with its `.md`
 rendered beside it, one file per plan, edited in place by every later check of that plan's build.
-A reference to it names the `.yaml`. Its layout is `../assets/build-review.template.md`, relative
-to this file. A check against a spec that is not a plan saves nothing.
+A reference to it names the `.yaml`. Its layout is described
+below. A check against a spec that is not a plan saves nothing.
 
 ## Review lifecycle
 

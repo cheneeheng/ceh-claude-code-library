@@ -2,7 +2,7 @@
 
 The voice profile `draft-post` saves to `.agents_workspace/product/blog/`, taken from three or more
 of the blog's posts. A new profile is a `blog-voice/v2` YAML (see the last section), and its
-`blog-voice.md` is rendered in the `v1` layout of `blog-voice.template.md`, described below. A `v1`
+`blog-voice.md` is rendered in the `v1` layout described below. A `v1`
 profile's `schema: blog-voice/v1` line stays as written.
 
 ## Frontmatter

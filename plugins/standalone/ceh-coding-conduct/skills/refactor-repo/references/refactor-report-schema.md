@@ -3,7 +3,7 @@
 The Phase 4 report `refactor-repo` saves to
 `.agents_workspace/product/refactor/<YYYYMMDD-HHMMSS>-<session-id>-refactor.yaml`, with its `.md`
 rendered beside it. A reference to it names the `.yaml`. Its layout is
-`../assets/refactor-report.template.md`, relative to this file. A new report is written as
+described below. A new report is written as
 `refactor-report/v2` YAML, per the section at the end, and an older `refactor-report/v1` report,
 a `.md` with no YAML beside it, stays as written, its `schema:` line included.
 

@@ -2,8 +2,8 @@
 
 The opt-in learning workspace of `explain-until-understood`, one file per subject at
 `.agents_workspace/product/learning/<subject>.yaml`, with its `.md` rendered beside it. A
-reference to it names the `.yaml`. Its layout is `../assets/learning.template.md`, relative to
-this file. A new file is written as `learning/v2` YAML, per the section at the end. A file saved
+reference to it names the `.yaml`. Its layout is described
+below. A new file is written as `learning/v2` YAML, per the section at the end. A file saved
 as `learning/v1`, a `<subject>.md` with no YAML beside it, is still edited in place when the skill
 next updates it, its `schema:` line included.
 

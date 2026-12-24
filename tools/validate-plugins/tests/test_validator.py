@@ -539,6 +539,27 @@ class RepoSkillsTests(unittest.TestCase):
         self.assertEqual(found, [".claude/skills/new: skill directory has no SKILL.md"])
 
 
+class LocalPlansTests(unittest.TestCase):
+    def test_gate_does_not_check_git_ignored_plans(self):
+        mod = importlib.import_module("artifact_models")
+        done = subprocess.CompletedProcess([], 0, "", "")
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = Path(tmp) / ".agents_workspace/product/plan/broken.yaml"
+            plan.parent.mkdir(parents=True)
+            plan.write_text("schema: plan/v2\n", encoding="utf-8")
+            with (
+                patch.object(mod, "REPO", Path(tmp)),
+                patch.object(mod, "plugin_dirs", return_value=[]),
+                patch.object(mod, "repo_skill_dirs", return_value=[]),
+                patch.object(mod.shutil, "which", return_value="uv"),
+                patch.object(mod.subprocess, "run", return_value=done) as run,
+            ):
+                common.run_check(mod.check)
+        common.errors.clear()
+        self.assertTrue(run.called)
+        self.assertNotIn("broken.yaml", str(run.call_args_list))
+
+
 class ProcessTests(unittest.TestCase):
     def test_spawned_groups_keep_errors_separate_and_ordered(self):
         from concurrent.futures import ProcessPoolExecutor

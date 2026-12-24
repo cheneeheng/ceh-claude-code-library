@@ -216,8 +216,8 @@ per the `interface-review/v1` section of `${CLAUDE_SKILL_DIR}/references/interfa
 round's `commit` from `git rev-parse --short HEAD` in the target as walked, and the `verdict` the
 schema defines.
 
-The plugin's hook checks the YAML on each write, renders `UX_REVIEW.md` beside it in the layout of
-`${CLAUDE_SKILL_DIR}/assets/interface-review.template.md` and returns each error to fix. When it says
+The plugin's hook checks the YAML on each write, renders `UX_REVIEW.md` beside it
+and returns each error to fix. When it says
 the check could not run, or no `.md` appears, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/UX_REVIEW.yaml`. Before editing
 a saved report, run the same command with `check` and stop on exit 1 with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply

@@ -78,7 +78,7 @@ and either way the baseline and every attempt are recorded.
 
 `.agents_workspace/product/perf/<metric>.yaml` follows `${CLAUDE_SKILL_DIR}/assets/perf-report.template.yaml`, per the
 `perf-report/v2` section of `${CLAUDE_SKILL_DIR}/references/perf-report-schema.md`, one item per attempt.
-`<metric>.md` is rendered from it in the layout of `${CLAUDE_SKILL_DIR}/assets/perf-report.template.md`, and its
+`<metric>.md` is rendered from it, and its
 attempts table goes in the reply.
 
 ## Stop conditions

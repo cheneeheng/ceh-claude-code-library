@@ -4,7 +4,7 @@ The review `write-code-review` saves to
 `.agents_workspace/product/review/code/<YYYYMMDD-HHMMSS>-<branch>.yaml`, with its `.md` rendered
 beside it, when its comments are not posted on a PR, one file per branch, edited in place by every
 later review of that branch. A reference to it names the `.yaml`. Its layout is
-`../assets/code-review.template.md`, relative to this file. `<branch>` is the branch name with
+described below. `<branch>` is the branch name with
 every `/` replaced by `-`, so `feat/export` is saved as `<time>-feat-export.yaml`. A new review is
 written as `code-review/v3` YAML, per the section at the end. An older `code-review/v2` file is
 converted in place when a new round finds it, per the Review lifecycle, and a `code-review/v1`
