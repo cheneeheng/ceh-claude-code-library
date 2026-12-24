@@ -176,14 +176,15 @@ ending, and "the target repo's `CLAUDE.md` blog voice overrides".
 
 ## Blog post-type structures
 
-**Canonical:** `plugins/standalone/ceh-blog-and-seo/skills/draft-post/SKILL.md` — § Procedure, 4. Draft the post
+**Canonical:** `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/post-type-structures.md` — whole file
 
-| Copy                                                            | Section                           | Diverges                                                                        |
-| --------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-blog-and-seo/skills/edit-post/SKILL.md` | § Procedure, 3. Edit (structures) | shorter Project/Launch Origin and Thought Leadership lines, used for reordering |
+| Copy                                                                                      | Section    | Diverges |
+| ----------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-blog-and-seo/skills/edit-post/references/post-type-structures.md` | whole file | none     |
 
-**Shared:** the six post-type templates (Lessons Learned, How-To, Opinion / Take, Project / Launch,
-Thought Leadership, Personal Story), each ending on **The Open Thread**.
+**Shared:** the six post-type outlines (Lessons Learned, How-To, Opinion / Take, Project / Launch,
+Thought Leadership, Personal Story), each ending on **The Open Thread**. `draft-post` writes to one,
+`edit-post` reorders to one.
 
 ## Blog location and draft destination ("Finding the blog", "Where it goes")
 
@@ -265,7 +266,8 @@ for coverage, the one-behavior-per-test rule, the mocking rules (mock external b
 `unittest.mock` or `pytest-mock`), and the Coverage floor block — the two-sentence floor-not-goal intro and two rows at 80% and 95%. The service copy names them
 `Python application package` and `Core business logic / domain services`.
 The service copy adds the `--cov=app` command, the library copy `--cov=your_library`, both with
-`--cov-branch` and the sentence that says why.
+`--cov-branch` and the sentence that says why. Both say to mock every external dependency in a unit
+test. The service copy says it as a mocking rule too, because `pytest-unit-tester` relies on it.
 
 ## What waits for a request (proof by default)
 

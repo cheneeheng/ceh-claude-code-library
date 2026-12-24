@@ -147,28 +147,14 @@ TOOLS = {
 
 GROUPS = ("core", "shape", "build", "prove", "tell", "stack", "later")
 
-# Plugin name -> its docs/GETTING_STARTED.md group, its plugin.json dependencies, its skills, the
-# tools without which it is not installed, and the skills (or "hooks") each tool's absence
-# degrades. min_claude: Claude Code version -> the skills that need it.
+# Plugin name -> its docs/GETTING_STARTED.md group, its plugin.json dependencies, the tools
+# without which it is not installed, and the skills (or "hooks") each tool's absence degrades.
+# skills: only where requires names a tool, for the line that says what is not installed.
+# min_claude: Claude Code version -> the skills that need it.
 PLUGINS = {
     "ceh-every-session": {
         "group": "core",
         "dependencies": [],
-        "skills": [
-            "audit-anything",
-            "delegate-bulk-reads",
-            "explain-action",
-            "find-available-guide",
-            "hand-off-session",
-            "prevent-repeat-mistake",
-            "record-project-decisions",
-            "review-anything",
-            "stress-test-plan",
-            "usage-limit-handoff",
-            "whats-next",
-            "write-questionnaire",
-            "write-research-note",
-        ],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -187,16 +173,6 @@ PLUGINS = {
     "ceh-git-workflow": {
         "group": "core",
         "dependencies": [],
-        "skills": [
-            "address-review-comments",
-            "commit",
-            "pull-request",
-            "release",
-            "write-period-retro",
-            "update-changelog",
-            "update-readme",
-            "write-code-review",
-        ],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -221,13 +197,6 @@ PLUGINS = {
     "ceh-coding-conduct": {
         "group": "core",
         "dependencies": [],
-        "skills": [
-            "agent-coding-contract",
-            "find-root-cause",
-            "refactor-repo",
-            "shrink-diff",
-            "write-less-code",
-        ],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -244,20 +213,6 @@ PLUGINS = {
     "ceh-product-direction": {
         "group": "shape",
         "dependencies": [],
-        "skills": [
-            "develop-business-plan",
-            "find-product-market-fit",
-            "plan-go-to-market",
-            "review-business-plan",
-            "run-premortem",
-            "set-operating-plan",
-            "sharpen-strategy",
-            "stress-test-unit-economics",
-            "write-functional-architecture",
-            "write-investor-materials",
-            "write-product-requirements",
-            "write-vision-and-strategy",
-        ],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -282,7 +237,6 @@ PLUGINS = {
     "ceh-competitor-analysis": {
         "group": "shape",
         "dependencies": ["ceh-ui-design"],
-        "skills": ["analyze-competitor", "compare-competitors"],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -293,12 +247,6 @@ PLUGINS = {
     "ceh-build-plan": {
         "group": "build",
         "dependencies": [],
-        "skills": [
-            "implement-from-plan",
-            "review-build-plan",
-            "write-build-plan",
-            "write-technical-design",
-        ],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -314,13 +262,6 @@ PLUGINS = {
     "ceh-documentation": {
         "group": "build",
         "dependencies": [],
-        "skills": [
-            "write-api-reference",
-            "write-concept-docs",
-            "write-examples",
-            "write-guides-and-runbooks",
-            "write-project-docs",
-        ],
         "requires": [],
         "degrades": {
             "git": ["write-api-reference", "write-concept-docs", "write-project-docs"],
@@ -331,7 +272,6 @@ PLUGINS = {
     "ceh-check-build-against-plan": {
         "group": "prove",
         "dependencies": [],
-        "skills": ["check-build-against-plan"],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -341,17 +281,6 @@ PLUGINS = {
     "ceh-testing": {
         "group": "prove",
         "dependencies": [],
-        "skills": [
-            "review-test-suite",
-            "close-test-risk-gaps",
-            "design-test-cases",
-            "explore-app-for-bugs",
-            "measure-performance",
-            "test-a-bug-fix",
-            "verify-behavior-preserved",
-            "write-evidence-report",
-            "write-test-first",
-        ],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -382,12 +311,6 @@ PLUGINS = {
     "ceh-usability": {
         "group": "prove",
         "dependencies": [],
-        "skills": [
-            "review-error-messages",
-            "review-interface",
-            "simulate-newcomer-first-run",
-            "write-plain-language",
-        ],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -404,7 +327,6 @@ PLUGINS = {
     "ceh-security-audit": {
         "group": "prove",
         "dependencies": [],
-        "skills": ["audit-codebase-security"],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -416,14 +338,6 @@ PLUGINS = {
     "ceh-blog-and-seo": {
         "group": "tell",
         "dependencies": [],
-        "skills": [
-            "draft-post",
-            "edit-post",
-            "make-page-crawlable",
-            "repurpose-post",
-            "write-llms-txt",
-            "write-project-listing-text",
-        ],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -462,15 +376,6 @@ PLUGINS = {
     "ceh-web-frontend": {
         "group": "stack",
         "dependencies": ["ceh-testing", "ceh-ui-design"],
-        "skills": [
-            "check-visual-parity",
-            "configure-bun-vite-env",
-            "make-ui-accessible",
-            "visualize-graph-cytoscape",
-            "write-react-vite-code",
-            "write-sveltekit-code",
-            "write-vitest-playwright-tests",
-        ],
         "requires": [],
         "degrades": {
             "bun": [
@@ -486,13 +391,6 @@ PLUGINS = {
     "ceh-codebase-explanation": {
         "group": "later",
         "dependencies": [],
-        "skills": [
-            "document-architecture",
-            "explain-codebase",
-            "explain-until-understood",
-            "maintain-glossary",
-            "trace-code-rationale",
-        ],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],
@@ -509,20 +407,12 @@ PLUGINS = {
     "ceh-ui-design": {
         "group": "later",
         "dependencies": [],
-        "skills": ["design-ui"],
         "requires": [],
         "degrades": {"bun": ["design-ui"]},
     },
     "ceh-ag-ui": {
         "group": "later",
         "dependencies": [],
-        "skills": [
-            "add-canvas-component",
-            "add-human-approval",
-            "add-live-state-panel",
-            "build-ag-ui",
-            "build-ag-ui-agent",
-        ],
         "requires": [],
         "degrades": {
             "uv": [
@@ -543,14 +433,12 @@ PLUGINS = {
     "ceh-session-learning": {
         "group": "later",
         "dependencies": [],
-        "skills": ["diagnose-session", "turn-session-into-skill"],
         "requires": [],
         "degrades": {"python3": ["hooks"], "uv": ["hooks", "diagnose-session"]},
     },
     "ceh-session-orchestration": {
         "group": "later",
         "dependencies": [],
-        "skills": ["orchestrate-cloud-workers", "orchestrate-worker-sessions"],
         "requires": [],
         "degrades": {
             "python3": ["hooks"],

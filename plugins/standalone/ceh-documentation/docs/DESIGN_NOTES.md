@@ -6,7 +6,8 @@ the person installing the plugin. The site does not publish this file.
 ## Where the docs format lives
 
 The format lives in `references/docs-standard.md`, copied into each of the four writing skills,
-which read their own copy through `${CLAUDE_SKILL_DIR}`.
+which read their own copy through `${CLAUDE_SKILL_DIR}`. A skill `write-project-docs` calls skips the
+read, because the same session has already read an identical copy.
 
 ## Why page numbers stay contiguous
 

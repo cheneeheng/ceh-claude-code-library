@@ -31,6 +31,9 @@ The stack testing skills and three tester agents no longer run the full suite or
 ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
 pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
 
+A repository audit found text that a run reads twice and a check whose answer nothing used. Four
+plugins and the setup script drop it. What the agents and skills do stays the same.
+
 The artifact check in 14 plugins no longer blocks a project's own files. It took any YAML in a
 `product/plan` folder for a build plan, and a `VISION.yaml` in a `product` or `business` folder for
 the library's vision, and told Claude to fix it. Outside `.agents_workspace` it now checks such a
@@ -90,24 +93,25 @@ it judges, or judges by, is missing.
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.2.0   |
-| `ceh-blog-and-seo`             | 2.0.27  |
+| `ceh-blog-and-seo`             | 2.0.28  |
 | `ceh-build-plan`               | 2.1.28  |
 | `ceh-product-direction`        | 2.2.7   |
 | `ceh-check-build-against-plan` | 1.1.35  |
 | `ceh-codebase-explanation`     | 1.3.36  |
 | `ceh-coding-conduct`           | 2.5.32  |
 | `ceh-competitor-analysis`      | 1.2.31  |
+| `ceh-documentation`            | 1.0.23  |
 | `ceh-every-session`            | 2.11.34 |
 | `ceh-git-workflow`             | 3.0.31  |
 | `ceh-python-library`           | 1.0.8   |
-| `ceh-python-service`           | 1.1.23  |
+| `ceh-python-service`           | 1.1.24  |
 | `ceh-security-audit`           | 1.1.29  |
 | `ceh-session-learning`         | 2.0.23  |
 | `ceh-session-orchestration`    | 1.1.3   |
 | `ceh-testing`                  | 2.0.12  |
 | `ceh-ui-design`                | 1.0.25  |
 | `ceh-usability`                | 2.0.10  |
-| `ceh-web-frontend`             | 1.3.14  |
+| `ceh-web-frontend`             | 1.3.15  |
 
 ### Added
 
@@ -131,6 +135,16 @@ it judges, or judges by, is missing.
 - `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
   which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
   evidence. A table of more than six competitors splits into panels with your column in each.
+- `ceh-python-service`, `ceh-web-frontend`: the unit and integration tester agents no longer repeat
+  what their preloaded skills say. `write-pytest-service-tests` now carries the rule to mock every
+  external dependency in a unit test.
+- `ceh-web-frontend`: the three tester agents no longer run `detect-test-framework.sh`, and the script
+  is gone. `run-unit-tests.sh` and `run-e2e.sh` still pick the runner from `package.json`.
+- `ceh-blog-and-seo`: `draft-post` and `edit-post` read the six post-type outlines from one shared
+  file, `references/post-type-structures.md`, instead of each carrying its own version.
+- `ceh-documentation`: a skill that `write-project-docs` calls no longer reads the docs standard again.
+- `tools/setup/setup.py` lists a plugin's skills only where a missing tool stops the plugin from being
+  installed, the one case that prints them. The `setup-registry` check fails on a list anywhere else.
 - `docs/IDEAS.md` keeps the open, on-hold and rejected ideas, and the new `docs/IDEAS_DONE.md` holds
   the built ones. The PR that builds an idea moves its row there.
 - `.github/workflows/docs.yml` also runs on a pull request that touches the site's sources. It tests

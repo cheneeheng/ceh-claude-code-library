@@ -77,5 +77,6 @@ Linux statusline needs `jq`.
 
 `TOOLS` and `PLUGINS` at the top of `setup.py` say what each plugin needs. The `setup-registry`
 check in [`tools/validate-plugins`](../validate-plugins/README.md) fails when they drift from the
-plugins, their skills, their dependencies, or a skill's `compatibility` field, so a new plugin or
-skill needs its entry here in the same PR. Tests: `python -m unittest tools/setup/test_setup.py`.
+plugins, their skills, their dependencies, or a skill's `compatibility` field, so a new plugin needs
+its entry here in the same PR. A new skill needs one when its `compatibility` names a tool, or when
+its plugin's `requires` does, because only such an entry lists `skills`. Tests: `python -m unittest tools/setup/test_setup.py`.
