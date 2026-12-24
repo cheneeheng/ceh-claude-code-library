@@ -27,10 +27,12 @@ updated: 2026-12-22
 # `test` is a check a command decides, `manual` one a person has to look at.
 # R3 is a requirement of the same feature, and F01 R3 one of another feature.
 # A term with a special sense is defined where it is first used.
-# One behaviour per requirement, and at least one acceptance item that checks all of it.
-# A requirement joins its conditions with OR and AND, read from left to right, and is split when it
-# cannot be written that way. It may end with its reason, as "because ...", and it holds no example:
-# an example goes in a comment beside it.
+# One outcome per requirement: one result that one check can pass or fail. An "and" in the outcome
+# splits the requirement. OR and AND chain its conditions, read from left to right, and do not split
+# it, unless it cannot be read that way.
+# At least one acceptance item checks all of a requirement.
+# A requirement may end with its reason, as "because ...", and it holds no example: an example goes
+# in a comment beside it.
 # A dropped number stays empty, and a new item takes the next free number.
 # Features are built in this order. An acceptance item that needs a later feature has to pass only
 # once that feature is built too.

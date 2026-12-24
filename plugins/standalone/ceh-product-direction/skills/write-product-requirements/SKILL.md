@@ -27,9 +27,10 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
    its errors, unless the only error is a stale `.md`, which the render after your edit fixes.
    Exit 3 on a `prd/v1` file means it was written before the numbers. Convert the whole file
    before the change you were asked for, and say so first, because one file holds one version.
-   Add the header comment, number every item, write each in its sentence without changing what it
-   asks, and name in each acceptance item what it checks. A requirement no item checks gets a new
-   one, marked `[assumed]`. The converted file is `draft` until the owner confirms it.
+   Add the header comment, split each requirement that has two outcomes, number every item, write
+   each in its sentence without changing what it asks, and name in each acceptance item what it
+   checks. A requirement no item checks gets a new one, marked `[assumed]`. The converted file is
+   `draft` until the owner confirms it.
    An existing file is revised in place: change only what the request or a finding
    needs, and keep every `id` in `features`, `non_goals` or `replaced`. A PRD or spec the user
    names in another format (a `PRD.md`, an issue, a pasted document) is input: read it, and
@@ -96,7 +97,7 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
    - each condition of an "only when", and each one joined with AND after the "When": the case in
      which all hold, and one per condition in which only that one does not. The command the user
      runs is no such condition
-   - each option it lists, and each thing it says the product does
+   - its outcome, and each option it lists
    - for a requirement that follows another, the parts of that one, unless an item runs its checks
 
    A part with no case gets one now, in an acceptance item. The list goes in the reply, per Output.
@@ -118,13 +119,19 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
   - `R1. When <something happens>, <product> <does this>.`
   - `R2. <product> always <does this>.` or `never`
   - `R3. <product> <does this> only when <something happens>.`
-- One behaviour per requirement, because one that says two things can be half built and look done.
-  Join conditions with OR and AND in capitals, read from left to right, and split a requirement
-  that cannot be read that way.
+- One outcome per requirement: one result that one check can pass or fail. An "and" in the outcome
+  splits the requirement. OR and AND chain its conditions, read from left to right, and do not split
+  it, unless it cannot be read that way. Two outcomes in one can be half built and look done:
+  - Split, two outcomes: "When the user adds a note with a title of 1 to 100 characters AND a width
+    and a height from 1 to 4000 pixels each, Wordy adds a note with that title and size." becomes
+    one requirement for the title and one for the size, each with its own condition. Width and
+    height stay together, because the size is one result.
+  - Whole, three conditions and one outcome: "When a note is added OR a note is edited OR a note is
+    deleted, Wordy adds one history entry."
 - A choice the product puts to its user ends the requirement as a list: "The options are:", then
   one bullet per option with its reason, and the refusing one as `the "no": ...`. An option says
   what it does, in lower case with no quotes and no full stop, and no blank line stands before the
-  list. The list belongs to the one behaviour, so it is not split:
+  list. The one outcome is that the product asks, so the list is not split:
 
   ```
   R6. When the user runs `wordy <file> --save` AND a count of that file is saved, Wordy asks
@@ -163,7 +170,7 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
 | Observable | Does each requirement state behaviour a user or caller can observe?                                                            | It names an implementation                      |
 | Checkable  | Can a command or a named manual check pass or fail each acceptance item?                                                       | Nobody could tell                               |
-| Sentences  | Does the header comment stand above `features`, and does each requirement and acceptance item have its form and say one thing? | One does not                                    |
+| Sentences  | Is the header comment above `features`, each requirement and acceptance item in its form, and one outcome in each requirement? | One does not                                    |
 | Covered    | Does the coverage list hold every requirement step 5 names, with a case for each part?                                         | A requirement or a part is missing              |
 | One plan   | Can one build plan deliver each feature in its own pull request?                                                               | It needs several, so it splits                  |
 | Traces     | Which vision goal or strategy line does each feature serve?                                                                    | None, or it is a vision non-goal                |
