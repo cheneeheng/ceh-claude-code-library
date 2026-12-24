@@ -19,7 +19,7 @@ a removed plugin loses its row.
 | `ceh-build-plan`               | 2.1.28  | `2026-12-24` |
 | `ceh-product-direction`        | 2.2.7   | `2026-12-24` |
 | `ceh-check-build-against-plan` | 1.1.35  | `2026-12-24` |
-| `ceh-codebase-explanation`     | 1.3.36  | `2026-12-24` |
+| `ceh-codebase-explanation`     | 1.3.37  | `2026-12-24` |
 | `ceh-coding-conduct`           | 2.5.32  | `2026-12-24` |
 | `ceh-competitor-analysis`      | 1.2.31  | `2026-12-24` |
 | `ceh-documentation`            | 1.0.23  | `2026-12-24` |
@@ -30,7 +30,7 @@ a removed plugin loses its row.
 | `ceh-security-audit`           | 1.1.29  | `2026-12-24` |
 | `ceh-session-learning`         | 2.0.23  | `2026-12-24` |
 | `ceh-session-orchestration`    | 1.1.3   | `2026-12-24` |
-| `ceh-testing`                  | 2.0.13  | `2026-12-24` |
+| `ceh-testing`                  | 2.0.14  | `2026-12-24` |
 | `ceh-ui-design`                | 1.0.25  | `2026-12-24` |
 | `ceh-usability`                | 2.0.11  | `2026-12-24` |
 | `ceh-web-frontend`             | 1.3.15  | `2026-12-24` |
