@@ -31,10 +31,15 @@ def check() -> None:
         else:
             print(f"Version bump check skipped: no {BASE}", file=sys.stderr)
         return
+
+    def names(*args: str) -> set[str]:
+        return {f for f in (git(*args, "-z") or "").split("\0") if f}
+
     # --no-renames: a file moved to another plugin also changes the plugin it left.
-    tracked = git("diff", "--name-only", "--no-renames", "-z", fork.strip(), "--")
-    new = git("ls-files", "--others", "--exclude-standard", "-z")
-    changed = [f for f in f"{tracked or ''}{new or ''}".split("\0") if f]
+    diff = ("diff", "--name-only", "--no-renames")
+    # Against the tip too: in an uncommitted merge, main's own changes also differ from the fork.
+    changed = names(*diff, fork.strip()) & names(*diff, BASE)
+    changed |= names("ls-files", "--others", "--exclude-standard")
 
     versions = plugin_versions()
     for d in plugin_dirs():

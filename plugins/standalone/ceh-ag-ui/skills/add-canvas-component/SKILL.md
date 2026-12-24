@@ -16,8 +16,8 @@ license: Apache-2.0
 
 A catalogue entry does three jobs: it is a **tool** the agent can call, a **schema** the canvas
 enforces, and a **component** the theme styles. Get all three right, or the agent calls the wrong
-component, sends content it cannot render, or ends up controlling how it looks. The work is done when the five checks in step 3 pass and
-`bun run typecheck` is clean.
+component, sends content it cannot render, or ends up controlling how it looks. The work is done when
+both commands in step 3 pass, and its browser checks pass or are named in the reply as not run.
 
 ## Procedure
 
@@ -83,21 +83,27 @@ export const timeline = defineComponent({
 });
 ```
 
-### 3. Verify against the mock
+### 3. Verify
 
-With the mock agent and the canvas running (see the template `README.md`):
+From `web/`, both pass:
+
+- `bun run test` runs `tests/catalogue.test.tsx` over the whole catalogue: the example renders, an
+  added `style` and `className` change nothing, and each required field left out is refused. A canvas
+  from before this file existed has no such test: copy it and `parseArgs` from
+  `ceh-ag-ui:build-ag-ui`'s bundled template.
+- `bun run typecheck`. The `Component` props are inferred from the schema, so a mismatch is a type
+  error, not a runtime blank.
+
+Then, when a browser is available, with the mock agent and the canvas running (see the template
+`README.md`):
 
 1. **By phrase:** "show a timeline" places it using the example.
-2. **Exact arguments:** `show_timeline {"title":"x","events":[{"date":"2026-01-01","label":"y"}]}`
-   renders.
-3. **Rejected:** `show_timeline {"title":"x"}` is refused, and the chat shows which field failed.
-4. **Styling ignored:** add `"style":{"color":"red"},"className":"x"` to the arguments from check 2.
-   The component renders exactly as it did in check 2.
-5. **Theme swap:** it still looks right with the other theme's `theme.css` in place. This proves
-   it uses only tokens.
+2. **Rejected:** `show_timeline {"title":"x"}` is refused, and the chat shows which field failed.
+3. **Theme swap:** change `--card` and `--foreground` in `web/src/theme.css`, and any other token the
+   component uses, and the component follows. This proves it uses only tokens. Put the values back.
 
-Then run `bun run typecheck`. The `Component` props are inferred from the schema, so a mismatch is a
-type error, not a runtime blank.
+With no browser, read the component for a hex value, a pixel size or an inline style instead of
+check 3, and say in the reply that the three were not run.
 
 ## Rules
 
@@ -138,8 +144,8 @@ component. It also shows the agent the expected shape, because it goes out in th
 
 ### Component, theme only
 
-Build against the theme of `ceh-ui-design:design-ui` (see Hands off to), shadcn's tokens wired
-into Tailwind:
+Build against the canvas's own theme: `theme.css` holds shadcn's tokens, and `global.css` beside it
+wires them into Tailwind and lists every colour utility there is:
 
 - **UI SDK for interactive parts, Tailwind utilities on the tokens for everything else.** Import
   a button, input, progress bar or any other interactive part from `@ui-sdk/react/<name>`. Style
@@ -165,6 +171,4 @@ agent prompt or few-shot example that uses the old shape. Update those in the sa
 
 ## Hands off to
 
-- Invoke the Skill tool with skill="ceh-ui-design:design-ui" to load the token and class
-  contract the component is built against.
 - The canvas itself does not exist yet: `ceh-ag-ui:build-ag-ui`.

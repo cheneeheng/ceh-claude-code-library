@@ -33,7 +33,8 @@ external APIs. Done when each test asserts one behavior and the suite leaves no 
 
 1. Choose the inputs and scenarios first (see Hands off to).
 2. Put each test in `tests/unit/`, `tests/integration/`, or `tests/system/` by what it needs.
-3. Mock external APIs only. Never mock PostgreSQL in an integration test.
+3. Mock every external dependency in a unit test, and only external APIs in an integration test,
+   never PostgreSQL.
 4. Roll back every database write after the test.
 5. Run the new tests and the test files the change touches. The full suite and coverage wait for a
    request: without one, name the command and say it was not run. When coverage is requested, read
@@ -86,6 +87,8 @@ Each test that writes data must run in a transaction that rolls back after the t
 
 ### Mocking rules
 
+- Mock every external dependency (DB, HTTP, filesystem, time) in a unit test, so it runs fast and
+  gives the same result on every machine
 - Mock external HTTP services
 - Do **not** mock PostgreSQL in integration tests: a mock cannot catch bad SQL, a constraint
   violation, or migration drift, which are this tier's main risks

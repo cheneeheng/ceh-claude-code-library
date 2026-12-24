@@ -53,7 +53,8 @@ written as a number.
 10. Ask which failure story the user privately fears most, and give it the three guards of step 5
     if it has none. Then ask about the weakest guard. One question per turn, three questions at
     most in all. Revise §12 in place after each answer. A guard still open stays tagged `[assumption]`. Then re-score
-    criterion 8 of the PMF gate.
+    criterion 8 of the PMF gate. When that takes `pmf_gate` of a `validated` plan below `8`,
+    set `status: draft` in the same edit, because the check refuses the two together.
 
 ## What a good guard looks like
 

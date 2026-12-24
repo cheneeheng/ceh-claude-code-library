@@ -7,6 +7,12 @@ the person installing the plugin. The site does not publish this file.
 
 The rules live in `references/ask-the-author.md`, copied into each of the three blog skills.
 
+## Post-type outlines
+
+The six outlines live in `references/post-type-structures.md`, copied into `draft-post` and
+`edit-post`. They left the skill bodies because a run follows one outline of the six, and the two
+bodies had drifted into two versions.
+
 ## Discoverability skill split
 
 Discoverability is one activity applied to many surfaces. The skills split on surface mechanics,
@@ -20,8 +26,12 @@ On a blog with three or more posts, `draft-post` captures the author's voice onc
 it; one carried from an older profile that never named its post keeps its quote with no source.
 A profile saved before `v2` stays as `blog-voice.md`, which both skills still read.
 
-Every post the blog skills save is YAML with its Markdown rendered beside it, wherever it goes: a
-draft or revision (`blog-draft/v2`) and each repurposed format (`repurposed-post/v2`).
+A draft or revision (`blog-draft/v2`) and each repurposed format (`repurposed-post/v2`) is YAML with
+its Markdown rendered beside it. A post in a blog repo is not: it is what the user ships, so it keeps
+its site's front matter and gets no YAML. From 2026-11-14 to 2026-12-23 the format was rendered over
+such a post too, which dropped its slug, tags, image and layout, because the model allows no other
+key. The user chose the post's own format on 2026-12-23, over giving the format a place for site
+keys.
 
 ## Hooks
 
@@ -29,8 +39,10 @@ Two hooks on `Edit|Write|MultiEdit`, both Python scripts that need `python3` on 
 
 - `artifact-render-hook.py` (PostToolUse) checks a written voice profile, blog draft or
   repurposed post YAML against its model and renders its Markdown. Because `draft-post` and
-  `write-project-listing-text` also carry the evidence and business plan models, it checks and
-  renders `EVIDENCE.yaml` and `BUSINESS_PLAN.yaml` writes too. The check needs `uv`; without it
+  `write-project-listing-text` also carry the vision, PRD, evidence and business plan models, it
+  checks and renders `VISION.yaml`, `PRD.yaml`, `EVIDENCE.yaml` and `BUSINESS_PLAN.yaml` writes too.
+  The vision and PRD models came on 2026-12-23, because a project built for its owner's own use has
+  no business plan, and the two skills then read nothing about who it is for. The check needs `uv`; without it
   the agent is told once per session that the file went unchecked.
 - `generated-md-guard.py` (PreToolUse) denies a hand edit to the generated Markdown, which the
   next render would overwrite.

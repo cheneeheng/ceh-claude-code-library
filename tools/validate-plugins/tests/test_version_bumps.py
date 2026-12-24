@@ -128,6 +128,18 @@ class VersionBumpsTests(TempRepo):
         self.git("merge", "-q", "--no-edit", "main")  # equal bumps: no conflict
         self.assertEqual(len(self.problems()), 1)
 
+    def test_uncommitted_merge_of_main_needs_no_bump(self):
+        self.git("branch", "-M", "work")
+        self.git("checkout", "-qb", "main")
+        self.version("1.0.10")
+        self.write(f"{PLUGIN}/README.md", "new\n")
+        self.commit_as_main()
+        self.git("checkout", "-q", "work")
+        self.git("merge", "-q", "--no-ff", "--no-commit", "main")
+        self.assertEqual(self.problems(), [])
+        self.write(f"{PLUGIN}/README.md", "mine\n")
+        self.assertEqual(len(self.problems()), 1)
+
     def test_new_plugin_passes(self):
         self.write(
             "plugins/standalone/ceh-new/.claude-plugin/plugin.json",
