@@ -2,9 +2,8 @@
 name: test-a-bug-fix
 description: >-
   Load this skill when a bug, crash, or regression is being fixed, before writing the fix: the
-  smallest failing test first, proven red without the fix. Trigger on "fix this bug", fixing a
-  fix record, a stack trace, a bug-fix PR with no test, or a first test for a
-  reported bug.
+  smallest failing test, proven red without the fix. Trigger on "fix this bug", a fix record, a
+  bug-fix PR with no test. Not for an unknown cause (use ceh-coding-conduct:find-root-cause first).
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-

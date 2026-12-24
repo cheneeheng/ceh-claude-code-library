@@ -4,7 +4,7 @@ The review `review-test-suite` saves to
 `.agents_workspace/product/review/test/<YYYYMMDD-HHMMSS>-<target>.yaml`, with its `.md` rendered
 beside it, one file per suite, edited in place by every later review of that suite. A reference to
 it names the `.yaml`. A subagent in report-only mode returns one round and its findings as YAML
-instead, and its caller merges and renders them. Its layout is `test-review.template.md`. The
+instead, and its caller merges and renders them. Its layout is described below. The
 templates named here are in the `assets/` folder of the skill that owns this format. A skill
 without one does not need it: this file and the model hold the whole format. `<target>` is the suite's folder, named as a path: relative to the repo
 root, with every `/` and `.` replaced by `-`, so `tests/unit` is `tests-unit`.

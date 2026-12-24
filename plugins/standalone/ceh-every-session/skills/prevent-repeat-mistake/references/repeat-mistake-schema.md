@@ -5,8 +5,8 @@ The file `prevent-repeat-mistake` saves:
 repo's `CLAUDE.md` names another location. One report holds both kinds of fix, those that land in
 the current repository and those only the user acts on, because two files would share one name in
 one folder. A reference to it names the `.yaml`. A new report is a `repeat-mistake/v2` YAML (see
-the last section), and its `.md` is rendered in the `v1` layout of
-`../assets/repeat-mistake.template.md`, relative to this file, described below. A `v1` file's
+the last section), and its `.md` is rendered in the `v1` layout
+described below. A `v1` file's
 `schema: repeat-mistake/v1` line stays as written. An older pair, one file per kind of fix linked
 through `other_file`, is still read as two reports.
 

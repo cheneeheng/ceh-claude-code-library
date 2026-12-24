@@ -3,8 +3,8 @@
 The review `review-anything` saves to
 `.agents_workspace/product/review/general/<YYYYMMDD-HHMMSS>-<target>.yaml`, with its `.md`
 rendered beside it, one file per target, edited in place by every later review of that target. A
-reference to it names the `.yaml`. Its layout is `../assets/general-review.template.md`, relative
-to this file. `<target>` names the subject, by the first of these that applies:
+reference to it names the `.yaml`. Its layout is described
+below. `<target>` names the subject, by the first of these that applies:
 
 - A kebab-case name the user gives.
 - One file or folder: its path relative to the repo root, or to the working directory outside a

@@ -162,29 +162,43 @@ missed a breaking change named only in a commit's footer. The commit skill check
 it commits: 64 of the last 600 subjects in this repository were longer than its own limit of 72
 characters. The scripts need `python3`, and without it the skills work by hand as before.
 
+A thread from `repurpose-post` can no longer be saved with a tweet that is too long for X. Claude
+was told to measure the tweets with a script it wrote on each run, and nothing checked that it did.
+The check that runs on each save now measures them.
+
+A bug report whose cause is unknown now has one skill to start with, `find-root-cause`, which hands
+over to `test-a-bug-fix`. Both named a stack trace as their trigger. In the same way,
+`document-architecture` no longer claims the choice of a framework, which is the step of
+`write-technical-design`, or the phrase "record this decision", which belongs to
+`record-project-decisions`.
+
+The skills lose 35 Markdown templates that no run copied. Each sat beside the YAML template of the
+same format, from which the readable copy is generated. Every saved file keeps its format and
+its look.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.2.0   |
-| `ceh-blog-and-seo`             | 2.0.29  |
-| `ceh-build-plan`               | 2.1.29  |
-| `ceh-product-direction`        | 2.2.8   |
-| `ceh-check-build-against-plan` | 1.1.36  |
-| `ceh-codebase-explanation`     | 1.3.37  |
-| `ceh-coding-conduct`           | 2.5.33  |
-| `ceh-competitor-analysis`      | 1.2.32  |
-| `ceh-documentation`            | 1.0.24  |
-| `ceh-every-session`            | 2.11.35 |
-| `ceh-git-workflow`             | 3.0.33  |
+| `ceh-blog-and-seo`             | 2.0.30  |
+| `ceh-build-plan`               | 2.1.30  |
+| `ceh-product-direction`        | 2.2.9   |
+| `ceh-check-build-against-plan` | 1.1.37  |
+| `ceh-codebase-explanation`     | 1.3.38  |
+| `ceh-coding-conduct`           | 2.5.34  |
+| `ceh-competitor-analysis`      | 1.2.33  |
+| `ceh-documentation`            | 1.0.25  |
+| `ceh-every-session`            | 2.11.36 |
+| `ceh-git-workflow`             | 3.0.34  |
 | `ceh-python-library`           | 1.0.8   |
-| `ceh-python-service`           | 1.1.25  |
-| `ceh-security-audit`           | 1.1.30  |
-| `ceh-session-learning`         | 2.0.24  |
+| `ceh-python-service`           | 1.1.26  |
+| `ceh-security-audit`           | 1.1.31  |
+| `ceh-session-learning`         | 2.0.25  |
 | `ceh-session-orchestration`    | 1.1.4   |
-| `ceh-testing`                  | 2.0.14  |
+| `ceh-testing`                  | 2.0.15  |
 | `ceh-ui-design`                | 1.0.25  |
-| `ceh-usability`                | 2.0.12  |
+| `ceh-usability`                | 2.0.13  |
 | `ceh-web-frontend`             | 1.3.15  |
 
 ### Added
@@ -257,9 +271,22 @@ characters. The scripts need `python3`, and without it the skills work by hand a
   that breaks an existing requirement is named as a bug. The plugin's hooks now also check those two
   formats.
 - `docs/STRATEGY.md`: the route has a second round, from Prove back to Shape.
+- `ceh-testing`: `test-a-bug-fix` no longer triggers on a stack trace, and points to
+  `ceh-coding-conduct:find-root-cause` when the cause is unknown.
+- `ceh-codebase-explanation`: `document-architecture` records only decisions the built system
+  follows, and no longer repeats what its format file says.
+- `ceh-blog-and-seo`, `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`,
+  `ceh-coding-conduct`, `ceh-competitor-analysis`, `ceh-every-session`, `ceh-git-workflow`,
+  `ceh-product-direction`, `ceh-security-audit`, `ceh-session-learning`, `ceh-testing`,
+  `ceh-usability`: the `.template.md` beside a `.template.yaml` of the same format is gone, 35
+  files. The format files of these plugins, `ceh-documentation` and `ceh-python-service` no longer
+  name it.
 
 ### Fixed
 
+- `ceh-blog-and-seo`: the format of `repurpose-post` refuses a thread with a tweet over 280
+  characters and names the tweet. A URL and `[link]` count as 23, as on X. The closing tweet now
+  carries its number like the others.
 - `ceh-competitor-analysis`: `render-page.py` also rebuilds the other pages of the folder, each in its
   own theme, so every page links every other and the comparison links each report's page. A page with
   no source, or one that fails its check, stays as it was and is named.

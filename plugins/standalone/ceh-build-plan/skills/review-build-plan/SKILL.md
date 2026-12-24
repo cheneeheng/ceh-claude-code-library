@@ -179,8 +179,8 @@ not known up front, so asking once at that point is still asking once.
 
 The review fills `${CLAUDE_SKILL_DIR}/assets/plan-review.template.yaml`, per the `plan-review/v3` section of
 `${CLAUDE_SKILL_DIR}/references/plan-review-schema.md`, one file per plan that every review of the plan adds a round
-to. The plugin's hook checks the YAML on each write, renders the `.md` beside it in the layout of
-`${CLAUDE_SKILL_DIR}/assets/plan-review.template.md` and returns each error to fix. When it says the
+to. The plugin's hook checks the YAML on each write, renders the `.md` beside it
+and returns each error to fix. When it says the
 check could not run, or no `.md` appears, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
 generated `.md`. On exit 2 or 3, or without uv, say in the reply that the review went unchecked and

@@ -86,7 +86,7 @@ lifecycle, and score the plan before reading the file, so earlier rounds do not 
 3. Append the round, and add an `open` finding for each lens below 2 that has none open.
 
 Name the path in the reply. The plugin's hook checks the YAML on each write, renders the `.md` beside
-it in the layout of `${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.md` and returns each
+it and returns each
 error to fix. When it says the check could not run, or no `.md` appears, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
 generated `.md`. On exit 2 or 3, or without uv, say in the reply that the review went unchecked and unrendered.

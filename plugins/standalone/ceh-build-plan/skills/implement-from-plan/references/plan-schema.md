@@ -34,10 +34,10 @@ when the new work touches what it built, so finished plans stay cheap to keep.
 `docs/` is left to what users of the product read. A reference to a plan names its `.yaml`, and a
 `plan/v1` plan with no YAML is its `<slug>.md`.
 
-## Template
+## Layout
 
-`plan.template.md` shows the `plan/v1` layout, which the Markdown of a `plan/v2` plan keeps: its
-frontmatter, then its sections in that order. The `schema: plan/v1` line stays as written, so a
+The Markdown of a `plan/v2` plan keeps the `plan/v1` layout: its
+frontmatter, then the sections below in that order. The `schema: plan/v1` line stays as written, so a
 reader can tell which version of the format a plan follows.
 
 **Frontmatter:**

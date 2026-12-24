@@ -3,8 +3,8 @@
 The review `review-build-plan` saves to
 `.agents_workspace/product/review/plan/<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, with its `.md`
 rendered beside it, one file per plan, edited in place by every later review of that plan. A
-reference to it names the `.yaml`. Its layout is `../assets/plan-review.template.md`, relative to
-this file. `<plan-slug>` is the plan's slug: its file stem with any leading `YYYYMMDD-HHMMSS-`
+reference to it names the `.yaml`. Its layout is described
+below. `<plan-slug>` is the plan's slug: its file stem with any leading `YYYYMMDD-HHMMSS-`
 removed. A new review is written as `plan-review/v3` YAML, per the section at the end. An older
 `plan-review/v2` file is converted in place when a new round finds it, per the Review lifecycle,
 and a `plan-review/v1` review, a `.md` with no YAML beside it, stays as written.

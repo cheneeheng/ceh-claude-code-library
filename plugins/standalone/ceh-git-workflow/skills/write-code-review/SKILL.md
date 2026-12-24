@@ -165,8 +165,8 @@ review file, so earlier rounds do not anchor this one:
 3. Append the round, and add its comments as findings with `round: <n>` and `status: open`,
    skipping one that repeats an `open` finding and reopening one that repeats a `fixed` finding.
 
-The plugin's hook checks the YAML on each write, renders the `.md` beside it in the layout of
-`${CLAUDE_SKILL_DIR}/assets/code-review.template.md` and returns each error to fix. When it says the
+The plugin's hook checks the YAML on each write, renders the `.md` beside it
+and returns each error to fix. When it says the
 check could not run, or no `.md` appears, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
 generated `.md`. On exit 2 or 3, or without uv, say in the reply that the review went unchecked and

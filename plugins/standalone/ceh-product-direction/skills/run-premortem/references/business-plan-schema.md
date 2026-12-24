@@ -11,9 +11,9 @@ derives from app plans, it carries a `derived_from` field naming the plans it wa
 `find-product-market-fit` creates the file and owns all 13 sections. The specialist skills each
 deepen named sections with one subsection, listed under [Specialist subsections](#specialist-subsections).
 
-## Template
+## Layout
 
-`business-plan.template.md` shows the `v2` layout, which the Markdown of a `v3` plan keeps: its
+The Markdown of a `v3` plan keeps the `v2` layout: its
 frontmatter, the contents list, and the 13 section headings. The `schema: business-plan/v2` line
 stays as written. Two older forms move up on the next revision:
 

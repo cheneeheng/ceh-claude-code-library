@@ -44,8 +44,8 @@ That preload is why the stack plugins declare `ceh-testing` as a dependency (see
 | Opening or creating a test file                                                     | Stack testing skill (passive)                                             |
 | "write tests for this", "what should I test", "cover the edge cases"                | `design-test-cases` + stack skill                                         |
 | "write unit/integration/system tests" (many at once)                                | Tester agents + stack skill + `design-test-cases`                         |
-| "fix this bug", a pasted stack trace, "this worked last week"                       | `test-a-bug-fix`                                                          |
-| "debug this", "why is this failing", a fix that did not hold                        | `ceh-coding-conduct:find-root-cause`, then `test-a-bug-fix`               |
+| "fix this bug" when the cause is known, a fix record, a bug-fix PR with no test     | `test-a-bug-fix`                                                          |
+| "debug this", "why is this failing", a pasted stack trace, a fix that did not hold  | `ceh-coding-conduct:find-root-cause`, then `test-a-bug-fix`               |
 | "implement this", "add a feature", "TDD"                                            | `write-test-first` + `design-test-cases` + stack skill                    |
 | "refactor this", "clean this up", "upgrade this dependency"                         | `verify-behavior-preserved`                                               |
 | "shrink the diff", "consolidate the branch"                                         | `ceh-coding-conduct:shrink-diff`, which names `verify-behavior-preserved` |

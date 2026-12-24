@@ -4,7 +4,7 @@ The review `simulate-newcomer-first-run` writes to
 `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-first-run/UX_REVIEW.yaml`, with
 its `.md` rendered beside it and the raw walker transcripts beside the report. The time comes from
 `artifact.py new` when the folder is first made and never changes. A reference to it
-names the `.yaml`. Its layout is `first-run-review.template.md`.
+names the `.yaml`. Its layout is described below.
 
 **Lookup:** a later run of the skill on the same target finds the newest folder in
 `.agents_workspace/product/review/ux/` whose name matches `^\d{8}-\d{6}-<target>-first-run$`, and

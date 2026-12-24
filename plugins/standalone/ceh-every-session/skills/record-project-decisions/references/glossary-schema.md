@@ -1,8 +1,8 @@
 # Glossary schema
 
 The committed glossary that `maintain-glossary` keeps. A new glossary is a `glossary/v2` YAML (see
-the last section), and its `GLOSSARY.md` is rendered in the `v1` layout of
-`glossary.template.md`, described below. A `v1` file's
+the last section), and its `GLOSSARY.md` is rendered in the `v1` layout
+described below. A `v1` file's
 `schema: glossary/v1` line stays as written.
 
 ## Entries

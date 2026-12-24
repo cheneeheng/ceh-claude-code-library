@@ -2,8 +2,8 @@
 
 One file per format that `repurpose-post` saves, `<slug>-<format>.yaml` with its `.md` rendered
 beside it: next to the post when it is on disk, otherwise in `.agents_workspace/product/blog/`. A
-reference to it names the `.yaml`. Its layout is `../assets/repurposed-post.template.md`, relative
-to this file. A new file is written as `repurposed-post/v2` YAML, per the section at the end, and
+reference to it names the `.yaml`. Its layout is described
+below. A new file is written as `repurposed-post/v2` YAML, per the section at the end, and
 an older `repurposed-post/v1` file, a `.md` with no YAML beside it, stays as written, its
 `schema:` line included.
 
@@ -39,7 +39,10 @@ failure, and `3` means no model for that version.
 
 - `schema`: `repurposed-post/v2`. `source`: one line. `format`: `thread`, `linkedin`, `tldr` or
   `newsletter`. `date`: an unquoted date.
-- `text`: the adapted text in a `|` block, kept as written.
+- `text`: the adapted text in a `|` block, kept as written. In a `thread`, every tweet from the
+  second on, the closing one included, starts a line with its number (`2/ `), and a tweet over 280
+  characters is an error that names it. As on X, a URL counts as 23 characters, and so does
+  `[link]`. An emoji counts as 2 on X and as 1 here, so leave room for each.
 
 **Quote a one-line value that holds `: ` or ` #`, or starts with a quote**, because YAML reads
 ` #` as a comment.
