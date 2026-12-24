@@ -619,8 +619,11 @@ def short_version(text: str) -> str:
     return m.group(0) if m else text
 
 
-def run(cmd: list[str], timeout: int = 60) -> tuple[int | None, str]:
-    """Exit code and output, or (None, "") when the command cannot start."""
+def run(
+    cmd: list[str], timeout: int = 60, stdout_only: bool = False
+) -> tuple[int | None, str]:
+    """Exit code and output, or (None, "") when the command cannot start. The output holds stderr
+    too, for the reason a command failed, unless stdout_only is set for a caller that parses it."""
     exe = shutil.which(cmd[0]) or (cmd[0] if os.path.isabs(cmd[0]) else None)
     if not exe:
         return None, ""
@@ -630,7 +633,7 @@ def run(cmd: list[str], timeout: int = 60) -> tuple[int | None, str]:
         )
     except (OSError, subprocess.TimeoutExpired):
         return None, ""
-    return r.returncode, (r.stdout + r.stderr).strip()
+    return r.returncode, (r.stdout if stdout_only else r.stdout + r.stderr).strip()
 
 
 def git_bash() -> str | None:
@@ -674,7 +677,7 @@ def probe(tool: str) -> tuple[bool, str]:
 
 
 def claude_json(*args: str) -> list | None:
-    code, out = run(["claude", *args])
+    code, out = run(["claude", *args], stdout_only=True)
     if code != 0:
         return None
     try:
