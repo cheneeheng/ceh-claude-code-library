@@ -2,7 +2,7 @@
 
 The file `measure-performance` keeps at `.agents_workspace/product/perf/<metric>.yaml`, one per
 metric, with its `.md` rendered beside it. A reference to it names the `.yaml`. Its layout is
-`perf-report.template.md`. The file is written as `perf-report/v2` YAML, per the section at the end,
+described below. The file is written as `perf-report/v2` YAML, per the section at the end,
 and a `perf-report/v1` file is moved to it on its next attempt.
 
 ## Frontmatter

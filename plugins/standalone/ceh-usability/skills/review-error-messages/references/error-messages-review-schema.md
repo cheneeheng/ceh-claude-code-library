@@ -4,7 +4,7 @@ The review `review-error-messages` writes to
 `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-error-messages/ERROR_MESSAGES.yaml`,
 with its `.md` rendered beside it. The time comes from `artifact.py new` when the
 folder is first made and never changes. A reference to it names the `.yaml`. Its layout is
-`error-messages-review.template.md`.
+described below.
 
 **Lookup:** a later run of the skill on the same target finds the newest folder in
 `.agents_workspace/product/review/ux/` whose name matches

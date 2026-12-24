@@ -722,7 +722,7 @@ canonical file.
 | `plugins/standalone/ceh-testing/skills/test-a-bug-fix/assets/fix-record.template.yaml` | whole file | none     |
 
 **Shared:** the whole fix record format, the `fix-record/v3` YAML with its
-model, which renders the layout of `fix-record.template.md`, and `fix-record.template.yaml` (canonical in
+model, and `fix-record.template.yaml` (canonical in
 `find-root-cause/assets/`, beside the canonical schema's `references/`), byte for byte: the `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<slug>.yaml` location,
 one functionality per record and the slug lookup, the write-only-for-repo-causes rule, the record status derived from its issues' four statuses, the
 `plan:` and `previous:` rules, the sections each issue's status keeps, and the `Refs:` footer and
@@ -1077,14 +1077,13 @@ tester-agent lines differ.
 
 ## Blog bundled files
 
-**Canonical:** whole files, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/ask-the-author.md`, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/blog-draft-schema.md`, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/blog-draft-model.py`, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/assets/blog-draft.template.md`, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/assets/blog-draft.template.yaml`
+**Canonical:** whole files, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/ask-the-author.md`, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/blog-draft-schema.md`, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/blog-draft-model.py`, `plugins/standalone/ceh-blog-and-seo/skills/draft-post/assets/blog-draft.template.yaml`
 
 | Copy                                                                                        | Section    | Diverges |
 | ------------------------------------------------------------------------------------------- | ---------- | -------- |
 | `plugins/standalone/ceh-blog-and-seo/skills/edit-post/references/ask-the-author.md`         | whole file | none     |
 | `plugins/standalone/ceh-blog-and-seo/skills/edit-post/references/blog-draft-schema.md`      | whole file | none     |
 | `plugins/standalone/ceh-blog-and-seo/skills/edit-post/references/blog-draft-model.py`       | whole file | none     |
-| `plugins/standalone/ceh-blog-and-seo/skills/edit-post/assets/blog-draft.template.md`        | whole file | none     |
 | `plugins/standalone/ceh-blog-and-seo/skills/edit-post/assets/blog-draft.template.yaml`      | whole file | none     |
 | `plugins/standalone/ceh-blog-and-seo/skills/repurpose-post/references/ask-the-author.md`    | whole file | none     |
 | `plugins/standalone/ceh-blog-and-seo/skills/repurpose-post/references/blog-draft-schema.md` | whole file | none     |
@@ -1094,7 +1093,7 @@ tester-agent lines differ.
 `blog-draft/v2` YAML and its model. Each skill that asks the author, or writes or reads a draft,
 carries its own copy: `draft-post` writes drafts, `edit-post` reads and revises them, and
 `repurpose-post` checks a post's YAML before reading it. Only `draft-post` and `edit-post` share the
-two `blog-draft` templates.
+`blog-draft` template.
 
 ## Business plan format
 

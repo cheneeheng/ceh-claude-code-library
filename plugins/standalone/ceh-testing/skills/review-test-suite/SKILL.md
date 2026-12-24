@@ -240,8 +240,8 @@ which prints the path with the time in place of STAMP, then the template to fill
 the time from `date +%Y%m%d-%H%M%S` and read the template. An older report in
 `.agents_workspace/product/audit/test/` is read, never edited.
 
-The plugin's hook checks the YAML on each write, renders the `.md` beside it in the layout of
-`${CLAUDE_SKILL_DIR}/assets/test-review.template.md` and returns each error to fix. When it says the
+The plugin's hook checks the YAML on each write, renders the `.md` beside it
+and returns each error to fix. When it says the
 check could not run, or no `.md` appears, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Before editing a saved
 review, run the same command with `check` and stop on exit 1 with its errors.

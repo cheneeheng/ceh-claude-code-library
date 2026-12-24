@@ -2,8 +2,8 @@
 
 The per-competitor report `analyze-competitor` saves to
 `.agents_workspace/competitor-analysis/<slug>.yaml`, a `competitor-report/v2` file (see the last
-section), with `<slug>.md` generated beside it in the `v1` layout of
-`competitor-report.template.md`, and `<slug>.html` built from the
+section), with `<slug>.md` generated beside it in the `v1` layout,
+and `<slug>.html` built from the
 YAML. The sections below describe that layout, which a `v1` report holds by hand. The HTML page
 shows the body, not the frontmatter.
 

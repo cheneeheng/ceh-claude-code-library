@@ -100,9 +100,8 @@ that runs the next skill. Do not open an earlier review, so its rounds cannot an
 
 2. Run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/add-round.py <rows>.yaml`. It works out the total,
    the verdict and the next skills, adds the round to the newest review file or starts one, sets
-   each finding to `open` or `fixed`, writes the `.md` beside the YAML in the layout of
-   `${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.md`, and prints the path, the verdict and
-   the skill for each lens below 2. On exit 1, nothing was saved: fix what each line
+   each finding to `open` or `fixed`, writes the `.md` beside the YAML, and prints the path, the
+   verdict and the skill for each lens below 2. On exit 1, nothing was saved: fix what each line
    names and rerun. A `business-plan-review/v2` file it names is first converted to `v3` in place,
    per `${CLAUDE_SKILL_DIR}/references/business-plan-review-schema.md`.
 

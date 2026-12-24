@@ -138,8 +138,8 @@ Start it with
 which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
 the time from `date +%Y%m%d-%H%M%S` and read the template.
 
-The plugin's hook checks the YAML on each write, renders the `.md` beside it in the layout of
-`${CLAUDE_SKILL_DIR}/assets/refactor-report.template.md` and returns each error to fix. When it says
+The plugin's hook checks the YAML on each write, renders the `.md` beside it
+and returns each error to fix. When it says
 the check could not run, or no `.md` appears, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
 generated `.md`. On exit 2 or 3, or without uv, say in the reply that the report went unchecked and

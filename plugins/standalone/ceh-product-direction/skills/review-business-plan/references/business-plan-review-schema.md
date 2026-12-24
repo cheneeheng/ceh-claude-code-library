@@ -3,8 +3,8 @@
 The report `review-business-plan` saves to
 `.agents_workspace/product/review/business-plan/<YYYYMMDD-HHMMSS>-business-plan-review.yaml`, with
 its `.md` rendered beside it, one file edited in place by every later review of the business plan.
-A reference to it names the `.yaml`. Its layout is `../assets/business-plan-review.template.md`,
-relative to this file. A new report is written as `business-plan-review/v3` YAML, per the section
+A reference to it names the `.yaml`. Its layout is described
+below. A new report is written as `business-plan-review/v3` YAML, per the section
 at the end. An older `business-plan-review/v2` file is converted in place when a new round finds
 it, per the Review lifecycle, and a `business-plan-review/v1` report, a `.md` with no YAML beside
 it, stays as written.

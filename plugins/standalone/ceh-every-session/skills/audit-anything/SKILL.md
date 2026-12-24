@@ -137,8 +137,7 @@ file and the finding as its source, the finding by its `id` where the format has
 
 A `general-audit/v1` file, saved to
 `.agents_workspace/product/audit/general/<YYYYMMDD-HHMMSS>-${CLAUDE_SESSION_ID}-<target>.yaml`,
-with its `.md` rendered beside it in the layout of
-`${CLAUDE_SKILL_DIR}/assets/general-audit.template.md`. Start it with
+with its `.md` rendered beside it. Start it with
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/general-audit.template.yaml .agents_workspace/product/audit/general/STAMP-${CLAUDE_SESSION_ID}-<target>.yaml`,
 which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
 the time from `date +%Y%m%d-%H%M%S` and read the template. Every key, the target name rule and the

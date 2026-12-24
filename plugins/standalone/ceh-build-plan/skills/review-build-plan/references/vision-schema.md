@@ -4,8 +4,8 @@ The vision that `write-vision-and-strategy` writes: why the repo exists and the 
 settle a decision. It goes in `.agents_workspace/product/VISION.yaml`, with its Markdown rendered
 beside it, because later sessions and other stages read it, and users of the product do not. A
 reference to it names the `.yaml`. An existing file at `VISION.md`, `docs/VISION.md`, or a path the
-repo's `CLAUDE.md` names stays there. The `v1` layout below is what the Markdown keeps. A `v1` file
-is a copy of `vision.template.md`, and its `schema: vision/v1`
+repo's `CLAUDE.md` names stays there. The `v1` layout below is what the Markdown keeps. A `v1` file's
+`schema: vision/v1`
 line stays as written.
 
 ## Frontmatter

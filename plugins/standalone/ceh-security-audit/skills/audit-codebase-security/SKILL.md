@@ -93,8 +93,8 @@ the time from `date +%Y%m%d-%H%M%S` and read the template. Reply
 with the counts by severity and the critical and high rows. The report fills
 `${CLAUDE_SKILL_DIR}/assets/security-audit.template.yaml`, per the `security-audit/v2` section of
 `${CLAUDE_SKILL_DIR}/references/security-audit-schema.md`. The plugin's hook checks the
-YAML on each write, renders the `.md` beside it in the layout of
-`${CLAUDE_SKILL_DIR}/assets/security-audit.template.md` and returns each error to fix. When it says
+YAML on each write, renders the `.md` beside it
+and returns each error to fix. When it says
 the check could not run, or no `.md` appears, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Once the findings are
 merged and the last write passes its check, the report is fixed,

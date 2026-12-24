@@ -108,8 +108,7 @@ way.
 `VISION.yaml` follows `${CLAUDE_SKILL_DIR}/assets/vision.template.yaml`, per the `vision/v2` section of
 `${CLAUDE_SKILL_DIR}/references/vision-schema.md`, and `STRATEGY.yaml` follows `${CLAUDE_SKILL_DIR}/assets/strategy.template.yaml`, per the
 `strategy/v2` section of `${CLAUDE_SKILL_DIR}/references/strategy-schema.md`. `VISION.md` and `STRATEGY.md` are
-rendered from them in the layouts of `${CLAUDE_SKILL_DIR}/assets/vision.template.md` and `${CLAUDE_SKILL_DIR}/assets/strategy.template.md`,
-and never edited by hand. Both go in `.agents_workspace/product/` unless step 1 found them elsewhere, and each YAML
+rendered from them and never edited by hand. Both go in `.agents_workspace/product/` unless step 1 found them elsewhere, and each YAML
 sits beside its Markdown. An existing Markdown file with no YAML beside it is moved first, as the
 schema says.
 

@@ -79,8 +79,8 @@ claim.
 `.agents_workspace/product/business/INVESTOR_OUTREACH.yaml`, beside it, fills `${CLAUDE_SKILL_DIR}/assets/investor-outreach.template.yaml`, per
 the `investor-outreach/v2` section of `${CLAUDE_SKILL_DIR}/references/investor-outreach-schema.md`.
 
-The plugin's hook checks each YAML on each write, renders the `.md` beside it in the layout of its
-`${CLAUDE_SKILL_DIR}/assets/<schema>.template.md` and returns each error to fix. When it says the
+The plugin's hook checks each YAML on each write, renders the `.md` beside it
+and returns each error to fix. When it says the
 check could not run, or no `.md` appears, run
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Before editing a saved
 YAML, run the same command with `check` and stop on exit 1 with its errors. Never edit the generated `.md`. A deck or notes saved as `.md` with no YAML beside it is

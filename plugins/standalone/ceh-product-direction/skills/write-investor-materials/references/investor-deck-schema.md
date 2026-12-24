@@ -3,7 +3,7 @@
 The deck outline `write-investor-materials` saves to
 `.agents_workspace/product/business/INVESTOR_DECK.yaml`, with its `.md` rendered beside it, local
 and not committed. A reference to it names the `.yaml`. Its layout is
-`../assets/investor-deck.template.md`, relative to this file. A new deck is written as
+described below. A new deck is written as
 `investor-deck/v2` YAML, per the section at the end. A deck saved as `investor-deck/v1`, an
 `INVESTOR_DECK.md` with no YAML beside it, is still edited in place when the skill next updates
 it, its `schema:` line included.

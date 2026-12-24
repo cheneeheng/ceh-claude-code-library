@@ -3,7 +3,7 @@
 The outreach notes `write-investor-materials` saves to
 `.agents_workspace/product/business/INVESTOR_OUTREACH.yaml`, beside the deck, with its `.md`
 rendered beside it, local and not committed. A reference to it names the `.yaml`. Its layout is
-`../assets/investor-outreach.template.md`, relative to this file. A new file is written as
+described below. A new file is written as
 `investor-outreach/v2` YAML, per the section at the end. A file saved as `investor-outreach/v1`,
 an `INVESTOR_OUTREACH.md` with no YAML beside it, is still edited in place when the skill next
 updates it, its `schema:` line included.

@@ -5,7 +5,7 @@ The report `diagnose-session` saves:
 with its `.md` rendered beside it, unless the repo's `CLAUDE.md` names another location. A
 reference to it names the `.yaml`. One file holds every root cause, whether its fix lands in this
 repo or outside it, the other findings and the hypotheses. Its root causes are scrubbed and
-audited before it is saved. Its layout is `../assets/session-retro.template.md`, relative to this file. A new file is written as
+audited before it is saved. Its layout is described below. A new file is written as
 `session-retro/v3` YAML, per the section at the end. Secrets in every quote are masked as
 `<secret>`.
 

@@ -162,5 +162,4 @@ one file.
 ## Output
 
 The handoff file fills `${CLAUDE_SKILL_DIR}/assets/handoff.template.yaml`, per the `handoff/v2`
-section of `${CLAUDE_SKILL_DIR}/references/handoff-schema.md`, and renders to the layout of
-`${CLAUDE_SKILL_DIR}/assets/handoff.template.md`.
+section of `${CLAUDE_SKILL_DIR}/references/handoff-schema.md`, and its `.md` is rendered from it.

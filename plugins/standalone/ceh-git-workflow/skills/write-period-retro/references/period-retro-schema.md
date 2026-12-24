@@ -4,7 +4,7 @@ The retro `write-period-retro` saves:
 `.agents_workspace/product/retro/<YYYYMMDD-HHMMSS>-<session-id>-period.yaml`, with its `.md`
 rendered beside it, unless the repo's `CLAUDE.md` names another location. A reference to it names
 the `.yaml`. One file holds the retro and every issue, whether its fix lands in this repo or
-outside it. Its layout is `../assets/period-retro.template.md`, relative to this file. A new file
+outside it. Its layout is described below. A new file
 is written as `period-retro/v3` YAML, per the section at the end.
 
 An older retro is still read: a `period-retro/v2` file, a `-period.md` with no YAML beside it,
