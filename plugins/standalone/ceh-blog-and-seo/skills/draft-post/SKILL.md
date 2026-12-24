@@ -8,9 +8,10 @@ argument-hint: "[topic, repo URL or path, or notes file] [blog posts path]"
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
-  Uses uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML, to check a
-  VISION, PRD, BUSINESS_PLAN or EVIDENCE YAML before reading it, and to check and render the post and the voice
-  profile. Without uv they are read or written unchecked, and no Markdown is rendered.
+  Uses uv 0.4.19+, which runs the scripts with Python 3.10+, pydantic 2 and PyYAML, to check a
+  VISION, PRD, BUSINESS_PLAN or EVIDENCE YAML and print what the post needs, and to check and render
+  the post and the voice profile. Without uv they are read or written unchecked, and no Markdown is
+  rendered.
 license: Apache-2.0
 ---
 
@@ -79,7 +80,9 @@ before asking anything.
 
 **Product handoff files.** When the repo has them, read them before inferring anything, because
 they hold what earlier stages settled. Take from them what they answer rather than asking. Many
-projects have a vision and a PRD and no business plan. All four are in `.agents_workspace/product/`:
+projects have a vision and a PRD and no business plan. Run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/read-handoff-files.py <repo>/.agents_workspace/product`,
+which checks all four and prints only the fields below. Do not open the files themselves:
 
 - `VISION.yaml` gives what the product is and is not (`identity`) and why it exists (`vision`).
 - `PRD.yaml` gives who each feature is for and what makes them need it (`features.<n>.user`).
@@ -90,17 +93,16 @@ projects have a vision and a PRD and no business plan. All four are in `.agents_
   is and what reaches them: use it to choose the angle and the words. Its prices, targets and test
   results stay out of public text.
 - `EVIDENCE.yaml` bounds every claim about what the product does or how well it does it (tested,
-  fast, secure, usable). Read only its newest run, `runs.0`, because the others describe older
-  commits. State only what `runs.0.claims` lists, and nothing about an area whose
-  `runs.0.areas.<area>.status` is `stale`, `not run`, or `open issues`.
+  fast, secure, usable). State only what the printed `claims` list, which are those of its newest
+  run (`runs.0`) whose area is `passed`, and nothing about an area under `say_nothing_about`.
 
 A statement marked `[assumed]` is not settled: confirm it with the author or leave it out. When a
-file is missing, carry on from the others and the repo, and without `EVIDENCE.yaml` say which
-claims rest on nothing proven. Where only the `.md` of a file exists, read that. Before reading a
-YAML, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <file>.yaml` (formats in
-`${CLAUDE_SKILL_DIR}/references/vision-schema.md`, `prd-schema.md`, `business-plan-schema.md` and
-`evidence-schema.md`). On exit 1, stop and report its errors, unless the only error is a stale
-`.md`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked, and go on.
+file is `not found`, carry on from the others and the repo, and without `EVIDENCE.yaml` say which
+claims rest on nothing proven. Where the output names a file to read, an `.md` with no YAML or a
+version it cannot check, take the same fields from that file. On exit 1, stop and report the errors
+it lists. On exit 2, without uv, or when the command is denied, read those fields from the files
+that exist, per `${CLAUDE_SKILL_DIR}/references/vision-schema.md`, `prd-schema.md`,
+`business-plan-schema.md` and `evidence-schema.md`. Say in the reply which files went unchecked.
 
 Infer without asking: **what it does** (README, module names, entry points); **who it's for**
 (docs, example usage); **stack and key design decisions** (structure, dependencies); **current

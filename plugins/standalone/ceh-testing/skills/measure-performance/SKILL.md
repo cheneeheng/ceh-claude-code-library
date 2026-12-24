@@ -8,7 +8,8 @@ disable-model-invocation: false
 user-invocable: true
 compatibility: >-
   Checking and rendering <metric>.yaml needs uv 0.4.19+; without it the file is saved unchecked and its
-  Markdown is not rendered.
+  Markdown is not rendered. Timing a command by script needs python3 3.7+; without it the agent
+  works the median and spread out itself.
 license: Apache-2.0
 ---
 
@@ -26,7 +27,18 @@ and either way the baseline and every attempt are recorded.
 2. **Vet the measurement before trusting it.**
    - Discard warm-up runs, then take enough runs to see the spread (ten or more, or the tool's
      default). Report the median with the spread (min and max, or the interquartile range), never
-     a single run.
+     a single run. When the metric is how long a command takes, one call does all of this for one
+     attempt:
+
+     ```bash
+     python3 "${CLAUDE_SKILL_DIR}/scripts/time-command.py" --runs 10 --warmup 1 --unit ms -- <command> [args]
+     ```
+
+     Copy its `median`, `low` and `high` into the attempt, and keep the same options for every
+     attempt. A failing run gives an error and no numbers. When all runs together may pass your
+     shell tool's time limit, start it in the background. For any other metric, or without
+     `python3`, use the stack's own tool and work the numbers out from its runs.
+
    - Run the baseline twice. If the two runs differ by more than the improvement you hope to
      detect, the measurement cannot see it: reduce the noise first (a quieter machine, a fixed
      input, pinned CPU frequency, more runs).

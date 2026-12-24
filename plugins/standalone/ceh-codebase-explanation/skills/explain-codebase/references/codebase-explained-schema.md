@@ -30,7 +30,15 @@ relative to this file: its frontmatter, then its sections in that order. The
 - **Gaps and oddities:** factual observations only: dead code, missing CI, a component whose
   purpose could not be determined and what was checked.
 - **Accounting:** the file counts. Excluded counts every inventory file under a
-  named exclusion, including those the user put out of scope.
+  named exclusion, including those the user put out of scope. Below the table, one `- Group rule:`
+  line per group rule the document states and one `- Excluded:` line per exclusion, each with its
+  paths in backticks before the dash. A document with no exclusion has no such line.
+
+`scripts/list-uncovered-files.py` in the skill reads the headings under Components and these lines,
+and counts each file once: excluded first, then group rule, then component. In both places a path is
+relative to the repo root and covers itself and everything below it. `*` stays in one folder, `**`
+crosses folders (`**/*.png`), and `.` is only the files at the root. A component of several paths
+names each one before the dash.
 
 ## Worked example
 

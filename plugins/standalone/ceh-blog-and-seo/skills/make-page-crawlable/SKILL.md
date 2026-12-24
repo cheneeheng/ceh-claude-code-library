@@ -6,6 +6,9 @@ description: >-
   "structured data", "sitemap", or a new public route. Not for README text.
 disable-model-invocation: false
 user-invocable: true
+compatibility: >-
+  The page check needs python3 3.9+ (stdlib only) and a URL the page is served from. Without Python,
+  the page is checked by hand.
 license: Apache-2.0
 ---
 
@@ -69,6 +72,12 @@ not as a later "SEO pass".
      ("X supports Y since v2.1"), with concrete numbers over adjectives.
    - **Question-shaped headings** for question-shaped content: the heading is the query the
      engine matches against.
+6. Prove the head. Serve the page and run
+   `python3 "${CLAUDE_SKILL_DIR}/scripts/check-page-head.py" <url>...`. It fetches the initial
+   HTML and prints a `PASS` or `FAIL` line for the title, the meta description, the canonical link
+   and the JSON-LD. Fix each `FAIL` and rerun until it exits 0. It checks nothing else from the
+   steps above. Without Python 3, check those four in the output of `curl -s <url>` by hand and
+   say so.
 
 ## Rules
 
@@ -81,5 +90,4 @@ not as a later "SEO pass".
 ## Output
 
 The head tags, `sitemap.xml`, `robots.txt` and JSON-LD the page lacked, written into the site's own
-files. Report each file changed, and that the page's initial HTML response (`curl -s <url>`)
-carries the title, description, canonical link and JSON-LD.
+files. Report each file changed, and the lines `check-page-head.py` printed for each page.

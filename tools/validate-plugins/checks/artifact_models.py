@@ -3,8 +3,8 @@ holds its `assets/<name>.template.yaml` (a skill that only reads the format carr
 plugin carrying a model ships `artifact.py` and the two
 artifact hooks (the `copies` check keeps their copies identical), unless it is one of `READERS`. A repo-local
 skill's model needs the same two files and no plugin scripts. With uv, each template's keys
-must also be exactly its model's, through `model_vs_template.py`, and each `.agents_workspace/product/plan/*.yaml`
-must pass `artifact.py check`, so its generated Markdown is not stale."""
+must also be exactly its model's, through `model_vs_template.py`. The plans in the git-ignored
+`.agents_workspace/` are `check_local_plans.py`'s job, because CI never sees them."""
 
 from __future__ import annotations
 
@@ -151,18 +151,6 @@ def check() -> None:
     if r.returncode not in (0, 1) or (r.returncode == 1 and not r.stdout.strip()):
         fail(rel(script), f"exited {r.returncode}: {r.stderr.strip()[-300:]}")
     _compares_union_rows(uv, script)
-
-    # This repo's own plan/v2 plans: a hand edit to the YAML outside Claude Code leaves its
-    # generated Markdown stale, which no hook sees.
-    # The plans live in the git-ignored workspace, so CI finds none and skips this step. A
-    # workspace not yet migrated keeps them in the older plans/.
-    for plan in sorted((REPO / ".agents_workspace" / "product").glob("plan*/*.yaml")):
-        r = subprocess.run(
-            [uv, "run", "--quiet", "--script", str(CLI), "check", str(plan)],
-            capture_output=True, text=True, encoding="utf-8", timeout=120,
-        )  # fmt: skip
-        if r.returncode:
-            fail(rel(plan), (r.stdout or r.stderr).strip()[-300:])
 
 
 if __name__ == "__main__":

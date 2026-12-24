@@ -56,6 +56,29 @@ class BusinessPlanGateTests(unittest.TestCase):
             found, "no skill re-scores the gate: the pattern no longer matches"
         )
 
+    def test_a_routed_run_checks_once_and_leaves_the_render_to_the_hook(self) -> None:
+        def flat(path: str) -> str:
+            text = (PLUGIN / "skills" / path).read_text(encoding="utf-8")
+            return " ".join(text.split())
+
+        router = flat("develop-business-plan/SKILL.md")
+        self.assertIn("The specialist checks the YAML", router)
+        self.assertNotRegex(router, r"(?i)\bcheck the YAML|artifact\.py check")
+        fallback = "check could not run, or no `.md` appears, run `uv run --script"
+        self.assertIn(fallback, router)
+        self.assertEqual(router.count("artifact.py render"), 1)
+
+        schema = flat("find-product-market-fit/references/business-plan-schema.md")
+        self.assertNotIn("runs `render` after its last edit", schema)
+        for skill in sorted(PLUGIN.glob("skills/*/SKILL.md")):
+            text = flat(f"{skill.parent.name}/SKILL.md")
+            with self.subTest(skill=skill.parent.name):
+                self.assertNotRegex(
+                    text,
+                    r"render it after your edit|`BUSINESS_PLAN\.yaml`, then render|"
+                    r"then render `BUSINESS_PLAN\.md`",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
