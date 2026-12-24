@@ -155,9 +155,13 @@ fails, the next audit repeats only what did not finish.
 
 Both passes also look for files outside the plugin that still carry the wording an edit replaced,
 and list them under Copies to update. With `--apply`, a reply without its list of edits fails the
-plugin, because the edits may already be in its files with no reason saved. A reply without its list
-of items left to the owner passes, and `SUMMARY.md` shows a warning in place of the list: such an
-item may have been applied, so look through that plugin's diff yourself.
+plugin, because the edits may already be in its files with no reason saved.
+
+The shared-files pass replies with one YAML block, which `audit.py` checks and writes into the
+report as Markdown. When the block is missing, cut off or malformed, the report keeps the reply as
+received, and `SUMMARY.md` shows a `WARNING` row with the reason in both of its lists. With `--apply`
+that row also says that an item left to the owner may have been applied, so look through that
+plugin's diff yourself. The pinned-files pass still replies in Markdown.
 
 To audit a plugin again whose Sonnet report looked weak, use
 `--plugins <plugin-path> --shared-files-model opus`. The effort levels are those `claude --help`
@@ -178,8 +182,9 @@ kept edits, set `edits-accepted-for` for accepted edits to pinned files, and opt
 owner lists what `/doctor` left for you to decide, each as applied, with the old and new wording, or
 not applied, with the reason. The shared-files pass may apply such an item, so read this table before
 you keep the edits. Copies to update names the other files to change along with a kept edit. Either
-table has a `WARNING` row when a report has its heading with no bullet and more than "None." under
-it, or with a numbered list or a table beside the bullets: read that report. Its Run cost table lists every headless run with its turns, input,
+table has a `WARNING` row when the shared-files reply could not be read, or when a report has its
+heading with no bullet and more than "None." under it, or with a numbered list or a table beside the
+bullets: read that report. Its Run cost table lists every headless run with its turns, input,
 output, cache read and cache write tokens, and cost, plus a total, so you can see where the usage
 went. A run that used several models, such as a smaller one for helper calls, has one row per model.
 A second run on the same day merges into
