@@ -34,7 +34,7 @@ splitting are in `decision-plugin-boundaries.md`, `decision-no-bundles.md`,
 .claude-plugin/               # Marketplace manifest (marketplace.json)
 archive/                      # Retired plugins or plugin contents — unpublished, not validated
 .github/workflows/            # validate.yml — runs validate.py on push and PR; docs.yml — tests and builds docs/starlight/ on a PR that touches its sources, and publishes it from main; audit-plugin-against-prompting-guides.yml — audit draft PR, started by hand while its weekly schedule is off
-docs/                         # GETTING_STARTED.md (user-facing install guide), CATALOG.md (every skill and agent), and maintainer docs — VISION.md, STRATEGY.md, CROSS_REFERENCES.md, PLUGIN_DEPENDENCIES.md, ENVIRONMENT_VARIABLES.md, TESTING_WORKFLOW.md, RETRO_WORKFLOW.md, REVIEW_AND_AUDIT_SKILLS.md, PLUGIN_VERSIONS.md, IDEAS.md
+docs/                         # GETTING_STARTED.md (user-facing install guide), CATALOG.md (every skill and agent), and maintainer docs — VISION.md, STRATEGY.md, CROSS_REFERENCES.md, PLUGIN_DEPENDENCIES.md, ENVIRONMENT_VARIABLES.md, TESTING_WORKFLOW.md, RETRO_WORKFLOW.md, REVIEW_AND_AUDIT_SKILLS.md, PLUGIN_VERSIONS.md, IDEAS.md (open and rejected ideas), IDEAS_DONE.md (built ideas)
 docs/starlight/               # The docs site (Astro Starlight) — generates its pages from README.md, some of docs/ and the plugin READMEs
 plugins/                      # All plugins — one directory per plugin, no stage subfolders
 └── standalone/
