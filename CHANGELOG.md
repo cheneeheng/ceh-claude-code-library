@@ -20,12 +20,19 @@ scores.
 A competitor's HTML page linked only the pages that existed when it was built, so the first page of
 a set never linked the later ones. Each run now rebuilds every page in the folder.
 
+The stack testing skills and three tester agents no longer run the full suite or coverage unless you
+ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
+pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
+
 ### Plugin versions
 
 | Plugin                    | Version |
 | ------------------------- | ------- |
 | `ceh-product-direction`   | 2.2.5   |
 | `ceh-competitor-analysis` | 1.2.30  |
+| `ceh-python-library`      | 1.0.8   |
+| `ceh-python-service`      | 1.1.23  |
+| `ceh-web-frontend`        | 1.3.14  |
 
 ### Added
 
@@ -48,6 +55,10 @@ a set never linked the later ones. Each run now rebuilds every page in the folde
 - `ceh-competitor-analysis`: `render-page.py` also rebuilds the other pages of the folder, each in its
   own theme, so every page links every other and the comparison links each report's page. A page with
   no source, or one that fails its check, stays as it was and is named.
+- `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`: the full suite and coverage wait for
+  a request in the three stack testing skills and in `pytest-unit-tester`,
+  `pytest-integration-tester` and `vitest-unit-tester`. The two pytest coverage commands pass
+  `--cov-branch`.
 
 ## 2026-12-23
 

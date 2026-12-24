@@ -25,12 +25,12 @@ a removed plugin loses its row.
 | `ceh-documentation`            | 1.0.22  | `2026-12-23` |
 | `ceh-every-session`            | 2.11.33 | `2026-12-23` |
 | `ceh-git-workflow`             | 3.0.30  | `2026-12-23` |
-| `ceh-python-library`           | 1.0.7   | `2026-12-23` |
-| `ceh-python-service`           | 1.1.22  | `2026-12-23` |
+| `ceh-python-library`           | 1.0.8   | `2026-12-24` |
+| `ceh-python-service`           | 1.1.23  | `2026-12-24` |
 | `ceh-security-audit`           | 1.1.28  | `2026-12-23` |
 | `ceh-session-learning`         | 2.0.22  | `2026-12-23` |
 | `ceh-session-orchestration`    | 1.1.2   | `2026-12-23` |
 | `ceh-testing`                  | 2.0.11  | `2026-12-23` |
 | `ceh-ui-design`                | 1.0.24  | `2026-12-23` |
 | `ceh-usability`                | 2.0.9   | `2026-12-23` |
-| `ceh-web-frontend`             | 1.3.13  | `2026-12-23` |
+| `ceh-web-frontend`             | 1.3.14  | `2026-12-24` |
