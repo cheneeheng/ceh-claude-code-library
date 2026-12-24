@@ -130,7 +130,7 @@ export const register: Register = on => {
             {row(event.rest, `${e.requestId}#e`, false)}
           </Box>
         )}
-        {parts?.lead && <Markdown text={parts.lead} />}
+        {!!parts?.lead && <Markdown text={parts.lead} />}
         {parts && (
           <Box key={`${e.requestId}#s`} flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
             <Text bold>Summary</Text>
@@ -143,31 +143,30 @@ export const register: Register = on => {
           const id = `${e.requestId}#${index}`
           const isOpen = isAll !== opened.includes(id)
 
-          return (
-            <>
-              <Box flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
-                {/* Never a Client with a pointer listener: one turns on pixel mouse reports for the
-                    whole terminal, and VS Code's rounded cell height then shifts every click. */}
-                <Button key={id} plain onPress={() => toggle(id)}>
-                  <Text dimColor>{isOpen ? '▾' : '▸'}</Text> {section.number && `${section.number} `}
-                  <Text bold={isOpen}>{inline(section.topic)}</Text>
-                </Button>
-                {isOpen && (
-                  <Box paddingLeft={2}>
-                    <Markdown text={section.body.trim()} />
-                  </Box>
-                )}
-              </Box>
-              {section.after.trim() && (
-                <Box key={`${id}a`} flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
-                  <Text bold>Notes</Text>
-                  <Box paddingLeft={2}>
-                    <Markdown text={section.after.trim()} />
-                  </Box>
+          // A list, not a `<>`: that draws as a Box of its own, and the gap above misses what is in it.
+          return [
+            <Box flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
+              {/* Never a Client with a pointer listener: one turns on pixel mouse reports for the
+                  whole terminal, and VS Code's rounded cell height then shifts every click. */}
+              <Button key={id} plain onPress={() => toggle(id)}>
+                <Text dimColor>{isOpen ? '▾' : '▸'}</Text> {section.number && `${section.number} `}
+                <Text bold={isOpen}>{inline(section.topic)}</Text>
+              </Button>
+              {isOpen && (
+                <Box paddingLeft={2}>
+                  <Markdown text={section.body.trim()} />
                 </Box>
               )}
-            </>
-          )
+            </Box>,
+            section.after.trim() !== '' && (
+              <Box key={`${id}a`} flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
+                <Text bold>Notes</Text>
+                <Box paddingLeft={2}>
+                  <Markdown text={section.after.trim()} />
+                </Box>
+              </Box>
+            ),
+          ]
         })}
         {decisions.map((decision, index) => {
           const id = decisionId(index)
