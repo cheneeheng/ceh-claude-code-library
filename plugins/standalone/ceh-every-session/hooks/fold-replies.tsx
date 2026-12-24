@@ -116,9 +116,12 @@ export const register: Register = on => {
       await $.prompt.fill({ text: answers.join('\n') })
     }
 
+    // A terminal draws a border mid-cell, so stacked boxes already look apart there. Other
+    // surfaces draw it on the box's edge, where two boxes with no gap touch.
     return (
-      <Box flexDirection="column">
-        {lead && <Markdown text={lead} />}
+      <Box flexDirection="column" gap={e.surface === 'terminal' ? 0 : 1}>
+        {/* A boolean, since an empty string would be a child of its own, with a gap below it. */}
+        {lead !== '' && <Markdown text={lead} />}
         {event && (
           <Box flexDirection="row" flexWrap="wrap" columnGap={1}>
             <Text bold color={event.color}>

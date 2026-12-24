@@ -213,6 +213,11 @@ the median and spread of ten runs itself, and compared a repository's file list 
 document by eye, so a file the document left out could go unnoticed. Both scripts need `python3`,
 and without it Claude does the step by hand as before.
 
+The boxes of a folded reply no longer touch each other in a cloud session. The mod of
+`ceh-every-session` set no space between them, which shows only outside a terminal: a terminal draws
+a border in the middle of its row, so stacked boxes look apart there. The fix has not yet been seen
+in a cloud session.
+
 The orchestrator now shows each question once, as a card with a name that never changes. It used to
 repeat every waiting worker in full after each report, numbered anew each time, so in a long session
 you read the same questions again and `1` could mean a different one. A card is named after its
@@ -234,7 +239,7 @@ of `ceh-every-session` color the line and let you press the names.
 | `ceh-coding-conduct`           | 2.5.34  |
 | `ceh-competitor-analysis`      | 1.2.33  |
 | `ceh-documentation`            | 1.0.25  |
-| `ceh-every-session`            | 2.11.37 |
+| `ceh-every-session`            | 2.11.38 |
 | `ceh-git-workflow`             | 3.0.34  |
 | `ceh-python-library`           | 1.0.8   |
 | `ceh-python-service`           | 1.1.26  |
@@ -416,6 +421,8 @@ of `ceh-every-session` color the line and let you press the names.
   no longer by the transcript path.
 - `ceh-every-session`: the usage-limit guard falls back to its default when
   `CEH_USAGE_LIMIT_THRESHOLD` or `CEH_USAGE_STALE_MINUTES` is not a number, and says so.
+- `ceh-every-session`: the folded-replies mod puts one row between its Summary, topic, Notes and
+  decision boxes on every surface but the terminal, whose drawing stays the same.
 - `docs/ENVIRONMENT_VARIABLES.md` lists `CLAUDE_PLUGIN_ROOT`, and `functional-architecture/v1` among
   the formats `CEH_ARTIFACT_CHECK` covers.
 - `ceh-every-session`: `whats-next` takes `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` or

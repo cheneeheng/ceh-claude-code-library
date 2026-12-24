@@ -23,7 +23,7 @@ a removed plugin loses its row.
 | `ceh-coding-conduct`           | 2.5.34  | `2026-12-24` |
 | `ceh-competitor-analysis`      | 1.2.33  | `2026-12-24` |
 | `ceh-documentation`            | 1.0.25  | `2026-12-24` |
-| `ceh-every-session`            | 2.11.37 | `2026-12-24` |
+| `ceh-every-session`            | 2.11.38 | `2026-12-24` |
 | `ceh-git-workflow`             | 3.0.34  | `2026-12-24` |
 | `ceh-python-library`           | 1.0.8   | `2026-12-24` |
 | `ceh-python-service`           | 1.1.26  | `2026-12-24` |
