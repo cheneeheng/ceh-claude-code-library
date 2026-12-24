@@ -29,7 +29,7 @@ splitting are in `decision-plugin-boundaries.md`, `decision-no-bundles.md`,
 ```
 .agents_workspace/            # Session artifacts, git-ignored in full, laid out per decision-artifact-locations.md
 .claude/rules/                # Project decisions, one decision-<topic>.md each
-.claude/skills/               # Repo-local skills — add-plugin-component and its templates (assets/), audit-plugin-against-prompting-guides (scripts/, references/, assets/), evaluate-plugin (scripts/, references/, assets/), find-unstructured-outputs (scripts/, references/, assets/)
+.claude/skills/               # Repo-local skills — add-plugin-component (scripts/, assets/), audit-plugin-against-prompting-guides (scripts/, references/, assets/), evaluate-plugin (scripts/, references/, assets/), find-unstructured-outputs (scripts/, references/, assets/)
 .claude/prompting-guide-audit.yaml # audit-plugin-against-prompting-guides state of the repo-local skills, written by their first audit
 .claude-plugin/               # Marketplace manifest (marketplace.json)
 archive/                      # Retired plugins or plugin contents — unpublished, not validated
@@ -83,14 +83,15 @@ The repo-local skill `.claude/skills/add-plugin-component/` is the single checkl
 changing a skill, agent, hook, script, or a whole new plugin. It auto-loads when a `SKILL.md` or
 `agents/*.md` is created; load it explicitly if it has not.
 
-Whatever else gets skipped, these four land in the **same commit**. CI fails when item 2, 3, or 4
-is missing. Item 1 is a review rule:
+Whatever else gets skipped, these four land in the **same commit**. CI fails when any of
+them is missing:
 
 1. A row in `docs/CATALOG.md` (Skills or Agents).
 2. A row in `plugins/standalone/ceh-<plugin>/README.md`.
 3. A version bump in **both** `plugins/standalone/ceh-<plugin>/.claude-plugin/plugin.json` and
-   `.claude-plugin/marketplace.json` — level per `decision-version-levels.md`. CI checks only that
-   the two match.
+   `.claude-plugin/marketplace.json` — level per `decision-version-levels.md`.
+   `.claude/skills/add-plugin-component/scripts/bump_version.py` writes both. CI checks that the
+   two match and that a changed plugin's version is above the one on `origin/main`.
 4. `python tools/validate-plugins/validate.py` green.
 
 The PR also carries its `CHANGELOG.md` entry and `docs/PLUGIN_VERSIONS.md` rows, per
