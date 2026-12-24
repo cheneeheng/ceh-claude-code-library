@@ -90,7 +90,7 @@ def check() -> None:
 
     # The link, not the name: a name also turns up in another row's prose.
     catalog = REPO / "docs/CATALOG.md"
-    text = catalog.read_text(encoding="utf-8")
+    text = catalog.read_text(encoding="utf-8") if catalog.exists() else ""
     for path in doc_files():
         if f"(../{rel(path)})" not in text:
             fail(rel(catalog), f"no row links {rel(path)}")
