@@ -10,27 +10,7 @@ against any source repo or folder containing skills (directories with a
 `SKILL.md`), detected recursively — no particular layout (e.g. a plugin
 marketplace structure) is assumed.
 
-## Implementations
-
-Four behaviorally-equivalent implementations — pick whichever fits your
-environment:
-
-| File               | Requires                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| `skills-sync.py`   | Python 3.8+ (standard library only)                                                          |
-| `skills-sync.sh`   | bash, curl, tar, jq                                                                          |
-| `skills-sync.ps1`  | PowerShell 7+ (`pwsh`)                                                                       |
-| `skills-sync.html` | A Chromium-based browser (File System Access API) — open the file directly, no server needed |
-
-All four produce byte-compatible `.claude/skills/.manifest.json` manifests
-(same keys, key order, 2-space indent, trailing newline, LF line endings), so
-you can switch between them on the same project.
-
-`skills-sync.html` loads its styles and logic from sibling `skills-sync.css`
-and `js/*.js` files via classic (non-module) `<script>`/`<link>` tags, so it
-keeps working when opened directly via `file://`. Keep the whole
-`tools/skills-sync/` directory together when copying or distributing the
-HTML implementation — `skills-sync.html` alone is not enough.
+It is one script, `skills-sync.py`, and needs Python 3.8+ and nothing else.
 
 ## Commands
 
@@ -47,7 +27,19 @@ manifest. `remove` is the only command that deletes a skill's folder and
 untracks it. Re-syncing a skill wipes and replaces its folder under
 `.claude/skills/<name>/`.
 
-## Examples (Python)
+`install`, `update` and `add` replace only skills the manifest lists. When the
+source holds a skill with the name of a folder the manifest does not list, such
+as a custom skill of your own, the command names that folder, copies nothing
+and exits with an error. Rename or delete the folder, or select the other
+skills with `--skills`. A skill that a narrower `install` dropped from the
+selection keeps its folder but is no longer listed, so delete that folder
+before you add the skill again.
+
+`remove` deletes only skills the manifest lists. A name it does not list is
+left alone with a warning. A name that is not a plain folder name (it holds
+`/`, `\` or `:`, or only dots) is an error, and nothing is deleted.
+
+## Examples
 
 ```bash
 # Install all skills from a GitHub repo into ./my-project/.claude/skills/
@@ -72,14 +64,7 @@ untracks it. Re-syncing a skill wipes and replaces its folder under
 ./skills-sync.py list --target ./my-project
 ```
 
-The bash and PowerShell scripts accept the same subcommands and flags
-(`--repo`/`-Repo`, `--path`/`-Path`, `--ref`/`-Ref`, `--skills`/`-Skills`,
-`--target`/`-Target`, `--token`/`-Token`). The HTML page provides the same
-operations through a form: pick a project folder, pick a source (GitHub repo
-or local folder), check the skills you want, and sync.
-
-Use `--token`/`-Token` (or the token field in the HTML page) for private
-GitHub repos.
+Use `--token` for private GitHub repos.
 
 ## What gets written
 
@@ -91,6 +76,8 @@ GitHub repos.
   for each tracked skill, so synced skills aren't committed to your project
   while any custom skills you keep alongside them in `.claude/skills/` stay
   trackable
+
+The manifest and `.gitignore` are written with LF line endings on every system.
 
 If `.claude/.gitignore` already has the older blanket `skills/` line (from a
 previous version of this tool), it's migrated away on the next

@@ -57,3 +57,6 @@ flowchart LR
 | Assigned to a component | <X>   |
 | Covered by a group rule | <Y>   |
 | Excluded                | <Z>   |
+
+- Group rule: `<path>`
+- Excluded: `<path>` — <reason>
