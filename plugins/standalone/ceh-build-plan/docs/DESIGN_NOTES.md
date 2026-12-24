@@ -34,8 +34,8 @@ What each skill's run looks like when it works, from the README's old Skills tab
 
 The artifact check and the generated-file guard act on `plan/v2` plans, the YAML format in each
 skill's `references/plan-schema.md`, which the skills write, and on the `ARCHITECTURE.yaml`,
-`VISION.yaml`, `STRATEGY.yaml` and `PRD.yaml` the skills write or check before reading, because
-the skills carry those models too.
+`VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` and `FUNCTIONAL_ARCHITECTURE.yaml` the skills write or
+check before reading, because the skills carry those models too.
 
 | Hook                 | Event                                        | Script                    |
 | -------------------- | -------------------------------------------- | ------------------------- |

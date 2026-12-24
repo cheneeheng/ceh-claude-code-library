@@ -20,7 +20,7 @@ the Output block filled, and the channel test scheduled in §13 with its dates a
 ## Procedure
 
 1. Check and read the plan's `BUSINESS_PLAN.yaml`, as the `business-plan/v3` section of
-   `${CLAUDE_SKILL_DIR}/references/business-plan-schema.md` says, and render it after your edit. Take the
+   `${CLAUDE_SKILL_DIR}/references/business-plan-schema.md` says. Take the
    segment from §03 and the price and acquisition ceiling from §08.
 2. Name the first ten customers. Real names or accounts where the user has them. Otherwise the
    exact list they come from: a directory, a community, a conference attendee list, a street. A
@@ -52,7 +52,8 @@ the Output block filled, and the channel test scheduled in §13 with its dates a
     `(plan-go-to-market)`. Writing before asking keeps the plan if the session is interrupted.
 12. Ask about the weakest step, one question per turn, three questions at most. Revise §09 in
     place after each answer. Whatever is still open stays tagged `[assumption]`. Then re-score
-    criteria 2 and 7 of the PMF gate.
+    criteria 2 and 7 of the PMF gate. When that takes `pmf_gate` of a `validated` plan below `8`,
+    set `status: draft` in the same edit, because the check refuses the two together.
 
 ## Choosing the channel
 

@@ -57,11 +57,25 @@ Before any question, gather everything that already constrains the plan.
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check .agents_workspace/product/ARCHITECTURE.yaml`
    first (format in `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`). On exit 1, stop and report its errors.
    On a stale `.md` alone, read the YAML instead. On exit 2 or 3, or without uv, say in the reply
-   that it went unchecked, and go on.
+   that it went unchecked, and go on. Check each plan YAML the same way before reading it (format in
+   `${CLAUDE_SKILL_DIR}/references/plan-schema.md`), but on exit 1 name the plan and its errors in
+   the reply and leave that plan out, because one broken plan does not stop the intake.
 2. **Anything the user provided** — a PRD, pitch deck, spec, README, landing page, a pasted
    description. Read it directly. A GitHub URL: fetch the README.
 3. **Other plan-shaped files** — `PRD.md`, `BRIEF.md`, `docs/` product notes. Use them as input,
    not gospel.
+4. **What the last round learned** — read both where they exist, each checked first with the
+   command in item 1 (formats in `${CLAUDE_SKILL_DIR}/references/evidence-schema.md` and
+   `competitor-report-schema.md`). On exit 1, leave that file out and name its errors in the
+   reply, because it only adds to the draft. A stale `.md` alone, exit 2 or 3, and no uv go as in
+   item 1.
+   - `.agents_workspace/product/EVIDENCE.yaml`: only the newest run, `runs.0`. Its `claims` say
+     what the product is shown to do, and its `open_issues` what does not work yet, which bounds
+     the solution section. It proves the product works, never that anyone wants it, so it tags no
+     claim about demand, price or market `[evidence]`.
+   - each `.agents_workspace/competitor-analysis/<slug>.yaml`: only `competitor`, `verdict` and
+     `take`. Each is a named competitor for the competition section, `verdict` holds its moat, and
+     an `adopt_now` or `build` idea is something it has and the product lacks.
 
 Extract without asking: what the product does, who it seems to be for, the core flow, the stage
 (idea / prototype / launched / revenue), and any pricing or competitor hints already written down.
@@ -78,8 +92,8 @@ a single grounding question — _"In one or two sentences: what's the product, a
 
 Write a complete `.agents_workspace/product/business/BUSINESS_PLAN.yaml` from
 `${CLAUDE_SKILL_DIR}/assets/business-plan.template.yaml`
-per the schema's `business-plan/v3` section — all 13 sections, even the thin ones — then render
-`BUSINESS_PLAN.md` from it with `scripts/artifact.py render`. Fill
+per the schema's `business-plan/v3` section — all 13 sections, even the thin ones. The plugin's hook
+renders `BUSINESS_PLAN.md` from it on each write, per the schema's "Every skill, every run". Fill
 what the source material supports; for everything else, **write your best-guess hypothesis and tag
 it `[assumption]`**, not "TBD". A wrong, specific assumption is useful — it gives the interview a
 target. A blank is not.
@@ -142,7 +156,7 @@ the one question that would most move it.
 
 ### 4. Revise
 
-After each answer, fold it into `BUSINESS_PLAN.yaml`, then render it:
+After each answer, fold it into `BUSINESS_PLAN.yaml`:
 
 - Update the affected sections; **re-tag** the confidence on every claim the answer touched.
   Redraw any diagram beside text the answer changed, in the same edit, so the picture never
@@ -150,7 +164,8 @@ After each answer, fold it into `BUSINESS_PLAN.yaml`, then render it:
 - Regenerate §01 Executive Summary and §12 Risks ranking — they shift as the plan firms up.
   Leave every specialist subsection and tagged line as it is (see "Specialist subsections" in the
   schema): the premortem's kill criteria in §12 are fixed in advance on purpose.
-- Re-score `pmf_gate: N` and bump `updated`.
+- Re-score `pmf_gate: N` and bump `updated`. When that takes a `validated` plan below `8`, set
+  `status: draft` in the same edit, because the check refuses the two together.
 - Tell the user, in one or two lines, what just moved (e.g. _"Criterion 4 went from assumption to
   evidence — you have two LOIs at $49. Lowest now is criterion 5: the market math is still
   top-down. Next question is about that."_).

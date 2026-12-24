@@ -19,13 +19,12 @@ implicit mid-turn decisions, sharpen its description rather than add a hook.
 
 Called by the tester agents via `bash "${CLAUDE_PLUGIN_ROOT}/scripts/<name>.sh"`.
 
-| Script                                         | Purpose                                              |
-| ---------------------------------------------- | ---------------------------------------------------- |
-| `detect-test-framework.sh [root]`              | Detects Jest / Vitest / Mocha + Playwright / Cypress |
-| `run-unit-tests.sh [file]`                     | Runs unit tests with the detected runner             |
-| `check-coverage.sh <file>`                     | Prints the coverage line for a specific source file  |
-| `run-integration-tests.sh [pattern]`           | Runs integration tests with `NODE_ENV=test`          |
-| `run-e2e.sh {up\|down\|test\|smoke} [pattern]` | Manages the E2E stack and runs Playwright / Cypress  |
+| Script                                         | Purpose                                             |
+| ---------------------------------------------- | --------------------------------------------------- |
+| `run-unit-tests.sh [file]`                     | Runs unit tests with the runner in `package.json`   |
+| `check-coverage.sh <file>`                     | Prints the coverage line for a specific source file |
+| `run-integration-tests.sh [pattern]`           | Runs integration tests with `NODE_ENV=test`         |
+| `run-e2e.sh {up\|down\|test\|smoke} [pattern]` | Manages the E2E stack and runs Playwright / Cypress |
 
 Below the coverage floor, run `check-coverage.sh` and look for the untested regions.
 

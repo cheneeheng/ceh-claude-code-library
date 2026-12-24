@@ -21,7 +21,7 @@ written as a number.
 ## Procedure
 
 1. Check and read the plan's `BUSINESS_PLAN.yaml`, as the `business-plan/v3` section of
-   `${CLAUDE_SKILL_DIR}/references/business-plan-schema.md` says, and render it after your edit. List
+   `${CLAUDE_SKILL_DIR}/references/business-plan-schema.md` says. List
    every `[assumption]` tag. Those are the candidate causes of death.
 2. Set the scene and write it down: it is 18 months from today and the business has failed. Write
    five to seven failure stories, each a specific sequence of events with a cause and a month.
@@ -53,7 +53,8 @@ written as a number.
 10. Ask which failure story the user privately fears most, and give it the three guards of step 5
     if it has none. Then ask about the weakest guard. One question per turn, three questions at
     most in all. Revise §12 in place after each answer. A guard still open stays tagged `[assumption]`. Then re-score
-    criterion 8 of the PMF gate.
+    criterion 8 of the PMF gate. When that takes `pmf_gate` of a `validated` plan below `8`,
+    set `status: draft` in the same edit, because the check refuses the two together.
 
 ## What a good guard looks like
 

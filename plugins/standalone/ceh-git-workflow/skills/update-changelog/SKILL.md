@@ -6,10 +6,11 @@ description: >-
   notes", "log this under unreleased", "what changed since the last release".
 disable-model-invocation: false
 user-invocable: true
-allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/check-semver.py *)
+allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/check-semver.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/collect-changes.py *)
 compatibility: >-
   Requires the git CLI on PATH and a git working tree, to read history since the last tag. The
-  validator step needs Python 3 (stdlib only); without it, the changelog is checked by hand.
+  collector and validator steps need Python 3 (stdlib only). Without it, the history is read with
+  git and the changelog is checked by hand.
 license: Apache-2.0
 ---
 
@@ -24,15 +25,18 @@ in `CHANGELOG.md` and the step 5 check passes.
 ### 1. Gather context
 
 ```bash
-LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null)   # current version (empty if none)
-if [ -n "$LAST_TAG" ]; then
-  git log "$LAST_TAG"..HEAD --oneline --no-merges        # changes since last release
-else
-  git log --oneline --no-merges                          # no tags yet: full history
-fi
-git tag --sort=-v:refname | head -20                     # version history
-cat CHANGELOG.md 2>/dev/null || echo "No CHANGELOG.md found"
+python3 "${CLAUDE_SKILL_DIR}/scripts/collect-changes.py"             # since the last tag
+python3 "${CLAUDE_SKILL_DIR}/scripts/collect-changes.py" <base-ref>  # Unreleased mode with no tag
 ```
+
+It prints the current version, the tags, the repository's web address, and every commit since the
+last tag (the whole history without one) under its section, with the bump level and next version
+from the step 2 table. It reads whole messages, so a `BREAKING CHANGE:` footer counts. Commits
+whose section is a choice are under "Your judgment". Without `python3`, read
+`git log <last-tag>..HEAD --no-merges` and `git tag --sort=-v:refname`, and apply the table yourself.
+
+Then read `CHANGELOG.md`, if there is one: from the top through its two newest sections, and the
+comparison links at the end.
 
 If no tag exists, read the version from whatever manifest the project uses (e.g. `package.json`,
 `pyproject.toml`, `Cargo.toml`, `*.csproj`, `build.gradle`, `VERSION`).

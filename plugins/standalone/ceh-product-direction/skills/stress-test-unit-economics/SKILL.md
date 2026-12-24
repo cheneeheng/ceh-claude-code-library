@@ -21,7 +21,7 @@ are sold. Done is a unit model, a cash timeline, and a sensitivity table in §08
 ## Procedure
 
 1. Check and read the plan's `BUSINESS_PLAN.yaml`, as the `business-plan/v3` section of
-   `${CLAUDE_SKILL_DIR}/references/business-plan-schema.md` says, and render it after your edit. Collect
+   `${CLAUDE_SKILL_DIR}/references/business-plan-schema.md` says. Collect
    every number already stated and where it came from.
 2. Define the unit: one customer, one order, one seat, one job. Pick the thing the customer pays
    for. A wrong unit hides the loss, so state it before any arithmetic.
@@ -87,7 +87,8 @@ are sold. Done is a unit model, a cash timeline, and a sensitivity table in §08
 10. Show the user the tables and ask about the kill input first, one question per turn,
     three questions at most. After each answer, change the inputs file, rerun the script and replace
     the tables. An input still open stays tagged `[assumption]`. Then re-score criteria 5 and 6 of
-    the PMF gate.
+    the PMF gate. When that takes `pmf_gate` of a `validated` plan below `8`, set `status: draft`
+    in the same edit, because the check refuses the two together.
 
 ## Checks on the model
 

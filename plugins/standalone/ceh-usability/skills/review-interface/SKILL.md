@@ -177,7 +177,7 @@ only read in code stays a Hypothesis.
 ### 7. Report and loop
 
 Write the report described under Output, then ask which finding to fix, as Fixing findings says.
-On a yes, fix the **top Blocker only**, commit it, and re-run **only the personas that stalled on
+On shipped work, hand it on as that section says and stop here. Otherwise, on a yes, fix the **top Blocker only**, commit it, and re-run **only the personas that stalled on
 it**, once, from the commit that holds the fix, so a walker's copy holds the fix. Add the round to
 the report and ask again. The gate decides the `Done` verdict, and is not a reason to loop unasked:
 a user may stop at any round or accept a lower score, and the verdict records it.
@@ -203,22 +203,40 @@ Mark an unmeasurable criterion **N/A with a reason** and report the gate out of 
 
 ## Output
 
-Write `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-interface/UX_REVIEW.yaml`,
-the time from one `date +%Y%m%d-%H%M%S` call when the folder is first made. A later run on the
+Write `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-interface/UX_REVIEW.yaml`.
+Start a new one with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/interface-review.template.yaml .agents_workspace/product/review/ux/STAMP-<target>-interface/UX_REVIEW.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template. A later run on the
 same target first looks for the newest folder in `.agents_workspace/product/review/ux/` matching
 `^\d{8}-\d{6}-<target>-interface$` and adds a round to its report. Keep the walker transcripts and
 any screenshots in that folder. An older report in `.agents_workspace/product/audit/ux/<target>/run-<NNN>/`
 or `ux-audits/` is read, never edited. The report fills `${CLAUDE_SKILL_DIR}/assets/interface-review.template.yaml`,
 per the `interface-review/v1` section of `${CLAUDE_SKILL_DIR}/references/interface-review-schema.md`, with each
 round's `commit` from `git rev-parse --short HEAD` in the target as walked, and the `verdict` the
-schema defines. After the last edit, run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/UX_REVIEW.yaml`, which
-writes `UX_REVIEW.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/interface-review.template.md`, and fix the
-YAML for each error it lists. Before editing a saved report, run it with `check` and stop on exit 1
-with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply
+schema defines.
+
+The plugin's hook checks the YAML on each write, renders `UX_REVIEW.md` beside it in the layout of
+`${CLAUDE_SKILL_DIR}/assets/interface-review.template.md` and returns each error to fix. When it says
+the check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/UX_REVIEW.yaml`. Before editing
+a saved report, run the same command with `check` and stop on exit 1 with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply
 that the report went unchecked and unrendered.
 
 ## Fixing findings
+
+First tell whether the reviewed work has shipped. It has when it is merged into the default branch,
+published or released, or when the user says it is done, unless any part of it is uncommitted or on
+an unmerged branch. Check with `git status` and `git log <default-branch> -- <path>`. When the state
+cannot be told, as outside a git repository, treat it as not shipped.
+
+On shipped work, fix nothing directly, even when the request itself asks for the change. Ask which
+findings to act on, unless the request names them, then hand each chosen one on before any edit: a
+bug to `ceh-coding-conduct:find-root-cause`, which writes a fix record, any other change to
+`ceh-build-plan:write-build-plan`, each naming this review's file as its source. When that plugin is
+not installed, say so and leave the finding open. A finding outside this repository is left for the
+user. With no user present, hand nothing on. The rest of this section is for work that has not
+shipped.
 
 End by asking the user which findings to fix, once, after the report. Fix only the chosen ones,
 directly, with no fix record or plan, because the work has not landed. A request that itself asks

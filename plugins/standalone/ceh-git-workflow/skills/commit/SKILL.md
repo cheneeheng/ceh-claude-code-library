@@ -5,8 +5,10 @@ description: >-
   scope, subject line, body, and footers for breaking changes and issue references.
 disable-model-invocation: false
 user-invocable: true
+allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/check-commit-message.py *)
 compatibility: >-
   Requires the git CLI on PATH, a git working tree, and a configured `user.name` / `user.email`.
+  The message check needs Python 3 (stdlib only). Without it, the message is checked by hand.
   If the repo installs commit hooks, their interpreters (e.g. Python for pre-commit) must also be
   present - none is assumed by this skill itself.
 license: Apache-2.0
@@ -30,7 +32,8 @@ Every commit is one logical change with a Conventional Commits message:
 2. Single-line message (subject only):
 
    ```bash
-   git commit -m "<type>(<scope>): <short summary>"
+   python3 "${CLAUDE_SKILL_DIR}/scripts/check-commit-message.py" -m "<type>(<scope>): <short summary>" &&
+     git commit -m "<type>(<scope>): <short summary>"
    ```
 
 3. Multi-line (body or footer needed) — write the message to a temp file and commit with `-F`,
@@ -43,12 +46,18 @@ Every commit is one logical change with a Conventional Commits message:
    #   <body — explain why, not what>
    #
    #   <footer — BREAKING CHANGE or Closes #NNN>
-   git commit -F msg.txt && rm msg.txt
+   python3 "${CLAUDE_SKILL_DIR}/scripts/check-commit-message.py" msg.txt &&
+     git commit -F msg.txt && rm msg.txt
    ```
 
    Never build a multi-line message with an inline shell heredoc or a PowerShell `@'...'@`
    here-string: the temp-file path avoids all shell quoting and behaves identically in PowerShell
    and Bash.
+
+The check stops the commit and lists each error in the type, the scope's case, the subject's length
+and final period, the blank line, the body's width and a revert's body. Fix them and run the
+command again. Mood, a lowercase first word and what the body explains stay yours to check. When
+`python3` is missing, run the `git commit` part alone and check every rule yourself.
 
 ## Rules
 

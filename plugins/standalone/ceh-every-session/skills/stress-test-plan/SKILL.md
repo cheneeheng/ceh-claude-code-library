@@ -49,9 +49,15 @@ the user ends the session, and the plan records the outcome.
    the `stress-test/v3` section of `${CLAUDE_SKILL_DIR}/references/stress-test-schema.md`, and put them in your reply
    too, so the settled answers outlive the session. Find the topic's file as the schema's Review
    lifecycle says, and update it as its "Updating a topic's file" says. With none, the file is
-   `<YYYYMMDD-HHMMSS>-<topic>.yaml`, the time from one `date +%Y%m%d-%H%M%S` call. Then run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which
-   writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/stress-test.template.md`, and fix the YAML
-   for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in
+   `<YYYYMMDD-HHMMSS>-<topic>.yaml`, started with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/stress-test.template.yaml .agents_workspace/product/review/stress-test/STAMP-<topic>.yaml`,
+   which prints the path with the time in place of STAMP, then the template to fill. Without uv,
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. The plugin's hook checks the YAML
+   on each write, renders the `.md` beside it in the layout of
+   `${CLAUDE_SKILL_DIR}/assets/stress-test.template.md` and returns each error to fix. When it says
+   the check could not run, or no `.md` appears, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
+   generated `.md`. On exit 2 or 3, or without uv, say in
    the reply that the file went unchecked and unrendered.
 
 ## Rules

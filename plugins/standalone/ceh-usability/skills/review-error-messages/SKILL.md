@@ -80,7 +80,8 @@ thirty string changes with no rationale. Write the table to the file described u
 ### 5. Apply the rewrites on a yes
 
 Ask which rows to rewrite, as Fixing findings says. A request such as "improve the error messages"
-is already that yes. On a yes, apply the chosen rewrites following Writing the replacement and
+is already that yes. On shipped work, hand the chosen rows on as that section says, record each as
+left with the reason `shipped: handed to <record or plan>`, and stop here. Otherwise, on a yes, apply the chosen rewrites following Writing the replacement and
 Placement below, commit them, add a round to the report, and record in the file which rows you
 changed and which you left. A row left alone with a stated reason ("the vague wording is
 deliberate: auth") is a result; a row that silently vanished between the table and the diff is
@@ -174,20 +175,25 @@ The message being right is half of it; the other half is whether the reader sees
 
 ## Output
 
-`.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-error-messages/ERROR_MESSAGES.yaml`,
-the time from one `date +%Y%m%d-%H%M%S` call when the folder is first made. A later run on the
+Save the report to
+`.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-error-messages/ERROR_MESSAGES.yaml`.
+Start a new one with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/error-messages-review.template.yaml .agents_workspace/product/review/ux/STAMP-<target>-error-messages/ERROR_MESSAGES.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template. A later run on the
 same target first looks for the newest folder in `.agents_workspace/product/review/ux/` matching
 `^\d{8}-\d{6}-<target>-error-messages$` and adds a round to its report. An older report in
 `.agents_workspace/product/audit/ux/<target>/run-<NNN>/` is read, never edited. Create missing
 parents. It fills `${CLAUDE_SKILL_DIR}/assets/error-messages-review.template.yaml`, per the `error-messages-review/v1`
 section of `${CLAUDE_SKILL_DIR}/references/error-messages-review-schema.md`: the triage rows and, per row, whether the
 rewrite was applied or left with a reason, with each round's `commit` from
-`git rev-parse --short HEAD` in the target as read, and the `verdict` the schema defines. After the
-last edit, run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/ERROR_MESSAGES.yaml`, which
-writes `ERROR_MESSAGES.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/error-messages-review.template.md`,
-and fix the YAML for each error it lists. Before editing a saved report, run it with `check` and
-stop on exit 1 with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
+`git rev-parse --short HEAD` in the target as read, and the `verdict` the schema defines.
+
+The plugin's hook checks the YAML on each write, renders `ERROR_MESSAGES.md` beside it in the layout
+of `${CLAUDE_SKILL_DIR}/assets/error-messages-review.template.md` and returns each error to fix. When
+it says the check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/ERROR_MESSAGES.yaml`. Before
+editing a saved report, run the same command with `check` and stop on exit 1 with its errors. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
 in the reply that the report went unchecked and unrendered.
 
 Two counts belong at the top, because they are what tells you whether the next pass is worth
@@ -195,6 +201,19 @@ running: **messages harvested** and **how many satisfied all three parts before 
 anything**. The second number is the one that moves when a codebase gets better.
 
 ## Fixing findings
+
+First tell whether the reviewed work has shipped. It has when it is merged into the default branch,
+published or released, or when the user says it is done, unless any part of it is uncommitted or on
+an unmerged branch. Check with `git status` and `git log <default-branch> -- <path>`. When the state
+cannot be told, as outside a git repository, treat it as not shipped.
+
+On shipped work, fix nothing directly, even when the request itself asks for the change. Ask which
+findings to act on, unless the request names them, then hand each chosen one on before any edit: a
+bug to `ceh-coding-conduct:find-root-cause`, which writes a fix record, any other change to
+`ceh-build-plan:write-build-plan`, each naming this review's file as its source. When that plugin is
+not installed, say so and leave the finding open. A finding outside this repository is left for the
+user. With no user present, hand nothing on. The rest of this section is for work that has not
+shipped.
 
 End by asking the user which findings to fix, once, after the report. Fix only the chosen ones,
 directly, with no fix record or plan, because the work has not landed. A request that itself asks

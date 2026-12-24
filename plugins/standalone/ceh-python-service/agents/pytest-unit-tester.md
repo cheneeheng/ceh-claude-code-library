@@ -18,8 +18,13 @@ for individual functions and classes.
 
 1. **Read the source** — understand signatures, return types, raised exceptions, dependencies
 2. **Match conventions** — use Glob/Grep to find existing test files; match their import style,
-   fixture patterns, and assertion style
-3. **Write tests** — see rules below
+   fixture patterns, and assertion style. Shared fixtures go in `conftest.py` at the nearest common
+   directory, never duplicated per file
+3. **Write tests** for every function and method you were asked to test, not only the first,
+   any behavior its docstring documents included. The preloaded skills say which cases to cover,
+   where the file goes, and what to mock. Patch the name where the module under test looks it up
+   (`patch("app.pricing.requests.get")`), not where it is defined, because `patch` replaces a name
+   in one namespace only
 4. **Run & fix** — run the new tests with the script below and fix failures. After changing a shared
    file such as `conftest.py`, also run the test files that use it. Run the full suite or coverage
    only when the task asks for it, and otherwise report it as not run. A run counts
@@ -27,28 +32,6 @@ for individual functions and classes.
    start, does not count. If all that is missing is the project's declared dependencies, install
    them with `uv sync`, never via sudo or the system package manager.
 5. **Report.** Return the output below as your final message.
-
-## Test file layout
-
-- Match the project's existing convention. Default: `tests/unit/test_<module_name>.py`
-- Shared fixtures go in `conftest.py` at the nearest common directory — never duplicated per file
-
-## Coverage per function
-
-Cover these for every function and method you were asked to test, not only the first:
-
-- Happy path (at least one)
-- Boundary/edge cases (empty input, zero, None, max values)
-- Error conditions (`pytest.raises`)
-- Any documented behavior in docstrings
-
-## Mocking
-
-- Mock every external dependency (DB, HTTP, filesystem, time), so each test runs fast and gives
-  the same result on every machine
-- Use `unittest.mock.patch` or `pytest-mock`'s `mocker` fixture
-- Patch the name where the module under test looks it up (`patch("app.pricing.requests.get")`),
-  not where it is defined, because `patch` replaces a name in one namespace only
 
 ## Running tests
 
@@ -116,9 +99,6 @@ Needs context: none. Parent: provide the index credentials, then rerun the scrip
 - Change only test files, `conftest.py` included. Report source bugs instead, because the parent
   session decides how source changes.
 - Give each test its own setup through fixtures, so it passes alone and in any order.
-- Make every assertion able to fail: check a return value, a raised exception, or a mock's call.
-  An `assert True` test proves nothing.
 - Assert on behavior a caller can see (return values, raised exceptions, calls to mocked
   dependencies), not private attributes or internal call order, so a refactor that keeps behavior
   keeps the tests green.
-- One logical behavior per test; descriptive names that read like sentences

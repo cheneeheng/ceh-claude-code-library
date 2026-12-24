@@ -9,8 +9,9 @@ import sys
 from common import fail, known_components, main, plugin_dirs, rel
 from hygiene import text_files
 
-# The changelog records names as they were, and the ideas list proposes skills nobody has built.
-SKIPPED = {"CHANGELOG.md", "docs/IDEAS.md"}
+# The changelog and the done ideas record names as they were, and the ideas list proposes skills
+# nobody has built.
+SKIPPED = {"CHANGELOG.md", "docs/IDEAS.md", "docs/IDEAS_DONE.md"}
 
 
 def check() -> None:

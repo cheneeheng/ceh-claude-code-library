@@ -307,7 +307,8 @@ class RepoSkillsTests(unittest.TestCase):
         self.assertEqual(sorted(found), sorted(f"{n}: {want}" for n in names))
 
     def test_a_record_or_a_proposal_may_name_a_missing_skill(self):
-        root = dict.fromkeys(("CHANGELOG.md", "docs/IDEAS.md"), "ceh-demo:gone")
+        names = ("CHANGELOG.md", "docs/IDEAS.md", "docs/IDEAS_DONE.md")
+        root = dict.fromkeys(names, "ceh-demo:gone")
         self.assertEqual(self.problems("skill_refs", {}, root), [])
 
     def test_placeholder_skill_dir_path_is_not_resolved(self):

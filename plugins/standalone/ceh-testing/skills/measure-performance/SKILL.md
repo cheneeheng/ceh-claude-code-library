@@ -39,9 +39,9 @@ and either way the baseline and every attempt are recorded.
    `perf-report/v1` `<metric>.md` exists, move it first, as the schema's `perf-report/v2` section
    says, keeping its baseline. Run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <metric>.yaml` before each edit
-   to an existing file and stop on exit 1 with its errors. After each edit, run it with `render`,
-   which writes `<metric>.md`, and fix the YAML for each error it lists. Never edit the generated
-   `.md`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked and
+   to an existing file and stop on exit 1 with its errors. The plugin's hook checks the YAML on each
+   write, renders `<metric>.md` beside it and returns each error to fix. When it says the check could
+   not run, or no `.md` appears, run the same command with `render`. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked and
    unrendered.
 4. **Profile before changing anything.** Find where the time or memory goes with the stack's
    profiler. Change only what the profile points at. Guessing at a hotspot is how a day goes into
