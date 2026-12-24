@@ -52,7 +52,8 @@ the Output block filled, and the channel test scheduled in §13 with its dates a
     `(plan-go-to-market)`. Writing before asking keeps the plan if the session is interrupted.
 12. Ask about the weakest step, one question per turn, three questions at most. Revise §09 in
     place after each answer. Whatever is still open stays tagged `[assumption]`. Then re-score
-    criteria 2 and 7 of the PMF gate.
+    criteria 2 and 7 of the PMF gate. When that takes `pmf_gate` of a `validated` plan below `8`,
+    set `status: draft` in the same edit, because the check refuses the two together.
 
 ## Choosing the channel
 

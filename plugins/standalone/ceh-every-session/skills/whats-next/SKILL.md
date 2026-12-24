@@ -2,7 +2,7 @@
 name: whats-next
 description: >-
   Load this skill whenever the user asks what's next, even mid-session or right after loading a
-  handoff, and even when the next step looks obvious: read the repo, then suggest the installed
+  handoff, and even when the next step looks obvious: read the project, then suggest the installed
   skills or agents that fit, and run none. Trigger on "what's next", "what now",
   "which skill do I use".
 argument-hint: "[what you want to do]"
@@ -25,8 +25,13 @@ has one to three suggestions, each with the exact way to start it, and the choic
 1. Take the goal from the request or the argument. When there is none, read the situation, using
    read-only commands only:
    - in a git repo: `git status`, the current branch, and `git log --oneline -10`
-   - the lifecycle handoff files in `.agents_workspace/product/`, each of which marks a stage
-     reached: `business/BUSINESS_PLAN.yaml` (Shape done), `plan/*.yaml` or the older `plans/*.yaml` (a
+   - with no product files and no handoff: the README or `CLAUDE.md`, and the files changed last,
+     for what the work is. Writing, research and ops count as much as software, so report no
+     missing product file or repo as a gap
+   - the lifecycle handoff files in `.agents_workspace/product/`, where there are any, each of which
+     marks a stage reached: `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` or
+     `business/BUSINESS_PLAN.yaml` (Shape, any one of them: a tool built for the user's own use has
+     no business plan, so its absence is no gap), `plan/*.yaml` or the older `plans/*.yaml` (a
      plan not `built` is in flight), `ARCHITECTURE.yaml` (built, unless no plan is `built` yet:
      `ceh-build-plan:write-technical-design` writes it before the build, with its diagrams
      marked `planned: true`), `EVIDENCE.yaml` (proven), or the `.md` of each where no
@@ -49,7 +54,7 @@ has one to three suggestions, each with the exact way to start it, and the choic
      Markdown sections directly, the first Open item in place of `open.0`
 2. Collect the candidates: every skill and agent in this session's listings, any plugin's, plus
    each user-only skill in the table below whose plugin `claude plugin list` shows as enabled.
-3. If the request and the repo still leave the goal open, ask the user one round: at
+3. If the request and what you read still leave the goal open, ask the user one round: at
    most four questions, each with a recommended answer. With no human present, skip the question,
    assume the most likely goal, and say so in the answer.
 4. If no installed candidate fits, run `claude plugin list --available --json`. Its `available`

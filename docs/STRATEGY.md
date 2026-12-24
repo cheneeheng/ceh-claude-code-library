@@ -19,7 +19,8 @@ session start, a chain of steps where each leaves a file for the next, or a team
 at once. This repo keeps its granularity and adds the second kind of idea without the first:
 
 - **One lifecycle.** The four stages in the vision, Shape, Build, Prove, and Tell, are a route, not
-  only a filing system. A product moves through them in order.
+  only a filing system. A product moves through them in order, and its next version starts a second
+  round at Shape, from what the first one proved.
 - **Many entry points.** A person or agent can start at any stage: plan a feature in an existing
   codebase, audit an app that is already built, or write a launch post. Each plugin works installed
   alone.
@@ -43,7 +44,7 @@ outside the route, installed for an activity that can come at any stage: splitti
 work across worker sessions, or learning from a session. How a stage, a plugin
 and a skill nest is in the vision's How the library is cut.
 
-**Build planning belongs to Build, not Shape.** Shape decides what and whether, once per product.
+**Build planning belongs to Build, not Shape.** Shape decides what and whether, once per round.
 A build plan decides how, and it recurs for every feature inside the build loop:
 `ceh-build-plan:write-build-plan` itself triggers on "how should we build this". Keeping it in
 Shape would send "add a feature to my app" through the business-plan stage, the wrong door for a
@@ -57,10 +58,10 @@ Every path below is under `.agents_workspace/product/` in the target repo.
 
 | Stage | Reads                                                                                                                                         | Writes                                                                                                                                      |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shape | an idea, a conversation, the repo                                                                                                             | `business/BUSINESS_PLAN.yaml`, `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` and `FUNCTIONAL_ARCHITECTURE.yaml`, each with its generated `.md` |
+| Shape | an idea, a conversation, the repo, the competitor reports, and from the second round `EVIDENCE.yaml`, each checked first                      | `business/BUSINESS_PLAN.yaml`, `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` and `FUNCTIONAL_ARCHITECTURE.yaml`, each with its generated `.md` |
 | Build | `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` and `ARCHITECTURE.yaml` when present, each checked first (the `.md` when no YAML exists), the repo | `plan/<slug>.yaml` and its generated `<slug>.md`, the code, `ARCHITECTURE.yaml` and its generated `.md`                                     |
 | Prove | the plan, the code                                                                                                                            | `EVIDENCE.yaml` and its generated `EVIDENCE.md`: tests, QA, security, usability, performance                                                |
-| Tell  | `business/BUSINESS_PLAN.yaml`, `EVIDENCE.yaml`, each checked first (the `.md` when no YAML exists)                                            | posts, listings, SEO pages                                                                                                                  |
+| Tell  | `VISION.yaml`, `PRD.yaml`, `business/BUSINESS_PLAN.yaml` and `EVIDENCE.yaml` when present, each checked first (the `.md` when no YAML exists) | posts, listings, SEO pages                                                                                                                  |
 
 Shape to Build: `ceh-product-direction` writes `VISION.yaml` and `STRATEGY.yaml`, and
 `ceh-build-plan` reads them, putting what a plan would contradict under Open, and writes the
@@ -73,13 +74,27 @@ built, and `ceh-every-session:whats-next` names the next one to plan. After the 
 keeps can become, which no Build skill reads yet. `ceh-product-direction` also writes
 `business/BUSINESS_PLAN.yaml`, which no Build skill reads. Prove to
 Tell: `ceh-testing:write-evidence-report` rolls the checks' reports into `EVIDENCE.yaml`, and
-`ceh-blog-and-seo:draft-post` and `ceh-blog-and-seo:write-project-listing-text` read it with `business/BUSINESS_PLAN.yaml`. Each YAML has its
+`ceh-blog-and-seo:draft-post` and `ceh-blog-and-seo:write-project-listing-text` read it with
+`VISION.yaml`, `PRD.yaml` and `business/BUSINESS_PLAN.yaml`, so a project built for its owner's
+own use, which has no business plan, still starts from what Shape settled. Each YAML has its
 Markdown rendered beside it, and a reader takes the `.md` only where no YAML exists.
+
+Prove to Shape, the second round: `ceh-product-direction:write-product-requirements`,
+`write-vision-and-strategy` and `find-product-market-fit` read the newest run of `EVIDENCE.yaml`,
+so an open issue that no requirement covers becomes a candidate for the next version. They read the
+roll-up, never the QA, usability, performance or security reports behind it. They also read the
+reports `ceh-competitor-analysis:analyze-competitor` keeps in
+`.agents_workspace/competitor-analysis/`, outside the product folder, in any round. What they find
+is a candidate the owner accepts or refuses. An issue that breaks an existing requirement is a bug,
+and goes to a fix, not to Shape. The next build plan is then picked from the revised `PRD.yaml`,
+which closes the loop.
 
 Three rules hold for every handoff file:
 
 1. **A missing input is drafted, not demanded.** A plugin whose input file is missing drafts one
    from what exists and marks the gaps, so it still works installed alone (vision principle 6).
+   A review or check stops instead when the thing it judges, or judges by, is missing, because a
+   plan drafted from the build would always match it.
 2. **Reading a handoff file is not a plugin dependency.** It adds no `dependencies` entry, so it
    never forces an extra install. A format two plugins share is duplicated into both and registered
    in `docs/CROSS_REFERENCES.md`, as `plan-schema.md` already is.

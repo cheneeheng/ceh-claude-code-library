@@ -175,7 +175,9 @@ Windows. Because `whats-next` and `record-project-decisions` carry the plan and 
 models, and `record-project-decisions` the glossary model, the hook also checks and renders those
 files when they are written, as their own plugins already do. `prevent-repeat-mistake` saves its
 report as `repeat-mistake/v2`, which the same hook checks and renders, and a dated report missing
-its schema key in either retro folder is reported, not skipped. `stress-test-plan` saves its
+its schema key in either retro folder is reported, not skipped. A plan, or a file such as
+`VISION.yaml`, that has no `schema:` key is reported only inside `.agents_workspace`, because
+anywhere else it may be the project's own file. `stress-test-plan` saves its
 outcome as `stress-test/v3` when there is no plan file to write back to, which the hook checks and
 renders too. `review-anything` saves its review as `general-review/v1`, and `audit-anything` its
 audit as `general-audit/v1`, which the hook checks and renders as well. Without `uv` the agent is
@@ -190,7 +192,9 @@ The reading refreshes on every API round-trip, so sampling per tool call is fres
 preemptively rather than after a 429. The hook reads the newest record across _all_ sessions and
 projects, so a second Claude Code window does not leave a session acting on a stale number. Inside
 a subagent it tells the subagent to stop and report upward instead of writing an artifact, since a
-subagent sees only its own slice of the work.
+subagent sees only its own slice of the work. It knows a subagent by the payload's `agent_id`,
+which the [hooks reference](https://code.claude.com/docs/en/hooks) says identifies the subagent a
+hook fires in.
 
 The hook reads the rate-limit data that a statusline export writes to
 `~/.claude/statusline/latest/rate-limits.jsonl`, one line `{"session_id", "ts", "data": <payload>}`

@@ -801,6 +801,12 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     }
     for name, text in yamls.items():
         (plans / f"{name}.yaml").write_text(text, encoding="utf-8")
+    # The same keyless plan in a workspace, where its place alone makes it a plan.
+    ws_plans = tmp / "keyless" / ".agents_workspace" / "product" / "plan"
+    ws_plans.mkdir(parents=True)
+    (ws_plans / "no-schema.yaml").write_text(yamls["no-schema"], encoding="utf-8")
+    # A plan outside a workspace whose key is there but names no version.
+    (plans / "bad-key.yaml").write_text("schema: plan\n", encoding="utf-8")
     other_yaml = tmp / "config.yaml"
     other_yaml.write_text("key: value\n", encoding="utf-8")
     generated = plans / "gen.md"
@@ -839,7 +845,10 @@ def hook_fixtures(tmp: Path) -> list[dict]:
             {"script": rh, "stdin": write("broken.yaml"), "out": '"decision": "block"', "after": not_rendered("broken")},
         ] + ([
             {"script": rh, "stdin": write("dashed.yaml"), "out": "phases.0.check"},
-            {"script": rh, "stdin": write("no-schema.yaml"), "out": "no 'schema:"},
+            {"script": rh, "stdin": write_at(ws_plans / "no-schema.yaml"), "out": "no 'schema:"},
+            {"script": rh, "stdin": write("bad-key.yaml"), "out": "no 'schema:"},
+            # Outside a workspace and with no key, it is the project's own file.
+            {"script": rh, "stdin": write("no-schema.yaml"), "out": ""},
             # One write seen by two installed copies: the first claims it, the second stays quiet.
             # One copy run twice, because each batch has its own temp folder.
             {"script": rh, "stdin": {**write("broken.yaml"), "session_id": "claim", "tool_use_id": "toolu_claim"}, "out": '"decision": "block"'},
@@ -898,14 +907,24 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         marker: str | tuple[str, ...],
     ) -> list[dict]:
         """One spine format's hooks in the plugin that owns it: render a valid file, block a bad
-        one naming `field`, report a missing schema key, leave plan YAML alone, warn without uv."""
-        files = {"ok": good, "bad": bad, "no-schema": good.split("\n", 1)[1]}
+        one naming `field`, report a missing schema key in a workspace, leave a project's own file
+        of that name and plan YAML alone, warn without uv."""
+        keyless = good.split("\n", 1)[1]
+        files = {
+            "ok": (good, "product"),
+            "bad": (bad, "product"),
+            "no-schema": (keyless, ".agents_workspace/product"),
+            "own": (keyless, "product"),
+            "own-business": (keyless, "business"),
+            "own-beside-md": (keyless, "docs"),
+        }
         at = {}
-        for name, text in files.items():
-            folder = tmp / f"{stem}-{name}" / "product"
+        for name, (text, place) in files.items():
+            folder = tmp / f"{stem}-{name}" / place
             folder.mkdir(parents=True, exist_ok=True)
             at[name] = folder / f"{stem}.yaml"
             at[name].write_text(text, encoding="utf-8")
+        at["own-beside-md"].with_suffix(".md").write_text("# Ours\n", encoding="utf-8")
 
         def rendered() -> str | None:
             md = at["ok"].with_suffix(".md")
@@ -924,6 +943,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
             {"script": "ceh-check-build-against-plan/artifact-render-hook.py", "stdin": write_at(at["no-schema"]), "out": ""},
         ] if have_uv else []) + [
             {"script": rh, "stdin": write_at(at["bad"]), "env": no_uv, "out": "uv is not installed"},
+            # A checked file without uv warns, so an empty output shows each of these was skipped.
+            *[{"script": rh, "stdin": write_at(at[n]), "env": no_uv, "out": ""} for n in ("own", "own-business", "own-beside-md")],
             {"script": f"{plugin}/generated-md-guard.py", "stdin": edit(generated.as_posix()), "out": "gen.yaml"},
             # A relative file_path resolves against the payload cwd, not the hook's own cwd.
             {"script": f"{plugin}/generated-md-guard.py", "stdin": edit("gen.md", cwd=str(plans)), "out": "gen.yaml"},
@@ -2576,6 +2597,17 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "reset"}, "env": home("home-95"), "code": 2, "err": "usage-limit-handoff"},
         {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "reset"}, "env": home("home-50"), "out": ""},
         {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "reset"}, "env": home("home-95"), "code": 2, "err": "usage-limit-handoff"},
+        # A subagent's payload names the session's transcript and an agent_id: it reports upward. A
+        # session started with --agent has an agent_type only, and writes the handoff itself.
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "agent_id": "a1", "agent_type": "Explore"}, "env": home("home-95"), "code": 2, "err": "You are a subagent"},
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "agent_type": "Explore"}, "env": home("home-95"), "code": 2, "err": "usage-limit-handoff"},
+        # A setting that is no number falls back to its default, so the guard still fires, and the
+        # session is told once.
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "bad-pct"}, "env": {**home("home-50"), "CEH_USAGE_LIMIT_THRESHOLD": "90%"}, "code": 1, "err": "CEH_USAGE_LIMIT_THRESHOLD='90%' is not a whole number"},
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "bad-pct"}, "env": {**home("home-50"), "CEH_USAGE_LIMIT_THRESHOLD": "90%"}, "out": ""},
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "bad-pct"}, "env": {**home("home-95"), "CEH_USAGE_LIMIT_THRESHOLD": "90%"}, "code": 2, "err": "(threshold 90%)"},
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "bad-age"}, "env": {**home("home-50"), "CEH_USAGE_STALE_MINUTES": "abc"}, "code": 1, "err": "CEH_USAGE_STALE_MINUTES='abc' is not a number"},
+        {"script": "usage-limit-watch.py", "stdin": {**any_tool, "session_id": "bad-age"}, "env": {**home("home-95"), "CEH_USAGE_STALE_MINUTES": "abc"}, "code": 2, "err": "usage-limit-handoff"},
         # ask-user-question-guard: deny the dialog, pass other tools and when switched off.
         {"script": "ask-user-question-guard.py", "stdin": {"tool_name": "AskUserQuestion", "tool_input": {}}, "out": "decision block"},
         {"script": "ask-user-question-guard.py", "stdin": {"tool_name": "AskUserQuestion", "tool_input": {}}, "out": "no user is present"},

@@ -1,7 +1,7 @@
 import { HttpAgent, randomUUID, type Message, type RunAgentParameters } from "@ag-ui/client";
 import { useEffect, useMemo, useState } from "react";
-import { z } from "zod";
 import type { CanvasComponent } from "./catalogue";
+import { parseArgs } from "./catalogue/define";
 
 export type Block = { id: string; name: string; props: Record<string, unknown> };
 
@@ -23,19 +23,10 @@ export function useAgent(catalogue: CanvasComponent[]) {
     return () => sub.unsubscribe();
   }, [agent]);
 
-  // Only the parsed result reaches a component: unknown keys are stripped, so the agent can
-  // neither style a component nor pass it anything its schema does not declare.
   function render(name: string, rawArgs: string, id: string): string {
-    const entry = catalogue.find((c) => c.name === name)!;
-    let args: unknown;
-    try {
-      args = JSON.parse(rawArgs || "{}");
-    } catch {
-      return "error: arguments were not valid JSON";
-    }
-    const parsed = entry.schema.safeParse(args);
-    if (!parsed.success) return `error: ${z.prettifyError(parsed.error)}`;
-    setBlocks((b) => [...b, { id, name, props: parsed.data }]);
+    const parsed = parseArgs(catalogue.find((c) => c.name === name)!, rawArgs);
+    if ("error" in parsed) return `error: ${parsed.error}`;
+    setBlocks((b) => [...b, { id, name, props: parsed.props }]);
     return "rendered";
   }
 

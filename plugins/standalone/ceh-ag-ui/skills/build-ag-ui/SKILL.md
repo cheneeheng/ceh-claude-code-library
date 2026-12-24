@@ -44,19 +44,22 @@ the component, and returns a tool result. It then runs the agent again so it can
 The canvas starts with no components placed. It is never blank: the chat input is always there, and
 the empty state offers starter prompts built from the catalogue.
 
-### 2. Install the theme
+### 2. Set the theme
 
-Invoke the Skill tool with skill="ceh-ui-design:design-ui" and follow its _Theme layer_, with
-one override: the theme is already chosen. Only the theme layer applies to a canvas: skip
-design-ui's design pass and review pass, because the template fixes the layout, navigation and
-states, and the catalogue fixes the components. Use **Meridian** without asking, unless the user named
-Tidewater or brought their own token file with shadcn's token names. Copy `global.css` and
-`meridian/theme.css` from that skill's references directory to `web/src/global.css` and
-`web/src/theme.css`. `app.css` imports `global.css`, which imports `theme.css` first. The template
-already has Tailwind, its Vite plugin and UI SDK in `package.json`. Every colour, font and component
-style comes from the tokens, through Tailwind utilities and UI SDK components. Switching later
-means replacing `theme.css`, and no markup changes, so a canvas build never stalls on a
-look-and-feel question.
+The bundled template is already themed: `web/src/theme.css` is **Meridian**, shadcn's colour and
+font tokens, and `web/src/global.css` wires them into Tailwind. `app.css` imports `global.css`, which
+imports `theme.css` first. Keep Meridian without asking, so a canvas build never stalls on a
+look-and-feel question, except when:
+
+- **The user named Tidewater:** replace `web/src/theme.css` with
+  `${CLAUDE_SKILL_DIR}/assets/tidewater/theme.css`.
+- **The user brought their own token file** with shadcn's token names: use it as `theme.css`.
+- **The user's own template has no theme:** copy both files from the bundled template beside its
+  entry CSS and import `global.css` there. Add Tailwind, its Vite plugin and UI SDK as the bundled
+  `package.json` and `vite.config.ts` have them, where they are missing.
+
+Every colour, font and component style comes from the tokens, through Tailwind utilities and UI SDK
+components. Switching later means replacing `theme.css`, and no markup changes.
 
 ### 3. Shape the catalogue
 
@@ -77,17 +80,29 @@ that names it.
 For any component the app needs beyond these, invoke the Skill tool with
 skill="ceh-ag-ui:add-canvas-component". It holds the rules each entry must pass.
 
-### 4. Run it against the mock
+### 4. Check it
 
-Start both halves with the commands in the template's `README.md`, then check:
+From `web/`, after `bun install`, all three pass:
+
+```bash
+bun run test       # every entry renders its example, ignores injected styling, refuses a missing field
+bun run typecheck
+bun run build
+```
+
+`tests/catalogue.test.tsx` reads the catalogue, so it covers added entries and needs no edit for
+deleted ones. In a user's own template, copy it along and point its two imports at that template's
+catalogue seam. With Node alone, `npx bun test` runs it.
+
+Then, when a browser is available, start both halves with the commands in the template's
+`README.md`. This covers the loop between canvas and agent, which the test does not run:
 
 1. The empty state shows starter prompts. Clicking one places that component.
-2. Every kept entry renders from its phrase, its tool name without `show_` and with underscores as
+2. A kept entry renders from its phrase, its tool name without `show_` and with underscores as
    spaces (`show_key_values` is "show key values").
-3. Every kept entry, sent as `<tool> <json>` with its `example` arguments plus
-   `"style":{"color":"red"}`, renders as it does without them.
-4. Every kept entry, sent with a required field left out, is refused, and the chat shows the
-   reason.
+3. An entry sent as `<tool> {}` is refused, and the chat shows the reason.
+
+With no browser, the reply says these three were not run and gives the commands.
 
 The mock agent (`agent/main.py`) has no LLM. A message containing a component's phrase places that
 component with the `example` arguments the canvas sends in each tool's metadata. The form
@@ -116,7 +131,7 @@ of them may be removed:
    style-like key (`style`, `className`, `color`, `size`, `variant`, …). When a visual choice is
    genuinely needed, it becomes a semantic enum, such as `tone` in `show_callout`, and the
    component maps it to token utilities.
-2. **Arguments are parsed, not spread.** `useAgent` renders only `schema.safeParse(args).data`.
+2. **Arguments are parsed, not spread.** `useAgent` renders only what `parseArgs` in `define.ts` returns.
    Unknown keys are stripped, so an agent that sends `style` or `className` gets a normal render
    without them. Invalid arguments render nothing, and the agent receives an `error:` tool result
    it can correct from.
@@ -141,15 +156,14 @@ of them may be removed:
 A canvas (`web/`) and a mock agent (`agent/`) in the project, or the same four seams added to the
 user's template. The work is done when:
 
-- The theme is installed from `design-ui`, and no component carries a hard-coded style.
-- Every catalogue entry renders from the mock, rejects bad arguments, and ignores injected styling.
-- The step 4 checks pass against the mock. When step 5 was not run against a real agent, such as
+- `theme.css` and `global.css` are in place, per step 2, and no component carries a hard-coded style.
+- The three step 4 commands pass, and its browser checks pass or are named in the reply as not run.
+- When step 5 was not run against a real agent, such as
   with no API key, the reply says the real-agent run was not run and gives the step 5 commands to
   run it. When it was run, no frontend tool call is left without a tool message.
 
 ## Hands off to
 
-- Invoke the Skill tool with skill="ceh-ui-design:design-ui" to install the theme (step 2).
 - A component beyond the seven defaults goes to `ceh-ag-ui:add-canvas-component`, and the real
   agent server to `ceh-ag-ui:build-ag-ui-agent`.
 - Later, the canvas can grow **shared state**, where the agent keeps a live value the UI mirrors

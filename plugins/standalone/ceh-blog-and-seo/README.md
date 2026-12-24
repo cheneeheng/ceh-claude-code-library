@@ -10,7 +10,7 @@ READMEs, package listings, and landing copy.
 See [Getting started](../../../docs/GETTING_STARTED.md). The hooks need `python3` on `PATH`.
 Checking and rendering the saved YAML needs [uv](https://docs.astral.sh/uv/), which installs
 pydantic and PyYAML on first use. Without uv the YAML is saved and the agent says the Markdown was
-not rendered, and a business plan or evidence file is read unchecked. A repo with none of these
+not rendered, and a vision, PRD, business plan or evidence file is read unchecked. A repo with none of these
 files needs no uv. No other plugin depends on this one.
 
 ## Skills
@@ -35,10 +35,10 @@ This plugin has no agents.
 
 Two hooks run by themselves while the plugin is enabled. [Settings](#settings) turns them off.
 
-| Hook                 | What it does for you                                                                                                                                                                                |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Artifact check       | Checks each voice profile, blog draft and repurposed post when it is written, and renders its Markdown. It does the same for `EVIDENCE.yaml` and `BUSINESS_PLAN.yaml`. Errors go back to the agent. |
-| Generated-file guard | Stops a hand edit to a Markdown file generated from a YAML file, which the next render would overwrite.                                                                                             |
+| Hook                 | What it does for you                                                                                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Artifact check       | Checks each voice profile, blog draft and repurposed post when it is written, and renders its Markdown. It does the same for `VISION.yaml`, `PRD.yaml`, `EVIDENCE.yaml` and `BUSINESS_PLAN.yaml`. Errors go back to the agent. |
+| Generated-file guard | Stops a hand edit to a Markdown file generated from a YAML file, which the next render would overwrite.                                                                                                                        |
 
 Without uv the agent is told once per session that a file went unchecked.
 
@@ -67,6 +67,18 @@ voice, it overrides the built-in templates.
 On a blog with three or more posts, `draft-post` captures the author's voice once, into a voice
 profile. Every new observation quotes a post word for word and names it. Later drafts and
 `edit-post` read the profile instead of re-deriving it.
+
+### What it reads about your product
+
+`draft-post` and `write-project-listing-text` start from what your project already wrote down in
+`.agents_workspace/product/`, and ask only for the rest. Every file is optional:
+
+| File                          | What it gives the text                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------- |
+| `VISION.yaml`                 | What the product is, what it is not, and why it exists                          |
+| `PRD.yaml`                    | Who each feature is for. Only a feature marked `built` is described as existing |
+| `business/BUSINESS_PLAN.yaml` | The user, the problem, the differentiator, and where that audience is           |
+| `EVIDENCE.yaml`               | Which claims are proven. Nothing beyond them is stated as fact                  |
 
 ### Arguments
 
@@ -120,10 +132,13 @@ always wins conflicts with SEO.
 
 ## Where its files live
 
-Every post the blog skills save is YAML with its Markdown rendered beside it, wherever it goes: a
-draft or revision, and each repurposed format. In a blog repo the rendered `.md` is the post, its
-front matter the format's keys. A post with its YAML is revised through the YAML, and one saved as
-plain Markdown before is still read as it is.
+A post in your blog's own repo stays in your blog's format. `edit-post` revises a published post in
+its file and leaves the rest of its front matter alone (slug, tags, image, layout), and `draft-post`
+writes a new one with the filename pattern and front-matter keys your other posts use. Neither puts
+a YAML file beside it.
+
+A draft or revision saved anywhere else, and each repurposed format, is YAML with its Markdown
+rendered beside it. A post that has its YAML is revised through the YAML.
 
 The voice profile goes to `.agents_workspace/product/blog/blog-voice.yaml`, with `blog-voice.md`
 rendered beside it. A profile saved at the older `.agents_workspace/product/` root is still read

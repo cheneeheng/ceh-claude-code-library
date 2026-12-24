@@ -44,6 +44,28 @@ and its check, and is `adopted`, or `draft` with its open questions listed.
    a broken source carry the error. On a stale `.md` alone, read the YAML instead. On exit 2 or
    3, or without uv, say in the reply that the file went unchecked, and go on.
    Read no business plan: its dated tests would become the features' requirements.
+
+   **Then read what the last round learned,** where the files exist, because the next version starts
+   from it. Check each with the same command first (formats in
+   `${CLAUDE_SKILL_DIR}/references/evidence-schema.md` and `competitor-report-schema.md`). On
+   exit 1, leave that file out and name its errors in the reply, because it only adds candidates.
+   A stale `.md` alone, exit 2 or 3, and no uv go as above.
+   - `.agents_workspace/product/EVIDENCE.yaml`: only the newest run, `runs.0`. Take its
+     `open_issues` and each area in `areas` whose `status` is not `passed`, and drop an issue the
+     commits since `runs.0.sha` fixed. An issue that breaks a requirement the product already has
+     is a bug: name it in the reply for `ceh-testing:test-a-bug-fix`, and write no feature for it.
+     One that no requirement covers, such as a step where newcomers get stuck, is a candidate for
+     a requirement or a feature. An area that is `stale` or `not run` is named in the reply as
+     unproven, never as a feature.
+   - each `.agents_workspace/competitor-analysis/<slug>.yaml`: only `verdict` and `take`. An
+     `adopt_now` or `build` idea is a candidate feature, unless `features`, `non_goals` or
+     `replaced` already holds it. A `skip` idea is a candidate for `non_goals`, with its `why_not`
+     as the reason.
+
+   A candidate is drafted in step 3 as `[assumed]`, with its source in a `#` comment above it. In
+   an `adopted` file it is a question in step 4 instead, because the owner decides what the product
+   gets.
+
 3. **Draft the file now,** with `status: draft`, because a draft on disk survives an interrupted
    session.
    - One feature is one capability a user can observe that one build plan can deliver in its own
