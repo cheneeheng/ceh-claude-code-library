@@ -6,8 +6,8 @@ description: >-
 disable-model-invocation: false
 user-invocable: false
 compatibility: >-
-  Checking and rendering BUSINESS_PLAN.yaml needs uv 0.4.19+; without it the YAML is saved unchecked
-  and its Markdown is not rendered.
+  Checking BUSINESS_PLAN.yaml and saving the review round need uv 0.4.19+; without it the plan goes
+  unchecked, and the round is written by hand, unchecked and with no Markdown.
 license: Apache-2.0
 ---
 
@@ -32,11 +32,12 @@ scored, each score backed by a quote or "nothing found", and the next skill name
 4. Pick the headline finding: the single lens whose failure makes the other scores irrelevant.
    Order of precedence when several score 0: customer, then survival, then money, then edge, reach,
    focus, execution. A plan nobody wants needs no cost model.
-5. Set the verdict from the scores, not from impression:
+5. Decide whether the plan offers a path to a test of its customer claim. It is the one judgement in
+   the verdict, which the script under Output sets from the scores:
    - **do not build:** Customer scores 0 and the plan offers no path to a test.
    - **build:** no lens scores 0 and the total is 10 or more.
    - **fix first:** everything else.
-6. Write the report in the Output format and stop. Do not edit the plan.
+6. Save the round as Output says, report what the script printed, and stop. Do not edit the plan.
 
 ## The seven lenses
 
@@ -70,23 +71,47 @@ test.
 
 ## Output
 
-The review fills `${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.yaml`, per the `business-plan-review/v3`
-section of `${CLAUDE_SKILL_DIR}/references/business-plan-review-schema.md`. Save it as a round of the one review file
-in `.agents_workspace/product/review/business-plan/`, never into the plan, which this skill only
-reads, so the scores survive into the session that runs the next skill. Follow the schema's Review
-lifecycle, and score the plan before reading the file, so earlier rounds do not anchor this one:
+Each review is a round of the one review file in `.agents_workspace/product/review/business-plan/`,
+never written into the plan, which this skill only reads, so the scores survive into the session
+that runs the next skill. Do not open an earlier review, so its rounds cannot anchor this one.
 
-1. Find the file, `<YYYYMMDD-HHMMSS>-business-plan-review.yaml`. With none, take the time from one
-   `date +%Y%m%d-%H%M%S` call. A found `business-plan-review/v2` file is converted to `v3` in
-   place first.
-2. Set each `open` finding whose lens now scores 2 to `fixed`, with the resolution
-   `found fixed in round <n>`.
-3. Append the round, and add an `open` finding for each lens below 2 that has none open.
+1. Write the judgements as a YAML file in a scratch folder outside the repo, with every key below:
+   the seven lenses in the table's order, and every value on one line.
 
-Name the path in the reply. After the last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
-which writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.md`, and
-fix the YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without
-uv, say in the reply that the review went unchecked and unrendered.
+   ```yaml
+   plan: .agents_workspace/product/business/BUSINESS_PLAN.yaml
+   product: Ledgerline
+   # Step 5: true when the plan offers a way to test its customer claim.
+   path_to_test: true
+   verdict_reason: "One sentence on what decides this plan, without naming a verdict."
+   headline_finding: "The one thing that most changes this plan."
+   lenses:
+     - lens: Customer
+       score: 1
+       # The quote and its section, or "nothing found".
+       evidence: '"I lose the last Friday of every month to this" (§02)'
+       gap: "One line on what is missing, or none."
+     # then Edge, Focus, Money, Reach, Survival and Execution
+   fresh_owner:
+     { stop: "paid ads", start: "ten calls from the association list" }
+   strongest_part:
+     { quote: '"400 practices x $79"', why: "the arithmetic is shown" }
+   ```
+
+2. Run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/add-round.py <rows>.yaml`. It works out the total,
+   the verdict and the next skills, adds the round to the newest review file or starts one, sets
+   each finding to `open` or `fixed`, writes the `.md` beside the YAML in the layout of
+   `${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.md`, and prints the path, the verdict and
+   the skill for each lens below 2. On exit 1, nothing was saved: fix what each line
+   names and rerun. A `business-plan-review/v2` file it names is first converted to `v3` in place,
+   per `${CLAUDE_SKILL_DIR}/references/business-plan-review-schema.md`.
+
+Name the path in the reply. Never edit the generated `.md`. On exit 2, or without uv, write the round
+by hand into the newest review file, or into a copy of
+`${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.yaml`, named and filled per the schema's
+Review lifecycle and its `business-plan-review/v3` section. The plugin's hook checks that write,
+renders the `.md` and returns each error to fix. When it says the check could not run, or no `.md`
+appears, say in the reply that the review went unchecked and unrendered.
 
 ## Stop conditions
 

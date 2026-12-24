@@ -51,12 +51,14 @@ predict one observation you have not made yet that then comes true.
    `fix-record/v3` format in `${CLAUDE_SKILL_DIR}/references/fix-record-schema.md`: one record per functionality, each
    bug one issue in it. When step 2 found an open record of the functionality (`status:
 diagnosed`), add the hand-over to its `issues` with `status: diagnosed`. Otherwise save a new
-   record, `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<functionality-slug>.yaml` with the time
-   from one `date +%Y%m%d-%H%M%S` call, a copy of `${CLAUDE_SKILL_DIR}/assets/fix-record.template.yaml` holding this one
-   issue, and set `previous:` to a closed record of the functionality, and `plan:`, as the format
-   says. Set the record's `status` to the one its issues derive. Then run
-   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <the record>.yaml`,
-   which writes the `.md` beside it, and fix the YAML for each error it lists. Never edit the
+   record holding this one issue, started with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/fix-record.template.yaml .agents_workspace/product/fix/STAMP-<functionality-slug>.yaml`,
+   which prints the path with the time in place of STAMP, then the template to fill. Without uv,
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. Set `previous:` to a closed
+   record of the functionality, and `plan:`, as the format says. Set the record's `status` to the
+   one its issues derive. The plugin's hook checks the YAML on each write, renders the `.md` beside
+   it and returns each error to fix. When it says the check could not run, or no `.md` appears, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <the record>.yaml`. Never edit the
    generated `.md`. On exit 2 or 3, or without uv, say in the reply that the record went unchecked
    and unrendered. The chat ends with the session, and the record is how a later reader learns why
    the fix exists. The fix's commit message carries the footer `Refs: fix/<stem>`, the record's
@@ -67,7 +69,7 @@ diagnosed`), add the hand-over to its `issues` with `status: diagnosed`. Otherwi
    before writing it: it turns the step 1 command into a regression test and drives the fix.
    Without `ceh-testing` installed, write the failing test before the fix yourself, then in the
    record's YAML set the issue's `fix`, one `tests` item per test and its `status: fixed`, set the
-   record's derived `status`, render it again, and commit the fix and the test with the footer
+   record's derived `status`, and commit the fix and the test with the footer
    `Refs: fix/<stem>`.
 
 ## Rules

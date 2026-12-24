@@ -24,12 +24,16 @@ reason recorded.
 ## Procedure
 
 1. **Find the plan.** Take the path from the arguments, matching a slug given in place of a path
-   as the format's Location section says. Otherwise look in the plan folder for a
-   plan with `status: ready` or `building`, and when there are several, take the most recently
-   created and say which. With no plan at all, write a minimal one from the request as `plan/v2`,
-   a filled copy of `${CLAUDE_SKILL_DIR}/assets/plan.template.yaml`: Goal, Scope, and phases with
-   checks, every assumption under Open. Say that you did, because the user may have expected a
-   plan to exist. A plan found only at the old root `product/plans/`, in a repo whose `CLAUDE.md`
+   as the format's Location section says. With none, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py list --status ready --status building`,
+   naming the plan folder after `list` when the repo's `CLAUDE.md` sets one. It prints each plan's
+   file, status, creation time and title, newest first: take the first line, and say which. Name a
+   plan it lists as `invalid`, whose status is broken, in the reply and never take it. Without uv,
+   compare the status and creation time of each plan yourself. With no plan at all,
+   invoke the Skill tool with skill="ceh-build-plan:write-build-plan" on the request, then go on
+   with the plan it saved, or with the first one that needs no other when it saved several. Say
+   that you did, because the user may have expected a plan to exist. When it saved none, as for a
+   spike, stop and report what it said. A plan found only at the old root `product/plans/`, in a repo whose `CLAUDE.md`
    names no plan folder, is reported with its move (each file under root `product/` to the same
    sub-path under `.agents_workspace/product/`) and the run stops, never reading it or writing
    beside it, because two folders split the artifacts again.
@@ -40,7 +44,8 @@ reason recorded.
    with errors, stop and report them, because a stage that acts on a broken plan builds the wrong
    thing. When its only error is a stale `.md`, run the same command with `render` and go on.
    When it exits 3 or uv is missing, say in the reply that the plan went unchecked, and go on.
-   After the last write to the YAML, run `render`. In the YAML, a phase's Status is its `status`
+   The plugin's hook checks and renders the YAML on each write: run `render` yourself only when it
+   says the check could not run, or no `.md` appears. In the YAML, a phase's Status is its `status`
    and `evidence`, the reason or failure the steps below put in a Status goes in its `note`, and a
    Record line is a `record` entry, with `phase` set on a Built Phase entry.
 
@@ -52,7 +57,7 @@ reason recorded.
    For each phase:
    1. Say which phase you are starting and what it builds, in one line. When the phase adds a
       type, module, or function other code calls, take its shape from the plan's Design. When the
-      Design does not settle it (an older plan, or the minimal plan step 1 writes), settle it there
+      Design does not settle it (an older plan), settle it there
       first: the signature, the file it lives in, a forbidden value each type can hold, what each
       write does when it runs twice, who writes each shared value, and the smallest interface each
       module needs. Append a Design changed line to the Record.
@@ -69,24 +74,38 @@ reason recorded.
    5. Set the phase's Status to `done` with its evidence: the commit, or the check command and
       one line of its passing output. Append a Built Phase line to the plan's `## Record`. When
       this is the plan's first `done` phase, set `status: building`.
-4. **Close the plan.** When every phase is `done`, set `status: built`. Then, when
+4. **Check the build, then close the plan.** When every phase is `done`, the plan is still
+   `building`, and a run that finds it so starts here. When `ceh-check-build-against-plan` is
+   installed, run `ceh-check-build-against-plan:check-build-against-plan` on the plan, which adds
+   its Checked line, and read the verdict:
+   - `Done`: go on.
+   - `Not yet` or `Cannot judge`: leave the plan `building` and the PRD feature as it is, skip
+     step 5, and report the items behind the verdict, because a plan marked `built` tells every
+     later stage that nothing is missing. Go on only when a rerun of the whole check after the
+     fixes reads `Done`, or when the user accepts the items as they are: name each accepted item in
+     the last phase's `note`.
+
+   When that plugin is not installed, or the user said they check the build themselves, go on and
+   say in the reply that the build was not checked against the plan.
+
+   Then set `status: built`. When
    `.agents_workspace/product/PRD.yaml` exists, run `artifact.py check` on it (format in
    `${CLAUDE_SKILL_DIR}/references/prd-schema.md`). When a feature's `plans` holds this plan's
    path, read the `status` of every plan that feature lists: when all are `built`, set the
-   feature's `status` to `built` and the PRD's `updated`, and run `artifact.py render` on it.
+   feature's `status` to `built` and the PRD's `updated`, which the hook renders as it does the plan.
    Otherwise leave the feature as it is. A PRD whose check lists errors is reported and left
    alone, because the build is already proven and does not stop here. When the only error is a
-   stale `.md`, go on, since the render fixes it. When the check exits 2 or 3 or uv is missing,
+   stale `.md`, go on, since the next render fixes it. When the check exits 2 or 3 or uv is missing,
    make the edit and say in the reply that the PRD went unchecked and unrendered.
-5. **Copy the lasting decisions.** The built plan stays in the plan folder as the record of this
-   change: later planning runs read only its frontmatter. When `ceh-check-build-against-plan` is
-   installed, run `ceh-check-build-against-plan:check-build-against-plan` first, because it adds
-   its Checked line to the plan. Then append each Design decision a later reader still needs to
+
+5. **Copy the lasting decisions, once the plan is `built`.** The built plan stays in the plan
+   folder as the record of this change: later planning runs read only its frontmatter. Append each
+   Design decision a later reader still needs to
    `key_decisions` in `.agents_workspace/product/ARCHITECTURE.yaml`, in the shape of
    `${CLAUDE_SKILL_DIR}/assets/architecture.template.yaml`, per the `architecture/v3` section of
    `${CLAUDE_SKILL_DIR}/references/architecture-schema.md` (a missing file starts as a copy of the template, and an
    `ARCHITECTURE.md` with no YAML beside it is moved first, as that section says). Check the YAML with
-   `artifact.py check` before the edit and `render` it after, as for the plan, and never edit the
+   `artifact.py check` before the edit. The hook renders it after, as for the plan. Never edit the
    generated `ARCHITECTURE.md`. Skip a decision the log already holds, under the same title or
    with the same decision, or that a `technical_design` entry already states, and say which
    were skipped. When the plan's Design, or one of its Design changed entries, states a
@@ -115,7 +134,8 @@ reason recorded.
 
 After the run, report per phase: done or stopped, the Check command and its result, assumptions
 taken, and anything not verified with the command the user should run. List the phases set `done`
-on the user's report apart from the ones whose Check you ran. List the decisions copied
+on the user's report apart from the ones whose Check you ran. Give the build check's verdict, or
+that no check ran, and the plan's status. List the decisions copied
 to `.agents_workspace/product/ARCHITECTURE.yaml`. Name the PRD feature the plan delivers and its
 status after the run, when there is one.
 

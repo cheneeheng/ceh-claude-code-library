@@ -6,10 +6,11 @@ description: >-
   this codebase", "walk me through this project", "I inherited this repo".
 disable-model-invocation: false
 user-invocable: true
+allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/list-uncovered-files.py *)
 compatibility: >-
   Uses the git CLI on PATH to list files and check tracking. Outside a git working tree it lists
-  files with `find` instead. No language runtime or package manager is needed - the output is a
-  Markdown file.
+  files with `find` instead. Listing the files the document leaves out needs python3 3.7+; without
+  it the agent compares them itself.
 license: Apache-2.0
 ---
 
@@ -105,8 +106,19 @@ at component level everywhere else. Say which mode you used in the first line of
 4. **Explain each component** using the four-part shape below.
 5. **Trace 1–3 end-to-end flows** — a request, a build, a CLI invocation, or in a knowledge base
    a reading path — naming the components and files each step passes through. This is what turns a list of parts into an explanation.
-6. **Reconcile.** Diff the inventory against the doc. Every path assigned to a component, a group
-   rule, or a named exclusion. Report the numbers in the Accounting section.
+6. **Reconcile.** Write the `- Group rule:` and `- Excluded:` lines of the Accounting section, then
+   run this from the repo root:
+
+   ```bash
+   python3 "${CLAUDE_SKILL_DIR}/scripts/list-uncovered-files.py" .agents_workspace/CODEBASE_EXPLAINED.md
+   ```
+
+   It prints the counts and every file that no component heading, group rule or exclusion covers.
+   Add `--per-file` in per-file mode, or `--per-file <path>` when only one area is per file. On
+   exit 1, read the listed files, give each its component, group rule or exclusion, and run it
+   again until it exits 0. On exit 2, fix what it names. A path listed under "Matches no file" is a
+   typo, unless it is an exclusion git ignores. Then copy the counts into the Accounting table and
+   the frontmatter. Without `python3`, diff the inventory against the doc yourself.
 
 ### The four-part shape
 

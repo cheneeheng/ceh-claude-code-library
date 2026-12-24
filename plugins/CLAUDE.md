@@ -35,19 +35,24 @@ touches.
 
 The allowed scaffold and script bundles are `ceh-ag-ui` (`build-ag-ui`, `build-ag-ui-agent`
 `assets/`), `ceh-product-direction` (`develop-business-plan`'s HTML generator in `scripts/`, with its
-page shell and `brand.css` in `assets/`, and `stress-test-unit-economics`'s
-`scripts/calculate-unit-economics.py`, which works out its tables), `ceh-competitor-analysis`
+page shell and `brand.css` in `assets/`, `stress-test-unit-economics`'s
+`scripts/calculate-unit-economics.py`, which works out its tables, and `review-business-plan`'s
+`scripts/add-round.py`, which saves a review round), `ceh-competitor-analysis`
 (`scripts/render-page.py` in both skills, which builds a report page from its YAML and the
 comparison page from `comparison.md`, with the `<head>` and CSS of `assets/report-page.html`),
 `ceh-git-workflow` (`update-changelog`'s `scripts/check-semver.py`, which checks the versions, dates
 and order of a `CHANGELOG.md`, and its `scripts/collect-changes.py`, `commit`'s
 `scripts/check-commit-message.py`, and `write-period-retro`'s `scripts/collect-period-history.py`),
+`ceh-testing` (`measure-performance`'s `scripts/time-command.py`), `ceh-codebase-explanation`
+(`explain-codebase`'s `scripts/list-uncovered-files.py`),
 `ceh-session-orchestration` (`orchestrate-worker-sessions`'s `scripts/last-reply.py`, which
-prints the previous orchestrator's last reply from its transcript),
-`ceh-blog-and-seo` (`scripts/read-handoff-files.py` in `draft-post` and `write-project-listing-text`,
-which prints the product file fields a post needs, `make-page-crawlable`'s
-`scripts/check-page-head.py`, which checks a page's head, and `write-llms-txt`'s
-`scripts/check-llms-txt.py`, which checks an `llms.txt`), and each skill carrying a YAML format's
+prints the previous orchestrator's last reply from its transcript), `ceh-testing`
+(`write-evidence-report`'s `scripts/collect.py`, which prints the facts of the newest report per
+area), `ceh-blog-and-seo` (`scripts/read-handoff-files.py` in `draft-post` and
+`write-project-listing-text`, which prints the product file fields a post needs,
+`make-page-crawlable`'s `scripts/check-page-head.py`, which checks a page's head, and
+`write-llms-txt`'s `scripts/check-llms-txt.py`, which checks an `llms.txt`), and each skill carrying a
+YAML format's
 `<schema>-model.py` (its `scripts/artifact.py`, which checks and renders that format). A format only
 scripts read has no `artifact.py`, because the script that loads it checks it, per
 `decision-output-templates.md`. Outside `plugins/`, the repo-local skills

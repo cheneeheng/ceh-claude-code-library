@@ -57,7 +57,9 @@ Before any question, gather everything that already constrains the plan.
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check .agents_workspace/product/ARCHITECTURE.yaml`
    first (format in `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`). On exit 1, stop and report its errors.
    On a stale `.md` alone, read the YAML instead. On exit 2 or 3, or without uv, say in the reply
-   that it went unchecked, and go on.
+   that it went unchecked, and go on. Check each plan YAML the same way before reading it (format in
+   `${CLAUDE_SKILL_DIR}/references/plan-schema.md`), but on exit 1 name the plan and its errors in
+   the reply and leave that plan out, because one broken plan does not stop the intake.
 2. **Anything the user provided** — a PRD, pitch deck, spec, README, landing page, a pasted
    description. Read it directly. A GitHub URL: fetch the README.
 3. **Other plan-shaped files** — `PRD.md`, `BRIEF.md`, `docs/` product notes. Use them as input,
@@ -90,8 +92,8 @@ a single grounding question — _"In one or two sentences: what's the product, a
 
 Write a complete `.agents_workspace/product/business/BUSINESS_PLAN.yaml` from
 `${CLAUDE_SKILL_DIR}/assets/business-plan.template.yaml`
-per the schema's `business-plan/v3` section — all 13 sections, even the thin ones — then render
-`BUSINESS_PLAN.md` from it with `scripts/artifact.py render`. Fill
+per the schema's `business-plan/v3` section — all 13 sections, even the thin ones. The plugin's hook
+renders `BUSINESS_PLAN.md` from it on each write, per the schema's "Every skill, every run". Fill
 what the source material supports; for everything else, **write your best-guess hypothesis and tag
 it `[assumption]`**, not "TBD". A wrong, specific assumption is useful — it gives the interview a
 target. A blank is not.
@@ -154,7 +156,7 @@ the one question that would most move it.
 
 ### 4. Revise
 
-After each answer, fold it into `BUSINESS_PLAN.yaml`, then render it:
+After each answer, fold it into `BUSINESS_PLAN.yaml`:
 
 - Update the affected sections; **re-tag** the confidence on every claim the answer touched.
   Redraw any diagram beside text the answer changed, in the same edit, so the picture never

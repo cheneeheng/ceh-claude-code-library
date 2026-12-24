@@ -366,12 +366,21 @@ the initial backend directory tree. Add it here as a copy if `ceh-scaffolding` i
 | `plugins/standalone/ceh-build-plan/skills/review-build-plan/scripts/artifact.py`                                                  | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/plan-schema.md`                                          | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/plan-model.py`                                           | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/assets/plan.template.yaml`                                          | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/skills/implement-from-plan/scripts/artifact.py`                                                | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/references/plan-schema.md`                       | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/references/plan-model.py`                        | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/scripts/artifact.py`                             | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/scripts/artifact.py`                                                                           | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/plan-schema.md`                                       | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/plan-model.py`                                        | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/plan-schema.md`                               | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/plan-model.py`                                | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/plan-schema.md`                            | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/plan-model.py`                             | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/plan-schema.md`                             | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/plan-model.py`                              | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/plan-schema.md`                                           | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/plan-model.py`                                            | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/scripts/artifact.py`                                                                           | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/scripts/artifact-render-hook.py`                                                               | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/scripts/generated-md-guard.py`                                                                 | whole file                                                  | none                                                                             |
@@ -475,35 +484,41 @@ frontmatter and its four statuses, the Goal, Scope, Design, Phases, and Open sec
 rules (a runnable Check, `todo` / `unplanned` / `done` with evidence), and the rules for changing
 a plan, and the keys and rules of the `plan/v2` YAML. Every skill
 that reads a plan carries the schema, the model and `scripts/artifact.py` in its own folder, so the
-skill folder works on its own. Only a skill that starts a plan shares `plan.template.yaml`. Each plugin also keeps `scripts/artifact.py` and the two artifact
+skill folder works on its own. Only `write-build-plan` starts a plan, so only it carries `plan.template.yaml`. Each plugin also keeps `scripts/artifact.py` and the two artifact
 hooks at its root, for its hooks. `validate.py` fails when a copy differs (the `copies` check). The
-read-time check paragraph is kept in step by hand. `ceh-product-direction:find-product-market-fit`
-reads plans too, but carries no copy: it reads only the plan folder and the Goal, Scope, and
-Design sections.
+read-time check paragraph is kept in step by hand, and so are the sentences in step 1 of the same
+three skills that find a plan with `artifact.py list`, where only the statuses differ.
+`ceh-product-direction`'s `find-product-market-fit`, `write-product-requirements` and
+`write-vision-and-strategy`, and `ceh-build-plan:write-technical-design`, only read plans. They
+leave out a plan whose check fails and name it, where the skills that act on one plan stop.
 
 ## Architecture template and schema
 
 **Canonical:** whole files, `plugins/standalone/ceh-codebase-explanation/skills/document-architecture/references/architecture-schema.md`, `plugins/standalone/ceh-codebase-explanation/skills/document-architecture/references/architecture-model.py`, `plugins/standalone/ceh-codebase-explanation/skills/document-architecture/assets/architecture.template.yaml`
 
-| Copy                                                                                                        | Section    | Diverges |
-| ----------------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/architecture-schema.md`            | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/architecture-model.py`             | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/assets/architecture.template.yaml`            | whole file | none     |
-| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/architecture-schema.md` | whole file | none     |
-| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/architecture-model.py`  | whole file | none     |
-| `plugins/standalone/ceh-every-session/skills/record-project-decisions/references/architecture-schema.md`    | whole file | none     |
-| `plugins/standalone/ceh-every-session/skills/record-project-decisions/references/architecture-model.py`     | whole file | none     |
-| `plugins/standalone/ceh-documentation/skills/write-concept-docs/references/architecture-schema.md`          | whole file | none     |
-| `plugins/standalone/ceh-documentation/skills/write-concept-docs/references/architecture-model.py`           | whole file | none     |
-| `plugins/standalone/ceh-python-service/skills/write-fastapi-endpoints/references/architecture-schema.md`    | whole file | none     |
-| `plugins/standalone/ceh-python-service/skills/write-fastapi-endpoints/references/architecture-model.py`     | whole file | none     |
-| `plugins/standalone/ceh-python-service/skills/write-fastapi-endpoints/assets/architecture.template.yaml`    | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/architecture-schema.md`         | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/architecture-model.py`          | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/write-technical-design/assets/architecture.template.yaml`         | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/architecture-schema.md`               | whole file | none     |
-| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/architecture-model.py`                | whole file | none     |
+| Copy                                                                                                          | Section    | Diverges |
+| ------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/architecture-schema.md`              | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/architecture-model.py`               | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/assets/architecture.template.yaml`              | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/architecture-schema.md`   | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/architecture-model.py`    | whole file | none     |
+| `plugins/standalone/ceh-every-session/skills/record-project-decisions/references/architecture-schema.md`      | whole file | none     |
+| `plugins/standalone/ceh-every-session/skills/record-project-decisions/references/architecture-model.py`       | whole file | none     |
+| `plugins/standalone/ceh-documentation/skills/write-concept-docs/references/architecture-schema.md`            | whole file | none     |
+| `plugins/standalone/ceh-documentation/skills/write-concept-docs/references/architecture-model.py`             | whole file | none     |
+| `plugins/standalone/ceh-python-service/skills/write-fastapi-endpoints/references/architecture-schema.md`      | whole file | none     |
+| `plugins/standalone/ceh-python-service/skills/write-fastapi-endpoints/references/architecture-model.py`       | whole file | none     |
+| `plugins/standalone/ceh-python-service/skills/write-fastapi-endpoints/assets/architecture.template.yaml`      | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/architecture-schema.md`           | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/architecture-model.py`            | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/assets/architecture.template.yaml`           | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/architecture-schema.md`                 | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/architecture-model.py`                  | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/review-build-plan/references/architecture-schema.md`                | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/review-build-plan/references/architecture-model.py`                 | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/architecture-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/architecture-model.py`  | whole file | none     |
 
 **Shared:** the `.agents_workspace/product/ARCHITECTURE.yaml` location and layout: its `schema:` line, the Overview, the diagram
 sections, the Technical Design section, and the Key Decisions entry shape. `document-architecture`
@@ -513,8 +528,9 @@ edits a Technical Design entry the build changed, and removes a diagram's `plann
 the code matches it, so each plugin carries a copy to work installed alone.
 `write-build-plan` only reads the file, so a plan follows its decisions, and carries a copy to
 check it first. `find-product-market-fit` only reads the file, and carries a copy to check
-`ARCHITECTURE.yaml` before its intake reads it. `validate.py` fails when a copy differs from the
-canonical file.
+`ARCHITECTURE.yaml` before its intake reads it. `review-build-plan` and
+`write-vision-and-strategy` do the same before they read it. `validate.py` fails when a copy
+differs from the canonical file.
 
 ## Evidence format
 
@@ -552,6 +568,19 @@ file before reading it.
 **Shared:** the `qa-report/v2` format. `explore-app-for-bugs` writes
 `QA_REPORT.yaml`, and `write-evidence-report` reads its `commit` and `bugs` by key, so it carries a
 copy to check the file first. `validate.py` fails when a copy differs from the canonical file.
+
+## Test review format
+
+**Canonical:** whole files, `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-schema.md`, `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-model.py`
+
+| Copy                                                                                           | Section    | Diverges |
+| ---------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/test-review-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-testing/skills/write-evidence-report/references/test-review-model.py`  | whole file | none     |
+
+**Shared:** the `test-review/v1` format. `review-test-suite` keeps one YAML per suite, and
+`write-evidence-report` reads its `rounds` and `findings` by key, so it carries a copy to check the
+file first. `validate.py` fails when a copy differs from the canonical file.
 
 ## Performance report format
 
@@ -664,6 +693,23 @@ it after its edit. `whats-next` only reads it, to name the next feature to plan,
 `write-technical-design` only reads it, for the features the design must serve. `draft-post` and
 `write-project-listing-text` only read it, for who each feature is for and which are built. Each
 carries a copy to check it first. `validate.py` fails when a copy differs from the canonical file.
+
+## Functional architecture format
+
+**Canonical:** whole files, `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/functional-architecture-schema.md`, `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/functional-architecture-model.py`
+
+| Copy                                                                                                           | Section    | Diverges |
+| -------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/functional-architecture-schema.md`       | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/functional-architecture-model.py`        | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/functional-architecture-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/functional-architecture-model.py`  | whole file | none     |
+
+**Shared:** the `functional-architecture/v1` format. `write-functional-architecture` owns the file.
+`write-technical-design` reads it for the states and hand-overs the design must carry, and
+`write-build-plan` for how the planned feature connects, so each carries a copy to check
+`FUNCTIONAL_ARCHITECTURE.yaml` before reading it. `validate.py` fails when a copy differs from the
+canonical file.
 
 ## Fix record format
 

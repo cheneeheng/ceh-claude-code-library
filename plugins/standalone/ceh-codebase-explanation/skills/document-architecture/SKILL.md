@@ -36,8 +36,9 @@ Key Decisions entries, so a reader gets the reasoning without opening every plan
    then any new Key Decisions entry. A diagram marked `planned: true` that you bring in line
    with the code loses the mark, and the built entry of the same `name` that it replaces is
    deleted.
-3. **Render the Markdown:** run `artifact.py` with `render`, and fix the YAML for each error it
-   lists.
+3. **Check the Markdown.** The plugin's hook checks the YAML on each write, renders
+   `ARCHITECTURE.md` beside it and returns each error to fix. When it says the check could not run,
+   or no `.md` appears, run `artifact.py` with `render`.
 4. **Render the Mermaid blocks** of that Markdown and look at the images, with the Mermaid CLI
    command under Rules. After fixing a diagram in the YAML, repeat step 3.
 
@@ -66,8 +67,7 @@ Key Decisions entries, so a reader gets the reasoning without opening every plan
   and `ARCHITECTURE.md` is rendered from it with its numbers, Contents list and anchors, per
   `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`. Before an edit, run
   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <dir>/ARCHITECTURE.yaml` and stop
-  on exit 1 with its errors. After the last edit, run it with `render` and fix the YAML for each
-  error it lists. On exit 2 or 3, or without uv, say in the report that the file went unchecked
+  on exit 1 with its errors. The hook renders it after, as step 3 says. On exit 2 or 3, or without uv, say in the report that the file went unchecked
   and unrendered. An `ARCHITECTURE.md` with no YAML beside it is moved first, as the schema says.
 - **Render every Mermaid block and look at the images before finishing**, per the last rule
   below. Crossing edges survive a read of the source and show only in the picture. When no

@@ -4,7 +4,7 @@ The audit `find-unstructured-outputs` saves to
 `.agents_workspace/product/audit/structured-output/<YYYYMMDD-HHMMSS>-<session-id>-<target>.yaml`,
 with its `.md` rendered beside it. Every run writes a new file, never edited after. A reference to
 it names the `.yaml`. Its layout is `../assets/structured-output-audit.template.md`, relative to
-this file. The time comes from one `date +%Y%m%d-%H%M%S` call, and the session id is the whole id
+this file. The time comes from `artifact.py new`, and the session id is the whole id
 of the session that ran the audit. `<target>` is a short label for the scope: the component or
 plugin name for one path, a label the invocation gives (such as a stage name, `prove`), otherwise
 `plugins`.

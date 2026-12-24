@@ -54,12 +54,16 @@ def load_manifest(target):
         return json.load(f)
 
 
+def write_text(path, text):
+    """Write with LF on every system. Path.write_text takes no newline before Python 3.10."""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
 def save_manifest(target, manifest):
     path = manifest_path(target)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2)
-        f.write("\n")
+    write_text(path, json.dumps(manifest, indent=2) + "\n")
 
 
 def gitignore_lines_for(skill_names):
@@ -93,7 +97,7 @@ def ensure_gitignore(target, skill_names):
 
     if lines == before:
         return
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_text(path, "\n".join(lines) + "\n")
 
 
 def remove_gitignore_lines(target, skill_names):
@@ -110,7 +114,7 @@ def remove_gitignore_lines(target, skill_names):
     content = "\n".join(new_lines)
     if new_lines:
         content += "\n"
-    path.write_text(content, encoding="utf-8")
+    write_text(path, content)
 
 
 def detect_skills(root):
@@ -150,6 +154,22 @@ def resolve_selection(requested, available):
             f"Available: {', '.join(sorted(available.keys())) or '(none)'}"
         )
     return names
+
+
+def refuse_unlisted(skills_root, selection, manifest):
+    """Error out when a selected skill would replace a folder the manifest
+    does not list, such as a skill the user wrote. Runs before any copy."""
+    listed = (manifest or {}).get("skills", [])
+    unlisted = [
+        str(skills_root / name)
+        for name in selection
+        if name not in listed and (skills_root / name).exists()
+    ]
+    if unlisted:
+        error(
+            f"not in the manifest, left alone: {', '.join(unlisted)}. Nothing was "
+            f"copied. Rename or delete the folder, or select other skills"
+        )
 
 
 def copy_skill(src, dest_root, name):
@@ -252,6 +272,7 @@ def cmd_install(args):
             error("no skills selected")
 
         skills_root = skills_dir(target)
+        refuse_unlisted(skills_root, selection, load_manifest(target))
         skills_root.mkdir(parents=True, exist_ok=True)
         for name in selection:
             copy_skill(available[name], skills_root, name)
@@ -313,6 +334,7 @@ def cmd_update(args, require_skills=False):
             selection = sorted(set(manifest.get("skills", [])) & set(available.keys()))
 
         skills_root = skills_dir(target)
+        refuse_unlisted(skills_root, selection, manifest)
         skills_root.mkdir(parents=True, exist_ok=True)
         for name in selection:
             copy_skill(available[name], skills_root, name)
@@ -342,20 +364,29 @@ def cmd_remove(args):
     if not names:
         error("--skills is required for 'remove'")
 
+    # A name is one folder under .claude/skills/. ".." or "C:" would reach outside it.
+    for name in names:
+        if any(c in name for c in "/\\:") or not name.strip(". "):
+            error(f"invalid skill name: '{name}'")
+
     skills_root = skills_dir(target)
     removed = []
     for name in names:
+        if name not in manifest.get("skills", []):
+            print(
+                f"warning: '{name}' is not in the manifest, left alone", file=sys.stderr
+            )
+            continue
         skill_path = skills_root / name
         if skill_path.exists():
             shutil.rmtree(skill_path)
-        if name in manifest.get("skills", []):
-            manifest["skills"].remove(name)
-            removed.append(name)
+        manifest["skills"].remove(name)
+        removed.append(name)
 
     manifest["skills"] = sorted(manifest.get("skills", []))
     manifest["updated"] = now_iso()
     save_manifest(target, manifest)
-    remove_gitignore_lines(target, names)
+    remove_gitignore_lines(target, removed)
 
     print(f"Removed {len(removed)} skill(s): {', '.join(removed) or '(none found)'}")
 

@@ -27,12 +27,19 @@ A format may instead be YAML validated end to end: `<schema>.template.yaml`, who
 `schema: <schema>/v<N>`, with `<schema>-model.py` beside the schema file holding its pydantic model
 and Markdown renderer. The skill saves the YAML, and the Markdown generated from it is saved
 beside it with `generated_from: <file>.yaml` and a do-not-edit `generated_note` in its
-frontmatter, its body inside a prettier-ignore range, and never edited by hand: the skill that
-edits the YAML re-renders it. The YAML formats are the ones with a `<schema>-model.py`. A YAML file
+frontmatter, its body inside a prettier-ignore range, and never edited by hand. In a plugin with
+the artifact hook (`decision-artifact-validation.md`), the hook checks the YAML and renders the
+Markdown on each write, so a skill there names `artifact.py render` only as the step for a run
+where the hook could not check or no `.md` appeared. A skill with no such hook, in a `READERS`
+plugin or `.claude/skills/`, runs `render` after its last edit. A skill that starts a file with a
+time in its name gets the path and the template from one call, `artifact.py new <template> <path>`,
+where the path holds `STAMP` for the time, and falls back to `date` only without uv (agreed by the
+user on 2026-12-24). The YAML formats are the ones with a `<schema>-model.py`. A YAML file
 that only scripts read, such as `prompting-guide-audit.yaml`, has a schema, a template and a model,
 and no renderer or Markdown (agreed by the user on 2026-12-22).
 
 Why: the format lives in one pair of files, and each saved file names its version. A YAML format
 adds the model, so every field of the file, body included, is checked rather than described.
 A template is used only to start a file, so a copy in a skill that never starts one is a file to
-keep in step that nothing opens.
+keep in step that nothing opens. A render the hook already did, or a separate call for the time, is
+a call every save pays for nothing.

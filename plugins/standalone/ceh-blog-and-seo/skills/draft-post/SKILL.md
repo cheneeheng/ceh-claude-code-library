@@ -54,10 +54,10 @@ Then:
   `.agents_workspace/product/blog/blog-voice.yaml` from the posts, filling
   `${CLAUDE_SKILL_DIR}/assets/blog-voice.template.yaml`, per the `blog-voice/v2` section of
   `${CLAUDE_SKILL_DIR}/references/blog-voice-schema.md`, each point backed by a line quoted word
-  for word with the post it came from. After the last edit, run
-  `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which checks it
-  and writes `blog-voice.md` beside it. On exit 1, fix each error it lists and render again. On
-  exit 2 or 3, without uv, or when the command is denied, say in the reply that the profile went unchecked and unrendered. On
+  for word with the post it came from. The plugin's hook checks the YAML on each write, renders
+  `blog-voice.md` beside it and returns each error to fix. When it says the check could not run, or
+  no `.md` appears, run
+  `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. On exit 2 or 3, without uv, or when the command is denied, say in the reply that the profile went unchecked and unrendered. On
   later runs read the profile instead of re-deriving it, the YAML when there is one: first run the
   same command with `check`. On exit 1, use no profile and report its errors, unless the only
   error is a stale `.md`, which `render` repairs. On exit 2 or 3, without uv, or when the command is denied, say it went
@@ -247,7 +247,7 @@ they cost the author, not warnings issued to the reader.
 
 **Inside a blog repo** (a posts directory was found), save it there as a new file in the existing posts' own format: their filename pattern and extension, and the front-matter keys they share, because the site builds the page from those. The title and the meta description go in the keys the posts use for them. Mark it as a draft the way the repo does (a `draft: true` key, a `_drafts/` folder), and when the repo shows no way, say in the reply that the next site build publishes it. Name in the reply each key you could not fill, such as an image, and never invent its value. Write no YAML beside it.
 
-**Anywhere else**, fill `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.yaml`, per the `blog-draft/v2` section of `${CLAUDE_SKILL_DIR}/references/blog-draft-schema.md`, with `status: draft` (its `title` and `description` replace the title line and the `> **Meta:**` line), and save it to `.agents_workspace/product/blog/<YYYY-MM-DD>-<slug>.yaml`, the slug from the title in kebab case. Then run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the `.md` in the layout of `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.md`, and fix the YAML for each error it lists. Never edit the generated `.md`: a later revision goes through the YAML. On exit 2 or 3, or without uv, say in the reply that the draft went unchecked and unrendered.
+**Anywhere else**, fill `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.yaml`, per the `blog-draft/v2` section of `${CLAUDE_SKILL_DIR}/references/blog-draft-schema.md`, with `status: draft` (its `title` and `description` replace the title line and the `> **Meta:**` line), and save it to `.agents_workspace/product/blog/<YYYY-MM-DD>-<slug>.yaml`, the slug from the title in kebab case. The plugin's hook checks the YAML on each write, renders the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/blog-draft.template.md` and returns each error to fix. When it says the check could not run, or no `.md` appears, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the generated `.md`: a later revision goes through the YAML. On exit 2 or 3, or without uv, say in the reply that the draft went unchecked and unrendered.
 
 ## Hands off to
 

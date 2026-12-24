@@ -74,6 +74,60 @@ post's front matter with the plugin's own, so its slug, tags, image and layout w
 do. `edit-post` can now also run with nobody there to answer, where it used to stop at its first
 question with nothing written.
 
+A whole-repository audit found two faults in the repo tools, both fixed. `skills-sync remove` could
+delete a skill the user wrote, or a folder outside `.claude/skills/`, because it deleted the named
+folder before it looked at its manifest. The home-path check of `validate.py` missed a Windows path
+with doubled backslashes and never read TypeScript, JavaScript, CSS or TOML files. The wider check
+found no home path in the tree. No plugin version changes for this.
+
+The same audit found two gaps in `validate.py`, both closed. A badly indented frontmatter block
+passed every check, although Claude Code cannot read it, because no check ran a YAML parser. A
+renamed skill's old name passed in the docs, READMEs, rules and hook scripts, which the name check
+did not read. Neither wider check found a fault in the tree. No plugin version changes for this.
+
+`tools/skills-sync` is now one Python script. Its bash, PowerShell and browser versions are gone,
+because four versions had to be fixed alike and already behaved differently. Lost with them: syncing
+on a machine with no Python, and the browser form. The Python version no longer replaces a skill the
+user wrote when the source holds one of the same name. No plugin version changes for this.
+
+`implement-from-plan` no longer marks work built that the build check found unfinished. It set the
+plan and its PRD feature to `built` first, ran the check afterwards and never read the verdict. The
+check now runs first, when `ceh-check-build-against-plan` is installed, and a `Not yet` leaves the
+plan `building` until a rerun reads `Done` or you accept what is left.
+
+The evidence report renders again in a repo with no plan in flight. `write-evidence-report` told the
+agent to write a Plan status that the report's own format rejects.
+
+The evidence report also no longer says "all tests pass" beside a suite review with an open blocking
+finding. `write-evidence-report` never opened the review that `review-test-suite` saves. Such a
+finding is now an open issue of the report, and holds back every claim about the tests.
+
+A testing skill that writes tests is no longer stopped at its first test edit. The test-file guard
+of `ceh-testing` did not know `close-test-risk-gaps`, `design-test-cases`, `review-test-suite` or
+`ceh-web-frontend:check-visual-parity`, and asked for another skill first.
+
+A product's functional architecture now reaches the build. `write-functional-architecture` handed
+its file to the plan skills, and none of them read it. `write-technical-design` and
+`write-build-plan` now check it and design and plan from it.
+
+The skills that review, build and check a plan now find it with one command. Each was told to take
+the newest plan with a given status, with no command for it, so the agent opened plan files one by
+one. `artifact.py list` prints every plan's file, status, creation time and title, newest first.
+Every plugin that carries `artifact.py` gets a patch version for it.
+
+A broken plan or `ARCHITECTURE.yaml` no longer passes unseen into five skills that read one. They
+had no model to check it with, so a file with a missing or misspelled field was read as if it were
+whole.
+
+`review-test-suite` no longer runs into a pytest error on a project without three add-ons. Its
+random-order, repeat and parallel runs need `pytest-randomly`, `pytest-repeat` and `pytest-xdist`,
+which it did not say and the Python plugins do not install.
+
+Saving a plan, review, audit, retro or other checked file now takes fewer calls. The skills told
+Claude to render the readable copy after every save, though the plugin's hook had already done it,
+and to run `date` for the file name before opening the template. The hook now does the render alone,
+and one command gives the dated path and the template together.
+
 The next version of a product now starts from what the last one proved. Until now no skill that
 decides what to build read `EVIDENCE.yaml` or a competitor report, so a step where newcomers got
 stuck never became a feature unless you carried it over by hand. Three `ceh-product-direction`
@@ -93,6 +147,12 @@ Writing a post or a project listing no longer brings your whole business plan in
 fields, prices and kill criteria included. A script now checks the files and prints only those
 fields. `make-page-crawlable` and `write-llms-txt` ended on a check Claude did by hand, and now end
 on a script whose pass and fail lines you can read. The repository audit found all four.
+
+A business plan review now takes its total, verdict and next skills from a script. Claude scores the
+seven lenses and writes the reasons, and used to add up the scores, apply the verdict rule and update
+the earlier findings by hand. A business plan request also runs fewer checks: the plan was checked and
+rendered by the entry skill, by the specialist it called, and by the hook on every write. The
+specialist now checks it once, and the hook renders it.
 
 `pull-request` no longer waits for an approval your repository does not require. It asked for one or
 two on every pull request, so in a solo repository it could wait for a reviewer who does not exist.
@@ -114,29 +174,44 @@ missed a breaking change named only in a commit's footer. The commit skill check
 it commits: 64 of the last 600 subjects in this repository were longer than its own limit of 72
 characters. The scripts need `python3`, and without it the skills work by hand as before.
 
+The setup script no longer stops when Claude Code prints a warning beside its plugin list. It read
+the warning as part of the JSON and reported that the command had failed.
+
+The validator now fails only for what CI fails for. It also checked the build plans in the
+git-ignored workspace, which CI never sees, so a stale plan of one machine turned an unrelated
+branch red. Those plans have their own command. The validator also checks three tables that were kept
+by hand: the environment variables, the plugin dependencies and the lifecycle stages. The
+2026-12-23 audit found the first one out of date, and nothing would have caught the next gap. No
+plugin version changes for this.
+
+`measure-performance` and `explain-codebase` each leave a fixed step to a script. Claude worked out
+the median and spread of ten runs itself, and compared a repository's file list with the finished
+document by eye, so a file the document left out could go unnoticed. Both scripts need `python3`,
+and without it Claude does the step by hand as before.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.2.0   |
-| `ceh-blog-and-seo`             | 2.0.30  |
-| `ceh-build-plan`               | 2.1.28  |
-| `ceh-product-direction`        | 2.2.7   |
-| `ceh-check-build-against-plan` | 1.1.35  |
-| `ceh-codebase-explanation`     | 1.3.36  |
-| `ceh-coding-conduct`           | 2.5.32  |
-| `ceh-competitor-analysis`      | 1.2.31  |
-| `ceh-documentation`            | 1.0.23  |
-| `ceh-every-session`            | 2.11.34 |
-| `ceh-git-workflow`             | 3.0.32  |
+| `ceh-blog-and-seo`             | 2.0.31  |
+| `ceh-build-plan`               | 2.1.29  |
+| `ceh-product-direction`        | 2.2.9   |
+| `ceh-check-build-against-plan` | 1.1.36  |
+| `ceh-codebase-explanation`     | 1.3.38  |
+| `ceh-coding-conduct`           | 2.5.33  |
+| `ceh-competitor-analysis`      | 1.2.32  |
+| `ceh-documentation`            | 1.0.24  |
+| `ceh-every-session`            | 2.11.35 |
+| `ceh-git-workflow`             | 3.0.33  |
 | `ceh-python-library`           | 1.0.8   |
-| `ceh-python-service`           | 1.1.24  |
-| `ceh-security-audit`           | 1.1.29  |
-| `ceh-session-learning`         | 2.0.23  |
-| `ceh-session-orchestration`    | 1.1.3   |
-| `ceh-testing`                  | 2.0.13  |
+| `ceh-python-service`           | 1.1.25  |
+| `ceh-security-audit`           | 1.1.30  |
+| `ceh-session-learning`         | 2.0.24  |
+| `ceh-session-orchestration`    | 1.1.4   |
+| `ceh-testing`                  | 2.0.15  |
 | `ceh-ui-design`                | 1.0.25  |
-| `ceh-usability`                | 2.0.11  |
+| `ceh-usability`                | 2.0.12  |
 | `ceh-web-frontend`             | 1.3.15  |
 
 ### Added
@@ -145,6 +220,9 @@ characters. The scripts need `python3`, and without it the skills work by hand a
   month, the lowest balance, the default-alive answer and the sensitivity table from one inputs file.
   It refuses an input with no tag or source, an impossible value, and a bad case that is no worse than
   the base.
+- `ceh-product-direction`: `add-round.py` adds a round to the saved business plan review from the
+  seven lens scores. It sets each earlier finding to open or fixed, and saves nothing when a score or
+  a lens is wrong or missing.
 - `ceh-ag-ui`: the canvas template has a catalogue test, `bun run test`, which covers every component,
   and the agent server has `test_main.py`, which runs it against a scripted model.
   `add-live-state-panel` and `add-human-approval` each carry a short test for the code they add.
@@ -155,12 +233,38 @@ characters. The scripts need `python3`, and without it the skills work by hand a
 - `ceh-blog-and-seo`: `check-page-head.py` fetches a page without running JavaScript and checks its
   title, meta description, canonical link and JSON-LD. `check-llms-txt.py` checks the structure of an
   `llms.txt` and that each link resolves. Both need only `python3`.
+- `ceh-build-plan` and `ceh-check-build-against-plan`: `artifact.py list` prints each plan's file,
+  status, creation time and title, newest first, with a `--status` filter. `write-build-plan`,
+  `review-build-plan`, `implement-from-plan` and `check-build-against-plan` use it to find plans. A
+  plan whose status is not a known one is listed as `invalid`, never left out.
+- `ceh-build-plan`: `write-technical-design` and `write-build-plan` check and read
+  `FUNCTIONAL_ARCHITECTURE.yaml` when it exists. The design carries every state and hand-over in it,
+  and a plan covers its feature's cases with phase checks. The PRD wins where the two disagree.
+- Every plugin that carries `artifact.py`: `artifact.py new <template> <path>` prints the path with
+  the current time in place of `STAMP`, then the template's text. It creates no file.
+- `validate.py` has a `doc-tables` check: `docs/ENVIRONMENT_VARIABLES.md` against the variables and
+  formats the plugin scripts read, `docs/PLUGIN_DEPENDENCIES.md` against each `plugin.json`, and the
+  stage tables of `docs/VISION.md`, `README.md` and `docs/STRATEGY.md` against each other.
 
 ### Changed
 
+- `tools/validate-plugins/check_local_plans.py` checks the build plans in the local workspace, in
+  place of the `artifact-models` check of `validate.py`. Run it with `uv run --script`.
+- `tools/validate-plugins/README.md`: the `references`, `retired-names`, `hygiene` and `templates`
+  rows say what the checks do, and `docs/PLUGIN_DEPENDENCIES.md` has column names that fit its cells.
+- Every plugin with the artifact hook, except `ceh-session-orchestration`: a skill that saves a YAML
+  file runs `artifact.py render` only when the hook says the check could not run, or no `.md`
+  appears. A skill whose file name holds the time starts the file with `artifact.py new`, and runs
+  `date` only without `uv`.
 - `ceh-product-direction`: `stress-test-unit-economics` runs that script and copies its tables. The
   plan's §11 now also holds the cash inputs and the 18 months. Without `uv` it writes the inputs and
   no calculated figure.
+- `ceh-product-direction`: `review-business-plan` runs `add-round.py`. `develop-business-plan` leaves
+  the check to the specialist, and no business plan skill renders the plan unless the hook could not
+  check it or no Markdown appeared. `ceh-blog-and-seo` carries the same text in its two copies of the
+  business plan schema.
+- `plugins/CLAUDE.md`: the list of scripts a skill may bundle names `review-business-plan`'s
+  `scripts/add-round.py`.
 - `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
   which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
   evidence. A table of more than six competitors splits into panels with your column in each.
@@ -191,15 +295,27 @@ characters. The scripts need `python3`, and without it the skills work by hand a
   theme files, such as the `ceh-ag-ui` canvas.
 - `ceh-ag-ui`: the worked examples moved from `examples/README.md` to `docs/EXAMPLES.md`, because a
   plugin folder in this repo has no `examples/`.
+- `tools/skills-sync`: only the Python version is left. The bash, PowerShell and browser versions are
+  removed.
+- `ceh-testing`: `write-evidence-report` gets the newest report per area, its check, figures, open
+  issues and the commits since from one script, `collect.py`, instead of finding, checking and
+  counting them by hand. Without `uv` it still reads them by hand.
 - `ceh-product-direction`: `write-product-requirements`, `write-vision-and-strategy` and
   `find-product-market-fit` read the newest run of `EVIDENCE.yaml` and the `verdict` and `take` of
   each competitor report, each checked first. A finding is a candidate for the owner, and an issue
   that breaks an existing requirement is named as a bug. The plugin's hooks now also check those two
   formats.
 - `docs/STRATEGY.md`: the route has a second round, from Prove back to Shape.
+- `ceh-testing`: `measure-performance` times a command with `time-command.py`, which discards the
+  warm-up runs and prints the median, the lowest and the highest time. It has no pre-approved
+  permission, because it runs any command it is given. Other metrics still come from your stack's tool.
+- `ceh-codebase-explanation`: `explain-codebase` runs `list-uncovered-files.py`, which prints every
+  file that no component, group rule or exclusion covers, and the counts of the Accounting section.
+  That section now also lists the group rules and the exclusions.
 
 ### Fixed
 
+- `tools/setup/setup.py` reads the JSON of `claude plugin list` from standard output alone.
 - `ceh-competitor-analysis`: `render-page.py` also rebuilds the other pages of the folder, each in its
   own theme, so every page links every other and the comparison links each report's page. A page with
   no source, or one that fails its check, stays as it was and is named.
@@ -243,6 +359,41 @@ characters. The scripts need `python3`, and without it the skills work by hand a
 - `ceh-ag-ui`: the agent server of `build-ag-ui-agent` answers every stored tool call, also when a run
   ends early on `max_tokens`, a refusal, a full context window or a backend tool that raises. The
   examples name Meridian as the default theme, as the skill does.
+- `tools/skills-sync`: `remove` deletes only skills its manifest lists, and leaves any other name
+  alone with a warning. A name that is a path, such as `../../docs`, is an error and nothing is
+  deleted.
+- `tools/skills-sync`: `install`, `update` and `add` stop with an error that names the folder when
+  they would replace one the manifest does not list, and copy nothing.
+- `tools/skills-sync`: the manifest and `.claude/.gitignore` keep LF line endings on Windows. Each
+  run turned them into CRLF.
+- `tools/validate-plugins`: the `scalars` check parses the frontmatter of every skill, agent, output
+  style and `.claude/rules/` file as YAML. It needs `uv` for that, skips it locally without, and
+  fails in CI without.
+- `tools/validate-plugins`: the `skill-refs` check reads every text file the `hygiene` check reads,
+  apart from `CHANGELOG.md`, `docs/IDEAS.md` and `docs/IDEAS_DONE.md`.
+- `tools/validate-plugins`: the `hygiene` check finds a home path written with doubled backslashes,
+  and it and `retired-names` also read `.ts`, `.tsx`, `.js`, `.cjs`, `.mjs`, `.css` and `.toml` files.
+- `ceh-build-plan`: `implement-from-plan` runs the build check before it sets a plan and its PRD
+  feature to `built`, and does so only on the verdict `Done` or when you accept the open items.
+  Without `ceh-check-build-against-plan` it says the build was not checked against the plan.
+- `ceh-build-plan`: `implement-from-plan` starts `write-build-plan` when there is no plan. The
+  minimal plan it wrote itself left out two sections the plan format requires, so its first check
+  failed.
+- `ceh-build-plan`, `ceh-product-direction`: `write-technical-design`, `find-product-market-fit`,
+  `write-product-requirements` and `write-vision-and-strategy` check each build plan before they
+  read it, and leave out and name one that fails. `write-vision-and-strategy` and
+  `review-build-plan` check `ARCHITECTURE.yaml` too, and the second stops when it is broken.
+- `ceh-testing`: `review-test-suite` reports a run of check 4 as not run when its pytest add-on is
+  missing, with the command that adds it. `test-a-bug-fix` repeats a test with a shell loop where
+  `pytest-repeat` is missing.
+- `ceh-testing`: the test-file guard accepts `close-test-risk-gaps`, `design-test-cases`,
+  `review-test-suite` and `ceh-web-frontend:check-visual-parity` as owners of a test edit.
+- `ceh-testing`: `write-evidence-report` lists each open blocking finding of the newest
+  `review-test-suite` review under Tests and then makes no Tests claim. It checks a plan against its
+  format before it adds the Evidence line, and renders the plan's Markdown itself. The plugin's
+  report check now covers build plans too.
+- `ceh-testing`: with no plan in flight, `write-evidence-report` writes the Plan area as `passed` with
+  the result `none in flight`, where it named a status `artifact.py` rejects.
 - `ceh-product-direction`: the five skills that re-score the business plan's gate set `status: draft`
   in the edit that takes it below 8. `test_business_plan_gate.py` covers it.
 - `ceh-product-direction`: `write-functional-architecture` starts `write-product-requirements` when
