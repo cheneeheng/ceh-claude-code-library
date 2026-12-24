@@ -29,10 +29,11 @@ reason recorded.
    naming the plan folder after `list` when the repo's `CLAUDE.md` sets one. It prints each plan's
    file, status, creation time and title, newest first: take the first line, and say which. Name a
    plan it lists as `invalid`, whose status is broken, in the reply and never take it. Without uv,
-   compare the status and creation time of each plan yourself. With no plan at all, write a minimal one from the request as `plan/v2`,
-   a filled copy of `${CLAUDE_SKILL_DIR}/assets/plan.template.yaml`: Goal, Scope, and phases with
-   checks, every assumption under Open. Say that you did, because the user may have expected a
-   plan to exist. A plan found only at the old root `product/plans/`, in a repo whose `CLAUDE.md`
+   compare the status and creation time of each plan yourself. With no plan at all,
+   invoke the Skill tool with skill="ceh-build-plan:write-build-plan" on the request, then go on
+   with the plan it saved, or with the first one that needs no other when it saved several. Say
+   that you did, because the user may have expected a plan to exist. When it saved none, as for a
+   spike, stop and report what it said. A plan found only at the old root `product/plans/`, in a repo whose `CLAUDE.md`
    names no plan folder, is reported with its move (each file under root `product/` to the same
    sub-path under `.agents_workspace/product/`) and the run stops, never reading it or writing
    beside it, because two folders split the artifacts again.
@@ -55,7 +56,7 @@ reason recorded.
    For each phase:
    1. Say which phase you are starting and what it builds, in one line. When the phase adds a
       type, module, or function other code calls, take its shape from the plan's Design. When the
-      Design does not settle it (an older plan, or the minimal plan step 1 writes), settle it there
+      Design does not settle it (an older plan), settle it there
       first: the signature, the file it lives in, a forbidden value each type can hold, what each
       write does when it runs twice, who writes each shared value, and the smallest interface each
       module needs. Append a Design changed line to the Record.

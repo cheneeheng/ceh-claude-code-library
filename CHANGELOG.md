@@ -269,6 +269,9 @@ your project, where the file does not exist.
 - `ceh-build-plan`: `implement-from-plan` runs the build check before it sets a plan and its PRD
   feature to `built`, and does so only on the verdict `Done` or when you accept the open items.
   Without `ceh-check-build-against-plan` it says the build was not checked against the plan.
+- `ceh-build-plan`: `implement-from-plan` starts `write-build-plan` when there is no plan. The
+  minimal plan it wrote itself left out two sections the plan format requires, so its first check
+  failed.
 - `ceh-build-plan`, `ceh-product-direction`: `write-technical-design`, `find-product-market-fit`,
   `write-product-requirements` and `write-vision-and-strategy` check each build plan before they
   read it, and leave out and name one that fails. `write-vision-and-strategy` and

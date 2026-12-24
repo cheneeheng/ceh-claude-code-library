@@ -59,7 +59,7 @@ undo it.
 3. `review-build-plan` reads the plan from a fresh context and gives a verdict before anyone
    builds, checks only the fixes in a second round, and asks before a third.
 4. `implement-from-plan` builds the plan phase by phase and proves each phase with its own check
-   before starting the next. Without a plan, it writes a minimal one from the request first.
+   before starting the next. Without a plan, it starts `write-build-plan` on the request first.
 
 The evidence goes back into the plan, so the plan always says what is built and how it was proven.
 With `ceh-check-build-against-plan` installed, `implement-from-plan` checks the finished build

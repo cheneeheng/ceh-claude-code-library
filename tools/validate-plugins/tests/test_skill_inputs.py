@@ -61,6 +61,13 @@ class SkillInputTests(unittest.TestCase):
                     self.assertIn(option, body)
                     self.assertIn(package, body)
 
+    def test_implement_from_plan_leaves_a_missing_plan_to_write_build_plan(self):
+        skill = PLUGINS / "ceh-build-plan/skills/implement-from-plan"
+        body = (skill / "SKILL.md").read_text(encoding="utf-8")
+        call = 'Invoke the Skill tool with skill="ceh-build-plan:write-build-plan"'
+        self.assertIn(call.lower(), " ".join(body.split()).lower())
+        self.assertFalse((skill / "assets/plan.template.yaml").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

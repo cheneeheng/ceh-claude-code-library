@@ -344,7 +344,6 @@ the initial backend directory tree. Add it here as a copy if `ceh-scaffolding` i
 | `plugins/standalone/ceh-build-plan/skills/review-build-plan/scripts/artifact.py`                                                  | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/plan-schema.md`                                          | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/skills/implement-from-plan/references/plan-model.py`                                           | whole file                                                  | none                                                                             |
-| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/assets/plan.template.yaml`                                          | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-build-plan/skills/implement-from-plan/scripts/artifact.py`                                                | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/references/plan-schema.md`                       | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/references/plan-model.py`                        | whole file                                                  | none                                                                             |
@@ -463,7 +462,7 @@ frontmatter and its four statuses, the Goal, Scope, Design, Phases, and Open sec
 rules (a runnable Check, `todo` / `unplanned` / `done` with evidence), and the rules for changing
 a plan, and the keys and rules of the `plan/v2` YAML. Every skill
 that reads a plan carries the schema, the model and `scripts/artifact.py` in its own folder, so the
-skill folder works on its own. Only a skill that starts a plan shares `plan.template.yaml`. Each plugin also keeps `scripts/artifact.py` and the two artifact
+skill folder works on its own. Only `write-build-plan` starts a plan, so only it carries `plan.template.yaml`. Each plugin also keeps `scripts/artifact.py` and the two artifact
 hooks at its root, for its hooks. `validate.py` fails when a copy differs (the `copies` check). The
 read-time check paragraph is kept in step by hand, and so are the sentences in step 1 of the same
 three skills that find a plan with `artifact.py list`, where only the statuses differ.
