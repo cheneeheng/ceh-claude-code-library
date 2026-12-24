@@ -211,7 +211,7 @@ characters. The scripts need `python3`, and without it the skills work by hand a
 - `docs/TESTING_WORKFLOW.md`: a `SubagentStart` hook does reach subagents. The preloaded skills are
   the only channel for testing standards, not for every standard.
 - The bundled-files rule and `plugins/CLAUDE.md` name `update-changelog`'s `check-semver.py` among
-  the allowed scripts.
+  the allowed scripts, and the three new scripts of `ceh-blog-and-seo`.
 - `docs/CROSS_REFERENCES.md`: the kill-switch table lists `load-orchestrator.py` and
   `orchestrator-scope-guard.py`.
 - `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`: the full suite and coverage wait for
