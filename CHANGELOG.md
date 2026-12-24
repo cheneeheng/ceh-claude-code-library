@@ -168,6 +168,16 @@ missed a breaking change named only in a commit's footer. The commit skill check
 it commits: 64 of the last 600 subjects in this repository were longer than its own limit of 72
 characters. The scripts need `python3`, and without it the skills work by hand as before.
 
+The setup script no longer stops when Claude Code prints a warning beside its plugin list. It read
+the warning as part of the JSON and reported that the command had failed.
+
+The validator now fails only for what CI fails for. It also checked the build plans in the
+git-ignored workspace, which CI never sees, so a stale plan of one machine turned an unrelated
+branch red. Those plans have their own command. The validator also checks three tables that were kept
+by hand: the environment variables, the plugin dependencies and the lifecycle stages. The
+2026-12-23 audit found the first one out of date, and nothing would have caught the next gap. No
+plugin version changes for this.
+
 `measure-performance` and `explain-codebase` each leave a fixed step to a script. Claude worked out
 the median and spread of ten runs itself, and compared a repository's file list with the finished
 document by eye, so a file the document left out could go unnoticed. Both scripts need `python3`,
@@ -223,9 +233,16 @@ and without it Claude does the step by hand as before.
   and a plan covers its feature's cases with phase checks. The PRD wins where the two disagree.
 - Every plugin that carries `artifact.py`: `artifact.py new <template> <path>` prints the path with
   the current time in place of `STAMP`, then the template's text. It creates no file.
+- `validate.py` has a `doc-tables` check: `docs/ENVIRONMENT_VARIABLES.md` against the variables and
+  formats the plugin scripts read, `docs/PLUGIN_DEPENDENCIES.md` against each `plugin.json`, and the
+  stage tables of `docs/VISION.md`, `README.md` and `docs/STRATEGY.md` against each other.
 
 ### Changed
 
+- `tools/validate-plugins/check_local_plans.py` checks the build plans in the local workspace, in
+  place of the `artifact-models` check of `validate.py`. Run it with `uv run --script`.
+- `tools/validate-plugins/README.md`: the `references`, `retired-names`, `hygiene` and `templates`
+  rows say what the checks do, and `docs/PLUGIN_DEPENDENCIES.md` has column names that fit its cells.
 - Every plugin with the artifact hook, except `ceh-session-orchestration`: a skill that saves a YAML
   file runs `artifact.py render` only when the hook says the check could not run, or no `.md`
   appears. A skill whose file name holds the time starts the file with `artifact.py new`, and runs
@@ -286,6 +303,7 @@ and without it Claude does the step by hand as before.
 
 ### Fixed
 
+- `tools/setup/setup.py` reads the JSON of `claude plugin list` from standard output alone.
 - `ceh-competitor-analysis`: `render-page.py` also rebuilds the other pages of the folder, each in its
   own theme, so every page links every other and the comparison links each report's page. A page with
   no source, or one that fails its check, stays as it was and is named.

@@ -181,6 +181,22 @@ class WriteSettingsTests(unittest.TestCase):
             self.assertEqual(path.read_text(encoding="utf-8"), '{"model": "x"}')
 
 
+class ClaudeJsonTests(unittest.TestCase):
+    def parse(self, stdout, stderr):
+        done = setup.subprocess.CompletedProcess([], 0, stdout, stderr)
+        with (
+            patch.object(setup.shutil, "which", return_value="claude"),
+            patch.object(setup.subprocess, "run", return_value=done),
+        ):
+            return setup.claude_json("plugin", "list", "--json")
+
+    def test_a_warning_on_stderr_does_not_spoil_the_json(self):
+        self.assertEqual(self.parse('[{"id": "a"}]\n', "warning: x\n"), [{"id": "a"}])
+
+    def test_json_on_stderr_alone_is_not_read(self):
+        self.assertIsNone(self.parse("", "[]"))
+
+
 class ExitCodeTests(unittest.TestCase):
     def run_main(self, install_code):
         """main with a terminal, the marketplace added, every tool found, and every yes given,

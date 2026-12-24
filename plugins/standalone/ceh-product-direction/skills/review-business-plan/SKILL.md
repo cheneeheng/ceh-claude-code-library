@@ -108,11 +108,10 @@ that runs the next skill. Do not open an earlier review, so its rounds cannot an
 
 Name the path in the reply. Never edit the generated `.md`. On exit 2, or without uv, write the round
 by hand into the newest review file, or into a copy of
-`${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.yaml` saved as
-`<YYYYMMDD-HHMMSS>-business-plan-review.yaml` with the time from `date +%Y%m%d-%H%M%S`, per the
-schema's Review lifecycle and its `business-plan-review/v3` section. The plugin's hook checks that
-write, renders the `.md` and returns each error to fix. When it says the check could not run, or no
-`.md` appears, say in the reply that the review went unchecked and unrendered.
+`${CLAUDE_SKILL_DIR}/assets/business-plan-review.template.yaml`, named and filled per the schema's
+Review lifecycle and its `business-plan-review/v3` section. The plugin's hook checks that write,
+renders the `.md` and returns each error to fix. When it says the check could not run, or no `.md`
+appears, say in the reply that the review went unchecked and unrendered.
 
 ## Stop conditions
 
