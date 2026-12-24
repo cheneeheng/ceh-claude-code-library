@@ -9,6 +9,35 @@ before this repo live in
 
 ---
 
+## 2026-12-25
+
+Decision log entries that parallel sessions write no longer tangle when git merges their copies of
+the log. Every entry opened with the same lines and took the next number, so git kept those lines
+once and wove two entries into one, in 31 of the 34 workspace merges replayed. A new entry now has
+an ID made of the time and the worker's name, such as `20261224-2320-w190`, and no Type and Mode
+lines. Your existing entries stay as they are.
+
+### Plugin versions
+
+| Plugin               | Version |
+| -------------------- | ------- |
+| `ceh-coding-conduct` | 2.5.35  |
+
+### Added
+
+- `tools/validate-plugins`: `test_decision_log_merge.py` merges entries made from the shipped
+  template and fails when one does not stay whole.
+
+### Changed
+
+- `ceh-coding-conduct`: the decision log format is `decision-log/v2`. An existing log gets the new
+  `schema:` line with its next entry.
+
+### Fixed
+
+- `ceh-coding-conduct`: two sessions that append to the decision log in parallel no longer take the
+  same ID, and their entries stay whole through the merge.
+
 ## 2026-12-24
 
 Two skills now leave their figures and markup to a script. `stress-test-unit-economics` had Claude
