@@ -9,6 +9,17 @@ before this repo live in
 
 ---
 
+## 2026-12-25
+
+A unit test of the workspace sync hook failed on a busy machine and passed on a rerun. It stopped
+`git worktree add` after about a second, and a slow git had not made a copy to test by then. It now
+stops git only once the checkout has begun. The hook is unchanged. No plugin version changes for this.
+
+### Fixed
+
+- `tools/validate-plugins/tests/test_workspace_checkpoints.py`: the test of a workspace copy cut off
+  by the hook's time limit no longer depends on how fast the machine is.
+
 ## 2026-12-24
 
 Two skills now leave their figures and markup to a script. `stress-test-unit-economics` had Claude
