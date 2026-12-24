@@ -59,7 +59,8 @@ Most guides combine a getting-started front and a how-to body.
 
 Read `${CLAUDE_SKILL_DIR}/references/docs-standard.md` ("the standard" below) before writing. It
 fixes the layout, file naming, page anatomy (H1, breadcrumb, summary, footer), Markdown rules, link
-rules, markers, and the report format. Everything below is what is specific to guides.
+rules, markers, and the report format. Skip the read when `write-project-docs` called this skill,
+because it has already read an identical copy. Everything below is what is specific to guides.
 
 **Where files go.** Work against `<root>`: the project path the caller or user gave, else the
 current working directory. This skill writes **two sections of the standard**, one per audience:

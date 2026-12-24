@@ -31,6 +31,9 @@ The stack testing skills and three tester agents no longer run the full suite or
 ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
 pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
 
+A repository audit found text that a run reads twice and a check whose answer nothing used. Four
+plugins and the setup script drop it. What the agents and skills do stays the same.
+
 The artifact check in 14 plugins no longer blocks a project's own files. It took any YAML in a
 `product/plan` folder for a build plan, and a `VISION.yaml` in a `product` or `business` folder for
 the library's vision, and told Claude to fix it. Outside `.agents_workspace` it now checks such a
@@ -91,29 +94,50 @@ the earlier findings by hand. A business plan request also runs fewer checks: th
 rendered by the entry skill, by the specialist it called, and by the hook on every write. The
 specialist now checks it once, and the hook renders it.
 
+`pull-request` no longer waits for an approval your repository does not require. It asked for one or
+two on every pull request, so in a solo repository it could wait for a reviewer who does not exist.
+It also reads the name of the default branch instead of assuming `main`.
+
+The three review skills of `ceh-usability` and `review-test-suite` no longer edit shipped work
+straight from a review. On a screen or test suite already merged into the default branch, each
+finding you choose goes to a fix record or a plan first, as after an audit.
+
+`write-code-review` now takes the bugs from Claude Code's built-in `/code-review` instead of hunting
+for them itself, so a review also costs that run. It still judges scope, the spec, security, tests
+and design. The text for its panel and two-reviewer modes is read only when a review starts other
+agents, which cuts what a plain review reads by about a third.
+
+Three skills of `ceh-git-workflow` now get their facts from a script instead of several git commands
+and the model's own arithmetic. This fixes two errors: a period retro dropped commits of its first
+and last day, because git reads a bare date as the current time of that day, and a changelog entry
+missed a breaking change named only in a commit's footer. The commit skill checks the message before
+it commits: 64 of the last 600 subjects in this repository were longer than its own limit of 72
+characters. The scripts need `python3`, and without it the skills work by hand as before.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.2.0   |
-| `ceh-blog-and-seo`             | 2.0.28  |
+| `ceh-blog-and-seo`             | 2.0.29  |
 | `ceh-build-plan`               | 2.1.28  |
 | `ceh-product-direction`        | 2.2.8   |
 | `ceh-check-build-against-plan` | 1.1.35  |
 | `ceh-codebase-explanation`     | 1.3.36  |
 | `ceh-coding-conduct`           | 2.5.32  |
 | `ceh-competitor-analysis`      | 1.2.31  |
+| `ceh-documentation`            | 1.0.23  |
 | `ceh-every-session`            | 2.11.34 |
-| `ceh-git-workflow`             | 3.0.31  |
+| `ceh-git-workflow`             | 3.0.32  |
 | `ceh-python-library`           | 1.0.8   |
-| `ceh-python-service`           | 1.1.23  |
+| `ceh-python-service`           | 1.1.24  |
 | `ceh-security-audit`           | 1.1.29  |
 | `ceh-session-learning`         | 2.0.23  |
 | `ceh-session-orchestration`    | 1.1.3   |
-| `ceh-testing`                  | 2.0.12  |
+| `ceh-testing`                  | 2.0.13  |
 | `ceh-ui-design`                | 1.0.25  |
-| `ceh-usability`                | 2.0.10  |
-| `ceh-web-frontend`             | 1.3.14  |
+| `ceh-usability`                | 2.0.11  |
+| `ceh-web-frontend`             | 1.3.15  |
 
 ### Added
 
@@ -144,6 +168,16 @@ specialist now checks it once, and the hook renders it.
 - `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
   which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
   evidence. A table of more than six competitors splits into panels with your column in each.
+- `ceh-python-service`, `ceh-web-frontend`: the unit and integration tester agents no longer repeat
+  what their preloaded skills say. `write-pytest-service-tests` now carries the rule to mock every
+  external dependency in a unit test.
+- `ceh-web-frontend`: the three tester agents no longer run `detect-test-framework.sh`, and the script
+  is gone. `run-unit-tests.sh` and `run-e2e.sh` still pick the runner from `package.json`.
+- `ceh-blog-and-seo`: `draft-post` and `edit-post` read the six post-type outlines from one shared
+  file, `references/post-type-structures.md`, instead of each carrying its own version.
+- `ceh-documentation`: a skill that `write-project-docs` calls no longer reads the docs standard again.
+- `tools/setup/setup.py` lists a plugin's skills only where a missing tool stops the plugin from being
+  installed, the one case that prints them. The `setup-registry` check fails on a list anywhere else.
 - `docs/IDEAS.md` keeps the open, on-hold and rejected ideas, and the new `docs/IDEAS_DONE.md` holds
   the built ones. The PR that builds an idea moves its row there.
 - `.github/workflows/docs.yml` also runs on a pull request that touches the site's sources. It tests
@@ -214,6 +248,18 @@ specialist now checks it once, and the hook renders it.
   in the edit that takes it below 8. `test_business_plan_gate.py` covers it.
 - `ceh-product-direction`: `write-functional-architecture` starts `write-product-requirements` when
   there is no `PRD.yaml`, instead of stopping.
+- `ceh-git-workflow`: `pull-request` reads GitHub's `reviewDecision` to tell whether an approval is
+  required, and takes the default branch from `git ls-remote --symref origin HEAD` in every command.
+  The hotfix path of `release` asks for the approvals the repository requires instead of one.
+- `ceh-git-workflow`: `write-code-review` starts `/code-review` for correctness bugs, and hunts for
+  them itself only when that is missing or fails. Panel mode, Gate mode and the subagent return
+  blocks moved to `references/subagent-reviews.md`.
+- `ceh-git-workflow`: `write-period-retro` runs `collect-period-history.py`, `update-changelog` runs
+  `collect-changes.py`, and `commit` runs `check-commit-message.py` before `git commit`. The landing
+  commands of `pull-request` stay commands you can see and refuse one by one.
+- `ceh-usability`, `ceh-testing`: `review-interface`, `simulate-newcomer-first-run`,
+  `review-error-messages` and `review-test-suite` check whether the reviewed work has shipped before
+  they fix a finding.
 
 ## 2026-12-23
 

@@ -26,7 +26,8 @@ Work against `<root>`: the project path handed over by the caller, or the curren
 directory. Write under `<root>/docs/concepts/`. Read
 `${CLAUDE_SKILL_DIR}/references/docs-standard.md` ("the standard" below) before writing: it fixes
 the file naming, page anatomy, Markdown and link rules, markers, and report format that every page
-here follows.
+here follows. Skip the read when `write-project-docs` called this skill, because it has already read
+an identical copy.
 
 ## Procedure
 

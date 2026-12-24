@@ -108,6 +108,10 @@ fixes only the chosen ones, commits each on a feature or fix branch, never the d
 pushes nothing. A walkthrough review fixes one Blocker per yes, then re-runs the personas that
 stalled on it from the fix commit. With no user present it fixes nothing.
 
+When the reviewed work has already shipped, such as a screen merged into the default branch, the
+review fixes nothing itself. Each finding you choose goes to a fix record
+(`ceh-coding-conduct:find-root-cause`) or a plan (`ceh-build-plan:write-build-plan`) first.
+
 ## Not this plugin
 
 - The accessibility floor (keyboard reachability, contrast, ARIA, focus):
