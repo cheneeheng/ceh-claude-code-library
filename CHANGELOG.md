@@ -284,6 +284,8 @@ and without it Claude does the step by hand as before.
   audit workflow is started by hand.
 - `docs/TESTING_WORKFLOW.md`: a `SubagentStart` hook does reach subagents. The preloaded skills are
   the only channel for testing standards, not for every standard.
+- `docs/RETRO_WORKFLOW.md`: says which later retro reads each kind of report. It said the next retro
+  reads them all, but no skill opens a session retro again.
 - The bundled-files rule and `plugins/CLAUDE.md` name `update-changelog`'s `check-semver.py` among
   the allowed scripts.
 - `docs/CROSS_REFERENCES.md`: the kill-switch table lists `load-orchestrator.py` and
