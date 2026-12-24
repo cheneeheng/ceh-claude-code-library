@@ -172,7 +172,7 @@ The format in code is `business-plan-model.py` beside this file, and
 
 **Every skill, every run:**
 
-1. Before reading the plan, run
+1. Before reading the plan, which the router leaves to the specialist it calls, run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <dir>/BUSINESS_PLAN.yaml`. Exit
    `1` lists each error with its field path: stop and report them. When the only error is a stale
    `.md`, run `render` and go on. Exit `2` or `3`, or no uv, is said in the reply as "not checked",

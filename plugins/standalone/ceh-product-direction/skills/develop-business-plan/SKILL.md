@@ -25,12 +25,12 @@ this moment has run and the plan's frontmatter agrees with its content.
 ## Procedure
 
 1. Find the plan: `.agents_workspace/product/business/BUSINESS_PLAN.yaml`, else
-   `BUSINESS_PLAN.md` there, else Glob `**/BUSINESS_PLAN.yaml` and `**/BUSINESS_PLAN.md` (schema,
-   and what to do with a plan at the old path, in
-   `${CLAUDE_SKILL_DIR}/references/business-plan-schema.md`). When several exist, ask which one.
-   Check the YAML as the schema's `business-plan/v3` section says, and stop on its errors. A
-   Markdown plan with no YAML beside it is moved to the YAML now, as that section says, before
-   any specialist runs.
+   `BUSINESS_PLAN.md` there, else Glob `**/BUSINESS_PLAN.yaml` and `**/BUSINESS_PLAN.md`. When
+   several exist, ask which one. The specialist checks the YAML before it reads the plan and stops on
+   its errors, so do neither here. Only a plan at the old path, or a Markdown plan with no YAML
+   beside it, is moved now, before any specialist runs, as
+   `${CLAUDE_SKILL_DIR}/references/business-plan-schema.md` says, at its top for the path and in its
+   `business-plan/v3` section for the YAML. Otherwise leave that file unopened.
 2. No plan exists → first ask one question: "Is this a business now, something you mean to sell,
    share for money or raise for, or a tool you build for your own use?" When the request already
    says which (a pitch deck, a launch, "for myself"), take that answer and do not ask. Business:

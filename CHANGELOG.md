@@ -142,6 +142,12 @@ Asking how a product's features connect no longer stops because no feature list 
 its questions, and then goes on. `docs/STRATEGY.md` now says why a review or check does stop when what
 it judges, or judges by, is missing.
 
+A business plan review now takes its total, verdict and next skills from a script. Claude scores the
+seven lenses and writes the reasons, and used to add up the scores, apply the verdict rule and update
+the earlier findings by hand. A business plan request also runs fewer checks: the plan was checked and
+rendered by the entry skill, by the specialist it called, and by the hook on every write. The
+specialist now checks it once, and the hook renders it.
+
 `pull-request` no longer waits for an approval your repository does not require. It asked for one or
 two on every pull request, so in a solo repository it could wait for a reviewer who does not exist.
 It also reads the name of the default branch instead of assuming `main`.
@@ -182,9 +188,9 @@ and without it Claude does the step by hand as before.
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.2.0   |
-| `ceh-blog-and-seo`             | 2.0.29  |
+| `ceh-blog-and-seo`             | 2.0.30  |
 | `ceh-build-plan`               | 2.1.29  |
-| `ceh-product-direction`        | 2.2.8   |
+| `ceh-product-direction`        | 2.2.9   |
 | `ceh-check-build-against-plan` | 1.1.36  |
 | `ceh-codebase-explanation`     | 1.3.38  |
 | `ceh-coding-conduct`           | 2.5.33  |
@@ -208,6 +214,9 @@ and without it Claude does the step by hand as before.
   month, the lowest balance, the default-alive answer and the sensitivity table from one inputs file.
   It refuses an input with no tag or source, an impossible value, and a bad case that is no worse than
   the base.
+- `ceh-product-direction`: `add-round.py` adds a round to the saved business plan review from the
+  seven lens scores. It sets each earlier finding to open or fixed, and saves nothing when a score or
+  a lens is wrong or missing.
 - `ceh-ag-ui`: the canvas template has a catalogue test, `bun run test`, which covers every component,
   and the agent server has `test_main.py`, which runs it against a scripted model.
   `add-live-state-panel` and `add-human-approval` each carry a short test for the code they add.
@@ -241,6 +250,12 @@ and without it Claude does the step by hand as before.
 - `ceh-product-direction`: `stress-test-unit-economics` runs that script and copies its tables. The
   plan's §11 now also holds the cash inputs and the 18 months. Without `uv` it writes the inputs and
   no calculated figure.
+- `ceh-product-direction`: `review-business-plan` runs `add-round.py`. `develop-business-plan` leaves
+  the check to the specialist, and no business plan skill renders the plan unless the hook could not
+  check it or no Markdown appeared. `ceh-blog-and-seo` carries the same text in its two copies of the
+  business plan schema.
+- `plugins/CLAUDE.md`: the list of scripts a skill may bundle names `review-business-plan`'s
+  `scripts/add-round.py`.
 - `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
   which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
   evidence. A table of more than six competitors splits into panels with your column in each.
