@@ -262,6 +262,9 @@ and without it Claude does the step by hand as before.
   that breaks an existing requirement is named as a bug. The plugin's hooks now also check those two
   formats.
 - `docs/STRATEGY.md`: the route has a second round, from Prove back to Shape.
+- `docs/STRATEGY.md` and `docs/IDEAS.md` name four gaps the repository audit found. The strategy
+  lists session retros that nothing reads again and the missing upkeep skills as gaps, and says there
+  is no stage for operating a launched product. Setting up CI for a new repo is a new idea row.
 - `ceh-testing`: `measure-performance` times a command with `time-command.py`, which discards the
   warm-up runs and prints the median, the lowest and the highest time. It has no pre-approved
   permission, because it runs any command it is given. Other metrics still come from your stack's tool.

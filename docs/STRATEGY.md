@@ -283,12 +283,25 @@ it installed be disabled. A document carries the route at no install cost. The b
   cost.
 - **No shared base plugin for handoff formats.** It would force an extra install on every run.
   Formats are duplicated, per `.claude/rules/decision-shared-standards-duplication.md`.
+- **No stage for operating a launched product.** The route ends at Tell. Deploying, monitoring,
+  handling an incident and holding its post-mortem stay with a person, and no skill covers them.
+  The hotfix path of `ceh-git-workflow:release` ends at publishing and lists those steps for that
+  person. `ceh-documentation:write-guides-and-runbooks` writes the runbook they follow.
 
 ## Where the repo does not match yet
 
 This list shrinks as the gaps close. Remove a line in the PR that closes it.
 
-None.
+- **Session retros are saved and never read again.** `ceh-session-learning:diagnose-session` saves
+  a report, and once that session has routed its issues, no skill opens it. `write-period-retro`
+  looks only for earlier period retros, and `prevent-repeat-mistake` only for its own reports. A
+  cause found in three sessions therefore stays in three separate files. The learning loop, first
+  in the likely order above, is where this closes.
+- **Upkeep between versions has no skill.** Two moments are missing: an issue arrives and must be
+  checked, deduplicated and ranked, and a project's dependencies are due for an upgrade.
+  `ceh-testing:verify-behavior-preserved` covers only the proof that an upgrade changed no
+  behavior. Both are open ideas in [`IDEAS.md`](IDEAS.md), "Issue triage" and "Dependency upgrade
+  pass", and wait there until a run or a real project shows the break.
 
 ## Open questions
 
