@@ -24,15 +24,43 @@ The stack testing skills and three tester agents no longer run the full suite or
 ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
 pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
 
+The artifact check in 14 plugins no longer blocks a project's own files. It took any YAML in a
+`product/plan` folder for a build plan, and a `VISION.yaml` in a `product` or `business` folder for
+the library's vision, and told Claude to fix it. Outside `.agents_workspace` it now checks such a
+file only when the file holds a `schema:` key.
+
+The usage-limit guard of `ceh-every-session` tells a subagent to stop and report to the session that
+started it. It looked for the subagent in a field that can name the main session's transcript, and
+then told the subagent to write the handoff file itself. The guard also stays on when a setting is
+not a number: `CEH_USAGE_LIMIT_THRESHOLD=90%` used to switch it off, and now gives the default with
+one message per session.
+
+`/ceh-every-session:whats-next` and `/ceh-every-session:record-project-decisions` no longer assume a
+software product in a git repo. In a folder of writing, research or ops work, `whats-next` reads the
+README and the latest files, and a tool built for your own use no longer looks unfinished because it
+has no business plan.
+
 ### Plugin versions
 
-| Plugin                    | Version |
-| ------------------------- | ------- |
-| `ceh-product-direction`   | 2.2.5   |
-| `ceh-competitor-analysis` | 1.2.30  |
-| `ceh-python-library`      | 1.0.8   |
-| `ceh-python-service`      | 1.1.23  |
-| `ceh-web-frontend`        | 1.3.14  |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.26  |
+| `ceh-build-plan`               | 2.1.28  |
+| `ceh-product-direction`        | 2.2.6   |
+| `ceh-check-build-against-plan` | 1.1.35  |
+| `ceh-codebase-explanation`     | 1.3.36  |
+| `ceh-coding-conduct`           | 2.5.32  |
+| `ceh-competitor-analysis`      | 1.2.31  |
+| `ceh-every-session`            | 2.11.34 |
+| `ceh-git-workflow`             | 3.0.31  |
+| `ceh-python-library`           | 1.0.8   |
+| `ceh-python-service`           | 1.1.23  |
+| `ceh-security-audit`           | 1.1.29  |
+| `ceh-session-learning`         | 2.0.23  |
+| `ceh-session-orchestration`    | 1.1.3   |
+| `ceh-testing`                  | 2.0.12  |
+| `ceh-usability`                | 2.0.10  |
+| `ceh-web-frontend`             | 1.3.14  |
 
 ### Added
 
@@ -59,6 +87,23 @@ pytest skills measure branch coverage, because line coverage hides an untested s
   a request in the three stack testing skills and in `pytest-unit-tester`,
   `pytest-integration-tester` and `vitest-unit-tester`. The two pytest coverage commands pass
   `--cov-branch`.
+- `ceh-blog-and-seo`, `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`,
+  `ceh-coding-conduct`, `ceh-competitor-analysis`, `ceh-every-session`, `ceh-git-workflow`,
+  `ceh-product-direction`, `ceh-security-audit`, `ceh-session-learning`,
+  `ceh-session-orchestration`, `ceh-testing`, `ceh-usability`: the artifact check skips a plan,
+  `EVIDENCE.yaml`, `ARCHITECTURE.yaml`, `VISION.yaml`, `STRATEGY.yaml` or `BUSINESS_PLAN.yaml` that
+  lies outside `.agents_workspace` and holds no `schema:` key. A repo that keeps these files in
+  another folder is no longer told when one has lost that key.
+- `ceh-every-session`: the usage-limit guard knows a subagent by the `agent_id` in the hook's input,
+  no longer by the transcript path.
+- `ceh-every-session`: the usage-limit guard falls back to its default when
+  `CEH_USAGE_LIMIT_THRESHOLD` or `CEH_USAGE_STALE_MINUTES` is not a number, and says so.
+- `docs/ENVIRONMENT_VARIABLES.md` lists `CLAUDE_PLUGIN_ROOT`, and `functional-architecture/v1` among
+  the formats `CEH_ARTIFACT_CHECK` covers.
+- `ceh-every-session`: `whats-next` takes `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` or
+  `BUSINESS_PLAN.yaml`, any one of them, as the sign that Shape was reached, no longer the business
+  plan alone. `record-project-decisions seed` also reads a brief, outline or style guide, and asks
+  about market, stack, hosting, data and authentication only in a software product.
 
 ## 2026-12-23
 

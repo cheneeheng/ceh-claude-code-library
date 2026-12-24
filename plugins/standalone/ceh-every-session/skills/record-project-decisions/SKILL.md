@@ -49,7 +49,7 @@ installed.
    It holds only for the task at hand: not a decision. A decision whose user-wide part stands
    alone splits into a user rule and a project rule that keeps the project's specifics. Unclear:
    ask, recommending project scope. No human: write it at project scope and report the scope as
-   open, because a committed file is visible and easy to move later.
+   open, because a file in the project is visible and easy to move later.
 3. **Read what exists:** every file in `.claude/rules/`, each `decision-*.md` in the user rules folder, the
    project's `CLAUDE.md`, and `~/.claude/CLAUDE.md` when it exists. Already stated in a rule file
    in the same terms: stop and say so. Already stated in a `CLAUDE.md` of its scope: stop and
@@ -78,10 +78,10 @@ installed.
      plugin's directory from its `installPath` in `~/.claude/plugins/installed_plugins.json`, not
      from `~/.claude/plugins/cache/`, which keeps every version ever installed and would surface
      choices that no longer exist. Project skills live in `.claude/skills/`.
-   - **Decisions already written down:** the README, `.agents_workspace/product/ARCHITECTURE.yaml`
-     Technical Design and Key Decisions, plans under `.agents_workspace/product/plan/`, ADRs (`docs/adr/`, `docs/decisions/`), `GLOSSARY.md`, and
+   - **Decisions already written down,** in whichever of these exist: the README, a brief, outline
+     or style guide, `.agents_workspace/product/ARCHITECTURE.yaml` Technical Design and Key Decisions, plans under `.agents_workspace/product/plan/`, ADRs (`docs/adr/`, `docs/decisions/`), `GLOSSARY.md`, and
      manifests (`package.json`, `pyproject.toml`) as evidence of the stack. Read no business
-     plan: a rule file is committed and binds later sessions, so a business plan's dated tests
+     plan: a rule file binds later sessions, so a business plan's dated tests
      must not become one. Look for the glossary at the repo root and under `docs/`, and read each
      glossary once, the YAML when there is one. When a plan's `<slug>.yaml`, `ARCHITECTURE.yaml`
      or `GLOSSARY.yaml` sits beside its `.md`, read the YAML instead: first run
@@ -93,9 +93,9 @@ installed.
      `technical_design` and `key_decisions`, and the glossary's `entries[].term`, `entries[].definition`,
      `entries[].avoid` and `entries[].not_confused_with`. A term under the glossary's `open` is
      undecided and settles no rule.
-   - **Areas no skill asks about:** who the product is for, market, language and locale, what is
-     out of scope, stack, hosting, data and authentication, product name and voice. Take only the
-     areas this project has reached.
+   - **Areas no skill asks about:** in any project, who the work is for, language and locale, what
+     is out of scope, name and voice, and which sources or tools count. In a software product also
+     market, stack, hosting, data and authentication. Take only the areas this project has reached.
 3. **Merge** into one candidate per fact. "Svelte, not React" settles open choices in several
    skills at once and is still one decision. Drop choices this project will never face: a CLI
    tool has no UI framework question.
@@ -118,7 +118,7 @@ installed.
   when `CLAUDE.md` covers its area. `CLAUDE.md` keeps what the project is, its layout, its
   commands, and its procedures, and a procedure step that depends on a decision names its file
   rather than restating it, so each decision lives in one place with one history.
-- **A project decision is committed.** The project's `decision-` files are the record people
+- **A project decision is committed,** where the project is a git repo. Its `decision-` files are the record people
   read and review, not agent scratch, so they are never added to `.gitignore`. A user decision
   lives in the user rules folder, never in the project. The agent's decision log stays separate.
 - **Current decisions only.** A replaced decision is edited in place or its file deleted, never
