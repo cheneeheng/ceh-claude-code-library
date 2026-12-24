@@ -9,6 +9,102 @@ before this repo live in
 
 ---
 
+## 2026-12-24
+
+Two skills now leave their figures and markup to a script. `stress-test-unit-economics` had Claude
+work out an 18-month cash series, the break-even month and the sensitivity table in its head, and
+nothing checked a figure. `compare-competitors` had Claude write the comparison page as HTML by hand
+on every run. A repository audit found both. Claude still chooses the inputs, the bad cases and the
+scores.
+
+A competitor's HTML page linked only the pages that existed when it was built, so the first page of
+a set never linked the later ones. Each run now rebuilds every page in the folder.
+
+The stack testing skills and three tester agents no longer run the full suite or coverage unless you
+ask, as `docs/TESTING_WORKFLOW.md` already said. They name what they did not run instead. The two
+pytest skills measure branch coverage, because line coverage hides an untested side of an `if`.
+
+The artifact check in 14 plugins no longer blocks a project's own files. It took any YAML in a
+`product/plan` folder for a build plan, and a `VISION.yaml` in a `product` or `business` folder for
+the library's vision, and told Claude to fix it. Outside `.agents_workspace` it now checks such a
+file only when the file holds a `schema:` key.
+
+The usage-limit guard of `ceh-every-session` tells a subagent to stop and report to the session that
+started it. It looked for the subagent in a field that can name the main session's transcript, and
+then told the subagent to write the handoff file itself. The guard also stays on when a setting is
+not a number: `CEH_USAGE_LIMIT_THRESHOLD=90%` used to switch it off, and now gives the default with
+one message per session.
+
+`/ceh-every-session:whats-next` and `/ceh-every-session:record-project-decisions` no longer assume a
+software product in a git repo. In a folder of writing, research or ops work, `whats-next` reads the
+README and the latest files, and a tool built for your own use no longer looks unfinished because it
+has no business plan.
+
+### Plugin versions
+
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.26  |
+| `ceh-build-plan`               | 2.1.28  |
+| `ceh-product-direction`        | 2.2.6   |
+| `ceh-check-build-against-plan` | 1.1.35  |
+| `ceh-codebase-explanation`     | 1.3.36  |
+| `ceh-coding-conduct`           | 2.5.32  |
+| `ceh-competitor-analysis`      | 1.2.31  |
+| `ceh-every-session`            | 2.11.34 |
+| `ceh-git-workflow`             | 3.0.31  |
+| `ceh-python-library`           | 1.0.8   |
+| `ceh-python-service`           | 1.1.23  |
+| `ceh-security-audit`           | 1.1.29  |
+| `ceh-session-learning`         | 2.0.23  |
+| `ceh-session-orchestration`    | 1.1.3   |
+| `ceh-testing`                  | 2.0.12  |
+| `ceh-usability`                | 2.0.10  |
+| `ceh-web-frontend`             | 1.3.14  |
+
+### Added
+
+- `ceh-product-direction`: `calculate-unit-economics.py` prints the unit model, the cash series by
+  month, the lowest balance, the default-alive answer and the sensitivity table from one inputs file.
+  It refuses an input with no tag or source, an impossible value, and a bad case that is no worse than
+  the base.
+
+### Changed
+
+- `ceh-product-direction`: `stress-test-unit-economics` runs that script and copies its tables. The
+  plan's §11 now also holds the cash inputs and the 18 months. Without `uv` it writes the inputs and
+  no calculated figure.
+- `ceh-competitor-analysis`: `compare-competitors` builds `comparison.html` with `render-page.py`,
+  which now also reads `comparison.md`. It refuses a missing section or column, and a score with no
+  evidence. A table of more than six competitors splits into panels with your column in each.
+
+### Fixed
+
+- `ceh-competitor-analysis`: `render-page.py` also rebuilds the other pages of the folder, each in its
+  own theme, so every page links every other and the comparison links each report's page. A page with
+  no source, or one that fails its check, stays as it was and is named.
+- `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`: the full suite and coverage wait for
+  a request in the three stack testing skills and in `pytest-unit-tester`,
+  `pytest-integration-tester` and `vitest-unit-tester`. The two pytest coverage commands pass
+  `--cov-branch`.
+- `ceh-blog-and-seo`, `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`,
+  `ceh-coding-conduct`, `ceh-competitor-analysis`, `ceh-every-session`, `ceh-git-workflow`,
+  `ceh-product-direction`, `ceh-security-audit`, `ceh-session-learning`,
+  `ceh-session-orchestration`, `ceh-testing`, `ceh-usability`: the artifact check skips a plan,
+  `EVIDENCE.yaml`, `ARCHITECTURE.yaml`, `VISION.yaml`, `STRATEGY.yaml` or `BUSINESS_PLAN.yaml` that
+  lies outside `.agents_workspace` and holds no `schema:` key. A repo that keeps these files in
+  another folder is no longer told when one has lost that key.
+- `ceh-every-session`: the usage-limit guard knows a subagent by the `agent_id` in the hook's input,
+  no longer by the transcript path.
+- `ceh-every-session`: the usage-limit guard falls back to its default when
+  `CEH_USAGE_LIMIT_THRESHOLD` or `CEH_USAGE_STALE_MINUTES` is not a number, and says so.
+- `docs/ENVIRONMENT_VARIABLES.md` lists `CLAUDE_PLUGIN_ROOT`, and `functional-architecture/v1` among
+  the formats `CEH_ARTIFACT_CHECK` covers.
+- `ceh-every-session`: `whats-next` takes `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` or
+  `BUSINESS_PLAN.yaml`, any one of them, as the sign that Shape was reached, no longer the business
+  plan alone. `record-project-decisions seed` also reads a brief, outline or style guide, and asks
+  about market, stack, hosting, data and authentication only in a software product.
+
 ## 2026-12-23
 
 The validator unit tests run in under half the time on Windows: 161 s instead of 352 s for
@@ -17,6 +113,12 @@ The validator unit tests run in under half the time on Windows: 161 s instead of
 workspace-sync tests now build each class's repositories once and copy them for each test, and the
 two model tests start their per-rule checks side by side. No test was removed or skipped. No plugin
 version changes for this.
+
+The workspace sync hook of `ceh-git-workflow` starts fewer git processes, so a session waits less for
+it on Windows, where each start costs 0.1 to 0.2 s. A Stop with nothing to commit starts three
+instead of five in a main checkout, or four when its workspace branch has an upstream. What the hook
+commits, merges and pushes is unchanged. Its tests start 607 git processes instead of 945. The whole
+validator test run took 185 s and 194 s against 231 s for the old version in the same half hour.
 
 The `tuning.json` files that the old audit skill left in 19 plugins are removed. No script reads
 them: what an audit checked now sits in a `prompting-guide-audit.yaml` per plugin. No plugin version
@@ -126,45 +228,40 @@ Skills in 13 plugins now name their bundled templates, schemas and theme files b
 folder, `${CLAUDE_SKILL_DIR}`. A bare `assets/...` or `references/...` path could resolve against
 your project, where the file does not exist.
 
-The artifact check in 14 plugins no longer blocks a project's own files. It took any YAML in a
-`product/plan` folder for a build plan, and a `VISION.yaml` in a `product` or `business` folder for
-the library's vision, and told Claude to fix it. Outside `.agents_workspace` it now checks such a
-file only when the file holds a `schema:` key.
+The end-to-end and system test runners no longer delete a Docker stack they did not start. Both ended
+every run with `docker compose down -v`, so a stack you had started yourself lost its volumes. The
+end-to-end runner also refuses a remote URL now when the project has a compose file. Before, any
+compose file switched that check off, and the full suite, which writes data, could run against
+staging or production.
 
-The usage-limit guard of `ceh-every-session` tells a subagent to stop and report to the session that
-started it. It looked for the subagent in a field that can name the main session's transcript, and
-then told the subagent to write the handoff file itself. The guard also stays on when a setting is
-not a number: `CEH_USAGE_LIMIT_THRESHOLD=90%` used to switch it off, and now gives the default with
-one message per session.
-
-`/ceh-every-session:whats-next` and `/ceh-every-session:record-project-decisions` no longer assume a
-software product in a git repo. In a folder of writing, research or ops work, `whats-next` reads the
-README and the latest files, and a tool built for your own use no longer looks unfinished because it
-has no business plan.
+Two guards let calls through that they exist to stop, found by an audit of the whole repository. The
+orchestrator could edit project files and start subagents once its working folder had moved into a
+nested repository, such as `.agents_workspace`. On Windows, a `git commit` or `gh pr merge` run
+through the PowerShell tool passed the hooks of `ceh-git-workflow` unseen.
 
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
-| `ceh-blog-and-seo`             | 2.0.26  |
-| `ceh-build-plan`               | 2.1.28  |
-| `ceh-product-direction`        | 2.2.5   |
-| `ceh-check-build-against-plan` | 1.1.35  |
-| `ceh-codebase-explanation`     | 1.3.36  |
-| `ceh-coding-conduct`           | 2.5.32  |
-| `ceh-competitor-analysis`      | 1.2.30  |
+| `ceh-blog-and-seo`             | 2.0.25  |
+| `ceh-build-plan`               | 2.1.27  |
+| `ceh-product-direction`        | 2.2.4   |
+| `ceh-check-build-against-plan` | 1.1.34  |
+| `ceh-codebase-explanation`     | 1.3.35  |
+| `ceh-coding-conduct`           | 2.5.31  |
+| `ceh-competitor-analysis`      | 1.2.29  |
 | `ceh-documentation`            | 1.0.22  |
-| `ceh-every-session`            | 2.11.34 |
-| `ceh-git-workflow`             | 3.0.29  |
+| `ceh-every-session`            | 2.11.33 |
+| `ceh-git-workflow`             | 3.0.30  |
 | `ceh-python-library`           | 1.0.7   |
-| `ceh-python-service`           | 1.1.21  |
-| `ceh-security-audit`           | 1.1.29  |
-| `ceh-session-learning`         | 2.0.23  |
+| `ceh-python-service`           | 1.1.22  |
+| `ceh-security-audit`           | 1.1.28  |
+| `ceh-session-learning`         | 2.0.22  |
 | `ceh-session-orchestration`    | 1.1.2   |
-| `ceh-testing`                  | 2.0.12  |
+| `ceh-testing`                  | 2.0.11  |
 | `ceh-ui-design`                | 1.0.24  |
-| `ceh-usability`                | 2.0.10  |
-| `ceh-web-frontend`             | 1.3.12  |
+| `ceh-usability`                | 2.0.9   |
+| `ceh-web-frontend`             | 1.3.13  |
 
 ### Added
 
@@ -183,6 +280,11 @@ has no business plan.
   repositories once and copies them for each test, which cuts its git calls from 1,529 to 946.
   `test_functional_architecture.py` and `test_prd.py` start the `artifact.py check` of every bad
   file side by side. `tools/validate-plugins/README.md` says what the tests cost on Windows and why.
+- `ceh-git-workflow`: `sync-agents-workspace.py` reads the branch, an open merge and a branch's
+  commit from git's own files, and asks git only when a file does not answer. It skips calls that
+  cannot change anything, such as counting unpushed commits on a branch with no upstream.
+  `docs/DESIGN_NOTES.md` says which calls stay and why. Eight new tests in
+  `test_workspace_checkpoints.py` cover the states where such a read could differ.
 - `ceh-build-plan`: `review-build-plan` reports minor and uncertain findings too, and grades them
   afterwards. The verdict is set again after a finding is dropped, and a plan returns to `ready` once
   nothing blocks it. `review-build-plan` and `write-build-plan` accept a reference that the repo or
@@ -227,23 +329,12 @@ has no business plan.
 
 ### Fixed
 
-- `ceh-blog-and-seo`, `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`,
-  `ceh-coding-conduct`, `ceh-competitor-analysis`, `ceh-every-session`, `ceh-git-workflow`,
-  `ceh-product-direction`, `ceh-security-audit`, `ceh-session-learning`,
-  `ceh-session-orchestration`, `ceh-testing`, `ceh-usability`: the artifact check skips a plan,
-  `EVIDENCE.yaml`, `ARCHITECTURE.yaml`, `VISION.yaml`, `STRATEGY.yaml` or `BUSINESS_PLAN.yaml` that
-  lies outside `.agents_workspace` and holds no `schema:` key. A repo that keeps these files in
-  another folder is no longer told when one has lost that key.
-- `ceh-every-session`: the usage-limit guard knows a subagent by the `agent_id` in the hook's input,
-  no longer by the transcript path.
-- `ceh-every-session`: the usage-limit guard falls back to its default when
-  `CEH_USAGE_LIMIT_THRESHOLD` or `CEH_USAGE_STALE_MINUTES` is not a number, and says so.
-- `docs/ENVIRONMENT_VARIABLES.md` lists `CLAUDE_PLUGIN_ROOT`, and `functional-architecture/v1` among
-  the formats `CEH_ARTIFACT_CHECK` covers.
-- `ceh-every-session`: `whats-next` takes `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` or
-  `BUSINESS_PLAN.yaml`, any one of them, as the sign that Shape was reached, no longer the business
-  plan alone. `record-project-decisions seed` also reads a brief, outline or style guide, and asks
-  about market, stack, hosting, data and authentication only in a software product.
+- `ceh-session-orchestration`: `orchestrator-scope-guard` recognises the orchestrator by the session
+  id in any lock, and guards the repository above the edited file whose lock names the session, so a
+  moved working folder no longer switches it off for `Edit`, `Write` and `Agent` calls.
+- `ceh-git-workflow`: the commit rule of `skill-started-guard` and the hook that records a
+  `gh pr merge` also run for the PowerShell tool. The commit rule also finds a `git commit` after
+  `{`, as in `if ($?) { git commit }`, which is how Windows PowerShell 5.1 chains commands.
 - `ceh-build-plan`, `ceh-check-build-against-plan`, `ceh-codebase-explanation`, `ceh-coding-conduct`,
   `ceh-competitor-analysis`, `ceh-git-workflow`, `ceh-product-direction`, `ceh-security-audit`,
   `ceh-session-learning`, `ceh-testing`, `ceh-ui-design`, `ceh-usability`, `ceh-web-frontend`: a
@@ -358,6 +449,13 @@ has no business plan.
   not allowed to run under `not_covered`, and say when a run is finished even if its gate fails.
   `simulate-newcomer-first-run` gives the walker a page's text, not a URL it cannot open.
   `review-error-messages` no longer asks for a password or token to be quoted back in the message.
+- `ceh-web-frontend`, `ceh-python-service`: `run-e2e.sh` and `run-system-tests.sh` run
+  `docker compose down -v` only on a stack the run started. A stack that has containers before the
+  run, running or stopped, stays up with its volumes. A start of `run-e2e.sh` that fails halfway is
+  now torn down.
+- `ceh-web-frontend`: `run-e2e.sh test` refuses a URL that is not `localhost` or `127.0.0.1` when a
+  compose file exists too, and before it starts the stack. With no `E2E_BASE_URL` or `BASE_URL` set,
+  it checks the `baseURL` lines of the Playwright or Cypress config the same way.
 
 ## 2026-12-22
 

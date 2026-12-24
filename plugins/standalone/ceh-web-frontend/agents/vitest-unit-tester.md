@@ -63,7 +63,8 @@ first, and cover them all in one report.
    until green, or until the only failures left are suspected source bugs you are reporting. Fix the
    tests, never the source. A run that failed to start does not count as a run. If the only thing
    missing is the project's declared dependencies, install them with `bun install`, never with sudo
-   or a global install, then run the tests again. Then run
+   or a global install, then run the tests again. Run the full suite or coverage only when the
+   task asks for it, and otherwise report it as not run. For coverage, run
    `bash "${CLAUDE_PLUGIN_ROOT}/scripts/check-coverage.sh" <source_file> <test_file>` to find the lines and
    branches of the target file that are still untested. The percentage is not a goal: never add a
    test only to raise it.
@@ -78,7 +79,8 @@ Lead with the pass/fail result, then list:
 
 - Path(s) of test files created or modified
 - Number of new test cases added
-- Regions of the target file still untested (uncovered lines and branches), and why each was left
+- Regions of the target file still untested, and why each was left: from the coverage run when one was
+  requested, otherwise the behaviors of step 3 you wrote no test for
 - Any behavior you found untestable without refactoring, with a one-line suggestion
 
 <examples>
@@ -87,6 +89,7 @@ Lead with the pass/fail result, then list:
 ```
 PASS — 11 tests added in src/lib/format.test.ts.
 Untested: format.ts:58-61 (locale fallback), left because it needs a second locale fixture.
+Coverage and full suite: not run, not requested.
 Untestable: parseRange() reads Date.now() directly. Inject a clock parameter.
 ```
 

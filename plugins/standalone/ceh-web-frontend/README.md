@@ -55,10 +55,10 @@ undo it.
 These are variables of the app under test, which the end-to-end script reads. They are not plugin
 switches.
 
-| Variable                   | Default | Effect                                                                                                                   |
-| -------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `E2E_BASE_URL`, `BASE_URL` | unset   | Target of the end-to-end run (`E2E_BASE_URL` wins). A URL that looks like production is refused for anything but `smoke` |
-| `NODE_ENV`                 | unset   | `production` refuses any end-to-end run but `smoke`, the same guard as a production-looking URL                          |
+| Variable                   | Default | Effect                                                                                                                                                                                                   |
+| -------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `E2E_BASE_URL`, `BASE_URL` | unset   | Target of the end-to-end run (`E2E_BASE_URL` wins). Anything but `smoke` is refused when this URL, or with none set the `baseURL` in the Playwright or Cypress config, is not `localhost` or `127.0.0.1` |
+| `NODE_ENV`                 | unset   | `production` refuses any end-to-end run but `smoke`, the same guard as a URL that is not local                                                                                                           |
 
 ## How it works
 
