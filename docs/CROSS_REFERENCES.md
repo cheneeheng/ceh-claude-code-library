@@ -234,9 +234,22 @@ editing both.
 **Shared:** what Tell takes from `.agents_workspace/product/VISION.yaml` (what the product is and is not, and why),
 `.agents_workspace/product/PRD.yaml` (who each feature is for, only `built` ones described as existing) and
 `.agents_workspace/product/business/BUSINESS_PLAN.yaml` (user, problem, differentiator, where the audience is), that
-`.agents_workspace/product/EVIDENCE.yaml` bounds every product claim to the claims of its newest run with nothing said about a
-`stale`, `not run`, or `open issues` area, and the missing-file fallback. The file names and
-statuses must match `ceh-testing:write-evidence-report` and `docs/STRATEGY.md`.
+`.agents_workspace/product/EVIDENCE.yaml` bounds every product claim to the claims of its newest run with nothing said about an
+area that is not `passed`, the call to the script below with its exit codes, and the missing-file
+fallback. The file names and statuses must match `ceh-testing:write-evidence-report` and
+`docs/STRATEGY.md`.
+
+## Tell handoff reader
+
+**Canonical:** `plugins/standalone/ceh-blog-and-seo/skills/draft-post/scripts/read-handoff-files.py` — whole file
+
+| Copy                                                                                                  | Section    | Diverges |
+| ----------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/scripts/read-handoff-files.py` | whole file | none     |
+
+**Shared:** the script that checks the four product handoff files through the `artifact.py` beside
+it and prints only the fields the entry above names. The field names are those of the four models,
+so a renamed field changes here too.
 
 ## Python environment foundation (uv / ruff / mypy + style)
 

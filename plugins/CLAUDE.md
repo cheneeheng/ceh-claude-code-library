@@ -48,7 +48,11 @@ and order of a `CHANGELOG.md`, and its `scripts/collect-changes.py`, `commit`'s
 `ceh-session-orchestration` (`orchestrate-worker-sessions`'s `scripts/last-reply.py`, which
 prints the previous orchestrator's last reply from its transcript), `ceh-testing`
 (`write-evidence-report`'s `scripts/collect.py`, which prints the facts of the newest report per
-area), and each skill carrying a YAML format's
+area), `ceh-blog-and-seo` (`scripts/read-handoff-files.py` in `draft-post` and
+`write-project-listing-text`, which prints the product file fields a post needs,
+`make-page-crawlable`'s `scripts/check-page-head.py`, which checks a page's head, and
+`write-llms-txt`'s `scripts/check-llms-txt.py`, which checks an `llms.txt`), and each skill carrying a
+YAML format's
 `<schema>-model.py` (its `scripts/artifact.py`, which checks and renders that format). A format only
 scripts read has no `artifact.py`, because the script that loads it checks it, per
 `decision-output-templates.md`. Outside `plugins/`, the repo-local skills

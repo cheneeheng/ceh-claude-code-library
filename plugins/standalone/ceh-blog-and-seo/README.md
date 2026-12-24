@@ -7,8 +7,9 @@ READMEs, package listings, and landing copy.
 
 ## Install
 
-See [Getting started](../../../docs/GETTING_STARTED.md). The hooks need `python3` on `PATH`.
-Checking and rendering the saved YAML needs [uv](https://docs.astral.sh/uv/), which installs
+See [Getting started](../../../docs/GETTING_STARTED.md). The hooks, and the checks that
+end `make-page-crawlable` and `write-llms-txt`, need `python3` on `PATH`. Without it the agent does
+those two checks by hand and says so. Checking and rendering the saved YAML needs [uv](https://docs.astral.sh/uv/), which installs
 pydantic and PyYAML on first use. Without uv the YAML is saved and the agent says the Markdown was
 not rendered, and a vision, PRD, business plan or evidence file is read unchecked. A repo with none of these
 files needs no uv. No other plugin depends on this one.
@@ -80,6 +81,10 @@ profile. Every new observation quotes a post word for word and names it. Later d
 | `business/BUSINESS_PLAN.yaml` | The user, the problem, the differentiator, and where that audience is           |
 | `EVIDENCE.yaml`               | Which claims are proven. Nothing beyond them is stated as fact                  |
 
+A script checks the files and hands the agent only these parts, so the rest of the business plan,
+such as its price model and risks, does not enter the session. A claim about an area whose last
+check did not pass is held back.
+
 ### Arguments
 
 ```
@@ -122,6 +127,11 @@ A complete, publication-ready blog post with:
 Two skills carry a GEO layer: content structured so AI engines can extract and cite it, with
 answer-first sections, standalone quotable facts, and question-shaped headings. Accessibility
 always wins conflicts with SEO.
+
+Two skills end on a check whose output you see. `make-page-crawlable` fetches the page as a crawler
+does, with no JavaScript, and prints a pass or fail line for its title, meta description, canonical
+link and JSON-LD. `write-llms-txt` does the same for the structure of the file and for each link in
+it.
 
 ## Not this plugin
 

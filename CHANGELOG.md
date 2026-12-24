@@ -142,6 +142,12 @@ Asking how a product's features connect no longer stops because no feature list 
 its questions, and then goes on. `docs/STRATEGY.md` now says why a review or check does stop when what
 it judges, or judges by, is missing.
 
+Writing a post or a project listing no longer brings your whole business plan into the session.
+`draft-post` and `write-project-listing-text` read up to four product files whole to use a few
+fields, prices and kill criteria included. A script now checks the files and prints only those
+fields. `make-page-crawlable` and `write-llms-txt` ended on a check Claude did by hand, and now end
+on a script whose pass and fail lines you can read. The repository audit found all four.
+
 A business plan review now takes its total, verdict and next skills from a script. Claude scores the
 seven lenses and writes the reasons, and used to add up the scores, apply the verdict rule and update
 the earlier findings by hand. A business plan request also runs fewer checks: the plan was checked and
@@ -188,7 +194,7 @@ and without it Claude does the step by hand as before.
 | Plugin                         | Version |
 | ------------------------------ | ------- |
 | `ceh-ag-ui`                    | 1.2.0   |
-| `ceh-blog-and-seo`             | 2.0.30  |
+| `ceh-blog-and-seo`             | 2.0.31  |
 | `ceh-build-plan`               | 2.1.29  |
 | `ceh-product-direction`        | 2.2.9   |
 | `ceh-check-build-against-plan` | 1.1.36  |
@@ -224,6 +230,9 @@ and without it Claude does the step by hand as before.
   when they exist, and the business plan's go-to-market section for where the audience is. They
   describe a feature as existing only when the PRD marks it `built`, and keep the plan's prices,
   targets and test results out of public text.
+- `ceh-blog-and-seo`: `check-page-head.py` fetches a page without running JavaScript and checks its
+  title, meta description, canonical link and JSON-LD. `check-llms-txt.py` checks the structure of an
+  `llms.txt` and that each link resolves. Both need only `python3`.
 - `ceh-build-plan` and `ceh-check-build-against-plan`: `artifact.py list` prints each plan's file,
   status, creation time and title, newest first, with a `--status` filter. `write-build-plan`,
   `review-build-plan`, `implement-from-plan` and `check-build-against-plan` use it to find plans. A
@@ -266,6 +275,9 @@ and without it Claude does the step by hand as before.
   is gone. `run-unit-tests.sh` and `run-e2e.sh` still pick the runner from `package.json`.
 - `ceh-blog-and-seo`: `draft-post` and `edit-post` read the six post-type outlines from one shared
   file, `references/post-type-structures.md`, instead of each carrying its own version.
+- `ceh-blog-and-seo`: `draft-post` and `write-project-listing-text` read the product files through
+  `read-handoff-files.py`, which prints only the fields they use. A claim resting on failed tests is
+  now held back too, like one of a stale or unchecked area.
 - `ceh-documentation`: a skill that `write-project-docs` calls no longer reads the docs standard again.
 - `tools/setup/setup.py` lists a plugin's skills only where a missing tool stops the plugin from being
   installed, the one case that prints them. The `setup-registry` check fails on a list anywhere else.
@@ -315,7 +327,7 @@ and without it Claude does the step by hand as before.
 - `docs/TESTING_WORKFLOW.md`: a `SubagentStart` hook does reach subagents. The preloaded skills are
   the only channel for testing standards, not for every standard.
 - The bundled-files rule and `plugins/CLAUDE.md` name `update-changelog`'s `check-semver.py` among
-  the allowed scripts.
+  the allowed scripts, and the three new scripts of `ceh-blog-and-seo`.
 - `docs/CROSS_REFERENCES.md`: the kill-switch table lists `load-orchestrator.py` and
   `orchestrator-scope-guard.py`.
 - `ceh-python-service`, `ceh-python-library`, `ceh-web-frontend`: the full suite and coverage wait for
