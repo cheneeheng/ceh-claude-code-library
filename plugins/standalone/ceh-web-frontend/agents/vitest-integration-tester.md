@@ -34,54 +34,31 @@ via MSW.
 
 ## Process
 
-When the parent names several components or flows, run steps 2 to 5 for every one of them, not just
+When the parent names several components or flows, run steps 1 to 4 for every one of them, not just
 the first, and cover them all in one report.
 
-1. **Detect the framework.** Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/detect-test-framework.sh"` to confirm
-   Vitest is present and check for `@testing-library/svelte` or `@testing-library/react`, and `msw`, in devDependencies.
-
-2. **Read the target.** Read the page/feature component and any shared state modules it uses. Identify:
+1. **Read the target.** Read the page/feature component and any shared state modules it uses. Identify:
    - Which API calls happen (what MSW handlers are needed)
    - Which shared state is read or written, and which exported function resets it
    - Which child components are rendered and what they display
 
-3. **Plan the test boundary.** Add this comment at the top of every test file you write:
+2. **Plan the test boundary.** Add this comment at the top of every test file you write:
 
    > "Integration test: exercises <ComponentName> with real shared state and MSW-intercepted API calls.
    > External boundary: network (MSW). Internal: all app modules are real."
 
-4. **Write the tests.**
-   - Set up MSW server in `beforeAll` / `afterAll` with `onUnhandledRequest: 'error'`
-   - Reset handlers and shared state in `beforeEach`
-   - Render the root component under test using `@testing-library/svelte` or `@testing-library/react`
+3. **Write the tests** with the MSW server setup and the render call of
+   `write-vitest-playwright-tests`.
+   - Reset shared state in `beforeEach`
    - Drive interactions with `userEvent` (prefer over `fireEvent` — it dispatches real browser events)
-   - Assert on what the user sees: rendered text, ARIA roles, disabled states — not internal state values
    - To verify a state side effect, read the exported `$state` object (or its accessor function) after the action settles
    - Use `waitFor` or `findBy*` queries for async updates after API responses
 
    ```ts
-   import { render, screen, waitFor } from "@testing-library/svelte";
    import userEvent from "@testing-library/user-event";
-   import { setupServer } from "msw/node";
-   import { http, HttpResponse } from "msw";
-   import MessageForm from "$lib/components/MessageForm.svelte";
    import { sessionState, setSession } from "$lib/state/session.svelte";
 
-   // Integration test: exercises MessageForm with real sessionState and MSW-intercepted API.
-   // External boundary: network (MSW). Internal: all app modules are real.
-
-   const server = setupServer(
-     http.post("/sessions/:id/message", () =>
-       HttpResponse.json({ state: { sessionId: "abc", items: [] } }),
-     ),
-   );
-
-   beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
-   beforeEach(() => {
-     server.resetHandlers();
-     setSession(null);
-   });
-   afterAll(() => server.close());
+   beforeEach(() => setSession(null));
 
    it("submits a message and updates the session state", async () => {
      const user = userEvent.setup();
@@ -101,7 +78,7 @@ the first, and cover them all in one report.
    });
    ```
 
-5. **Run and verify.** Execute `bash "${CLAUDE_PLUGIN_ROOT}/scripts/run-integration-tests.sh" <pattern>`.
+4. **Run and verify.** Execute `bash "${CLAUDE_PLUGIN_ROOT}/scripts/run-integration-tests.sh" <pattern>`.
    Only a run that executes the new tests counts. A syntax or type check alone, or a run that
    failed to start, does not. If the run fails only because the project's declared dependencies are
    missing, install them with `bun install`, never with sudo or the system package manager.
@@ -109,7 +86,7 @@ the first, and cover them all in one report.
    If the component itself is wrong, keep the failing test and report it as the result.
    Confirm the suite passes twice — flakes on the second run mean state leak.
 
-6. **Report.** When every requested flow is covered and the suite passes twice, or its only failures
+5. **Report.** When every requested flow is covered and the suite passes twice, or its only failures
    are component bugs you are reporting, stop and return the output below as your final message.
    Keep your changes to the test files and the MSW handlers and state resets they need. If docs, a
    helper, or a refactor would help, name it in the report instead of adding it. Mention every file
@@ -153,7 +130,7 @@ Assumed: the error state should be an element with role="alert", as on the other
 
 ## Hard rules
 
-- Keep working until every requested flow is written and run as step 5 says. You cannot ask
+- Keep working until every requested flow is written and run as step 4 says. You cannot ask
   questions, so when a detail is unclear, choose the most sensible option, keep going, and say in
   the report what you chose.
 - Stop early only when you cannot go on without the parent, or when the next step is risky or hard
@@ -167,6 +144,6 @@ Assumed: the error state should be an element with role="alert", as on the other
 - Assert on rendered output and exported shared-state values, which is what users and other
   components see, so the tests survive refactors of a component's internals.
 - Reset every state module in `beforeEach`, because state left by one test leaks into the next
-  and shows up as the second-run flake that step 5 checks for.
+  and shows up as the second-run flake that step 4 checks for.
 - Import through the project's path alias (`$lib` in SvelteKit, the configured alias in React)
   rather than `../../` paths, so tests keep resolving when files move.

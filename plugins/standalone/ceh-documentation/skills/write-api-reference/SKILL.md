@@ -24,7 +24,8 @@ Work against `<root>`: the project path handed over by the caller, or the curren
 directory. Write under `<root>/docs/reference/`. Read
 `${CLAUDE_SKILL_DIR}/references/docs-standard.md` ("the standard" below) before writing: it fixes
 the page anatomy, Markdown and link rules, markers (`_Added in <version>._`, the deprecation
-blockquote, `[VERIFY: …]`), and report format used here.
+blockquote, `[VERIFY: …]`), and report format used here. Skip the read when `write-project-docs`
+called this skill, because it has already read an identical copy.
 
 ## Procedure
 

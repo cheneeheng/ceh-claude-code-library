@@ -19,8 +19,8 @@ Decide what to build and whether it is worth it. The plugin has four entry point
 
 See [Getting started](../../../docs/GETTING_STARTED.md). Checking and rendering the YAML files
 needs [uv](https://docs.astral.sh/uv/). Without it each file is saved unchecked, its Markdown is
-not rendered, and the agent is told once per session that the file went unchecked. The business
-plan's HTML page needs Node.js 18+ and network access. Without them the Markdown is still written
+not rendered, and the agent is told once per session that the file went unchecked. The unit
+economics are then written without calculated figures. The business plan's HTML page needs Node.js 18+ and network access. Without them the Markdown is still written
 and the HTML is skipped.
 
 ## Skills
@@ -34,15 +34,15 @@ and the HTML is skipped.
 | `find-product-market-fit`       | Called by `develop-business-plan`                                                                                          | Drafts the plan, then asks and revises until the PMF readiness gate passes                                   |
 | `review-business-plan`          | Called by `develop-business-plan`                                                                                          | Report-only board review: scores seven lenses and names the one finding that most changes the plan           |
 | `sharpen-strategy`              | Called by `develop-business-plan`                                                                                          | Where to play, how to win, what to refuse, checked against nine tests                                        |
-| `stress-test-unit-economics`    | Called by `develop-business-plan`                                                                                          | Per-unit model with the arithmetic shown, the cash low point, and the one input that kills the business      |
+| `stress-test-unit-economics`    | Called by `develop-business-plan`                                                                                          | A script calculates the per-unit model, 18 months of cash and the one input that kills the business          |
 | `plan-go-to-market`             | Called by `develop-business-plan`                                                                                          | The first ten customers, one channel, its arithmetic, and a pass-or-fail channel test                        |
 | `run-premortem`                 | Called by `develop-business-plan`                                                                                          | Writes how the business failed, with a warning signal, kill criterion and loss cap per top risk              |
 | `set-operating-plan`            | Called by `develop-business-plan`                                                                                          | A 90-day plan: at most three objectives, owned key results, weekly inputs, a stop-doing list                 |
 | `write-investor-materials`      | Called by `develop-business-plan`                                                                                          | A deck outline and outreach notes from a validated plan, every claim citing its plan section                 |
 
 You invoke the first four. The other eight have no slash command: `develop-business-plan` calls
-the right one and then names the one to run next. When the gate drops below 8/8, it sets the plan
-back to `status: draft`.
+the right one and then names the one to run next. When a specialist drops the gate below 8/8, it
+sets the plan back to `status: draft` in the same edit.
 
 ## Agents
 
@@ -52,10 +52,10 @@ This plugin has no agents.
 
 Two hooks run by themselves while the plugin is enabled. [Settings](#settings) turns them off.
 
-| Hook                 | What it does for you                                                                                                                                                                                                                                                                                                                                                               |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Artifact check       | Checks each write to `BUSINESS_PLAN.yaml`, `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml`, `FUNCTIONAL_ARCHITECTURE.yaml`, `ARCHITECTURE.yaml`, the business plan review, `INVESTOR_DECK.yaml` and `INVESTOR_OUTREACH.yaml`, and renders its Markdown. Errors go back to the agent to fix, and the Markdown stays as it was. An adopted file that still holds `[assumed]` is an error. |
-| Generated-file guard | Stops a hand edit to a Markdown file that is generated from a YAML file, and names the YAML to edit instead, so the edit is not lost at the next render.                                                                                                                                                                                                                           |
+| Hook                 | What it does for you                                                                                                                                                                                                                                                                                                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Artifact check       | Checks each write to `BUSINESS_PLAN.yaml`, `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml`, `FUNCTIONAL_ARCHITECTURE.yaml`, `ARCHITECTURE.yaml`, `EVIDENCE.yaml`, a competitor report, the business plan review, `INVESTOR_DECK.yaml` and `INVESTOR_OUTREACH.yaml`, and renders its Markdown. Errors go back to the agent to fix, and the Markdown stays as it was. An adopted file that still holds `[assumed]` is an error. |
+| Generated-file guard | Stops a hand edit to a Markdown file that is generated from a YAML file, and names the YAML to edit instead, so the edit is not lost at the next render.                                                                                                                                                                                                                                                                 |
 
 ## Settings
 
@@ -86,9 +86,24 @@ it.
 When a built feature's behaviour changes, the new behaviour gets a new id and the old one moves to
 the file's `replaced` list.
 
+### The next version
+
+`write-product-requirements`, `write-vision-and-strategy` and `find-product-market-fit` also read
+what the last version taught you, when these files exist:
+
+- `EVIDENCE.yaml`, from `ceh-testing`: the open issues of its newest run. An issue no requirement
+  covers, such as a step where newcomers get stuck, is put to you as a possible feature. An issue
+  that breaks a requirement you already have is a bug, and the reply names it as one.
+- The competitor reports, from `ceh-competitor-analysis`: the ideas worth taking, and those worth
+  refusing with the reason. In a business plan they fill the competition section.
+
+You decide which of them the product gets. A file that fails its check is left out, and the reply
+says so.
+
 ### The functional architecture
 
-`write-functional-architecture` needs a `PRD.yaml` and stops without one. It drafts the whole
+`write-functional-architecture` works from `PRD.yaml`. Without one it first runs
+`write-product-requirements`, which drafts it and asks you its questions. It drafts the whole
 `FUNCTIONAL_ARCHITECTURE.yaml` first, in the order the data flows through the features:
 
 - One diagram of the whole system, with your actions in one colour and the product's steps in

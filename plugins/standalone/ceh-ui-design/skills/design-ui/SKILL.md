@@ -395,10 +395,10 @@ shadcn's nova style, styled
 with Tailwind utilities on shadcn's colour and font tokens. The theme files hold only the tokens,
 so the whole app re-themes from one file.
 
-A calling skill that ships its own template, such as `ceh-ag-ui`'s canvas, copies only `theme.css`
-and `global.css` as its own steps say and keeps its own component rules: nothing else in the Theme
-layer applies to it, neither the alias, `shadcn init`, the entry-CSS rewrite and Geist removal,
-nor the Components rules.
+A project built from another skill's template that already holds `theme.css` and `global.css`, such as
+`ceh-ag-ui`'s canvas, keeps them and that skill's component rules. A new look there replaces
+`theme.css` only: nothing else in the Theme layer applies to it, neither the alias, `shadcn init`,
+the entry-CSS rewrite and Geist removal, nor the Components rules.
 
 #### Which projects take it
 

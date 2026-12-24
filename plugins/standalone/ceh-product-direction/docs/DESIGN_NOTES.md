@@ -37,7 +37,10 @@ Markdown, or reports each error back to the agent and leaves the Markdown as it 
 vision, strategy or PRD that still holds `[assumed]` is one such error. A `PRD.yaml` is found by
 its `schema:` line only, so one that has lost that line is not reported. `find-product-market-fit` also carries the architecture
 model, to check `.agents_workspace/product/ARCHITECTURE.yaml` before reading it, so the hook acts on a write to that
-file too. It also checks and renders `review-business-plan`'s saved review
+file too. The same holds for `EVIDENCE.yaml` and the competitor reports, whose models three skills
+carry to read what the last round learned. They read the evidence roll-up and not the reports
+behind it, and leave out a file that fails its check instead of stopping, because it only adds
+candidates. It also checks and renders `review-business-plan`'s saved review
 (`business-plan-review/v3`, one file whose rounds and lens findings later reviews update in place) and `write-investor-materials`' `INVESTOR_DECK.yaml`
 (`investor-deck/v2`) and `INVESTOR_OUTREACH.yaml` (`investor-outreach/v2`). `generated-md-guard.py` (`PreToolUse`) denies a direct
 edit to a generated Markdown file and names its YAML. Both need `uv`: without it the agent is told
@@ -147,6 +150,15 @@ Meridian theme with a contents rail and the diagrams rendered.
 
 `write-investor-materials` writes `INVESTOR_DECK.yaml` and `INVESTOR_OUTREACH.yaml`, each with its
 rendered `.md`, and leaves the plan itself unchanged.
+
+## How the unit economics are calculated
+
+`stress-test-unit-economics` gives its inputs to `scripts/calculate-unit-economics.py`, which prints
+the unit model, the 18-month cash series and the sensitivity table. Before 2026-12-23 the model
+worked these out in its head and nothing checked a figure. The inputs file is a scratch file with no
+saved format, because the printed tables carry every input with its source and tag. The cash rules
+are in the comment at the top of the script. Choosing the bad cases, the two weakest inputs and the
+kill input stays with the model.
 
 ## Where the specialist skills come from
 

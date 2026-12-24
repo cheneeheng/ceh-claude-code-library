@@ -28,12 +28,14 @@ Three different mechanisms, and the difference decides whether you have to say a
 | -------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | Stack testing skills | `paths:` globs (`**/test_*.py`, `**/*.test.{ts,tsx}`, `**/conftest.py`) plus description | Loads passively when you touch a test file, no phrasing needed             |
 | `ceh-testing` skills | Description only, no `paths:`                                                            | Fires on _what you say_, not what you open. Every trigger is a moment verb |
-| Tester agents        | Description auto-delegation + `skills:` preload                                          | Preloaded skills are the agent's only standards channel                    |
+| Tester agents        | Description auto-delegation + `skills:` preload                                          | Preloaded skills are the agent's only channel for testing standards        |
 
-`SessionStart` hooks do not fire for subagents, so `skills:` in an agent's frontmatter is the only
-way a standard reaches one. All six tester agents preload their stack skill plus
-`ceh-testing:design-test-cases`. That preload is why the stack plugins declare `ceh-testing` as a
-dependency (see `docs/PLUGIN_DEPENDENCIES.md`), so the technique skill is always installed with them.
+`SessionStart` hooks do not fire for subagents. A `SubagentStart` hook does, and
+`ceh-coding-conduct` uses one to have a subagent, a tester agent included, load the coding contract.
+No hook carries the testing standards, so `skills:` in an agent's frontmatter is the only way those
+reach one. All six tester agents preload their stack skill plus `ceh-testing:design-test-cases`.
+That preload is why the stack plugins declare `ceh-testing` as a dependency (see
+`docs/PLUGIN_DEPENDENCIES.md`), so the technique skill is always installed with them.
 
 ## Routing: what you say to what runs
 

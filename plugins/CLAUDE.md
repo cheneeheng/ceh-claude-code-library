@@ -35,13 +35,15 @@ touches.
 
 The allowed scaffold and script bundles are `ceh-ag-ui` (`build-ag-ui`, `build-ag-ui-agent`
 `assets/`), `ceh-product-direction` (`develop-business-plan`'s HTML generator in `scripts/`, with its
-page shell and `brand.css` in `assets/`), `ceh-competitor-analysis` (`analyze-competitor`'s
-`scripts/render-page.py`, which builds the report page from its YAML with the `<head>` and CSS of
-`assets/report-page.html`),
+page shell and `brand.css` in `assets/`, and `stress-test-unit-economics`'s
+`scripts/calculate-unit-economics.py`, which works out its tables), `ceh-competitor-analysis`
+(`scripts/render-page.py` in both skills, which builds a report page from its YAML and the
+comparison page from `comparison.md`, with the `<head>` and CSS of `assets/report-page.html`),
+`ceh-git-workflow` (`update-changelog`'s `scripts/check-semver.py`, which checks the versions, dates
+and order of a `CHANGELOG.md`, and its `scripts/collect-changes.py`, `commit`'s
+`scripts/check-commit-message.py`, and `write-period-retro`'s `scripts/collect-period-history.py`),
 `ceh-session-orchestration` (`orchestrate-worker-sessions`'s `scripts/last-reply.py`, which
-prints the previous orchestrator's last reply from its transcript), `ceh-git-workflow` (`commit`'s
-message check, `update-changelog`'s two scripts and `write-period-retro`'s
-`scripts/collect-period-history.py`), and each skill carrying a YAML format's
+prints the previous orchestrator's last reply from its transcript), and each skill carrying a YAML format's
 `<schema>-model.py` (its `scripts/artifact.py`, which checks and renders that format). A format only
 scripts read has no `artifact.py`, because the script that loads it checks it, per
 `decision-output-templates.md`. Outside `plugins/`, the repo-local skills

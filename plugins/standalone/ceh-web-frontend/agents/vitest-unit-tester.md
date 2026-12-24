@@ -33,23 +33,16 @@ If a request crosses that boundary, say so and stop.
 
 ## Process
 
-When the parent names several target files, run steps 2 to 5 for every one of them, not just the
+When the parent names several target files, run steps 1 to 4 for every one of them, not just the
 first, and cover them all in one report.
 
-1. **Detect the framework.** Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/detect-test-framework.sh"` to identify
-   whether the project uses Jest, Vitest, or Mocha + which config file and test glob apply.
-   Match the existing style exactly — don't introduce a new framework.
+1. **Read the target.** Read the source file and any existing test file. If a test file exists,
+   extend it; don't create a parallel one. Match the style of the project's existing tests.
 
-2. **Read the target.** Read the source file and any existing test file. If a test file exists,
-   extend it; don't create a parallel one.
+2. **Identify untested behavior.** For each exported symbol, list the cases `design-test-cases`
+   calls for that no test covers yet, every branch and error path included.
 
-3. **Identify untested behavior.** For each exported symbol, list:
-   - Happy path(s)
-   - Boundary conditions (empty, zero, max, null/undefined)
-   - Error paths (thrown errors, rejected promises, invalid inputs)
-   - Branches (every `if`, `switch`, ternary, optional chain)
-
-4. **Write the tests.** Follow these rules:
+3. **Write the tests.** Follow these rules:
    - One `describe` per unit, one `it` per behavior — test names read as sentences
    - Arrange / Act / Assert, visibly separated
    - Mock every external dependency (`vi.mock` / `jest.mock`) — no real I/O, no real timers,
@@ -59,16 +52,17 @@ first, and cover them all in one report.
      object types, which `toEqual` ignores
    - Assert on error _messages_ or custom error _types_, not just that something threw
 
-5. **Run and verify.** Execute `bash "${CLAUDE_PLUGIN_ROOT}/scripts/run-unit-tests.sh" <test_file>` and iterate
+4. **Run and verify.** Execute `bash "${CLAUDE_PLUGIN_ROOT}/scripts/run-unit-tests.sh" <test_file>` and iterate
    until green, or until the only failures left are suspected source bugs you are reporting. Fix the
    tests, never the source. A run that failed to start does not count as a run. If the only thing
    missing is the project's declared dependencies, install them with `bun install`, never with sudo
-   or a global install, then run the tests again. Then run
+   or a global install, then run the tests again. Run the full suite or coverage only when the
+   task asks for it, and otherwise report it as not run. For coverage, run
    `bash "${CLAUDE_PLUGIN_ROOT}/scripts/check-coverage.sh" <source_file> <test_file>` to find the lines and
    branches of the target file that are still untested. The percentage is not a goal: never add a
    test only to raise it.
 
-6. **Report.** Return the output below as your final message. Mention every file you changed, every
+5. **Report.** Return the output below as your final message. Mention every file you changed, every
    dependency you installed, and anything important that failed, that you assumed, or that you did
    not test. State as fact only what your tool results show. Leave out routine steps.
 
@@ -78,7 +72,8 @@ Lead with the pass/fail result, then list:
 
 - Path(s) of test files created or modified
 - Number of new test cases added
-- Regions of the target file still untested (uncovered lines and branches), and why each was left
+- Regions of the target file still untested, and why each was left: from the coverage run when one was
+  requested, otherwise the behaviors of step 2 you wrote no test for
 - Any behavior you found untestable without refactoring, with a one-line suggestion
 
 <examples>
@@ -87,6 +82,7 @@ Lead with the pass/fail result, then list:
 ```
 PASS — 11 tests added in src/lib/format.test.ts.
 Untested: format.ts:58-61 (locale fallback), left because it needs a second locale fixture.
+Coverage and full suite: not run, not requested.
 Untestable: parseRange() reads Date.now() directly. Inject a clock parameter.
 ```
 

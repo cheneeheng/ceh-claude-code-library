@@ -8,8 +8,9 @@ disable-model-invocation: false
 user-invocable: true
 license: Apache-2.0
 compatibility: >-
-  Checking a competitor report needs uv 0.4.19+ (https://docs.astral.sh/uv/), which runs
-  scripts/artifact.py with pydantic. Without it each report is read unchecked and the reply says so.
+  Checking a competitor report and building the HTML page need uv 0.4.19+
+  (https://docs.astral.sh/uv/), which runs scripts/artifact.py and scripts/render-page.py. Without it
+  each report is read unchecked, the page is not built, and the reply says so.
 ---
 
 # Compare competitors
@@ -54,12 +55,16 @@ the Markdown.
    theme and its review pass, with the same theme file the per-competitor pages link
    (`themes/<theme>.css`, the theme's `theme.css` copied once, Meridian unless the user names
    another). A `themes/` file with no `--background` is an older theme copy: replace it with
-   the new `theme.css` of the same name. Build `comparison.html` by
-   filling `${CLAUDE_SKILL_DIR}/assets/report-page.html`, keeping its COMPARISON-ONLY blocks:
-   the hero from the positioning line and up to three headline counts, one table panel each for
-   "At a glance", "Inventory by capability", and "Scores", and one expandable card per repo from "Where each
-   one is strongest". Link each competitor's `.html` page in the top bar. The page may fold detail
-   into cards but adds no claim the Markdown lacks.
+   the new `theme.css` of the same name. Then run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/render-page.py .agents_workspace/competitor-analysis/comparison.md`,
+   which checks the Markdown's sections, columns and score cells and writes `comparison.html` beside
+   it, with the `<head>` and CSS of `${CLAUDE_SKILL_DIR}/assets/report-page.html` and a link to every
+   page in the folder. It uses the one theme in `themes/`, or the one `--theme <name>` names.
+   It then rebuilds the folder's other pages from their own sources, so each links the comparison.
+   Name in the reply each page it prints as not rebuilt, with the reason. On exit 1, fix the Markdown each line names and rerun. On exit 2 or 3, or without uv, say in the
+   reply that the page was not built, with the message. Never write or edit the page by hand: a
+   content fix goes into the Markdown, a CSS fix into the template, and a markup fix into
+   `comparison_body()` in `render-page.py`, then rerun. Rerun it whenever the Markdown changes.
 
 ## Rules
 
@@ -82,4 +87,5 @@ the Markdown.
 
 ## Hands off to
 
-- Invoke the Skill tool with skill="ceh-ui-design:design-ui" to render the HTML page (step 7).
+- Invoke the Skill tool with skill="ceh-ui-design:design-ui" for the HTML page's theme and review
+  pass (step 7).

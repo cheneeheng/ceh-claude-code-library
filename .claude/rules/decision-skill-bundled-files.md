@@ -25,10 +25,11 @@ Never general reference material a model already knows. A rule that applies on e
 inline. Exceptions: `ceh-ui-design:design-ui` and `ceh-web-frontend:visualize-graph-cytoscape`
 keep their catalog files, a new catalog skill argues its own exception in its PR, and scaffold or
 script bundles a skill executes or copies are allowed (`ceh-ag-ui`, `ceh-product-direction`,
-`ceh-competitor-analysis:analyze-competitor`'s `scripts/render-page.py`,
-`ceh-session-orchestration:orchestrate-worker-sessions`'s `scripts/last-reply.py`,
+`scripts/render-page.py` in `ceh-competitor-analysis`'s `analyze-competitor` and
+`compare-competitors`, `ceh-git-workflow:update-changelog`'s `scripts/check-semver.py`,
 the history and message scripts of `ceh-git-workflow`'s `commit`, `update-changelog` and
-`write-period-retro`, and
+`write-period-retro`,
+`ceh-session-orchestration:orchestrate-worker-sessions`'s `scripts/last-reply.py`, and
 `scripts/artifact.py` in each skill that carries a YAML format's model, except a format only
 scripts read, which the script that loads it checks (`decision-output-templates.md`), and the
 scripts of the repo-local skills `audit-plugin-against-prompting-guides`, `evaluate-plugin` and
