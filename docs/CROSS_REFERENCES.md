@@ -100,18 +100,20 @@ the other. Each hook is a standalone script with no shared module, so the list i
 
 **Canonical:** `plugins/standalone/ceh-git-workflow/scripts/branch-guard.py` — the `CEH_DISABLED_HOOKS` check at the top of `main()`
 
-| Copy                                                                         | Section                | Diverges                               |
-| ---------------------------------------------------------------------------- | ---------------------- | -------------------------------------- |
-| `plugins/standalone/ceh-every-session/scripts/bulk-read-guard.py`            | top of `main()`        | `sys.exit(0)` instead of `return`      |
-| `plugins/standalone/ceh-every-session/scripts/bulk-read-bash-guard.py`       | top of `main()`        | `sys.exit(0)` instead of `return`      |
-| `plugins/standalone/ceh-every-session/scripts/usage-limit-watch.py`          | top of `main()`        | `sys.exit(0)` instead of `return`      |
-| `plugins/standalone/ceh-every-session/scripts/ask-user-question-guard.py`    | top of `main()`        | `sys.exit(0)` instead of `return`      |
-| `plugins/standalone/ceh-build-plan/scripts/build-record-guard.py`            | top of `main()`        | none                                   |
-| `plugins/standalone/ceh-git-workflow/scripts/sync-agents-workspace.py`       | top of `main()`        | none                                   |
-| `plugins/standalone/ceh-testing/scripts/skill-started-guard.py`              | top of `main()`        | none                                   |
-| `plugins/standalone/ceh-git-workflow/scripts/skill-started-guard.py`         | top of `main()`        | none                                   |
-| `plugins/standalone/ceh-coding-conduct/scripts/load-contract.sh`             | the `case` line on top | bash: `case` on `$(basename "$0" .sh)` |
-| `plugins/standalone/ceh-coding-conduct/scripts/inject-less-code-reminder.sh` | the `case` line on top | bash: `case` on `$(basename "$0" .sh)` |
+| Copy                                                                               | Section                | Diverges                                    |
+| ---------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------- |
+| `plugins/standalone/ceh-every-session/scripts/bulk-read-guard.py`                  | top of `main()`        | `sys.exit(0)` instead of `return`           |
+| `plugins/standalone/ceh-every-session/scripts/bulk-read-bash-guard.py`             | top of `main()`        | `sys.exit(0)` instead of `return`           |
+| `plugins/standalone/ceh-every-session/scripts/usage-limit-watch.py`                | top of `main()`        | `sys.exit(0)` instead of `return`           |
+| `plugins/standalone/ceh-every-session/scripts/ask-user-question-guard.py`          | top of `main()`        | `sys.exit(0)` instead of `return`           |
+| `plugins/standalone/ceh-build-plan/scripts/build-record-guard.py`                  | top of `main()`        | none                                        |
+| `plugins/standalone/ceh-git-workflow/scripts/sync-agents-workspace.py`             | top of `main()`        | none                                        |
+| `plugins/standalone/ceh-testing/scripts/skill-started-guard.py`                    | top of `main()`        | none                                        |
+| `plugins/standalone/ceh-git-workflow/scripts/skill-started-guard.py`               | top of `main()`        | none                                        |
+| `plugins/standalone/ceh-session-orchestration/scripts/load-orchestrator.py`        | top of the module      | `sys.exit(0)` instead of `return`           |
+| `plugins/standalone/ceh-session-orchestration/scripts/orchestrator-scope-guard.py` | top of `main()`        | also off when `load-orchestrator` is listed |
+| `plugins/standalone/ceh-coding-conduct/scripts/load-contract.sh`                   | the `case` line on top | bash: `case` on `$(basename "$0" .sh)`      |
+| `plugins/standalone/ceh-coding-conduct/scripts/inject-less-code-reminder.sh`       | the `case` line on top | bash: `case` on `$(basename "$0" .sh)`      |
 
 **Shared:** `CEH_DISABLED_HOOKS` is a comma-separated list of hook script names without the
 extension, spaces ignored, and a listed script exits 0 with no output before reading its input.
@@ -188,16 +190,16 @@ Thought Leadership, Personal Story), each ending on **The Open Thread**. `draft-
 
 **Canonical:** `plugins/standalone/ceh-blog-and-seo/skills/draft-post/SKILL.md` — § Procedure, 1. Read the blog first ("Finding the blog") + § Output ("Where it goes")
 
-| Copy                                                            | Section                                                                 | Diverges                                                                                                                                                                                                    |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-blog-and-seo/skills/edit-post/SKILL.md` | § Procedure, 3. Edit ("Series continuity") + § Output ("Where it goes") | looks for earlier posts in the draft's own directory first, and writes the revision back to the draft's file instead of a new one, or to `<slug>-edited.md` for a pasted draft; the diagnosis stays in chat |
+| Copy                                                            | Section                                                                 | Diverges                                                                                                                                                                                                              |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-blog-and-seo/skills/edit-post/SKILL.md` | § Procedure, 3. Edit ("Series continuity") + § Output ("Where it goes") | looks for earlier posts in the draft's own directory first, and writes the revision back to a tracked file or the draft's YAML, or to an `-edited` file for an untracked or pasted draft; the diagnosis stays in chat |
 
 **Shared:** the lookup order for the blog (a path or URL the user gave, then a posts directory in the
 current repo: `content/`, `posts/`, `_posts/`, `src/content/`, `blog/`), and the destination rule:
 inside a blog repo the post is a file matching the existing posts' filename pattern and front matter,
-with the title and meta description in the front matter, and otherwise a file in
-`.agents_workspace/product/blog/` named `<YYYY-MM-DD>-<slug>`, filling the plugin's
-`assets/blog-draft.template.md`, shown in chat too.
+with the title and meta description in the front matter and no YAML beside it, and otherwise a file in
+`.agents_workspace/product/blog/` named `<YYYY-MM-DD>-<slug>`, filling the skill's
+`assets/blog-draft.template.yaml`, shown in chat too.
 
 ## Blog repurpose handoff line
 
@@ -225,12 +227,14 @@ editing both.
 
 **Canonical:** `plugins/standalone/ceh-blog-and-seo/skills/draft-post/SKILL.md` — § Procedure, 2. Read the material, "Product handoff files"
 
-| Copy                                                                             | Section                                        | Diverges                                         |
-| -------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------ |
-| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/SKILL.md` | § Procedure, 1. Read the product handoff files | a numbered step, not a paragraph; same sentences |
+| Copy                                                                             | Section                                        | Diverges                                                                                       |
+| -------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/SKILL.md` | § Procedure, 1. Read the product handoff files | a numbered step, not a paragraph; the go-to-market section chooses the surfaces, not the angle |
 
-**Shared:** what Tell takes from `.agents_workspace/product/business/BUSINESS_PLAN.yaml` (user, problem, differentiator), that
-`.agents_workspace/product/EVIDENCE.yaml` bounds every product claim to the Claims of its newest section with nothing said about a
+**Shared:** what Tell takes from `.agents_workspace/product/VISION.yaml` (what the product is and is not, and why),
+`.agents_workspace/product/PRD.yaml` (who each feature is for, only `built` ones described as existing) and
+`.agents_workspace/product/business/BUSINESS_PLAN.yaml` (user, problem, differentiator, where the audience is), that
+`.agents_workspace/product/EVIDENCE.yaml` bounds every product claim to the claims of its newest run with nothing said about a
 `stale`, `not run`, or `open issues` area, and the missing-file fallback. The file names and
 statuses must match `ceh-testing:write-evidence-report` and `docs/STRATEGY.md`.
 
@@ -503,16 +507,24 @@ canonical file.
 
 **Canonical:** whole files, `plugins/standalone/ceh-testing/skills/write-evidence-report/references/evidence-schema.md`, `plugins/standalone/ceh-testing/skills/write-evidence-report/references/evidence-model.py`
 
-| Copy                                                                                                  | Section    | Diverges |
-| ----------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/evidence-schema.md`                 | whole file | none     |
-| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/evidence-model.py`                  | whole file | none     |
-| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/evidence-schema.md` | whole file | none     |
-| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/evidence-model.py`  | whole file | none     |
+| Copy                                                                                                       | Section    | Diverges |
+| ---------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/evidence-schema.md`                      | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/evidence-model.py`                       | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/evidence-schema.md`      | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/evidence-model.py`       | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/evidence-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/evidence-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/evidence-schema.md`  | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/evidence-model.py`   | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/evidence-schema.md`    | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/evidence-model.py`     | whole file | none     |
 
 **Shared:** the `evidence/v2` format. `write-evidence-report` owns
 `.agents_workspace/product/EVIDENCE.yaml`, and `draft-post` and `write-project-listing-text` read its newest run's
-claims and area statuses, so each carries a copy to check the file before reading it.
+claims and area statuses. `write-product-requirements`, `write-vision-and-strategy` and
+`find-product-market-fit` read its newest run for the next version. Each carries a copy to check the
+file before reading it.
 `validate.py` fails when a copy differs from the canonical file.
 
 ## QA report format
@@ -600,10 +612,15 @@ when a copy differs from the canonical file.
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/vision-model.py`               | whole file | none     |
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/strategy-schema.md`            | whole file | none     |
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/strategy-model.py`             | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/vision-schema.md`                        | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/vision-model.py`                         | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/vision-schema.md`        | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/vision-model.py`         | whole file | none     |
 
 **Shared:** the `vision/v2` and `strategy/v2` formats.
 `write-vision-and-strategy` owns both files, and `write-product-requirements`, `write-build-plan`,
 `review-build-plan` and `write-technical-design` read them, so each carries a copy to check `VISION.yaml` and `STRATEGY.yaml` before reading them.
+`draft-post` and `write-project-listing-text` read only `VISION.yaml`, so they carry only its two files.
 `validate.py` fails when a copy differs from the canonical file.
 
 ## PRD format
@@ -622,13 +639,18 @@ when a copy differs from the canonical file.
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/prd-model.py`                | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/prd-schema.md` | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/references/prd-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/prd-schema.md`                         | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/prd-model.py`                          | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/prd-schema.md`         | whole file | none     |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/prd-model.py`          | whole file | none     |
 
 **Shared:** the `prd/v2` format. `write-product-requirements` owns the file.
 `write-build-plan` reads the feature it plans and links the plan back, and `implement-from-plan`
 sets a feature `built`, so each carries a copy to check `PRD.yaml` before reading it and to render
 it after its edit. `whats-next` only reads it, to name the next feature to plan, and
-`write-technical-design` only reads it, for the features the design must serve, and each carries
-a copy to check it first. `validate.py` fails when a copy differs from the canonical file.
+`write-technical-design` only reads it, for the features the design must serve. `draft-post` and
+`write-project-listing-text` only read it, for who each feature is for and which are built. Each
+carries a copy to check it first. `validate.py` fails when a copy differs from the canonical file.
 
 ## Fix record format
 
@@ -666,14 +688,35 @@ own copy of the model first. `validate.py` fails when a copy differs from the ca
 
 **Canonical:** whole files, `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/references/competitor-report-schema.md`, `plugins/standalone/ceh-competitor-analysis/skills/analyze-competitor/references/competitor-report-model.py`
 
-| Copy                                                                                                           | Section    | Diverges |
-| -------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/references/competitor-report-schema.md` | whole file | none     |
-| `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/references/competitor-report-model.py`  | whole file | none     |
+| Copy                                                                                                                | Section    | Diverges |
+| ------------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/references/competitor-report-schema.md`      | whole file | none     |
+| `plugins/standalone/ceh-competitor-analysis/skills/compare-competitors/references/competitor-report-model.py`       | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/competitor-report-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-product-requirements/references/competitor-report-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/competitor-report-schema.md`  | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/competitor-report-model.py`   | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/competitor-report-schema.md`    | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/competitor-report-model.py`     | whole file | none     |
 
 **Shared:** the `competitor-report/v1` layout and the `competitor-report/v2` YAML with its model.
-`analyze-competitor` writes the report, and `compare-competitors` checks each one with its own copy
-of the model and reads it by key. `validate.py` fails when a copy differs from the canonical file.
+`analyze-competitor` writes the report. `compare-competitors` checks each one with its own copy of
+the model and reads it by key, and so do `write-product-requirements`, `write-vision-and-strategy`
+and `find-product-market-fit`, which take only `verdict` and `take`, and the last also
+`competitor`. `validate.py` fails when a copy differs from the canonical file.
+
+## Shape reads what the last round learned
+
+**Canonical:** `plugins/standalone/ceh-product-direction/skills/write-product-requirements/SKILL.md` — § Procedure, step 2, "Then read what the last round learned"
+
+| Copy                                                                                 | Section                                                      | Diverges                                                                                        |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/SKILL.md` | § Procedure, step 2, "Then read what the last round learned" | an unmet goal goes to step 6 and a refused idea to the owner interview, no features are drafted |
+| `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/SKILL.md`   | § Intake, item 4, "What the last round learned"              | also takes `claims`, fills the solution and competition sections, proves no demand              |
+
+**Shared:** the two files read, only the newest evidence run and only the report's `verdict` and
+`take`, and a file that fails its check is left out and named, never a stop. The keys must match
+`evidence-schema.md` and `competitor-report-schema.md`, and the route `docs/STRATEGY.md`.
 
 ## Glossary format
 
@@ -766,6 +809,30 @@ visual choice is a semantic enum mapped to a theme class, agent output is render
 `safeParse`, and components use theme tokens and classes only. `add-live-state-panel` and
 `add-human-approval` also inline code that edits the template's `useAgent.ts` and the mock's
 `respond`, so a change to the shape of the template's hook or mock goes to both skills' snippets.
+
+## AG-UI canvas theme
+
+**Canonical:** whole files, `plugins/standalone/ceh-ui-design/skills/design-ui/references/global.css`, `plugins/standalone/ceh-ui-design/skills/design-ui/references/meridian/theme.css`
+
+| Copy                                                                                        | Section    | Diverges |
+| ------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-ag-ui/skills/build-ag-ui/assets/canvas-template/web/src/global.css` | whole file | none     |
+| `plugins/standalone/ceh-ag-ui/skills/build-ag-ui/assets/canvas-template/web/src/theme.css`  | whole file | none     |
+
+**Shared:** the Meridian tokens and their Tailwind wiring, part of the canvas template, so a copied
+canvas is themed without `ceh-ui-design` installed. A theme change starts in `tokens.json`, per
+`ceh-ui-design`'s `docs/DESIGN_NOTES.md`, and goes to these copies too.
+
+## AG-UI canvas theme, Tidewater
+
+**Canonical:** whole file, `plugins/standalone/ceh-ui-design/skills/design-ui/references/tidewater/theme.css`
+
+| Copy                                                                         | Section    | Diverges |
+| ---------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-ag-ui/skills/build-ag-ui/assets/tidewater/theme.css` | whole file | none     |
+
+**Shared:** the Tidewater tokens, for a user who names that theme. A separate entry, because the
+`copies` check pairs files by name inside an entry.
 
 ## Quote or suppress (review findings)
 

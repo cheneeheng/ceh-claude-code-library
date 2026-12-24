@@ -412,7 +412,7 @@ PLUGINS = {
     },
     "ceh-ag-ui": {
         "group": "later",
-        "dependencies": ["ceh-ui-design"],
+        "dependencies": [],
         "requires": [],
         "degrades": {
             "uv": [

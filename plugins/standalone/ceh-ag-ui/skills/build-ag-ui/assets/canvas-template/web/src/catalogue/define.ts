@@ -39,3 +39,19 @@ export function defineComponent<S extends z.ZodObject>(entry: {
   entry.schema.parse(entry.example);
   return { ...entry, parameters, example: entry.example as Record<string, unknown> };
 }
+
+// Only the parsed result reaches a component: unknown keys are stripped, so the agent can
+// neither style a component nor pass it anything its schema does not declare.
+export function parseArgs(
+  entry: CanvasComponent,
+  rawArgs: string,
+): { props: Record<string, unknown> } | { error: string } {
+  let args: unknown;
+  try {
+    args = JSON.parse(rawArgs || "{}");
+  } catch {
+    return { error: "arguments were not valid JSON" };
+  }
+  const parsed = entry.schema.safeParse(args);
+  return parsed.success ? { props: parsed.data } : { error: z.prettifyError(parsed.error) };
+}

@@ -10,8 +10,7 @@ The design rules work with any framework, and the theme layer covers React on Vi
 ## Install
 
 See [Getting started](../../../docs/GETTING_STARTED.md). The plugin needs nothing else installed.
-It also arrives by itself with `ceh-ag-ui`, `ceh-competitor-analysis` and `ceh-web-frontend`, which
-depend on it. A themed project also needs Node.js or Bun, a package manager (bun by default),
+It also arrives by itself with `ceh-competitor-analysis` and `ceh-web-frontend`, which depend on it. A themed project also needs Node.js or Bun, a package manager (bun by default),
 Tailwind CSS 4 and shadcn's CLI (4.24.0 or later), which the skill installs or runs in the
 project.
 
