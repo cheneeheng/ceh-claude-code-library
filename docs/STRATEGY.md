@@ -94,7 +94,8 @@ Three rules hold for every handoff file:
    a format, through a version bump. A format can instead be YAML checked by a model: a
    `<schema>.template.yaml`, a `<schema>-model.py` beside the schema whose pydantic model checks
    every field and whose renderer writes the Markdown, and that Markdown saved beside the YAML
-   with `generated_from:` in its frontmatter. The build plan, `plan/v2`, is the trial.
+   with `generated_from:` in its frontmatter. The build plan was the first, and every format with a
+   `<schema>-model.py` now works this way.
 
 ## Where files live: one product folder
 
@@ -104,13 +105,13 @@ sees them all in one place, and a reference from one artifact to another never c
 repo whose `CLAUDE.md` names another location keeps it.
 
 - **`.agents_workspace/product/`** holds every lifecycle artifact: the vision and strategy, plans,
-  the architecture document, the evidence report, fix records, retros, the reviews (plan, code,
-  business plan, stress test, general), the audits (test suite, security, usability, general), QA
-  and performance
-  reports, blog
-  drafts outside a blog repo, scratch work such as design variants and learning notes, and the
-  business material in `business/`.
+  the architecture document, the evidence report, fix records, retros, the reviews (plan, build,
+  code, business plan, stress test, test suite, usability, general), the audits (security,
+  general), QA and performance reports, blog drafts outside a blog repo, scratch work such as
+  design variants and learning notes, and the business material in `business/`.
 - **`.agents_workspace/experiment/`** holds experiments, such as the orchestration-lab runs.
+- **`.agents_workspace/orchestration/`** holds the orchestration files of
+  `ceh-session-orchestration`, one per machine.
 - **`.agents_workspace/` itself** holds the session tools: the decision log, session handoffs,
   research notes, questionnaires, the codebase explanation, and competitor analyses.
 
@@ -160,7 +161,7 @@ Keeping every file a stage writes would bloat the folder, so the artifacts have 
   and routes each issue to the skill that fixes it: a bug to `find-root-cause`, a design change to
   `write-build-plan`, an agent mistake to `prevent-repeat-mistake`, a working rule to
   `record-project-decisions`. The agent acts on every route in the repo in the same session, and
-  saves one report to `retro/<YYYYMMDD-HHMMSS>-<session-id>-<kind>.md` holding both the issues
+  saves one report to `retro/<YYYYMMDD-HHMMSS>-<session-id>-<kind>.yaml` holding both the issues
   fixed in the repo and those whose fix lands outside it, in user settings, an installed plugin,
   or Claude Code, scrubbed when it quotes a transcript. `prevent-repeat-mistake` saves its own
   report the same way.
@@ -179,15 +180,15 @@ The three words name different kinds of artifact, per
 The state of the work decides, not the word the user typed: "review this" about a merged document
 is an audit.
 
-|            | Review                                           | Audit                                                   | Retro                                             |
-| ---------- | ------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------- |
-| Subject    | The work itself                                  | The work itself                                         | How the work went                                 |
-| When       | Finished, but not yet marked done or shipped     | Already marked done or shipped                          | After the work, looking back                      |
-| Who checks | Someone the author asks                          | A reader independent of whoever built and checked it    | The people who did the work                       |
-| Examples   | A plan before the build, a diff before the merge | A merged codebase, a shipped interface, a published doc | A session that went wrong, a month of merged work |
-| Ends in    | A verdict: done, or not yet                      | Findings on its state                                   | Learnings that change the next piece of work      |
-| Saved to   | `review/<kind>/`                                 | `audit/<kind>/`                                         | `retro/`                                          |
-| After that | Edited in place as its findings are fixed        | Written once, so a rerun is a new file                  | Written once, so a rerun is a new file            |
+|            | Review                                           | Audit                                                | Retro                                             |
+| ---------- | ------------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------- |
+| Subject    | The work itself                                  | The work itself                                      | How the work went                                 |
+| When       | Finished, but not yet marked done or shipped     | Already marked done or shipped                       | After the work, looking back                      |
+| Who checks | Someone the author asks                          | A reader independent of whoever built and checked it | The people who did the work                       |
+| Examples   | A plan before the build, a diff before the merge | A merged codebase, a shipped plugin, a published doc | A session that went wrong, a month of merged work |
+| Ends in    | A verdict: done, or not yet                      | Findings on its state                                | Learnings that change the next piece of work      |
+| Saved to   | `review/<kind>/`                                 | `audit/<kind>/`                                      | `retro/`                                          |
+| After that | Edited in place as its findings are fixed        | Written once, so a rerun is a new file               | Written once, so a rerun is a new file            |
 
 A subject with a skill of its own goes to that skill. Any other review goes to
 `ceh-every-session:review-anything`, and any other audit to `ceh-every-session:audit-anything`.
@@ -217,7 +218,7 @@ plugins, follow the usual rules in `CLAUDE.md`, still bound by the vision.
 
 Done on 2026-10-10, when the strategy was adopted: Prove writes the evidence report, through a
 roll-up skill in `ceh-testing` because it is the Prove plugin every stack plugin already installs,
-and Tell reads it with `BUSINESS_PLAN.md` instead of drafting from scratch.
+and Tell reads it with `BUSINESS_PLAN.yaml` instead of drafting from scratch.
 
 The likely order next, judged from the current gaps and not yet confirmed by a run:
 
@@ -270,7 +271,8 @@ it installed be disabled. A document carries the route at no install cost. The b
 
 This list shrinks as the gaps close. Remove a line in the PR that closes it.
 
-None.
+- No Build skill reads `FUNCTIONAL_ARCHITECTURE.yaml`, which Shape writes before any technical
+  design.
 
 ## Open questions
 
