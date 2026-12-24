@@ -50,9 +50,11 @@ this moment has run and the plan's frontmatter agrees with its content.
    business, so ask whether it is one now.
 4. When the specialist returns, re-read the YAML. If `pmf_gate` is below `8` and `status`
    is not `dormant`, set `status: draft`. Set `updated` to today.
-5. Render: `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <plan>.yaml`, which
-   writes every heading number and the `**Contents**` list, and fix the YAML for each error it
-   lists. Without uv, say the Markdown was not rendered.
+5. Check the Markdown: the plugin's hook renders it on each write, with every heading number and the
+   `**Contents**` list, and returns each error to fix. When it says the check could not run, or no
+   `.md` appears, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <plan>.yaml`. Without uv, say the
+   Markdown was not rendered.
 6. Rebuild the HTML: `node ${CLAUDE_SKILL_DIR}/scripts/build-plan-html.cjs <plan>.md`, which
    writes `BUSINESS_PLAN.html` next to the plan. When Node is missing or the run fails, say so in
    one line and go on: the YAML is the source.

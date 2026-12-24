@@ -26,7 +26,16 @@ plugins. `test-a-bug-fix` completes or creates a fix record, `.agents_workspace/
 (`fix-record/v3`), which the hook checks through the skill's model too, as `ceh-coding-conduct`'s
 does. `review-test-suite` saves its review as a `.yaml` in `.agents_workspace/product/review/test/`
 (`test-review/v1`), which the hook checks and renders too. An older `test-audit/v2` file has no
-model left, so the hook stays silent on it.
+model left, so the hook stays silent on it. A build plan (`plan/v2`) is checked and rendered too,
+because `write-evidence-report` adds an Evidence line to its Record and carries the plan model.
+
+## Evidence collector
+
+`write-evidence-report` runs its `scripts/collect.py`, which finds the newest report per area,
+checks it through the `artifact.py` beside it, and prints its commit, the commits since, its figures
+and its open issues. It is a script of its own because `artifact.py` is kept identical in every
+skill that carries a format, and only this skill rolls reports up. It sets no status and writes no
+claim. A new report format gets a function in its `FACTS` table.
 
 ## Skill checks
 

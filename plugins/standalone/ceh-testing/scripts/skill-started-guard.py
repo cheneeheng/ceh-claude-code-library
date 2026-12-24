@@ -34,9 +34,13 @@ RULES = [
             "ceh-testing:write-test-first",
             "ceh-testing:test-a-bug-fix",
             "ceh-testing:verify-behavior-preserved",
+            "ceh-testing:close-test-risk-gaps",
+            "ceh-testing:design-test-cases",
+            "ceh-testing:review-test-suite",
             "ceh-python-library:write-pytest-library-tests",
             "ceh-python-service:write-pytest-service-tests",
             "ceh-web-frontend:write-vitest-playwright-tests",
+            "ceh-web-frontend:check-visual-parity",
         ],
     ),
 ]

@@ -11,10 +11,10 @@ passing functional suite structurally miss. Load it alongside a stack plugin, no
 
 See [Getting started](../../../docs/GETTING_STARTED.md). Some parts need more installed:
 
-| Needs                            | For                                                         | Without it                                                      |
-| -------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
-| `python3` on PATH                | All three hooks                                             | Not tested. A hook that fails blocks no work                    |
-| [uv](https://docs.astral.sh/uv/) | Checking saved reports and fix records against their format | The agent is told once per session that the file went unchecked |
+| Needs                            | For                                                                                                                    | Without it                                                                                     |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `python3` on PATH                | All three hooks                                                                                                        | Not tested. A hook that fails blocks no work                                                   |
+| [uv](https://docs.astral.sh/uv/) | Checking saved reports and fix records against their format, and collecting the newest reports for the evidence report | The agent is told once per session that the file went unchecked, and reads the reports by hand |
 
 It also arrives by itself with `ceh-python-library`, `ceh-python-service` and `ceh-web-frontend`,
 which depend on it.
@@ -53,8 +53,9 @@ Three hooks run by themselves while the plugin is enabled. [Settings](#settings)
 
 A test file is `test_*.py`, `*_test.py`, or `*.test.*` or `*.spec.*` in JS or TS. The guard allows
 the edit once a skill that owns writing tests has been started in the session, by a `Skill` tool
-call or a slash command: `write-test-first`, `test-a-bug-fix`, `verify-behavior-preserved`, or a
-stack testing skill named above. A skill that another skill's steps only name ("`write-test-first`
+call or a slash command: `write-test-first`, `test-a-bug-fix`, `verify-behavior-preserved`,
+`close-test-risk-gaps`, `design-test-cases`, `review-test-suite`, a stack testing skill named above,
+or `ceh-web-frontend:check-visual-parity`. A skill that another skill's steps only name ("`write-test-first`
 sets out how") still has to be started. Files outside the session's project pass, and so do the
 six tester agents' writes, since each preloads a testing skill. Any other subagent starts the skill
 itself: the session's own start does not count for it. The guard finds an Agent tool subagent's
@@ -65,9 +66,9 @@ setting switches it off in every plugin that ships it.
 ### Report check
 
 The check covers the files this plugin's skills save: the evidence report, the QA report, the
-performance reports, the test-suite review, and the fix record. It also checks a security audit,
-`UX_REVIEW.yaml` and `ERROR_MESSAGES.yaml`, so with `ceh-security-audit` or `ceh-usability`
-installed an error in one is reported by both plugins. A file with errors keeps its old Markdown
+performance reports, the test-suite review, and the fix record. It also checks a build plan, a
+security audit, `UX_REVIEW.yaml` and `ERROR_MESSAGES.yaml`, which the evidence report reads, whether
+or not the plugin that writes them is installed. A file with errors keeps its old Markdown
 until the errors are fixed.
 
 ## Settings
