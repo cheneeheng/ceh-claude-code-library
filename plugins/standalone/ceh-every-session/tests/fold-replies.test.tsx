@@ -311,6 +311,20 @@ test('/details on boxes the summary and opens every topic, /details off folds ag
   await folded.unmount()
 })
 
+test('panels stand one row apart where borders touch, and stay as they are in a terminal', async $ => {
+  const reply = `${REPLY}\n\n---\n\nA closing note.\n\n${DECISIONS}`
+  const gaps: Record<string, unknown> = {}
+  for (const surface of ['desktop', 'mobile', 'vscode', 'terminal'] as const) {
+    const ui = await $.ui.mount({ surface, ...message(reply) })
+    const stack = await ui.find({ type: 'Box', text: /^Summary[\s\S]*Alpha[\s\S]*Notes[\s\S]*Decision 2/ })
+    gaps[surface] = stack?.props.gap
+    // Summary, two topics, Notes and two decisions: a panel nested deeper would miss the gap.
+    expect(stack?.children).toHaveLength(6)
+    await ui.unmount()
+  }
+  expect(gaps).toEqual({ desktop: 1, mobile: 1, vscode: 1, terminal: 0 })
+})
+
 test('the footer shows a folded replies mode while folding is on', async ($, on) => {
   on('ui.render', { component: 'SessionMode' }, ($, e) => {
     const { Text } = $.ui.resolve(e)

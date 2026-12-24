@@ -147,6 +147,8 @@ span in a Topic, a question, or an option draws as inline code, as it does in a 
   number shown and the number filled in agree even when a reply numbers out of order.
 - **`/details`.** `on` keeps the boxes and opens every Topic, and a press folds one. `off` folds
   again. The prompt footer shows the mode `folded replies (mod)` while folding is on.
+- **Space between boxes.** One row on every surface but the terminal, which gets none because it
+  draws a border mid-row, so stacked boxes already look apart there.
 
 The mod's tests run with `claude plugin test plugins/standalone/ceh-every-session`, which
 `validate.py` does not run.

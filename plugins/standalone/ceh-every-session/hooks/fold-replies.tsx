@@ -69,8 +69,10 @@ export const register: Register = on => {
       await $.prompt.fill({ text: answers.join('\n') })
     }
 
+    // A terminal draws a border mid-cell, so stacked boxes already look apart there. Other
+    // surfaces draw it on the box's edge, where two boxes with no gap touch.
     return (
-      <Box flexDirection="column">
+      <Box flexDirection="column" gap={e.surface === 'terminal' ? 0 : 1}>
         {!parts && rest.trim() && <Markdown text={rest.trim()} />}
         {parts?.lead && <Markdown text={parts.lead} />}
         {parts && (
