@@ -8,7 +8,7 @@ description: >-
 argument-hint: "[plan-file]"
 compatibility: >-
   Needs uv 0.4.19+, which runs scripts/artifact.py with Python 3.10+, pydantic 2 and PyYAML to check a
-  plan/v2 plan and render its Markdown, and to check a VISION or STRATEGY YAML before reading it. Without uv the plan is saved unchecked and unrendered, and those files are
+  plan/v2 plan and render its Markdown, and to check a VISION, STRATEGY or ARCHITECTURE YAML before reading it. Without uv the plan is saved unchecked and unrendered, and those files are
   read unchecked.
 disable-model-invocation: false
 user-invocable: true
@@ -24,9 +24,13 @@ quotes the plan, and the verdict is delivered.
 
 ## Procedure
 
-1. **Find the plans.** Take the paths from the arguments, one or several, or the newest plan in
-   the plan folder whose status is `draft` or `ready`, and say which. A slug given in place of a
-   path is matched as the format's Location section says. The format is in
+1. **Find the plans.** Take the paths from the arguments, one or several. A slug given in place of a
+   path is matched as the format's Location section says. With none, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py list --status draft --status ready`,
+   naming the plan folder after `list` when the repo's `CLAUDE.md` sets one. It prints each plan's
+   file, status, creation time and title, newest first: take the first line, and say which. Name a
+   plan it lists as `invalid`, whose status is broken, in the reply and never take it. Without uv,
+   compare the status and creation time of each plan yourself. The format is in
    `${CLAUDE_SKILL_DIR}/references/plan-schema.md`. Several plans get one review: steps 2 to 7
    run once over all of them, and each plan gets its own findings, Record entry and saved review. With no plan but a spec (an issue, a PRD, a
    spec file), review the spec with the Scope lens and the gap checks of step 5, and skip what
@@ -38,7 +42,8 @@ quotes the plan, and the verdict is delivered.
    with errors, stop and report them, because a stage that acts on a broken plan builds the wrong
    thing. When its only error is a stale `.md`, run the same command with `render` and go on.
    When it exits 3 or uv is missing, say in the reply that the plan went unchecked, and go on.
-   After the last write to the YAML, run `render`.
+   The plugin's hook checks and renders the YAML on each write: run `render` yourself only when it
+   says the check could not run, or no `.md` appears.
 
 2. **Review from a fresh context when this session wrote the plans, or a plan already has a
    review file.** Dispatch one background subagent on the session's own model with every plan path
@@ -104,7 +109,10 @@ quotes the plan, and the verdict is delivered.
    plan nor the repo defines, and any Design item from `write-build-plan` step 5 that applies and is
    neither settled nor deferred. What the plan cites to a named `ARCHITECTURE.yaml` entry counts as
    defined and settled once you have opened the file and found that entry, because a plan names such
-   an entry instead of restating it. A cited entry that is not there is a finding.
+   an entry instead of restating it. A cited entry that is not there is a finding. Before opening
+   it, run `artifact.py check` on `ARCHITECTURE.yaml` as step 3 does for the vision (format in
+   `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`), with the same result on each exit
+   code.
 6. **Grade each finding.** **Blocking**: the build would stop, go wrong, or build the wrong thing.
    **Advisory**: the build succeeds, but worse than it could. Then give the verdict (see Output).
 7. **Fix only on request.** By default the review edits no plan content, because the plan belongs
@@ -171,11 +179,12 @@ not known up front, so asking once at that point is still asking once.
 
 The review fills `${CLAUDE_SKILL_DIR}/assets/plan-review.template.yaml`, per the `plan-review/v3` section of
 `${CLAUDE_SKILL_DIR}/references/plan-review-schema.md`, one file per plan that every review of the plan adds a round
-to. After the last edit, run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which writes the
-`.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/plan-review.template.md`, and fix the YAML for each error
-it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the
-review went unchecked and unrendered.
+to. The plugin's hook checks the YAML on each write, renders the `.md` beside it
+and returns each error to fix. When it says the
+check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
+generated `.md`. On exit 2 or 3, or without uv, say in the reply that the review went unchecked and
+unrendered.
 
 | Verdict            | When                                                                               |
 | ------------------ | ---------------------------------------------------------------------------------- |
@@ -188,8 +197,11 @@ because the Record line keeps only the verdict and counts, and the author fixing
 later session needs the findings and which are still open. Follow the schema's Review lifecycle:
 
 1. Find the plan's file by its slug. With none, the file is
-   `<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, the time from one `date +%Y%m%d-%H%M%S` call. A found
-   `plan-review/v2` file is converted to `v3` in place first.
+   `<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, started with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/plan-review.template.yaml .agents_workspace/product/review/plan/STAMP-<plan-slug>.yaml`,
+   which prints the path with the time in place of STAMP, then the template to fill. Without uv,
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found `plan-review/v2` file is
+   converted to `v3` in place first.
 2. Before merging the new round, re-check each `open` finding against the current plan and set it
    `fixed`, with the resolution `found fixed in round <n>`, where the plan no longer has the
    defect.

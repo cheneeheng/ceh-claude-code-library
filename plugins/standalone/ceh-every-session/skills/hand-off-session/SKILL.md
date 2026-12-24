@@ -48,7 +48,10 @@ spare handoff file costs nothing and a missing one loses the state.
    `.agents_workspace/handoff/<YYYYMMDD-HHMMSS>-<session-id>-handoff.yaml` in the working
    directory, filling `${CLAUDE_SKILL_DIR}/assets/handoff.template.yaml` in the `handoff/v2` format in
    `${CLAUDE_SKILL_DIR}/references/handoff-schema.md`, quoting values as its Quoting rule says. Create the directory if
-   needed. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`. The `session` field keeps the first 8
+   needed. Start it with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/handoff.template.yaml .agents_workspace/handoff/STAMP-${CLAUDE_SESSION_ID}-handoff.yaml`,
+   which prints the path with the time in place of STAMP, then the template to fill. Without uv,
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. The `session` field keeps the first 8
    characters of the session id. In every field, write a path under the home folder with `~`
    (`repo: '~/work/proj'`), never the full home path: it names the user, and a handoff can sync
    to a remote. This covers a path inside a sentence or a command (`cd ~/work/proj`), where `~`
@@ -65,9 +68,10 @@ spare handoff file costs nothing and a missing one loses the state.
    - **A place for decisions:** when the caller names one (a file or a skill), set `forks_go_to`
      to it, and list each pending fork in `decisions_pending` as usual.
 
-   Then run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which
-   writes the `.md` beside it, and fix the YAML for each error it lists. Never edit the generated
-   `.md`. On exit 2 or 3, or without uv, say in the reply that the handoff went unchecked and
+   The plugin's hook checks the YAML on each write, renders the `.md` beside it and returns each
+   error to fix. When it says the check could not run, or no `.md` appears, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
+   generated `.md`. On exit 2 or 3, or without uv, say in the reply that the handoff went unchecked and
    unrendered.
 
 5. **Append one entry to the global index** at `~/.claude/handoff/index.yaml`, creating it with
@@ -158,5 +162,4 @@ one file.
 ## Output
 
 The handoff file fills `${CLAUDE_SKILL_DIR}/assets/handoff.template.yaml`, per the `handoff/v2`
-section of `${CLAUDE_SKILL_DIR}/references/handoff-schema.md`, and renders to the layout of
-`${CLAUDE_SKILL_DIR}/assets/handoff.template.md`.
+section of `${CLAUDE_SKILL_DIR}/references/handoff-schema.md`, and its `.md` is rendered from it.

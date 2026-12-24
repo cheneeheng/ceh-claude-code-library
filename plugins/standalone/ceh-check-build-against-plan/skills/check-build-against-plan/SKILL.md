@@ -24,8 +24,12 @@ feature that was never built. Done means every plan item has a status and the re
 ## Procedure
 
 1. **Find the plan.** Take the path from the arguments, matching a slug given in place of a path
-   as the format's Location section says, or the most recent plan in the plans folder whose
-   status is `building` or `built`, and say which. The format is in
+   as the format's Location section says. With none, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py list --status building --status built`,
+   naming the plan folder after `list` when the repo's `CLAUDE.md` sets one. It prints each plan's
+   file, status, creation time and title, newest first: take the first line, and say which. Name a
+   plan it lists as `invalid`, whose status is broken, in the reply and never take it. Without uv,
+   compare the status and creation time of each plan yourself. The format is in
    `${CLAUDE_SKILL_DIR}/references/plan-schema.md`. With no plan, use the spec the user names: an
    issue, a PRD, or a README section. With neither, stop: there is nothing to check against.
 
@@ -35,7 +39,8 @@ feature that was never built. Done means every plan item has a status and the re
    with errors, stop and report them, because a stage that acts on a broken plan builds the wrong
    thing. When its only error is a stale `.md`, run the same command with `render` and go on.
    When it exits 3 or uv is missing, say in the reply that the plan went unchecked, and go on.
-   After the last write to the YAML, run `render`.
+   The plugin's hook checks and renders the YAML on each write: run `render` yourself only when it
+   says the check could not run, or no `.md` appears.
 
 2. **List the plan items.** One row per Scope In item, per Design decision, per Scope Out item
    (which must be absent), and per phase Check.
@@ -146,12 +151,17 @@ Save the report, checking against a plan, to
 `.agents_workspace/product/review/build/<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, filling
 `${CLAUDE_SKILL_DIR}/assets/build-review.template.yaml` per the `build-review/v1` section of
 `${CLAUDE_SKILL_DIR}/references/build-review-schema.md`, and name the path in the reply. Follow the schema's Review
-lifecycle: a later check of the same plan finds its file and adds a round. Take
-`<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call when the file is first saved. After the
-last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
-which writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/build-review.template.md`, and fix the
-YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
-in the reply that the report went unchecked and unrendered.
+lifecycle: a later check of the same plan finds its file and adds a round. Start a new file with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/build-review.template.yaml .agents_workspace/product/review/build/STAMP-<plan-slug>.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template.
+
+The plugin's hook checks the YAML on each write, renders the `.md` beside it
+and returns each error to fix. When it says the
+check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
+generated `.md`. On exit 2 or 3, or without uv, say in the reply that the report went unchecked and
+unrendered.
 
 ## Fixing findings
 

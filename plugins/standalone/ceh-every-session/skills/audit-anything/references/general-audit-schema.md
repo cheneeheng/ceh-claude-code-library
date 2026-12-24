@@ -4,8 +4,8 @@ The audit `audit-anything` saves to
 `.agents_workspace/product/audit/general/<YYYYMMDD-HHMMSS>-<session-id>-<target>.yaml`, with its
 `.md` rendered beside it. Every run writes a new file, never edited after: a later audit of the
 same subject is a new file, and a fix goes in a fix record or a plan. A reference to it names the
-`.yaml`. Its layout is `../assets/general-audit.template.md`, relative to this file. The time comes
-from one `date +%Y%m%d-%H%M%S` call, and the session id is the whole id of the session that ran
+`.yaml`. Its layout is described below. The time comes
+from `artifact.py new`, and the session id is the whole id of the session that ran
 the audit. `<target>` names the subject, by the first of these that applies:
 
 - A kebab-case name the user gives.

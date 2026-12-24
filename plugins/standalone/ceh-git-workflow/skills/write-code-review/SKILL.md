@@ -155,17 +155,22 @@ name the path in the reply. Follow the schema's Review lifecycle, and read the d
 review file, so earlier rounds do not anchor this one:
 
 1. Find the branch's file. With none, the file is `<YYYYMMDD-HHMMSS>-<branch>.yaml`, the branch
-   with every `/` replaced by `-` and the time from one `date +%Y%m%d-%H%M%S` call. A found
-   `code-review/v2` file is converted to `v3` in place first.
+   with every `/` replaced by `-`, started with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/code-review.template.yaml .agents_workspace/product/review/code/STAMP-<branch>.yaml`,
+   which prints the path with the time in place of STAMP, then the template to fill. Without uv,
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found `code-review/v2` file is
+   converted to `v3` in place first.
 2. Re-check each `open` finding against the current diff and set it `fixed`, with the resolution
    `found fixed in round <n>`, where the code no longer has the defect.
 3. Append the round, and add its comments as findings with `round: <n>` and `status: open`,
    skipping one that repeats an `open` finding and reopening one that repeats a `fixed` finding.
 
-After the last edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`,
-which writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/code-review.template.md`, and fix the
-YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without uv, say
-in the reply that the review went unchecked and unrendered.
+The plugin's hook checks the YAML on each write, renders the `.md` beside it
+and returns each error to fix. When it says the
+check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. Never edit the
+generated `.md`. On exit 2 or 3, or without uv, say in the reply that the review went unchecked and
+unrendered.
 
 ## Fixing findings
 

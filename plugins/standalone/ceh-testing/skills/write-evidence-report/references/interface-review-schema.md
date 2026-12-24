@@ -3,8 +3,8 @@
 The review `review-interface` writes to
 `.agents_workspace/product/review/ux/<YYYYMMDD-HHMMSS>-<target>-interface/UX_REVIEW.yaml`, with
 its `.md` rendered beside it and the walker transcripts and screenshots beside the report. The
-time comes from one `date +%Y%m%d-%H%M%S` call when the folder is first made and never changes. A
-reference to it names the `.yaml`. Its layout is `interface-review.template.md`.
+time comes from `artifact.py new` when the folder is first made and never changes. A
+reference to it names the `.yaml`. Its layout is described below.
 
 **Lookup:** a later run of the skill on the same target finds the newest folder in
 `.agents_workspace/product/review/ux/` whose name matches `^\d{8}-\d{6}-<target>-interface$`, and

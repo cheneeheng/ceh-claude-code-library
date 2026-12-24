@@ -9,13 +9,23 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 from typing import Annotated, Literal
 
 import yaml
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationInfo,
+    field_validator,
+)
 
 NAME = "repurposed-post"
 VERSION = 2
+TWEET_MAX = 280
 
 Line = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, pattern=r"^[^\n]*$")
@@ -40,6 +50,25 @@ class RepurposedPost(BaseModel):
     format: Literal["thread", "linkedin", "tldr", "newsletter"]
     date: dt.date
     text: Body
+
+    @field_validator("text")
+    @classmethod
+    def _tweets_fit(cls, text: str, info: ValidationInfo) -> str:
+        if info.data.get("format") != "thread":
+            return text
+        # A tweet starts at the top or at a line opening with its number, `2/`.
+        tweets = [t for t in re.split(r"(?m)^(?=\d+/\s)", text) if t.strip()]
+        for n, tweet in enumerate(tweets, 1):
+            # X counts any URL as 23 characters, and [link] stands for one.
+            # less-code: X counts an emoji or a CJK character as 2, this counts 1. Weigh them
+            # by code point when threads use them.
+            size = len(re.sub(r"\[link\]|https?://\S+", "x" * 23, tweet.strip()))
+            if size > TWEET_MAX:
+                raise ValueError(
+                    f"tweet {n} has {size} characters, over {TWEET_MAX}: shorten it. Every "
+                    "tweet from the second on starts a line with its number, as in `2/ `"
+                )
+        return text
 
 
 MODEL = RepurposedPost

@@ -1876,8 +1876,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         *orchestration_fixtures,
         *competitor_report_fixtures,
         *markdown_format_fixtures,
-        # ceh-testing holds no plan model, so a plan YAML is not its to check.
-        *([{"script": "ceh-testing/artifact-render-hook.py", "stdin": write("broken.yaml"), "out": ""}] if have_uv else []),
+        # write-evidence-report adds a Record line to a plan, so ceh-testing holds the plan model and checks one.
+        *([{"script": "ceh-testing/artifact-render-hook.py", "stdin": write("broken.yaml"), "out": '"decision": "block"'}] if have_uv else []),
         {"script": "ceh-testing/artifact-render-hook.py", "stdin": write_at(stray), "env": no_uv, "out": ""},
     ]  # fmt: skip
 
@@ -2660,6 +2660,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {**guard(tst, "Edit", {**test_file, "file_path": f"{guarded}/web/a.spec.ts"}), "out": "ceh-testing:write-test-first"},
         *[{**guard(tst, "Write", test_file, started(s)), "out": ""} for s in (
             "ceh-testing:write-test-first", "ceh-testing:test-a-bug-fix", "ceh-testing:verify-behavior-preserved",
+            "ceh-testing:close-test-risk-gaps", "ceh-testing:design-test-cases", "ceh-testing:review-test-suite",
+            "ceh-web-frontend:check-visual-parity",
             "ceh-python-library:write-pytest-library-tests", "ceh-python-service:write-pytest-service-tests",
             "ceh-web-frontend:write-vitest-playwright-tests")],
         {**guard(tst, "Write", {**test_file, "file_path": f"{guarded}/src/check.py"}), "out": ""},

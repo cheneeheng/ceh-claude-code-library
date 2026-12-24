@@ -4,7 +4,7 @@ The file `hand-off-session` saves to
 `.agents_workspace/handoff/<YYYYMMDD-HHMMSS>-<session-id>-handoff.yaml` (`handoff/v2`, below), with
 the `.md` rendered beside it, or to the `.yaml` of the stem a caller passes with
 `save --file <path>`, overwritten on each save, and `load` reads back. A reference to it names the `.yaml`.
-`handoff.template.md` shows the `v1` layout, which the Markdown of a `v2` handoff keeps. The
+The Markdown of a `v2` handoff keeps the `v1` layout, described below. The
 `schema: handoff/v1` line stays as written.
 
 ## Frontmatter

@@ -8,8 +8,7 @@ diagrams settled before the build, and `ceh-build-plan:implement-from-plan` appe
 to it and edits a Technical Design entry the build changed. This file is
 copied word for word into every skill that reads or writes the file. A new file is a copy of
 `architecture.template.yaml`, per the `architecture/v3` section
-below. `architecture.template.md` is the layout its Markdown is rendered in, and its
-`schema: architecture/v2` line names that layout. A `v1` or `v2` Markdown file with no YAML
+below. Its Markdown is rendered in the `architecture/v2` layout, which this file describes. A `v1` or `v2` Markdown file with no YAML
 beside it is moved on its next update, as that section says.
 
 ## Numbering

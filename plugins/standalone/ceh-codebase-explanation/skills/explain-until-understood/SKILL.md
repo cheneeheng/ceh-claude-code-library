@@ -294,9 +294,10 @@ Before reading a saved `<subject>.yaml`, run
 report its errors, unless the only error is a stale `.md`, which the same command with `render`
 repairs. On exit 2 or 3, without uv, or when the command is denied, say that the record went
 unchecked, and read it anyway.
-After each edit, run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <subject>.yaml`,
-which writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/learning.template.md`, and fix the YAML
-for each error it lists. Never edit the generated `.md`. A `<subject>.md` with no YAML beside it
+The plugin's hook checks the YAML on each write, renders the `.md` beside it
+and returns each error to fix. When it says the
+check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <subject>.yaml`. Never edit the generated `.md`. A `<subject>.md` with no YAML beside it
 is a `learning/v1` file, edited in place. On exit 2 or 3, or without uv, say in the reply that the
 file went unchecked and unrendered.
 

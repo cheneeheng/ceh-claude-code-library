@@ -4,7 +4,7 @@ The review `write-code-review` saves to
 `.agents_workspace/product/review/code/<YYYYMMDD-HHMMSS>-<branch>.yaml`, with its `.md` rendered
 beside it, when its comments are not posted on a PR, one file per branch, edited in place by every
 later review of that branch. A reference to it names the `.yaml`. Its layout is
-`../assets/code-review.template.md`, relative to this file. `<branch>` is the branch name with
+described below. `<branch>` is the branch name with
 every `/` replaced by `-`, so `feat/export` is saved as `<time>-feat-export.yaml`. A new review is
 written as `code-review/v3` YAML, per the section at the end. An older `code-review/v2` file is
 converted in place when a new round finds it, per the Review lifecycle, and a `code-review/v1`
@@ -16,7 +16,7 @@ Every saved review follows these rules, whatever its kind. The section is copied
 into each review format's schema, and only the Targets line differs.
 
 - **Name:** `.agents_workspace/product/review/<kind>/<YYYYMMDD-HHMMSS>-<target>.yaml`, the time
-  from one `date +%Y%m%d-%H%M%S` call when the file is first saved, never changed after. It
+  printed by `artifact.py new` when the file is first saved, never changed after. It
   carries no session id, because several sessions edit a review in place.
 - **Lookup:** match names in the kind's folder against
   `^\d{8}-\d{6}-([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-)?<target>\.yaml$`, so an older name

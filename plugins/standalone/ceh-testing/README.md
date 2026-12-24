@@ -11,10 +11,10 @@ passing functional suite structurally miss. Load it alongside a stack plugin, no
 
 See [Getting started](../../../docs/GETTING_STARTED.md). Some parts need more installed:
 
-| Needs                            | For                                                         | Without it                                                      |
-| -------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
-| `python3` on PATH                | All three hooks                                             | Not tested. A hook that fails blocks no work                    |
-| [uv](https://docs.astral.sh/uv/) | Checking saved reports and fix records against their format | The agent is told once per session that the file went unchecked |
+| Needs                            | For                                                                                                                    | Without it                                                                                     |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `python3` on PATH                | All three hooks, and the timing script of `measure-performance`                                                        | Not tested. A hook that fails blocks no work, and the agent works the timings out itself       |
+| [uv](https://docs.astral.sh/uv/) | Checking saved reports and fix records against their format, and collecting the newest reports for the evidence report | The agent is told once per session that the file went unchecked, and reads the reports by hand |
 
 It also arrives by itself with `ceh-python-library`, `ceh-python-service` and `ceh-web-frontend`,
 which depend on it.
@@ -23,13 +23,13 @@ which depend on it.
 
 | Skill                       | Say or type                                                                                             | What it does                                                                                                                                                                                                             |
 | --------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `test-a-bug-fix`            | "fix this bug", a stack trace, `/ceh-testing:test-a-bug-fix`                                            | Writes the failing test before the fix, proves it goes red without the fix, bisects on it when the behavior used to work, and saves a fix record.                                                                        |
+| `test-a-bug-fix`            | "fix this bug" when the cause is known, a fix record, `/ceh-testing:test-a-bug-fix`                     | Writes the failing test before the fix, proves it goes red without the fix, bisects on it when the behavior used to work, and saves a fix record.                                                                        |
 | `design-test-cases`         | Loads by itself when deciding which inputs and scenarios a test should cover                            | Partitions, boundaries, decision tables, state transitions, pairwise, properties, metamorphic relations, fuzzing, forced dependency failure.                                                                             |
 | `review-test-suite`         | "are these tests any good", "flaky test", `/ceh-testing:review-test-suite`                              | Finds out whether a passing suite would catch a defect: assertion quality, mutation testing on the diff, flakiness, level and speed, branch coverage.                                                                    |
 | `verify-behavior-preserved` | "refactor this", "make sure nothing broke", `/ceh-testing:verify-behavior-preserved`                    | Before a change meant to alter no observable behavior (refactor, extraction, dependency or runtime upgrade, port), pins current behavior with characterization tests, golden files, a differential run.                  |
 | `close-test-risk-gaps`      | "is this ready", "before I open the PR", `/ceh-testing:close-test-risk-gaps`                            | A gate before calling work done: triages concurrency, contract drift, performance, authorization, and migration or rollout gaps. A class whose trigger does not fire is skipped explicitly.                              |
 | `write-test-first`          | "implement", "add a feature", "TDD", `/ceh-testing:write-test-first`                                    | Red, green, refactor per slice, whether or not tests were asked for.                                                                                                                                                     |
-| `measure-performance`       | "make this faster", "benchmark this", `/ceh-testing:measure-performance`                                | Vets the measurement against its noise, records a baseline, profiles before changing, one change per measurement and one commit per win.                                                                                 |
+| `measure-performance`       | "make this faster", "benchmark this", `/ceh-testing:measure-performance`                                | Vets the measurement against its noise, records a baseline, profiles before changing, one change per measurement and one commit per win. A script times a command and gives the median and spread.                       |
 | `explore-app-for-bugs`      | "QA this", "try to break it", `/ceh-testing:explore-app-for-bugs [report \| fix] [area]`                | Tries the running app, not its suite: charters over the changed areas, inputs, sequence, state, and environment tours, each bug reproduced twice. Report-only unless fix mode is asked for.                              |
 | `write-evidence-report`     | "are we ready to launch", "what have we proven", `/ceh-testing:write-evidence-report [product or path]` | Before a launch or a post about the product, rolls the latest test run and the QA, performance, security, and usability reports into one evidence report, with a dated run added each time. `ceh-blog-and-seo` reads it. |
 
@@ -53,8 +53,9 @@ Three hooks run by themselves while the plugin is enabled. [Settings](#settings)
 
 A test file is `test_*.py`, `*_test.py`, or `*.test.*` or `*.spec.*` in JS or TS. The guard allows
 the edit once a skill that owns writing tests has been started in the session, by a `Skill` tool
-call or a slash command: `write-test-first`, `test-a-bug-fix`, `verify-behavior-preserved`, or a
-stack testing skill named above. A skill that another skill's steps only name ("`write-test-first`
+call or a slash command: `write-test-first`, `test-a-bug-fix`, `verify-behavior-preserved`,
+`close-test-risk-gaps`, `design-test-cases`, `review-test-suite`, a stack testing skill named above,
+or `ceh-web-frontend:check-visual-parity`. A skill that another skill's steps only name ("`write-test-first`
 sets out how") still has to be started. Files outside the session's project pass, and so do the
 six tester agents' writes, since each preloads a testing skill. Any other subagent starts the skill
 itself: the session's own start does not count for it. The guard finds an Agent tool subagent's
@@ -65,9 +66,9 @@ setting switches it off in every plugin that ships it.
 ### Report check
 
 The check covers the files this plugin's skills save: the evidence report, the QA report, the
-performance reports, the test-suite review, and the fix record. It also checks a security audit,
-`UX_REVIEW.yaml` and `ERROR_MESSAGES.yaml`, so with `ceh-security-audit` or `ceh-usability`
-installed an error in one is reported by both plugins. A file with errors keeps its old Markdown
+performance reports, the test-suite review, and the fix record. It also checks a build plan, a
+security audit, `UX_REVIEW.yaml` and `ERROR_MESSAGES.yaml`, which the evidence report reads, whether
+or not the plugin that writes them is installed. A file with errors keeps its old Markdown
 until the errors are fixed.
 
 ## Settings

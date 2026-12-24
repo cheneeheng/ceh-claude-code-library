@@ -38,6 +38,7 @@ CHECKS = [
     "repo_rules",
     "registry",
     "setup_registry",
+    "doc_tables",
     "hygiene",
     "scripts",
     "hooks",

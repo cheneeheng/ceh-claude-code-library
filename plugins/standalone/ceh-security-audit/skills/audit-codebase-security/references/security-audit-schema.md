@@ -3,7 +3,7 @@
 The report `audit-codebase-security` saves to
 `.agents_workspace/product/audit/security/<YYYYMMDD-HHMMSS>-<session-id>-security-audit.yaml`, with
 its `.md` rendered beside it, never a committed path. A reference to it names the `.yaml`. Its
-layout is `security-audit.template.md`. A new report is written
+layout is described below. A new report is written
 as `security-audit/v2` YAML, per the section at the end, and an older `security-audit/v1` report
 stays as written, its `schema:` line included.
 

@@ -50,15 +50,17 @@ each confirmed bug after the report is written. Fix mode runs only when the user
 4. **Confirm each bug.** Reproduce it a second time from a clean start with the fewest steps that
    still trigger it. Capture the evidence: a screenshot, the console line, the response body, or
    the command output. A bug that would not happen twice is listed as unconfirmed, never dropped.
-5. **Write the report** as `QA_REPORT.yaml` in the Output shape, then run
-   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/QA_REPORT.yaml`, which
-   writes `QA_REPORT.md`, and fix the YAML for each error it lists. Never edit the generated `.md`.
+5. **Write the report** as `QA_REPORT.yaml` in the Output shape. The plugin's hook checks the YAML on
+   each write, renders `QA_REPORT.md` beside it and returns each error to fix. When it says the check
+   could not run, or no `.md` appears, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <dir>/QA_REPORT.yaml`. Never edit
+   the generated `.md`.
    On exit 2 or 3, or without uv, say in the reply that the report went unchecked and unrendered.
 6. **Fix mode only:** take confirmed bugs in severity order. Find the cause first
    (`ceh-coding-conduct:find-root-cause`, when installed), then invoke the Skill tool with
    skill="ceh-testing:test-a-bug-fix" to fix it with a failing test first. Re-run the bug's reproduction steps after the fix and record the commit and the result in the
-   bug's `fix`. Run `artifact.py check` on the YAML before the edit, stop on exit 1 with its
-   errors, and run `render` after it.
+   bug's `fix`. Run `artifact.py check` on the YAML before the edit, and stop on exit 1 with its
+   errors.
 
 ## Rules
 
@@ -78,7 +80,10 @@ each confirmed bug after the report is written. Fix mode runs only when the user
 Write `.agents_workspace/product/qa/<YYYYMMDD-HHMMSS>-<session-id>/QA_REPORT.yaml`, with
 screenshots and logs beside it, filling `${CLAUDE_SKILL_DIR}/assets/qa-report.template.yaml`, per the
 `qa-report/v2` section of `${CLAUDE_SKILL_DIR}/references/qa-report-schema.md`. `QA_REPORT.md` is rendered from it
-beside it, in the layout of `${CLAUDE_SKILL_DIR}/assets/qa-report.template.md`. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`.
+beside it. Start it with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/qa-report.template.yaml .agents_workspace/product/qa/STAMP-${CLAUDE_SESSION_ID}/QA_REPORT.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template.
 
 ## Stop conditions
 

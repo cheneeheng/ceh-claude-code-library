@@ -157,12 +157,13 @@ row before saving.
 
 ## Output
 
-A `structured-output-audit/v1` file, a copy of
-`${CLAUDE_SKILL_DIR}/assets/structured-output-audit.template.yaml`, saved to
+A `structured-output-audit/v1` file, saved to
 `.agents_workspace/product/audit/structured-output/<YYYYMMDD-HHMMSS>-${CLAUDE_SESSION_ID}-<target>.yaml`,
-the time from one `date +%Y%m%d-%H%M%S` call, with its `.md` rendered beside it by `artifact.py
-render` in the layout of `${CLAUDE_SKILL_DIR}/assets/structured-output-audit.template.md`. Every
-key, the target label and the per-verdict keys are in
+with its `.md` rendered beside it by `artifact.py render` in the layout of
+`${CLAUDE_SKILL_DIR}/assets/structured-output-audit.template.md`. Start it with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/structured-output-audit.template.yaml .agents_workspace/product/audit/structured-output/STAMP-${CLAUDE_SESSION_ID}-<target>.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template. Every key, the target label and the per-verdict keys are in
 `${CLAUDE_SKILL_DIR}/references/structured-output-audit-schema.md`. Without uv, say that the audit
 went unchecked and unrendered.
 

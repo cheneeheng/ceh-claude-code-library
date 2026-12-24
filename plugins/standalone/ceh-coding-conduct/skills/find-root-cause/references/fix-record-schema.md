@@ -3,7 +3,7 @@
 Every bug fix leaves a record, `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<slug>.yaml` in
 the target repo (`fix-record/v3`, below) with its `.md` generated beside it, unless the repo's
 `CLAUDE.md` names another location. A reference to it names the `.yaml`. The time is the record's
-creation, from one `date +%Y%m%d-%H%M%S` call, and never changes on later edits. It carries no
+creation, printed by `artifact.py new`, and never changes on later edits. It carries no
 session id, because several sessions edit a record in place. A record saved before 2026-11-17 is
 `<slug>.yaml` (`fix-record/v2`) or a `<slug>.md` with no YAML beside it (`fix-record/v1`), and
 keeps its name and contents. A workspace not yet migrated keeps its records in the older
@@ -90,7 +90,7 @@ in the fix folder against `^(\d{8}-\d{6}-)?<slug>\.yaml$`, newest by time prefix
 ## fix-record/v3: YAML with generated Markdown
 
 A `fix-record/v3` record is a copy of `fix-record.template.yaml`, and the `.md` of the same name is
-generated from it in the layout of `fix-record.template.md`, beside it. The YAML is the source:
+generated from it in the layout above, beside it. The YAML is the source:
 agents read and edit it, and nobody edits the Markdown, which opens with
 `generated_from: <file>.yaml` and a do-not-edit `generated_note`. A `v2` or `v1` record stays as written, and a `v2`
 record reports unchecked (exit 3), because the model is `v3` only. The templates named here are in

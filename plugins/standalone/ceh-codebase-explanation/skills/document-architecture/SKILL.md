@@ -1,9 +1,9 @@
 ---
 name: document-architecture
 description: >-
-  Load this skill when creating or updating ARCHITECTURE.yaml: diagrams of the built system and a
-  Key Decisions log. Trigger on "write the architecture doc", "diagram the system", "record this
-  decision". Not for how features connect (use ceh-product-direction:write-functional-architecture).
+  Load this skill when drawing a built system, or when its shape changed: the diagrams and Key
+  Decisions log of ARCHITECTURE.yaml. Trigger on "write the architecture doc", "diagram the
+  system". Not for how features connect (use ceh-product-direction:write-functional-architecture).
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
@@ -31,13 +31,15 @@ Key Decisions entries, so a reader gets the reasoning without opening every plan
 
 1. **Check the YAML.** Run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <dir>/ARCHITECTURE.yaml` and stop
-   on exit 1 with its errors. With no file yet, start one as Storage says.
+   on exit 1 with its errors. On exit 2 or 3, or without uv, say in the report that the file went
+   unchecked and unrendered. With no file yet, start one as Storage says.
 2. **Edit the YAML:** the Overview first when it is missing, then each diagram the change touches,
    then any new Key Decisions entry. A diagram marked `planned: true` that you bring in line
    with the code loses the mark, and the built entry of the same `name` that it replaces is
    deleted.
-3. **Render the Markdown:** run `artifact.py` with `render`, and fix the YAML for each error it
-   lists.
+3. **Check the Markdown.** The plugin's hook checks the YAML on each write, renders
+   `ARCHITECTURE.md` beside it and returns each error to fix. When it says the check could not run,
+   or no `.md` appears, run `artifact.py` with `render`.
 4. **Render the Mermaid blocks** of that Markdown and look at the images, with the Mermaid CLI
    command under Rules. After fixing a diagram in the YAML, repeat step 3.
 
@@ -52,23 +54,16 @@ Key Decisions entries, so a reader gets the reasoning without opening every plan
   `ceh-product-direction:write-functional-architecture`'s document, never a diagram here.
 - **Leave `technical_design` as written.** The section records the choices several features
   share, and this skill draws what the code is, so write no entry there, change none, and append no `key_decisions` entry on a topic an
-  entry covers. A new file drops the template's `technical_design` key. When
-  the code contradicts an entry, say so in the report, and that
+  entry covers. When the code contradicts an entry, say so in the report, and that
   `ceh-build-plan:write-technical-design` changes it.
-- **The minimum text a newcomer needs, never a wall of text.** Each diagram opens with a short
-  walkthrough: one or two sentences on how to read it, then up to three bullets on what to notice
-  (the surprising branch, the lock, the two-request round trip). It never restates the diagram,
-  its table, or Key Decisions.
+- **The minimum text a newcomer needs, never a wall of text.** A diagram's `notice` bullets
+  name what surprises: the odd branch, the lock, the two-request round trip.
 - **Split a diagram when it stops reading cleanly**, not only when it stops fitting one screen:
   edges crossing or back-tracking, or more than about a dozen edges. Split by stage or subsystem,
   one numbered subsection each, and never shrink the labels to buy room.
-- **Write the YAML, never the Markdown.** The document is `ARCHITECTURE.yaml` (`architecture/v3`),
-  and `ARCHITECTURE.md` is rendered from it with its numbers, Contents list and anchors, per
-  `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`. Before an edit, run
-  `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <dir>/ARCHITECTURE.yaml` and stop
-  on exit 1 with its errors. After the last edit, run it with `render` and fix the YAML for each
-  error it lists. On exit 2 or 3, or without uv, say in the report that the file went unchecked
-  and unrendered. An `ARCHITECTURE.md` with no YAML beside it is moved first, as the schema says.
+- **Write the YAML, never the Markdown**, in the `architecture/v3` format of
+  `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`: read it before the first edit. It holds
+  every key, the numbering, and how an `ARCHITECTURE.md` with no YAML beside it is moved first.
 - **Render every Mermaid block and look at the images before finishing**, per the last rule
   below. Crossing edges survive a read of the source and show only in the picture. When no
   renderer can run, say so in the report.
@@ -90,14 +85,8 @@ A diagram can render without an error and still be unreadable:
 
 ## The 3-second read
 
-`ARCHITECTURE.md` opens, after its Contents list, with an `## 01. Overview` section a newcomer
-absorbs in seconds, before any diagram. It answers "what is this thing?" and nothing else. Two
-parts:
-
-1. **A short bullet list**, one bullet per idea: what the system does and for whom (an end user,
-   an operator, or the developer importing it), then one bullet per stage of the system.
-   Problem-domain words only.
-2. **One line of shape** — the whole system as a single left-to-right flow, 3–6 nodes.
+The Overview, `bullets` and `flow` in the YAML, answers "what is this thing?" and nothing else. It
+renders like this:
 
 ````markdown
 ## 01. Overview
@@ -188,18 +177,12 @@ stateDiagram-v2
 
 ## Key Decisions
 
-The durable record of significant architectural decisions — ones that would confuse a future
-developer without context, or that reversing would require a migration or refactor. This is the
-single home for decision rationale; record one whenever you choose a framework/runtime/persistence
-strategy, pick between fundamentally different patterns, plan a major dependency upgrade, or reverse
-a prior decision in a new version.
+The record of decisions the built system already follows, and that would confuse a future developer
+without context or take a migration or refactor to reverse. Add an entry when a change you are
+drawing brought in or replaced a pattern, a runtime or a store, took a major dependency upgrade, or reversed an
+earlier decision. Choosing a framework or a stack before anything is built is
+`ceh-build-plan:write-technical-design`'s step, never an entry here.
 
-Append entries to `key_decisions` in `ARCHITECTURE.yaml`, newest last, in the shape of
-`${CLAUDE_SKILL_DIR}/assets/architecture.template.yaml`, per `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`. The rendered
-Markdown shows them as the numbered Key Decisions section at the bottom.
-
-- **Never delete a decision.** To change one, append a new entry and mark the old one
-  `Superseded by <date title>`. The trail is the cross-version narrative.
 - **Never silently diverge** from an accepted decision — supersede it on the record first.
 - Keep entries short. The diagrams carry the structure; these carry the reasoning.
 
@@ -207,8 +190,7 @@ Markdown shows them as the numbered Key Decisions section at the bottom.
 
 `.agents_workspace/product/ARCHITECTURE.yaml` and the `ARCHITECTURE.md` rendered beside it, in the
 target repo, unless the repo's `CLAUDE.md` names another path. A new file starts as a copy of
-`${CLAUDE_SKILL_DIR}/assets/architecture.template.yaml`, and an older Markdown file is moved to the YAML on the next
-update. Later planning reads it there, so save it nowhere else unless the repo's `CLAUDE.md` says
+`${CLAUDE_SKILL_DIR}/assets/architecture.template.yaml`. Later planning reads it there, so save it nowhere else unless the repo's `CLAUDE.md` says
 so. `.agents_workspace/product/` holds the files the people and agents
 building the product read, and `docs/` is left to users of the product. When a
 `.agents_workspace/ARCHITECTURE.md` from an earlier version, or an `ARCHITECTURE.md` at the old

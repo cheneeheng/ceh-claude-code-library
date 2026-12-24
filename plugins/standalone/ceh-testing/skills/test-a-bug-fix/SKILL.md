@@ -2,9 +2,8 @@
 name: test-a-bug-fix
 description: >-
   Load this skill when a bug, crash, or regression is being fixed, before writing the fix: the
-  smallest failing test first, proven red without the fix. Trigger on "fix this bug", fixing a
-  fix record, a stack trace, a bug-fix PR with no test, or a first test for a
-  reported bug.
+  smallest failing test, proven red without the fix. Trigger on "fix this bug", a fix record, a
+  bug-fix PR with no test. Not for an unknown cause (use ceh-coding-conduct:find-root-cause first).
 disable-model-invocation: false
 user-invocable: true
 compatibility: >-
@@ -103,20 +102,22 @@ the open record of the bug's functionality, `status: diagnosed`, in
 - **A `fix-record/v3` `.yaml`**: run
   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <the record>.yaml` first, and
   stop on exit 1 with its errors. On the issue this fix closes, set `fix`, one `tests` item per
-  value line and `status: fixed`, set the record's `status` to the one its issues derive, then run
-  the same command with `render`, which writes the `.md`, and fix the YAML for each error it
-  lists. Never edit the generated `.md`.
+  value line and `status: fixed`, and set the record's `status` to the one its issues derive. The
+  plugin's hook checks the YAML on each write, renders the `.md` beside it and returns each error to
+  fix. When it says the check could not run, or no `.md` appears, run the same command with `render`.
+  Never edit the generated `.md`.
 - **A `fix-record/v2` `.yaml`**, which reports unchecked (exit 3): set `fix`, one `tests` item
   per value line and `status: fixed` in its own form, and say in the reply that it went unchecked.
 - **A `.md` with no `.yaml` beside it** (`fix-record/v1`): fill its Fix section with the value
   lines and set `status: fixed`, in the `v1` form.
 
-With none, create a new record,
-`.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<functionality-slug>.yaml` with the time from
-one `date +%Y%m%d-%H%M%S` call, from `${CLAUDE_SKILL_DIR}/assets/fix-record.template.yaml`, holding one `fixed` issue
+With none, create a new record, started with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/fix-record.template.yaml .agents_workspace/product/fix/STAMP-<functionality-slug>.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template. It holds one `fixed` issue
 with the reproducer as its `symptom` and `diagnosis.known_from_report` naming where the report
 gives the cause, `previous:` set to a closed record of the functionality, and `plan:` set from the
-fixed `file:line` as the format says, then render it. On exit 2 or 3, or without uv, say in the reply that the record went unchecked and unrendered. The
+fixed `file:line` as the format says. The hook renders it as above. On exit 2 or 3, or without uv, say in the reply that the record went unchecked and unrendered. The
 commit says what changed, and the record keeps why, for whoever touches this code next.
 
 ### When it used to work — bisect on the reproducer
@@ -148,8 +149,9 @@ mark commits that cannot build with `git bisect skip` rather than guessing good 
 Timing, ordering, concurrency, and environment bugs often will not fail on demand. Do not give up
 and ship untested — instead:
 
-- Run the candidate reproducer in a loop (`pytest --count=50`, or `vitest run --repeats=50` on
-  Vitest 5+) or under randomized order/seed. Intermittent red is still a reproduction.
+- Run the candidate reproducer in a loop (`pytest --count=50` where `pytest-repeat` is installed, a
+  shell loop over the plain command where it is not, or `vitest run --repeats=50` on Vitest 5+) or
+  under randomized order/seed. Intermittent red is still a reproduction.
 - Force the race directly rather than waiting for it: inject the delay, fire the two calls in
   parallel, or call the operation twice. See `ceh-testing:close-test-risk-gaps` for the
   concurrency and idempotency recipes.

@@ -4,7 +4,7 @@ The file `stress-test-plan` saves to
 `.agents_workspace/product/review/stress-test/<YYYYMMDD-HHMMSS>-<topic>.yaml`, with its `.md`
 rendered beside it, when there is no plan file to write the outcome back to, one file per topic,
 updated in place by every later stress test of that topic. A reference to it names the `.yaml`.
-Its layout is `../assets/stress-test.template.md`, relative to this file. A new file is written as
+Its layout is described below. A new file is written as
 `stress-test/v3` YAML, per the section at the end. A found `stress-test/v2` file is converted to
 v3 in place before it is updated: its `schema` line changes and it gains a `verdict`. An older
 `stress-test/v1` file, a `.md` with no YAML beside it, stays as written, its `schema:` line
@@ -16,7 +16,7 @@ Every saved review follows these rules, whatever its kind. The section is copied
 into each review format's schema, and only the Targets line differs.
 
 - **Name:** `.agents_workspace/product/review/<kind>/<YYYYMMDD-HHMMSS>-<target>.yaml`, the time
-  from one `date +%Y%m%d-%H%M%S` call when the file is first saved, never changed after. It
+  printed by `artifact.py new` when the file is first saved, never changed after. It
   carries no session id, because several sessions edit a review in place.
 - **Lookup:** match names in the kind's folder against
   `^\d{8}-\d{6}-([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-)?<target>\.yaml$`, so an older name

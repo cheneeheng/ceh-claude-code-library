@@ -11,9 +11,9 @@ derives from app plans, it carries a `derived_from` field naming the plans it wa
 `find-product-market-fit` creates the file and owns all 13 sections. The specialist skills each
 deepen named sections with one subsection, listed under [Specialist subsections](#specialist-subsections).
 
-## Template
+## Layout
 
-`business-plan.template.md` shows the `v2` layout, which the Markdown of a `v3` plan keeps: its
+The Markdown of a `v3` plan keeps the `v2` layout: its
 frontmatter, the contents list, and the 13 section headings. The `schema: business-plan/v2` line
 stays as written. Two older forms move up on the next revision:
 
@@ -172,13 +172,14 @@ The format in code is `business-plan-model.py` beside this file, and
 
 **Every skill, every run:**
 
-1. Before reading the plan, run
+1. Before reading the plan, which the router leaves to the specialist it calls, run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <dir>/BUSINESS_PLAN.yaml`. Exit
    `1` lists each error with its field path: stop and report them. When the only error is a stale
    `.md`, run `render` and go on. Exit `2` or `3`, or no uv, is said in the reply as "not checked",
    and the skill goes on with the YAML.
-2. A skill that writes runs `render` after its last edit, and fixes the YAML for each error it
-   lists.
+2. The plugin's hook checks the YAML on each write, renders the `.md` beside it and returns each
+   error to fix. A skill that writes runs `render` itself only when the hook says the check could not
+   run, or no `.md` appears.
 3. With only a Markdown plan and no YAML, `develop-business-plan` moves it before it dispatches a
    specialist, and `find-product-market-fit` moves it when it runs without the router. Any other
    skill stops and names `develop-business-plan`. The move first brings an

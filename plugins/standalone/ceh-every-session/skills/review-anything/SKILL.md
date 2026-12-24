@@ -118,9 +118,10 @@ findings checked against their cited places, and the reply gives the verdict and
    3. Merge the new round: a finding that repeats an `open` one is not added again, and one that
       repeats a `fixed` one reopens it with a note in its resolution.
 
-   Then run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which
-   writes the `.md` beside it, and fix the YAML for each error it lists. Without uv, say that the
-   review went unchecked and unrendered. Reply with the verdict, the findings, what was not
+   The plugin's hook checks the YAML on each write, renders the `.md` beside it and returns each
+   error to fix. When it says the check could not run, or no `.md` appears, run
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. On exit 2 or 3, or
+   without uv, say that the review went unchecked and unrendered. Reply with the verdict, the findings, what was not
    covered, and the file path.
 
 6. **Fix findings** only as the next section says.
@@ -137,7 +138,7 @@ nothing. For a subject inside `.agents_workspace/`, make no branch and leave the
 workspace's own sync. With no user present, fix nothing and report the findings.
 
 Fix the chosen blocking findings first and advisory ones only after a passing verdict, per Rounds,
-then set each fixed finding's `status` and `resolution` and render again.
+then set each fixed finding's `status` and `resolution`.
 
 ## Rules
 
@@ -182,11 +183,13 @@ is not known up front, so asking once at that point is still asking once.
 
 ## Output
 
-A `general-review/v1` file, a copy of
-`${CLAUDE_SKILL_DIR}/assets/general-review.template.yaml`, saved to
-`.agents_workspace/product/review/general/<YYYYMMDD-HHMMSS>-<target>.yaml`, the time from one
-`date +%Y%m%d-%H%M%S` call when the file is first saved, with its `.md` rendered beside it in the
-layout of `${CLAUDE_SKILL_DIR}/assets/general-review.template.md`. Every key, the target name rule
+A `general-review/v1` file, saved to
+`.agents_workspace/product/review/general/<YYYYMMDD-HHMMSS>-<target>.yaml`, with its `.md` rendered
+beside it. Start a new file
+with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/general-review.template.yaml .agents_workspace/product/review/general/STAMP-<target>.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template. Every key, the target name rule
 and the verdict rules are in `${CLAUDE_SKILL_DIR}/references/general-review-schema.md`. The
 reader's `verdict`, `verdict_detail` and `not_covered` go to the round's keys of the same names,
 and each finding's `location`, `label` and `comment` to a finding's, with `round` and

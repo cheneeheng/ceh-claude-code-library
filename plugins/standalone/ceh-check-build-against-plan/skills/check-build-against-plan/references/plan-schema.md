@@ -13,7 +13,7 @@ repo's `CLAUDE.md` names another plan folder. A plan shapes the repo for whoever
 lives with the project's other product artifacts. A workspace not yet migrated keeps its plans in
 the older `.agents_workspace/product/plans/`: a skill that looks for a plan also looks there, and
 saves a new plan only to `plan/`. `<slug>` is kebab-case from the goal: `mvp`, `checkout-flow`.
-The time is the plan's creation, from one `date +%Y%m%d-%H%M%S` call, and never changes on later
+The time is the plan's creation, printed by `artifact.py new`, and never changes on later
 edits. It carries no session id, because several sessions edit a plan in place. A plan saved
 before 2026-11-17 is `<slug>.yaml` and keeps that name. Where this file writes `<slug>.yaml` or
 `<slug>.md`, it means the plan's whole file stem.
@@ -34,10 +34,10 @@ when the new work touches what it built, so finished plans stay cheap to keep.
 `docs/` is left to what users of the product read. A reference to a plan names its `.yaml`, and a
 `plan/v1` plan with no YAML is its `<slug>.md`.
 
-## Template
+## Layout
 
-`plan.template.md` shows the `plan/v1` layout, which the Markdown of a `plan/v2` plan keeps: its
-frontmatter, then its sections in that order. The `schema: plan/v1` line stays as written, so a
+The Markdown of a `plan/v2` plan keeps the `plan/v1` layout: its
+frontmatter, then the sections below in that order. The `schema: plan/v1` line stays as written, so a
 reader can tell which version of the format a plan follows.
 
 **Frontmatter:**

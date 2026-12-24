@@ -305,11 +305,13 @@ BAD = [
 ]  # fmt: skip
 
 
-def run(command: str, text: str, folder: str) -> subprocess.CompletedProcess:
+def run(
+    command: str, text: str, folder: str, script: Path = SCRIPT
+) -> subprocess.CompletedProcess:
     path = Path(folder) / "FUNCTIONAL_ARCHITECTURE.yaml"
     path.write_text(text, encoding="utf-8")
     return subprocess.run(
-        [UV, "run", "--quiet", "--script", str(SCRIPT), command, str(path)],
+        [UV, "run", "--quiet", "--script", str(script), command, str(path)],
         capture_output=True, text=True, encoding="utf-8", timeout=120,
     )  # fmt: skip
 
@@ -368,6 +370,15 @@ class FunctionalArchitectureTests(unittest.TestCase):
                 "    flowchart TD", "    %%{init: {}}%%\n    flowchart TD"
             )
             self.assertEqual(run("check", text, tmp).returncode, 0)
+
+    def test_the_skills_that_read_the_file_can_check_it(self):
+        skills = SCRIPT.parents[2] / "ceh-build-plan/skills"
+        for skill in ("write-technical-design", "write-build-plan"):
+            script = skills / skill / "scripts/artifact.py"
+            with self.subTest(skill), tempfile.TemporaryDirectory() as tmp:
+                self.assertEqual(run("check", GOOD, tmp, script).returncode, 0)
+                bad = GOOD.replace("mirrors: F01", "mirrors: F09")
+                self.assertEqual(run("check", bad, tmp, script).returncode, 1)
 
 
 class MissingPrdTests(unittest.TestCase):

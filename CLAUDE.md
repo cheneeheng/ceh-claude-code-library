@@ -54,7 +54,7 @@ plugins/                      # All plugins — one directory per plugin, no sta
 tools/
 ├── audit-plugin-against-prompting-guides/ # README.md pointer only — the tools live in the .claude/skills/ folder of the same name
 ├── setup/                     # setup.py — installs the tools, plugins and settings a machine needs, after asking; own README.md
-├── skills-sync/               # Copies skills into a project's .claude/skills/ — py/sh/ps1/html, own README.md
+├── skills-sync/               # Copies skills into a project's .claude/skills/ — one Python script, own README.md
 └── validate-plugins/          # The CI gate — stdlib-only Python, own README.md
 ```
 
@@ -107,6 +107,9 @@ python tools/validate-plugins/validate.py
 # Unit tests for the validator and the setup script — CI runs these after validate.py
 python -m unittest discover -s tools/validate-plugins/tests
 python -m unittest tools/setup/test_setup.py
+
+# Build plans in the local .agents_workspace, which CI never sees (needs uv)
+uv run --script tools/validate-plugins/check_local_plans.py
 
 # Strict YAML parse check of one plugin's skills and agents
 claude plugin validate plugins/standalone/ceh-<plugin>

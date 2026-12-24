@@ -56,12 +56,12 @@ become a plan's goals (`decision-business-plan-readers.md`).
 
 Every path below is under `.agents_workspace/product/` in the target repo.
 
-| Stage | Reads                                                                                                                                         | Writes                                                                                                                                      |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shape | an idea, a conversation, the repo, the competitor reports, and from the second round `EVIDENCE.yaml`, each checked first                      | `business/BUSINESS_PLAN.yaml`, `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` and `FUNCTIONAL_ARCHITECTURE.yaml`, each with its generated `.md` |
-| Build | `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` and `ARCHITECTURE.yaml` when present, each checked first (the `.md` when no YAML exists), the repo | `plan/<slug>.yaml` and its generated `<slug>.md`, the code, `ARCHITECTURE.yaml` and its generated `.md`                                     |
-| Prove | the plan, the code                                                                                                                            | `EVIDENCE.yaml` and its generated `EVIDENCE.md`: tests, QA, security, usability, performance                                                |
-| Tell  | `VISION.yaml`, `PRD.yaml`, `business/BUSINESS_PLAN.yaml` and `EVIDENCE.yaml` when present, each checked first (the `.md` when no YAML exists) | posts, listings, SEO pages                                                                                                                  |
+| Stage | Reads                                                                                                                                                                         | Writes                                                                                                                                      |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shape | an idea, a conversation, the repo, the competitor reports, and from the second round `EVIDENCE.yaml`, each checked first                                                      | `business/BUSINESS_PLAN.yaml`, `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml` and `FUNCTIONAL_ARCHITECTURE.yaml`, each with its generated `.md` |
+| Build | `VISION.yaml`, `STRATEGY.yaml`, `PRD.yaml`, `FUNCTIONAL_ARCHITECTURE.yaml` and `ARCHITECTURE.yaml` when present, each checked first (the `.md` when no YAML exists), the repo | `plan/<slug>.yaml` and its generated `<slug>.md`, the code, `ARCHITECTURE.yaml` and its generated `.md`                                     |
+| Prove | the plan, the code                                                                                                                                                            | `EVIDENCE.yaml` and its generated `EVIDENCE.md`: tests, QA, security, usability, performance                                                |
+| Tell  | `VISION.yaml`, `PRD.yaml`, `business/BUSINESS_PLAN.yaml` and `EVIDENCE.yaml` when present, each checked first (the `.md` when no YAML exists)                                 | posts, listings, SEO pages                                                                                                                  |
 
 Shape to Build: `ceh-product-direction` writes `VISION.yaml` and `STRATEGY.yaml`, and
 `ceh-build-plan` reads them, putting what a plan would contradict under Open, and writes the
@@ -71,7 +71,9 @@ status, so the next plan is picked from a list: `ceh-build-plan:write-build-plan
 from its requirements and links the plan back, `ceh-build-plan:implement-from-plan` marks it
 built, and `ceh-every-session:whats-next` names the next one to plan. After the PRD, `ceh-product-direction` writes
 `FUNCTIONAL_ARCHITECTURE.yaml`, how the features work together and what each item the product
-keeps can become, which no Build skill reads yet. `ceh-product-direction` also writes
+keeps can become. `ceh-build-plan:write-technical-design` reads it for the states and hand-overs
+the design must carry, and `ceh-build-plan:write-build-plan` for how the planned feature connects
+to the others. `ceh-product-direction` also writes
 `business/BUSINESS_PLAN.yaml`, which no Build skill reads. Prove to
 Tell: `ceh-testing:write-evidence-report` rolls the checks' reports into `EVIDENCE.yaml`, and
 `ceh-blog-and-seo:draft-post` and `ceh-blog-and-seo:write-project-listing-text` read it with
@@ -286,8 +288,22 @@ it installed be disabled. A document carries the route at no install cost. The b
 
 This list shrinks as the gaps close. Remove a line in the PR that closes it.
 
-- No Build skill reads `FUNCTIONAL_ARCHITECTURE.yaml`, which Shape writes before any technical
-  design.
+- **Session retros are saved and never read again.** `ceh-session-learning:diagnose-session` saves
+  a report, and once that session has routed its issues, no skill opens it. `write-period-retro`
+  looks only for earlier period retros, and `prevent-repeat-mistake` only for its own reports. A
+  cause found in three sessions therefore stays in three separate files. The learning loop, first
+  in the likely order above, is where this closes.
+- **Upkeep between versions has no skill.** Two moments are missing: an issue arrives and must be
+  checked, deduplicated and ranked, and a project's dependencies are due for an upgrade.
+  `ceh-testing:verify-behavior-preserved` covers only the proof that an upgrade changed no
+  behavior. Both are open ideas in [`IDEAS.md`](IDEAS.md), "Issue triage" and "Dependency upgrade
+  pass", and wait there until a run or a real project shows the break.
+- **Operating a launched product has no skill.** The route ends at Tell, and nothing covers
+  deploying, monitoring, handling an incident or holding its post-mortem. The hotfix path of
+  `ceh-git-workflow:release` ends at publishing and lists those steps for a person, and
+  `ceh-documentation:write-guides-and-runbooks` writes the runbook that person follows. Closing
+  this adds a stage after Tell, which first needs a change to [`VISION.md`](VISION.md) in a pull
+  request of its own.
 
 ## Open questions
 

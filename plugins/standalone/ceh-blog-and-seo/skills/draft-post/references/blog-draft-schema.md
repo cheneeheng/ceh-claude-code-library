@@ -1,7 +1,7 @@
 # Blog draft schema
 
 A post `draft-post` or `edit-post` saves under `.agents_workspace/product/blog/` or beside a draft on
-disk. Each is a `.yaml`, with its `.md` rendered beside it in the layout of `blog-draft.template.md`,
+disk. Each is a `.yaml`, with its `.md` rendered beside it in the layout described below,
 and a reference to it names the `.yaml`. A post in a blog repo, new or published, is not in this
 format: it keeps the front matter its site builds the page from and gets no YAML. A new draft is
 written as `blog-draft/v2` YAML, per the section at the end, and an older `blog-draft/v1` draft, a

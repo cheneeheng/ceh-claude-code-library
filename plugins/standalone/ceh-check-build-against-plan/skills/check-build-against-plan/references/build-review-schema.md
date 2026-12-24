@@ -3,8 +3,8 @@
 The report `check-build-against-plan` saves on every run to
 `.agents_workspace/product/review/build/<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, with its `.md`
 rendered beside it, one file per plan, edited in place by every later check of that plan's build.
-A reference to it names the `.yaml`. Its layout is `../assets/build-review.template.md`, relative
-to this file. A check against a spec that is not a plan saves nothing.
+A reference to it names the `.yaml`. Its layout is described
+below. A check against a spec that is not a plan saves nothing.
 
 ## Review lifecycle
 
@@ -12,7 +12,7 @@ Every saved review follows these rules, whatever its kind. The section is copied
 into each review format's schema, and only the Targets line differs.
 
 - **Name:** `.agents_workspace/product/review/<kind>/<YYYYMMDD-HHMMSS>-<target>.yaml`, the time
-  from one `date +%Y%m%d-%H%M%S` call when the file is first saved, never changed after. It
+  printed by `artifact.py new` when the file is first saved, never changed after. It
   carries no session id, because several sessions edit a review in place.
 - **Lookup:** match names in the kind's folder against
   `^\d{8}-\d{6}-([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-)?<target>\.yaml$`, so an older name

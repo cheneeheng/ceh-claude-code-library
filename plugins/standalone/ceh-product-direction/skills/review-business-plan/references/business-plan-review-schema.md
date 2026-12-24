@@ -3,8 +3,8 @@
 The report `review-business-plan` saves to
 `.agents_workspace/product/review/business-plan/<YYYYMMDD-HHMMSS>-business-plan-review.yaml`, with
 its `.md` rendered beside it, one file edited in place by every later review of the business plan.
-A reference to it names the `.yaml`. Its layout is `../assets/business-plan-review.template.md`,
-relative to this file. A new report is written as `business-plan-review/v3` YAML, per the section
+A reference to it names the `.yaml`. Its layout is described
+below. A new report is written as `business-plan-review/v3` YAML, per the section
 at the end. An older `business-plan-review/v2` file is converted in place when a new round finds
 it, per the Review lifecycle, and a `business-plan-review/v1` report, a `.md` with no YAML beside
 it, stays as written.
@@ -15,7 +15,7 @@ Every saved review follows these rules, whatever its kind. The section is copied
 into each review format's schema, and only the Targets line differs.
 
 - **Name:** `.agents_workspace/product/review/<kind>/<YYYYMMDD-HHMMSS>-<target>.yaml`, the time
-  from one `date +%Y%m%d-%H%M%S` call when the file is first saved, never changed after. It
+  printed by `artifact.py new` when the file is first saved, never changed after. It
   carries no session id, because several sessions edit a review in place.
 - **Lookup:** match names in the kind's folder against
   `^\d{8}-\d{6}-([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-)?<target>\.yaml$`, so an older name

@@ -84,11 +84,11 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
    `covers`, and the renderer writes its "Covers" sentence. Write `coverage` and `take` in one
    Write, because the check rejects a Partial or Gap no row covers.
 8. **Write the report** as `.agents_workspace/competitor-analysis/<slug>.yaml`, in the shape under
-   Output, one file per competitor. Create the directory if it does not exist. After the last
-   write, run from the repo root
-   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check .agents_workspace/competitor-analysis/<slug>.yaml` and fix
-   every error it lists, and run the same command with `render` when the hook is off, since the
-   hook renders `<slug>.md` on each write. Without uv, say in the reply that the report went
+   Output, one file per competitor. Create the directory if it does not exist. The plugin's hook
+   checks the YAML on each write, renders `<slug>.md` beside it and returns each error to fix. When it
+   says the check could not run, or no `.md` appears, run from the repo root
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render .agents_workspace/competitor-analysis/<slug>.yaml`.
+   Without uv, say in the reply that the report went
    unchecked and unrendered.
    **A slug that already has a report.** A fresh analysis replaces it, and the reply names the file
    it replaced. A second pass on a `v1` report (a `<slug>.md` with no `.yaml` beside it) amends it
@@ -144,7 +144,7 @@ a glance, and `render-page.py` has written the HTML page from the YAML as it now
 The decision comes first, so a reader who stops after section 1 still has the answer. The report
 is `<slug>.yaml`, a copy of `${CLAUDE_SKILL_DIR}/assets/competitor-report.template.yaml` filled per the
 `competitor-report/v2` section of `${CLAUDE_SKILL_DIR}/references/competitor-report-schema.md`, and its `<slug>.md` is
-generated in the layout of `${CLAUDE_SKILL_DIR}/assets/competitor-report.template.md`. Never edit the `.md`: edit the
+generated from it. Never edit the `.md`: edit the
 YAML, which the hook or `artifact.py render` renders again.
 
 ## Stop conditions

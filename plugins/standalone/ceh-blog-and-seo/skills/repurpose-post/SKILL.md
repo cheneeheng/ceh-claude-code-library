@@ -69,13 +69,13 @@ Produce every requested format, each labelled with a `##` heading, in order: Thr
 ```
 [Opening tweet]:    the post's opening moment or thought, standalone
 [Tweet 2]:          the setup
-[Tweets 3–N]:       one beat per tweet, numbered ("2/")
-[Closing tweet]:    the open thread, then the link
+[Tweets 3–N]:       one beat per tweet, numbered ("3/")
+[Closing tweet]:    the open thread, then the link, numbered too
 ```
 
 - **Opening tweet**: must work standalone, no "A thread on…" filler. Open where the post opens: inside a moment or a thought, in the author's words. Not a teaser line engineered to stop the scroll.
 - **Numbered tweets** ("2/" style from tweet 2): each must make sense on its own. Rewrite anything that only makes sense via the previous tweet. No same-sentence-split continuations. Full sentences in the post's register, not staccato one-liners.
-- **Length**: ≤ 280 characters each. Measure every tweet with a short script, not by eye, and shorten any that is over.
+- **Length**: ≤ 280 characters each. The check of the saved YAML measures every tweet and names one that is over, so write no script for it. Save the thread and fix what the check returns before you show it in the reply.
 - **Count**: as many as the post's beats support, usually 5–12, with no filler. If the post only supports 4 good tweets, make 4.
 - **Closing tweet**: the post's open thread in a sentence, then `[link]`. No follow invite, no reply-bait question, not "That's it!"
 - **Hashtags**: 0–1 total, only if genuinely relevant.
@@ -142,11 +142,11 @@ Single format: output directly with a format label. Multiple: `##` heading per f
 
 Save each format to its own file, `<slug>-<format>.yaml` (`thread`, `linkedin`, `tldr`, `newsletter`): next to the post when it is on disk, otherwise in `.agents_workspace/product/blog/` with the slug from the post's title in kebab case. Each file fills
 `${CLAUDE_SKILL_DIR}/assets/repurposed-post.template.yaml`, per the `repurposed-post/v2` section of
-`${CLAUDE_SKILL_DIR}/references/repurposed-post-schema.md`. Then run
-`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml` for each, which writes
-the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/repurposed-post.template.md`, and
-fix the YAML for each error it lists. Never edit the generated `.md`. On exit 2 or 3, or without
-uv, say that the files went unchecked and unrendered. A re-run overwrites the format files, never the post. Say where they were saved.
+`${CLAUDE_SKILL_DIR}/references/repurposed-post-schema.md`. The plugin's hook checks each YAML on each
+write, renders the `.md` beside it and returns each error to fix. When it says
+the check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml` for each. Never edit the generated `.md`. On exit 2 or 3, or without
+uv, say that the files went unchecked and unrendered, and for a thread that no tweet was measured. A re-run overwrites the format files, never the post. Say where they were saved.
 
 After delivering, ask for feedback as one batch in the same format, one atomic question per
 adjustment: tone, length, a specific tweet, the LinkedIn opener, each with options (keep, a concrete

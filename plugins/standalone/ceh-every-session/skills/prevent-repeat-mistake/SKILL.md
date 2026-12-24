@@ -82,14 +82,18 @@ Save one report, adding to today's file when it exists and creating the director
 `other_file: null`. It holds both the fixes that land in the current repository and those outside
 it (user settings, the global `CLAUDE.md`, memory, an installed plugin), because a later session
 working in the repo reads it, and saving it authorizes no commit of a draft. Mask secrets in every
-text value as `<secret>`, because the workspace may be pushed to a remote. Take `<YYYYMMDD-HHMMSS>` from one `date +%Y%m%d-%H%M%S` call and `<session-id>` from `${CLAUDE_SESSION_ID}`. Reply with the same table. Each fix awaiting approval carries its full draft, so
+text value as `<secret>`, because the workspace may be pushed to a remote. Start a new file with
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/repeat-mistake.template.yaml .agents_workspace/product/retro/STAMP-${CLAUDE_SESSION_ID}-repeat-mistake.yaml`,
+which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
+the time from `date +%Y%m%d-%H%M%S` and read the template. Reply with the same table. Each fix awaiting approval carries its full draft, so
 a later session can apply it from the file alone. When a draft is applied or rejected, change that
 fix's `status` in the file it was saved in, keeping its draft and evidence.
 
 The report fills `${CLAUDE_SKILL_DIR}/assets/repeat-mistake.template.yaml`, per the
 `repeat-mistake/v2` section of `${CLAUDE_SKILL_DIR}/references/repeat-mistake-schema.md`, which also says how a new fix takes its `id`, how a retry
-avoids a duplicate, and how a `v1` `.md` is converted before it is amended. After the last edit,
-run `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`, which checks it
-and writes the `.md` beside it in the layout of `${CLAUDE_SKILL_DIR}/assets/repeat-mistake.template.md`. On exit 1,
-fix each error it lists and render again. On exit 2 or 3, without uv, or when the command is denied, say in the reply that the
+avoids a duplicate, and how a `v1` `.md` is converted before it is amended. The plugin's hook
+checks the YAML on each write, renders the `.md` beside it
+and returns each error to fix. When it says
+the check could not run, or no `.md` appears, run
+`uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <file>.yaml`. On exit 2 or 3, without uv, or when the command is denied, say in the reply that the
 report went unchecked and its Markdown was not rendered. Never edit the generated `.md`.

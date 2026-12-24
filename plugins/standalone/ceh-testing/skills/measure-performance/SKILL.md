@@ -8,7 +8,8 @@ disable-model-invocation: false
 user-invocable: true
 compatibility: >-
   Checking and rendering <metric>.yaml needs uv 0.4.19+; without it the file is saved unchecked and its
-  Markdown is not rendered.
+  Markdown is not rendered. Timing a command by script needs python3 3.7+; without it the agent
+  works the median and spread out itself.
 license: Apache-2.0
 ---
 
@@ -26,7 +27,18 @@ and either way the baseline and every attempt are recorded.
 2. **Vet the measurement before trusting it.**
    - Discard warm-up runs, then take enough runs to see the spread (ten or more, or the tool's
      default). Report the median with the spread (min and max, or the interquartile range), never
-     a single run.
+     a single run. When the metric is how long a command takes, one call does all of this for one
+     attempt:
+
+     ```bash
+     python3 "${CLAUDE_SKILL_DIR}/scripts/time-command.py" --runs 10 --warmup 1 --unit ms -- <command> [args]
+     ```
+
+     Copy its `median`, `low` and `high` into the attempt, and keep the same options for every
+     attempt. A failing run gives an error and no numbers. When all runs together may pass your
+     shell tool's time limit, start it in the background. For any other metric, or without
+     `python3`, use the stack's own tool and work the numbers out from its runs.
+
    - Run the baseline twice. If the two runs differ by more than the improvement you hope to
      detect, the measurement cannot see it: reduce the noise first (a quieter machine, a fixed
      input, pinned CPU frequency, more runs).
@@ -39,9 +51,9 @@ and either way the baseline and every attempt are recorded.
    `perf-report/v1` `<metric>.md` exists, move it first, as the schema's `perf-report/v2` section
    says, keeping its baseline. Run
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <metric>.yaml` before each edit
-   to an existing file and stop on exit 1 with its errors. After each edit, run it with `render`,
-   which writes `<metric>.md`, and fix the YAML for each error it lists. Never edit the generated
-   `.md`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked and
+   to an existing file and stop on exit 1 with its errors. The plugin's hook checks the YAML on each
+   write, renders `<metric>.md` beside it and returns each error to fix. When it says the check could
+   not run, or no `.md` appears, run the same command with `render`. Never edit the generated `.md`. On exit 2 or 3, or without uv, say in the reply that the file went unchecked and
    unrendered.
 4. **Profile before changing anything.** Find where the time or memory goes with the stack's
    profiler. Change only what the profile points at. Guessing at a hotspot is how a day goes into
@@ -66,7 +78,7 @@ and either way the baseline and every attempt are recorded.
 
 `.agents_workspace/product/perf/<metric>.yaml` follows `${CLAUDE_SKILL_DIR}/assets/perf-report.template.yaml`, per the
 `perf-report/v2` section of `${CLAUDE_SKILL_DIR}/references/perf-report-schema.md`, one item per attempt.
-`<metric>.md` is rendered from it in the layout of `${CLAUDE_SKILL_DIR}/assets/perf-report.template.md`, and its
+`<metric>.md` is rendered from it, and its
 attempts table goes in the reply.
 
 ## Stop conditions
