@@ -22,4 +22,20 @@ what the prettier pre-commit hook writes. Add
 software the machine may not have, naming the runtime, its minimum version, and what fails
 without it.
 
+```yaml
+---
+name: my-skill
+description: >-
+  Use when doing X. It leaves Y: the colon here is literal, as are "quotes",
+  'apostrophes', backslashes and # hashes. Wrap at ~98 chars, 2-space indent.
+---
+```
+
+`>-` is the only style with **no escaping burden**: every character is literal, and `-` strips the
+trailing newline. A plain scalar cannot contain `: `, single-quoted needs `''` doubling,
+double-quoted needs `\` and `"` escaping.
+
+Two mechanical rules keep folding lossless: **uniform 2-space indent** on every continuation line (a
+more-indented line becomes a literal newline instead) and **no blank lines** inside the block.
+
 Why: `>-` has no escaping burden. Claude Code cuts a description at 1,536 characters and the open Agent Skills format allows 1,024, but 300 keeps the listing small: once it overflows its budget, 1% of the context window, Claude Code drops whole descriptions, the least used skills first. Claude Code shows `<` and `>` as `&lt;` and `&gt;`. A reader of "[moment]: [list]" cannot tell what the list means, and two trigger checks on 2026-12-15 found no clear loading break from the "Use when" opening or the result sentence.
