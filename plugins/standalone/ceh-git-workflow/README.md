@@ -21,7 +21,7 @@ other plugin installs it as a dependency. Some parts need more installed:
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `git`                                                 | Every skill. The workspace sync hook needs git 2.27 or later                           | The skills cannot run                                                                                                  |
 | The GitHub CLI (`gh`), signed in with `gh auth login` | `pull-request`, `release`, replying on PR threads, PR times in a retro, PR checkpoints | `pull-request` can still merge a local branch, review replies come back as text, and the retro uses merge commits only |
-| `python3` on PATH                                     | Every hook, and the changelog check in `update-changelog`                              | The hooks fail open. The changelog is checked by hand                                                                  |
+| `python3` on PATH                                     | Every hook, and the scripts of `commit`, `update-changelog` and `write-period-retro`   | The hooks fail open. The agent checks the message and the changelog, and reads the history, by hand                    |
 | [uv](https://docs.astral.sh/uv/)                      | Checking and rendering a saved code review or retro                                    | The file is saved unchecked, and the agent says its Markdown was not rendered                                          |
 
 ## Skills

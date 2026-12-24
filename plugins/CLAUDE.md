@@ -39,7 +39,9 @@ page shell and `brand.css` in `assets/`), `ceh-competitor-analysis` (`analyze-co
 `scripts/render-page.py`, which builds the report page from its YAML with the `<head>` and CSS of
 `assets/report-page.html`),
 `ceh-session-orchestration` (`orchestrate-worker-sessions`'s `scripts/last-reply.py`, which
-prints the previous orchestrator's last reply from its transcript), and each skill carrying a YAML format's
+prints the previous orchestrator's last reply from its transcript), `ceh-git-workflow` (`commit`'s
+message check, `update-changelog`'s two scripts and `write-period-retro`'s
+`scripts/collect-period-history.py`), and each skill carrying a YAML format's
 `<schema>-model.py` (its `scripts/artifact.py`, which checks and renders that format). A format only
 scripts read has no `artifact.py`, because the script that loads it checks it, per
 `decision-output-templates.md`. Outside `plugins/`, the repo-local skills

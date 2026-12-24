@@ -264,10 +264,18 @@ render would overwrite.
 | `scripts/artifact-render-hook.py`, `scripts/generated-md-guard.py` | The artifact hooks (see [Artifact hooks](#artifact-hooks))                                                                                                                                                                      |
 | `scripts/artifact.py`, `skills/<skill>/scripts/artifact.py`        | Check a code review or period retro YAML against its model, or render its Markdown, through uv                                                                                                                                  |
 | `skills/update-changelog/scripts/check-semver.py`                  | Validate `CHANGELOG.md` — semver format, date order, no duplicates; accepts `-` or `—` date separators (used by `update-changelog`)                                                                                             |
+| `skills/update-changelog/scripts/collect-changes.py`               | Print the commits since the last tag by changelog section, with the bump level and next version                                                                                                                                 |
+| `skills/write-period-retro/scripts/collect-period-history.py`      | Print a period's commits by group, merges, churn, reverts, fixes of a fix, and pull request times and sizes                                                                                                                     |
+| `skills/commit/scripts/check-commit-message.py`                    | Check a commit message's type, scope, lengths, blank line and final period                                                                                                                                                      |
 
 ```bash
 python3 skills/update-changelog/scripts/check-semver.py CHANGELOG.md
 ```
+
+`tools/validate-plugins/tests/test_git_workflow_scripts.py` tests the last three. The landing and
+cleanup commands of `pull-request` have no script on purpose: each one pushes, merges, rebases,
+switches a branch or deletes, and a script would show the permission check one `python3` call in
+place of them.
 
 ## History
 

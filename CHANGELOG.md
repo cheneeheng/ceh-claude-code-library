@@ -156,6 +156,13 @@ for them itself, so a review also costs that run. It still judges scope, the spe
 and design. The text for its panel and two-reviewer modes is read only when a review starts other
 agents, which cuts what a plain review reads by about a third.
 
+Three skills of `ceh-git-workflow` now get their facts from a script instead of several git commands
+and the model's own arithmetic. This fixes two errors: a period retro dropped commits of its first
+and last day, because git reads a bare date as the current time of that day, and a changelog entry
+missed a breaking change named only in a commit's footer. The commit skill checks the message before
+it commits: 64 of the last 600 subjects in this repository were longer than its own limit of 72
+characters. The scripts need `python3`, and without it the skills work by hand as before.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -379,6 +386,9 @@ agents, which cuts what a plain review reads by about a third.
 - `ceh-git-workflow`: `write-code-review` starts `/code-review` for correctness bugs, and hunts for
   them itself only when that is missing or fails. Panel mode, Gate mode and the subagent return
   blocks moved to `references/subagent-reviews.md`.
+- `ceh-git-workflow`: `write-period-retro` runs `collect-period-history.py`, `update-changelog` runs
+  `collect-changes.py`, and `commit` runs `check-commit-message.py` before `git commit`. The landing
+  commands of `pull-request` stay commands you can see and refuse one by one.
 - `ceh-usability`, `ceh-testing`: `review-interface`, `simulate-newcomer-first-run`,
   `review-error-messages` and `review-test-suite` check whether the reviewed work has shipped before
   they fix a finding.
