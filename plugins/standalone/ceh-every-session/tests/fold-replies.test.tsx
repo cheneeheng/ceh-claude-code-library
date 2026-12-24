@@ -325,6 +325,36 @@ test('panels stand one row apart where borders touch, and stay as they are in a 
   expect(gaps).toEqual({ desktop: 1, mobile: 1, vscode: 1, terminal: 0 })
 })
 
+test('every neighbouring panel has a gap, open or folded: topic, Notes and decision on both sides', async $ => {
+  const notes = '\n\n---\n\nA note.'
+  // Each reply with the first word of every child of the spaced Box, in order.
+  const replies: [string, string[]][] = [
+    [`${REPLY}${notes}\n\n${DECISIONS}`, ['Summary', 'Alpha', 'Beta', 'Notes', 'Decision', 'Decision']],
+    [`${REPLY.replace('- alpha detail', `- alpha detail${notes}`)}\n\n${DECISIONS}`, ['Summary', 'Alpha', 'Notes', 'Beta', 'Decision', 'Decision']],
+    [`Intro.\n\n${REPLY}${notes}`, ['Intro', 'Summary', 'Alpha', 'Beta', 'Notes']],
+    [`Intro.\n\n${DECISIONS}`, ['Intro', 'Decision', 'Decision']],
+  ]
+  for (const mode of ['off', 'on']) {
+    await $.command.run(details(mode))
+    for (const surface of ['desktop', 'mobile', 'vscode'] as const) {
+      for (const [reply, order] of replies) {
+        const ui = await $.ui.mount({ surface, ...message(reply) })
+        const [stack] = await ui.findAll({ type: 'Box' })
+        expect(stack?.props.gap).toBe(1)
+        // The gap reaches direct children only, so no child may hold two panels, and none may be ''.
+        const drawn = stack!.children.map(child => {
+          const json = JSON.stringify(child)
+          const panels = json.split('"borderStyle"').length - 1
+          const title = /Intro|Summary|Notes|Decision|Alpha(?=")|Beta(?=")/.exec(json)?.[0] ?? ''
+          return panels > 1 ? `${title} and ${panels - 1} more` : title
+        })
+        expect(drawn).toEqual(order)
+        await ui.unmount()
+      }
+    }
+  }
+})
+
 const CARD = [
   'Reported: w182 (catalog check) is done. Waiting: w174.1, w182.2.',
   '',

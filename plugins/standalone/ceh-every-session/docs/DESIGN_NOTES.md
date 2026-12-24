@@ -159,7 +159,8 @@ span in a Topic, a question, or an option draws as inline code, as it does in a 
 - **`/details`.** `on` keeps the boxes and opens every Topic, and a press folds one. `off` folds
   again. The prompt footer shows the mode `folded replies (mod)` while folding is on.
 - **Space between boxes.** One row on every surface but the terminal, which gets none because it
-  draws a border mid-row, so stacked boxes already look apart there.
+  draws a border mid-row, so stacked boxes already look apart there. The gap reaches direct children
+  only, and a `<>` is a Box of its own in the mod API, so every box is a direct child of the outer one.
 
 The mod's tests run with `claude plugin test plugins/standalone/ceh-every-session`, which
 `validate.py` does not run.
