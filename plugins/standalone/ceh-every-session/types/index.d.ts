@@ -1,4 +1,4 @@
-/** A section toggled by hand away from the mode's default, as `<requestId>#<index>`. */
+/** A fold toggled by hand away from the mode's default: a section, `<requestId>#<index>`, or a card's lines, `<requestId>#d<index>`. */
 export type SectionId = string
 
 declare module 'claude-code' {

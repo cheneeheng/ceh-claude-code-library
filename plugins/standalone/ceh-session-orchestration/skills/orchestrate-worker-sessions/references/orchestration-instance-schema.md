@@ -13,7 +13,7 @@ session that creates it.
 The YAML is the source. The `.md` of the same stem is generated beside it, opens with
 `generated_from: <file>.yaml` and a do-not-edit `generated_note`, and shows the count of workers
 started, one short block per worker (name with label, newest task, state in plain words per the
-plugin's `docs/WORKER_STATES.md`, model and effort, branch, and the repository when it is not
+plugin's `docs/WORKER_STATES.md`, each open decision, model and effort, branch, and the repository when it is not
 `.`), and, when any task is held, a table of the held tasks. Nobody edits the
 Markdown. The format in code is `orchestration-instance-model.py` beside this file, and
 `scripts/artifact.py` in the skill checks and renders it through uv:
@@ -78,7 +78,19 @@ Each required unless marked optional, and no other key allowed:
     longer exists, or never started).
   - `started` and `last_active`: `"YYYY-MM-DD HH:MM"`, quoted. `last_active` is the time of the
     worker's last message or report.
+  - `decisions` (optional): a list, absent or `[]` when none, of the questions put to the user about
+    this worker, each shown as a card. An entry stays, `answered`, until the worker leaves the
+    file, so its number is never used again.
   - `tasks`: a list, `[]` allowed, each task sent to this worker.
+- `workers[].decisions[]`:
+  - `id`: the handle, `w<n>.<k>`: the worker's number and the question's number within the worker,
+    one above the highest in the list, or 1.
+  - `asked`: the time the card was first shown.
+  - `state`: `open`, or `answered` once the user answered or the orchestrator settled the question.
+  - `question`: the question as shown, without the handle.
+  - `about`, `example` and `waits_on` (each optional): the card's explaining lines without their
+    labels, left out of a land or close question that needs none.
+  - `options`: 2 to 4 lines in the order shown, without their numbers, `(recommended)` included.
 - `workers[].tasks[]`: the task block's `id` (`t<n>`, counting from 1 within the worker), `goal`,
   `scope`, `inputs` (paths relative to the worker's repository, `[]` when none), `done_when`
   and `commit` (`true` or
@@ -124,7 +136,7 @@ it is `lost`. Its history stays in the workspace repo's git log.
 
 ## Rules the model checks
 
-Across keys, these six and only these:
+Across keys, these seven and only these:
 
 1. A task's `report` is present exactly when its `status` is not `sent`.
 2. Task ids are unique within a worker.
@@ -136,6 +148,7 @@ Across keys, these six and only these:
    `after: true` entry has a fresh entry before it, past any `follows` entries.
 6. A worker whose `repo` is not `.` has a `worktree` other than `none`, since a nested
    repository is a git repository.
+7. A decision's `id` starts with its own worker's `w<n>`, and is unique within the worker.
 
 The model cannot see whether a worker's session still exists. The orchestrator sets a worker
 `lost` when `claude agents --json --all` no longer lists it. Listed there without a `pid`, the

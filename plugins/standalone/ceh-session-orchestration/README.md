@@ -113,21 +113,58 @@ undo it.
    A report on finished work looks like this:
 
    ```markdown
-   To change something, type it instead.
+   Reported: w4 (export orders as CSV) is done. Waiting: w2.1, w4.1.
 
-   **Decision 1: Land the CSV order export of shop-api-w4 (export orders as CSV)?**
+   **Decision w4.1: Land the CSV order export?**
 
    1. Land: push, open a pull request, merge into `main` on green CI, update your local `main`, remove the worker and its branch. You can still undo this after the merge, by reverting it. (recommended)
    2. Close: stop the worker and free its slot. Nothing is published. Its branch stays, to land, remove or continue later.
    ```
 
-   With several workers waiting, answer with one line per question, such as `1: 1` and `2: 2`, or
-   name the worker with a change, such as `w4 add the customer's email as a column`.
+   [Reading the replies](#reading-the-replies) explains the line, the card and what you can type.
 
    `w<n>` is the worker's number, as in `land w101`. You can also type `land w<n>`, `close w<n>` or
    `remove w<n>` in the orchestrator session, a new one included. `remove w<n>` deletes the
    worker's branch and worktree: it cannot be undone, and it is refused while the worktree has
    uncommitted changes.
+
+### Reading the replies
+
+When something happens on its own, such as a report or a merge, the orchestrator replies with one
+short line: what happened, then `Waiting:` with every question still open.
+
+```markdown
+Merged: version bump script (#628). Waiting: w174.1, w182.2.
+```
+
+The line opens with one of seven words: `Started:`, `Reported:`, `Merged:`, `Closed:`, `Held:` (it
+waits for a slot or another worker), `Failed:` or `No change:`.
+
+A question to you is a card. Its name, such as `w182.2` for the second question of worker 182,
+never changes. A card that needs explaining has three lines above its options:
+
+```markdown
+**Decision w182.2: Keep the old catalog file next to the new one for a month?**
+About: the new catalog is a YAML file, and the old Markdown one still has readers.
+Example: a user who follows last year's guide opens the Markdown file and finds the list.
+Waits on it: the landing of the catalog change.
+
+1. Keep it for a month, then a backlog row removes it (recommended)
+2. Delete it now, so that link breaks today
+```
+
+A card is shown in full once. Later lines only name it, so you never read the same question twice
+to see that nothing changed. You can type:
+
+| Type                                        | What happens                                                                                                                       |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `w182.2: 1`                                 | Answers that card with option 1. Several answers go one per line. A number alone works only while one card is open                 |
+| `w182.2?`                                   | Shows that card again as the newest reply                                                                                          |
+| `w182?`                                     | Tells what the worker does, its state, its last report, its open questions, and details the short lines leave out, such as CI runs |
+| `w182 add the customer's email as a column` | Sends the worker a change instead of an answer                                                                                     |
+
+Each card is kept in the orchestration file, so `w182.2?` still works after compaction and in a new
+session. With the folded replies of `ceh-every-session` you can press a name instead of typing it.
 
 ### Landing a branch
 
@@ -150,9 +187,9 @@ you say land:
    record and branch that removal leaves, and deletes the worker from the file, with no second
    question. A workspace branch that is not merged is kept, and deleting it takes your word.
 
-Once the branch is in, the orchestrator gives you the pull request, the CI run ids and the merge
-commit, and after the removal it names the local branch removed, the workspace merge and whether
-the workspace branch was deleted or kept.
+Once the branch is in, the `Merged:` line gives you the pull request. Ask `w<n>?` for the rest: the
+CI run ids, the merge commit, the local branch removed, the workspace merge and whether the
+workspace branch was deleted or kept.
 
 Your word covers one landing. When a step fails, such as red CI or a refused merge, the orchestrator
 stops, tells you what is already public, and pushes or merges nothing again until you say so. The
@@ -222,11 +259,10 @@ session still has them, and starts each as a worker closes. In a folder that is 
 it runs one worker there at a time, since those workers share one folder. The branches of two
 workers that finish together are landed one after the other.
 
-Each reply that relays a report lists every worker still waiting for you, oldest first, so
-reports from several workers never scatter across the session. A worker leaves the list once you
-land or close it, or send it an answer, a change or its next task. When
-the last report of a request split over several workers is in, the orchestrator says the request
-is complete and sums up each task.
+Each line about an event ends with every question still open, oldest first, so you never scroll back
+to find what waits for you. A question leaves the line once you land or close its worker, or send it
+an answer, a change or its next task. When the last report of a request split over several workers
+is in, the line says the request is complete.
 
 Worker reports and idle notices show in your chat as blocks from another session. You do not
 answer those: the orchestrator relays each one, and only its relay asks you something.
@@ -300,7 +336,7 @@ The file also records which orchestrator session took it over last. When that wa
 session and its transcript is on this machine, the new orchestrator opens its take-over list with
 that session's last replies, 3 unless `CEH_ORCHESTRATION_LAST_REPLIES` sets another number, so
 you pick up where you left off. More than one, because the very last reply may only be a note on
-the orchestration's state.
+the orchestration's state. Below them it shows each open question's card in full once.
 
 Closing the orchestrator's terminal ends the orchestrator. Claude Code's docs say a session started
 with `claude` "is tied to that terminal and ends when it closes, unless you send it to the

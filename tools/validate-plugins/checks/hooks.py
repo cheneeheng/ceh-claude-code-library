@@ -1299,7 +1299,19 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         " status: done, summary: x, files: [], checks: [], needs_user: none}}\n",
     )
 
+    # A worker with its decision cards: an answered one, and an open one with every line.
+    oi_card = good_oi.replace(
+        "    tasks:\n",
+        '    decisions:\n      - {id: w1.1, asked: "2026-11-25 12:20", state: answered, question: "Land it?", options: [Land, Close]}\n'
+        '      - {id: w1.2, asked: "2026-11-25 12:21", state: open, question: "Keep a.md?", about: The old file,'
+        " example: A reader opens both, waits_on: The landing, options: [Keep it (recommended), Delete it]}\n"
+        "    tasks:\n",
+    )
+
     oi_bad = {
+        "card-other-worker": oi_card.replace("id: w1.2", "id: w2.2"),
+        "card-twice": oi_card.replace("id: w1.2", "id: w1.1"),
+        "card-one-option": oi_card.replace("options: [Land, Close]", "options: [Land]"),
         **{
             f"repo-{n}": oi_repo.replace("repo: apps/billing", f"repo: {v}")
             for n, v in (
@@ -1366,9 +1378,13 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         *report_fixtures(oi, oi_stem, oi_old, oi_old.replace("kept: true", "kept: false"), "workers.0.tasks.1.kept: Input should be True", oi_block, "orchestration-old-values"),
         *report_fixtures(oi, oi_stem, oi_effort, oi_effort.replace("effort: max", "effort: huge"), "held.1.effort: Input should be", "| A | sonnet (low) | fresh | . |\n| 2026-11-25 12:21 | A | by task (max) |", "orchestration-held-effort"),
         *report_fixtures(oi, oi_stem, good_oi + oi_wait, good_oi + oi_wait.replace("after: docs-sweep-w1}", "after: docs-sweep-w9}"), "held.3 waits for worker docs-sweep-w9, which is not in the file", "| 2026-11-25 12:21 | First | by task | fresh | apps/billing |\n| 2026-11-25 12:22 | Chain | by task | follows | - |\n| 2026-11-25 12:23 | Second | by task | after previous | apps/web |\n| 2026-11-25 12:24 | Third | by task | after docs-sweep-w1 | apps/billing |", "orchestration-wait"),
+        *report_fixtures(oi, oi_stem, oi_card, oi_card.replace("state: open", "state: closed"), "workers.0.decisions.1.state: Input should be", "- Status: waiting for you: answer on t1\n- Decision w1.2: Keep a.md?\n- Model: inherit", "orchestration-card"),
         *(
             {"script": f"{oi}/artifact-render-hook.py", "stdin": write_at(tmp / f"oi-{name}" / f"{oi_stem}.yaml"), "out": out}
             for name, out in (
+                ("card-other-worker", "w2.2 is not a decision of docs-sweep-w1"),
+                ("card-twice", "docs-sweep-w1 uses decision id w1.1 twice"),
+                ("card-one-option", "workers.0.decisions.0.options: List should have at least 2 items"),
                 *((f"repo-{n}", "workers.0.repo: String should match pattern") for n in ("root", "drive", "backslash", "dot")),
                 ("repo-no-worktree", "docs-sweep-w1 has repo apps/billing with worktree none"),
                 ("held-worker-repo", "held.0 has repo with worker or follows"),

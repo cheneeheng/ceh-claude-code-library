@@ -1301,7 +1301,22 @@ the `cloud-worker` fixture in `checks/hooks.py` reads the prompt from the skill.
 
 **Shared:** the other `kind: report` and `kind: task` keys, the single-quoting rule, the choice of model
 and effort, and which one question each report brings the user. Each skill loads alone, so the text
-is duplicated.
+is duplicated. Decision cards, handles and event lines are not shared: a cloud session keeps no
+orchestration file to store a card in.
+
+## Event words and decision handles
+
+**Canonical:** `plugins/standalone/ceh-session-orchestration/skills/orchestrate-worker-sessions/SKILL.md` — step 6
+
+| Copy                                                                                                                         | Section              | Diverges                                |
+| ---------------------------------------------------------------------------------------------------------------------------- | -------------------- | --------------------------------------- |
+| `plugins/standalone/ceh-every-session/hooks/event-line.ts`                                                                   | `COLORS` and `PIECE` | adds the color each word is drawn in    |
+| `plugins/standalone/ceh-every-session/hooks/take-decisions.ts`                                                               | `QUESTION`           | also reads a plain number and no number |
+| `plugins/standalone/ceh-session-orchestration/skills/orchestrate-worker-sessions/references/orchestration-instance-model.py` | `Handle`             | none                                    |
+
+**Shared:** the seven first words of an event line, and the handle form `w<n>.<k>`, both numbers from
+
+1. A word the mod does not know draws uncolored, and a handle it does not read draws as plain text.
 
 ## Update protocol
 

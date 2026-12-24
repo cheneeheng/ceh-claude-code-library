@@ -213,6 +213,14 @@ the median and spread of ten runs itself, and compared a repository's file list 
 document by eye, so a file the document left out could go unnoticed. Both scripts need `python3`,
 and without it Claude does the step by hand as before.
 
+The orchestrator now shows each question once, as a card with a name that never changes. It used to
+repeat every waiting worker in full after each report, numbered anew each time, so in a long session
+you read the same questions again and `1` could mean a different one. A card is named after its
+worker, as in `w182.2`, says what it is about with an example, and is answered with `w182.2: 1`.
+Everything else that happens gets one short line that ends with the open cards. `w182.2?` shows a
+card again, also in a new session, because the orchestration file now holds it. The folded replies
+of `ceh-every-session` color the line and let you press the names.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -226,13 +234,13 @@ and without it Claude does the step by hand as before.
 | `ceh-coding-conduct`           | 2.5.34  |
 | `ceh-competitor-analysis`      | 1.2.33  |
 | `ceh-documentation`            | 1.0.25  |
-| `ceh-every-session`            | 2.11.36 |
+| `ceh-every-session`            | 2.11.37 |
 | `ceh-git-workflow`             | 3.0.34  |
 | `ceh-python-library`           | 1.0.8   |
 | `ceh-python-service`           | 1.1.26  |
 | `ceh-security-audit`           | 1.1.31  |
 | `ceh-session-learning`         | 2.0.25  |
-| `ceh-session-orchestration`    | 1.1.4   |
+| `ceh-session-orchestration`    | 1.1.5   |
 | `ceh-testing`                  | 2.0.16  |
 | `ceh-ui-design`                | 1.0.25  |
 | `ceh-usability`                | 2.0.13  |
@@ -275,9 +283,20 @@ and without it Claude does the step by hand as before.
 - `validate.py` has a `doc-tables` check: `docs/ENVIRONMENT_VARIABLES.md` against the variables and
   formats the plugin scripts read, `docs/PLUGIN_DEPENDENCIES.md` against each `plugin.json`, and the
   stage tables of `docs/VISION.md`, `README.md` and `docs/STRATEGY.md` against each other.
+- `ceh-session-orchestration`: the orchestration file has an optional `decisions` list on each worker,
+  which the file check covers and the Markdown view shows while open. Older files stay valid.
+- `ceh-every-session`: the folded replies read a named decision block and fold its explaining lines. A
+  press adds its answer to the prompt box and keeps what is there. A one-line reply that opens with
+  one of the orchestrator's seven words shows that word in a color, and its names can be pressed.
 
 ### Changed
 
+- `ceh-session-orchestration`: `orchestrate-worker-sessions` writes a card once and one line per other
+  event. Details such as CI run ids and the merge commit wait for `w182?`. The list of all waiting
+  workers, the `Still open:` line and the per-task summary of a finished split request are gone. A
+  number alone answers only while one card is open.
+- `ceh-every-session`: the output style allows a name in place of a decision block's number, and a few
+  explaining lines before its first option.
 - `tools/validate-plugins/check_local_plans.py` checks the build plans in the local workspace, in
   place of the `artifact-models` check of `validate.py`. Run it with `uv run --script`.
 - `tools/validate-plugins/README.md`: the `references`, `retired-names`, `hygiene` and `templates`
