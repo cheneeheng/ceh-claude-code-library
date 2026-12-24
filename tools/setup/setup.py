@@ -340,7 +340,7 @@ PLUGINS = {
         "dependencies": [],
         "requires": [],
         "degrades": {
-            "python3": ["hooks"],
+            "python3": ["hooks", "make-page-crawlable", "write-llms-txt"],
             "uv": [
                 "hooks",
                 "draft-post",

@@ -18,6 +18,19 @@ bodies had drifted into two versions.
 Discoverability is one activity applied to many surfaces. The skills split on surface mechanics,
 which is also where their trigger moments and file types are disjoint.
 
+## Scripts the skills run
+
+Since 2026-12-24, from audit findings A102 and A103 of 2026-12-23:
+
+- `read-handoff-files.py`, the same file in `draft-post` and `write-project-listing-text`, checks the
+  vision, PRD, business plan and evidence through the `artifact.py` beside it and prints only the
+  fields the two skills use. Before, the agent read each file whole, prices and kill criteria
+  included. It prints a business plan section's `body` and never a subsection, because the
+  specialists write channel tests, customer names and costs there. It prints only the claims of a
+  `passed` area.
+- `check-page-head.py` in `make-page-crawlable` and `check-llms-txt.py` in `write-llms-txt` print the
+  check that ends each skill. Both use only the standard library, so they need no uv.
+
 ## Saved formats
 
 On a blog with three or more posts, `draft-post` captures the author's voice once, into
