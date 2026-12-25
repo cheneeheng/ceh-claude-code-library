@@ -94,7 +94,8 @@ def warn_once(session: str, path: str, why: str) -> None:
     if marker.exists():
         return
     marker.touch()
-    note = f"{path} was not checked against its format: {why}"
+    # The skills wait for the words "the check could not run", so keep them.
+    note = f"{path}: the check could not run: {why}"
     out = {
         "hookSpecificOutput": {
             "hookEventName": "PostToolUse",

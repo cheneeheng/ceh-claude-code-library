@@ -123,11 +123,18 @@ def add(doc: dict, new: dict) -> None:
             notes = [*f.get("resolution", []), f"found fixed in round {n}"]
             f |= {"status": "fixed", "resolution": notes}
     known = {f["lens"] for f in still_open}
-    doc["findings"] += [
-        {"round": n, "lens": lens, "gap": gap, "status": "open"}
-        for lens, gap in low.items()
-        if lens not in known
-    ]
+    # The Merge rule of the schema: a lens is one gap, so its newest fixed finding is reopened.
+    fixed = {f["lens"]: f for f in doc["findings"] if f["status"] == "fixed"}
+    for lens, gap in low.items():
+        if lens in known:
+            continue
+        if f := fixed.get(lens):
+            notes = [*f.get("reopened", []), f"found again in round {n}: {gap}"]
+            f |= {"status": "open", "reopened": notes}
+        else:
+            doc["findings"].append(
+                {"round": n, "lens": lens, "gap": gap, "status": "open"}
+            )
 
 
 def main(argv: list[str]) -> int:

@@ -57,11 +57,15 @@ PAIRS = ("shared-files", "pinned-files")
 # Report headings whose bullets SUMMARY.md repeats as a table: its two column heads, and its intro.
 # The first head must differ from every other table's, because earlier_rows finds a table by it.
 OWNER, COPIES = "Items left to the owner", "Copies to update"
+# The status of an item the shared-files run left open, whose line a pinned-file run then changed.
+CHANGED = "changed by a later run"
 LISTS = {
     OWNER: (
         "Audited plugin",
         "Status, item, and wording or reason",
-        "What `/doctor` did not propose but left to you. An applied one is already in the plugin.",
+        "What `/doctor` did not propose but left to you. An applied one is already in the plugin. "
+        f"One {CHANGED} had its line edited by a pinned-file run after its reason was written: "
+        "check in the plugin's diff whether that settles it.",
     ),
     COPIES: (
         "Edited plugin",
@@ -240,10 +244,32 @@ def one_line(text: str) -> str:
     return " ".join(text.split())
 
 
-def reply_markdown(text: str, stem: str, applied: bool, pinned_file: str = "") -> str:
+def changed_since(where: str, before: dict[str, tuple[Path, str]]) -> bool:
+    """Whether a line `where` names, as `<file>:<line>` or `<file>:<first>-<last>`, is gone from its
+    file. `before` holds each file's path and earlier text by the names `where` can use. A line that
+    only moved is not gone."""
+    # less-code: text added beside an unchanged line is not seen; diff the file if that matters
+    for name, first, last in re.findall(r"([^\s`:]+):(\d+)(?:-(\d+))?", where):
+        if name in before:
+            path, text = before[name]
+            old, new = text.splitlines(), path.read_text(encoding="utf-8").splitlines()
+            named = old[max(int(first) - 1, 0) : int(last or first)]
+            if any(s.strip() and new.count(s) < old.count(s) for s in named):
+                return True
+    return False
+
+
+def reply_markdown(
+    text: str,
+    stem: str,
+    applied: bool,
+    pinned_file: str = "",
+    before: dict[str, tuple[Path, str]] = {},
+) -> str:
     """The reply of a shared-files run, or of the run on `pinned_file`, as the report shows it,
     under the headings `listed` reads. One that cannot be read is kept as received, after a warning
-    row for each list it should hold."""
+    row for each list it should hold. An open item left to the owner whose line changed since
+    `before` gets the status CHANGED."""
     # A pinned file's reply stands under that file's own `##` heading.
     level = "###" if pinned_file else "##"
     try:
@@ -283,7 +309,8 @@ def reply_markdown(text: str, stem: str, applied: bool, pinned_file: str = "") -
     ]
     if shared:
         items = [
-            f"- {i.status}: `{one_line(i.where)}`, {one_line(i.item)}. {one_line(i.detail)}"
+            f"- {CHANGED if i.status == 'not applied' and changed_since(i.where, before) else i.status}"
+            f": `{one_line(i.where)}`, {one_line(i.item)}. {one_line(i.detail)}"
             for i in reply.items_left_to_the_owner
         ]
         sections.append((OWNER, "\n".join(items) or "None."))
@@ -394,9 +421,13 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
     ]
     denied = 0
     edited = []
+    before = {}  # the pinned files as the shared-files run left them, see changed_since
 
     def save() -> None:
         """Report and state so far, so a later failure keeps every finished pass."""
+        if before:
+            # Again, because a pinned-file run may have changed a line left to the owner.
+            parts[shared_at] = reply_markdown(shared_text, stem, apply, before=before)
         warning = f"- WARNING: {denied} tool call(s) were denied, so the report may be incomplete."
         lines = parts[:5] + ([warning] if denied else []) + parts[5:]
         (run["out_dir"] / f"{stem}.md").write_text(
@@ -468,6 +499,14 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
             "",
             reply_markdown(text, stem, apply),
         ]
+        shared_text, shared_at = text, len(parts) - 1
+        if apply:
+            for p in state["pinned"]:
+                path = pdir / p["file"]
+                before[p["file"]] = before[f"{rel}/{p['file']}"] = (
+                    path,
+                    path.read_text(encoding="utf-8"),
+                )
         checked = set(audit["shared-files-checked-against"]) | set(guides)
         audit = {
             "schema": f"{detect.STATE.NAME}/v{detect.STATE.VERSION}",
@@ -487,21 +526,25 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
             print(
                 f"[{name}] editing {p['file']} with {model}/{effort}", file=sys.stderr
             )
-            text, used, n = claude(
-                render(
-                    "edit-pinned-files.md",
-                    file=f"{rel}/{p['file']}",
-                    target=p["target"],
-                    frontmatter_model=p["frontmatter-model"],
-                    edits_accepted_for=p["edits-accepted-for"] or "never",
-                    guide_urls=f"- {detect.GUIDES_PAGE}\n" + guide_list(p["chain"]),
-                    apply_instruction=apply_note,
-                ),
-                model,
-                effort,
-                f"{name} pinned file {p['file']}",
-                tools,
-            )
+            try:
+                text, used, n = claude(
+                    render(
+                        "edit-pinned-files.md",
+                        file=f"{rel}/{p['file']}",
+                        target=p["target"],
+                        frontmatter_model=p["frontmatter-model"],
+                        edits_accepted_for=p["edits-accepted-for"] or "never",
+                        guide_urls=f"- {detect.GUIDES_PAGE}\n" + guide_list(p["chain"]),
+                        apply_instruction=apply_note,
+                    ),
+                    model,
+                    effort,
+                    f"{name} pinned file {p['file']}",
+                    tools,
+                )
+            except Exception:
+                save()  # the run may have edited the file before it failed
+                raise
             denied += n
             entry.update(
                 {

@@ -20,12 +20,15 @@ from pathlib import Path
 from common import REPO, check_bash, fail, main, plugin_dirs, rel
 
 HOOK_SCRIPT_PAT = re.compile(r"/scripts/([\w.-]+)")
+# Seconds until a hook, or the worker it detaches, counts as hung. Not a speed check: on a busy
+# machine one hook has taken 54 s, so this is the longest limit any hooks.json sets.
+HANG = 120
 
 
 def settled(ws: Path, *lines: str) -> str | None:
-    """Wait up to 20 s for the detached end worker: every line in the log of the main workspace
+    """Wait up to HANG for the detached end worker: every line in the log of the main workspace
     `ws`, and that workspace idle (no merge, no autostash held, no index lock)."""
-    deadline = time.time() + 20
+    deadline = time.time() + HANG
     while True:
         try:
             log = set((ws / "DECISION_LOG.md").read_text(encoding="utf-8").split())
@@ -40,7 +43,7 @@ def settled(ws: Path, *lines: str) -> str | None:
         if set(lines) <= log and not busy:
             return None
         if time.time() > deadline:
-            return f"after 20 s, main log {sorted(log)}, still present: {busy}"
+            return f"after {HANG} s, main log {sorted(log)}, still present: {busy}"
         time.sleep(0.2)
 
 
@@ -67,12 +70,14 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
         repos[branch] = (repo / "f.txt").as_posix()
 
-    now_ms = time.time() * 1000
+    # Dated a day ahead: usage-limit-watch ignores a reading over 15 minutes old, and a run on a
+    # busy machine can take longer than that to reach its fixtures.
+    fresh_ms = (time.time() + 86400) * 1000
     for name, pct in (("home-95", 95), ("home-50", 50)):
         sl = tmp / name / ".claude" / "statusline" / "p"
         sl.mkdir(parents=True)
         record = {
-            "ts": now_ms,
+            "ts": fresh_ms,
             "data": {"rate_limits": {"five_hour": {"used_percentage": pct}}},
         }
         (sl / "s.jsonl").write_text(json.dumps(record) + "\n", encoding="utf-8")
@@ -2391,7 +2396,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         subprocess.run(
             [sys.executable, "-I", "-S", str(guard_script)],
             input=json.dumps({"cwd": str(root), "session_id": sid, **payload}),
-            capture_output=True, text=True, env=guard_env, timeout=30,
+            capture_output=True, text=True, env=guard_env, timeout=HANG,
         )  # fmt: skip
 
     def deny_ls(root: Path, sid: str) -> None:
@@ -2815,7 +2820,10 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     ]  # fmt: skip
 
 
-def run_batch(batch: int, batches: int, bash: str | None) -> list[tuple[int, str, str]]:
+def run_batch(
+    batch: int, batches: int, bash: str | None, claims: dict[str, int]
+) -> list[tuple[int, str, str]]:
+    """Run this batch's fixtures. `claims`, shared by all batches, says who took which group."""
     problems = []
     i = -1
 
@@ -2849,12 +2857,17 @@ def run_batch(batch: int, batches: int, bash: str | None) -> list[tuple[int, str
         (tmp / "claude-config").mkdir()
         base_env["CLAUDE_CONFIG_DIR"] = str(tmp / "claude-config")
         fixtures = hook_fixtures(tmp)
-        groups = {
-            name: n % batches
-            for n, name in enumerate(
-                dict.fromkeys(f["script"].split("/", 1)[0] for f in fixtures)
-            )
-        }
+        groups: dict[str, list[tuple[int, dict]]] = {}
+        for n, f in enumerate(fixtures):
+            groups.setdefault(f["script"].split("/", 1)[0], []).append((n, f))
+        # Largest group first. Each batch owns one group, then takes the next one nobody has
+        # claimed (setdefault is atomic), so a slow group never holds up the groups after it.
+        turns = (
+            turn
+            for n, name in enumerate(sorted(groups, key=lambda g: -len(groups[g])))
+            if (n if n < batches else claims.setdefault(name, batch)) == batch
+            for turn in groups[name]
+        )
 
         # CI installs uv, so a skip there would hide the artifact fixtures: fail instead.
         if batch == 0 and os.environ.get("CI") and not shutil.which("uv"):
@@ -2870,9 +2883,7 @@ def run_batch(batch: int, batches: int, bash: str | None) -> list[tuple[int, str
                     "hook script has no fixture in checks/hooks.py hook_fixtures()",
                 )
 
-        for i, f in enumerate(fixtures):
-            if groups[f["script"].split("/", 1)[0]] != batch:
-                continue
+        for i, f in turns:
             script = scripts.get(f["script"])
             where = f"hook fixture {i} ({f['script']})"
             if script is None:
@@ -2904,7 +2915,7 @@ def run_batch(batch: int, batches: int, bash: str | None) -> list[tuple[int, str
                         capture_output=True,
                         text=True,
                         env=env,
-                        timeout=30,
+                        timeout=HANG,
                     )
                     run = f" (run {n})" if f.get("repeat") else ""
                     if r.returncode != f.get("code", 0):
@@ -2940,9 +2951,12 @@ def check() -> None:
     bash = check_bash()
     batches = min(4, os.cpu_count() or 1)
     # less-code: rebuild private fixture trees; share setup only if its cost becomes dominant.
+    claims: dict[str, int] = {}
     with ThreadPoolExecutor(max_workers=batches) as pool:
         results = list(
-            pool.map(lambda batch: run_batch(batch, batches, bash), range(batches))
+            pool.map(
+                lambda batch: run_batch(batch, batches, bash, claims), range(batches)
+            )
         )
     for _, where, message in sorted(
         (problem for batch in results for problem in batch),
