@@ -145,6 +145,14 @@ def stems(folder: Path, pattern: str) -> list[Path]:
     return sorted({p.with_suffix("") for p in files}, key=lambda p: p.name)
 
 
+def is_backup(stem: Path) -> bool:
+    """True for `<metric>.v<N>.md`, kept when that report moved to `<metric>.yaml`."""
+    base = re.sub(r"\.v\d+$", "", stem.name)
+    if base == stem.name or stem.with_name(stem.name + ".yaml").exists():
+        return False
+    return stem.with_name(base + ".yaml").exists()
+
+
 def newest(candidates: list[Path]) -> list[dict]:
     """The last candidate that has a report file, as a list of at most one entry."""
     return next(([e] for s in reversed(candidates) if (e := report(s))), [])
@@ -249,12 +257,13 @@ def main(argv: list[str]) -> int:
             key=lambda p: p.name,
         )
     ]
+    perf = [s for s in stems(product / "perf", "*") if not is_backup(s)]
     out = {
         "commit": head.stdout.strip(),
         "tree": f"dirty ({changed} files)" if changed else "clean",
         "suite_review": suite_reviews(product),
         "qa": newest([d / "QA_REPORT" for d in sorted((product / "qa").glob("*"))]),
-        "performance": [report(s) for s in stems(product / "perf", "*")],
+        "performance": [report(s) for s in perf],
         "security": newest(security),
         "usability": usability(product),
         "plan": plans(product),

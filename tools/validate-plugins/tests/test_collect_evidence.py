@@ -162,6 +162,10 @@ class CollectEvidenceTests(unittest.TestCase):
         )
         cls.write("perf/broken.yaml", {"schema": "perf-report/v2", "metric": "m"})
         cls.write("perf/legacy.md", "# old layout")
+        # The backup measure-performance leaves when it moves a v1 report to YAML, and a metric
+        # that only looks like one: nothing was converted from it.
+        cls.write("perf/latency.v1.md", "# the layout before")
+        cls.write("perf/api.v1.md", "# old layout")
 
         cls.write("audit/security/20261201-000000-s-security-audit.yaml", security(c1))
         cls.write("security-audit/SECURITY_AUDIT-20270101.md", "# older name form")
@@ -273,6 +277,13 @@ class CollectEvidenceTests(unittest.TestCase):
 
     def test_a_markdown_only_report_is_named_for_reading(self):
         self.assertEqual(self.by_name("performance")["legacy.md"]["check"], "no model")
+
+    def test_a_converted_performance_report_is_listed_once_without_its_backup(self):
+        files = [Path(e["file"]).name for e in self.out["performance"]]
+        self.assertEqual([f for f in files if "latency" in f], ["latency.yaml"])
+
+    def test_a_versioned_metric_name_with_no_converted_report_stays_listed(self):
+        self.assertEqual(self.by_name("performance")["api.v1.md"]["check"], "no model")
 
     def test_security_prefers_the_new_name_form(self):
         (entry,) = self.out["security"]

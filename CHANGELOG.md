@@ -50,6 +50,24 @@ so a reworded heading lost the list. Each of those runs now replies with one YAM
 checks. A missing or broken block gives a warning row with the reason, and the report keeps the reply
 as received. No real audit has run with the new format yet. No plugin version changes for this.
 
+The same `SUMMARY.md` no longer calls an item left to you "not applied" when a later run of the
+audit changed its line. The list was written before the runs on the pinned files, those with a
+`model:` of their own, and nothing updated it afterwards. Such an item now reads "changed by a later
+run", so you know to check the diff. No real audit has shown this yet. No plugin version changes for
+this.
+
+When a saved file cannot be checked, for example because uv is missing, Claude is told so in the
+words the skills wait for, "the check could not run". The note used other words before, so a skill
+had to guess that its own fallback step applied. The evidence report no longer lists a performance
+report twice after its move to YAML, where the backup copy of the old Markdown counted as a second
+result. A repository audit found both. No live session has shown either fix yet.
+
+A business plan review now reopens the old finding when a fixed gap comes back. Its script added the
+gap as a new finding, so the history of one weakness was spread over several entries. The old finding
+is now open again with a note that names the round and the gap as that round words it. A gap you
+declined to fix stays declined, and a later low score still adds a new finding. No live review has
+shown this yet.
+
 The repo check failed on a busy machine although nothing was wrong. It took so long that a test
 reading, written at the start, counted as out of date when its test ran, and a slow hook passed a
 limit meant for one that hangs. The reading no longer ages, and the limit is now 120 seconds. The
@@ -61,22 +79,22 @@ fail the check. No plugin version changes for this.
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
-| `ceh-blog-and-seo`             | 2.0.34  |
-| `ceh-build-plan`               | 2.1.32  |
-| `ceh-check-build-against-plan` | 1.1.38  |
-| `ceh-codebase-explanation`     | 1.3.40  |
-| `ceh-coding-conduct`           | 2.5.36  |
-| `ceh-competitor-analysis`      | 1.2.34  |
+| `ceh-blog-and-seo`             | 2.0.35  |
+| `ceh-build-plan`               | 2.1.33  |
+| `ceh-check-build-against-plan` | 1.1.39  |
+| `ceh-codebase-explanation`     | 1.3.41  |
+| `ceh-coding-conduct`           | 2.5.37  |
+| `ceh-competitor-analysis`      | 1.2.35  |
 | `ceh-documentation`            | 1.0.26  |
-| `ceh-every-session`            | 2.11.41 |
-| `ceh-git-workflow`             | 3.0.35  |
-| `ceh-product-direction`        | 2.2.12  |
+| `ceh-every-session`            | 2.11.42 |
+| `ceh-git-workflow`             | 3.0.36  |
+| `ceh-product-direction`        | 2.2.14  |
 | `ceh-python-service`           | 1.1.27  |
-| `ceh-security-audit`           | 1.1.32  |
-| `ceh-session-learning`         | 2.0.26  |
-| `ceh-session-orchestration`    | 1.1.7   |
-| `ceh-testing`                  | 2.0.17  |
-| `ceh-usability`                | 2.0.15  |
+| `ceh-security-audit`           | 1.1.33  |
+| `ceh-session-learning`         | 2.0.27  |
+| `ceh-session-orchestration`    | 1.1.8   |
+| `ceh-testing`                  | 2.0.18  |
+| `ceh-usability`                | 2.0.16  |
 
 ### Added
 
@@ -115,6 +133,14 @@ fail the check. No plugin version changes for this.
   `usage-limit-watch.py` or a hook that only runs slowly, and the four hook batches share the work.
 - `.claude/skills/audit-plugin-against-prompting-guides`: an edit reply that cannot be read gives a
   warning row in `SUMMARY.md`, where its tables used to go missing.
+- `.claude/skills/audit-plugin-against-prompting-guides`: an item left to the owner no longer reads
+  "not applied" in `SUMMARY.md` after a pinned-file run changed its line.
+- `artifact-render-hook.py`, in the 14 plugins that carry it: the note about a file it could not
+  check says "the check could not run", the words the skills wait for.
+- `ceh-testing`: `collect.py` of `write-evidence-report` leaves out the `<metric>.v1.md` backup of a
+  performance report that moved to YAML.
+- `ceh-product-direction`: `add-round.py` of `review-business-plan` reopens the newest fixed finding of
+  a lens that scores below 2 again, where it added a new finding.
 
 ## 2026-12-24
 
