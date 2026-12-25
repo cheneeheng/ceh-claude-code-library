@@ -50,6 +50,12 @@ so a reworded heading lost the list. Each of those runs now replies with one YAM
 checks. A missing or broken block gives a warning row with the reason, and the report keeps the reply
 as received. No real audit has run with the new format yet. No plugin version changes for this.
 
+The same `SUMMARY.md` no longer calls an item left to you "not applied" when a later run of the
+audit changed its line. The list was written before the runs on the pinned files, those with a
+`model:` of their own, and nothing updated it afterwards. Such an item now reads "changed by a later
+run", so you know to check the diff. No real audit has shown this yet. No plugin version changes for
+this.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -106,6 +112,8 @@ as received. No real audit has run with the new format yet. No plugin version ch
   its own hook fixture, and the other results are still reported.
 - `.claude/skills/audit-plugin-against-prompting-guides`: an edit reply that cannot be read gives a
   warning row in `SUMMARY.md`, where its tables used to go missing.
+- `.claude/skills/audit-plugin-against-prompting-guides`: an item left to the owner no longer reads
+  "not applied" in `SUMMARY.md` after a pinned-file run changed its line.
 
 ## 2026-12-24
 

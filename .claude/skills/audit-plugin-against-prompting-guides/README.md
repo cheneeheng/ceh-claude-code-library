@@ -181,7 +181,9 @@ kept edits, set `edits-accepted-for` for accepted edits to pinned files, and opt
 `claude plugin eval`. Two tables are there when a run found something for them. Items left to the
 owner lists what `/doctor` left for you to decide, each as applied, with the old and new wording, or
 not applied, with the reason. The shared-files pass may apply such an item, so read this table before
-you keep the edits. Copies to update names the other files to change along with a kept edit. Either
+you keep the edits. An item reads "changed by a later run" when `--apply` let a pinned-file run edit
+its line after the reason was written: check in the diff whether that settles it. Text added beside
+an unchanged line does not count, so such an item still reads not applied. Copies to update names the other files to change along with a kept edit. Either
 table has a `WARNING` row when a reply that feeds it could not be read, or when a report has its
 heading with no bullet and more than "None." under it, or with a numbered list or a table beside the
 bullets: read that report. Its Run cost table lists every headless run with its turns, input,
