@@ -158,9 +158,14 @@ checks:
 pushed:
   - '<owner/repo> <branch> <full hash git rev-parse HEAD prints there>'
 uncommitted: <what git status --short prints in each repository, or none>
-needs_user: <a question or approval only the user can give, or none>
-Single-quote every files, checks and pushed value, writing a ' inside one as '', and write an empty
-list as [].
+needs_user:
+  - question: '<one question or approval only the user can give>'
+    options:
+      - '<an answer the user can pick, the recommended one first>'
+Write needs_user: none when you ask nothing. Otherwise give each question an item of its own, with
+2 to 4 options.
+Single-quote every files, checks, pushed, question and options value, writing a ' inside one as '',
+and write an empty files, checks or pushed list as [].
 
 <the first task block>
 ```
@@ -201,21 +206,29 @@ Name a matching task skill in the `goal` and do not load it here.
   prints `true`, and check `git merge-base --is-ancestor <hash> FETCH_HEAD`. A hash that is missing
   means the work is not safe: have the worker push before anything else.
 
-Relay each report with the worker's title, its summary and one question at most:
+Relay each report with the worker's title, its summary and the question of the first row that holds:
 
 | The report                                 | What the user is asked               |
 | ------------------------------------------ | ------------------------------------ |
-| `needs_user` is not `none`                 | That question alone                  |
+| `needs_user` is not `none`                 | Its own questions alone, as below    |
 | `blocked` or `failed`                      | Try again or close                   |
 | `done`, and a held task follows it         | Next task or close                   |
 | `done`, and its branch has commits to land | Land or close                        |
 | `done`, anything else                      | Nothing: close the worker and say so |
 
+Each item of `needs_user` is one decision block, its `options` in the order given. Never merge two or
+leave one out. `[]` and `[none]` mean `none`. A worker started before this form may send its
+questions as one text or as a list of texts: make one block for each question in it, with the
+answers the text allows, or, when it names none, with 2 to 4 you write. Send the worker the answers
+once all of its questions have one, as one task that quotes each question with its answer, because
+an answer sent alone starts the worker before the rest is settled. A change the user types before
+that goes out at once, with the answers given so far and the questions left open.
+
 The option named first is the recommended one. A branch has commits to land when
 `gh api repos/<owner>/<repo>/compare/<default>...<branch> --jq .ahead_by` prints more than 0.
 
 Say what land does: open a pull request, merge it into the default branch on green checks, then
-close the worker. An answer or a change goes to the worker as its next task.
+close the worker. Answers or a change go to the worker as its next task.
 
 ### 6. Land
 
@@ -311,7 +324,7 @@ run the same command again.
   it, and ask the user once for the push of the workspace branch this session is on, by name. When
   that is not `<workspace branch>`, the next worker's task also says to merge it into that one.
 - Name a worker by its title in every reply, never by its session id alone.
-- When the user moves to a new session, first write the held tasks and any landing under way into a
+- When the user moves to a new session, first write the held tasks, the answers not sent yet and any landing under way into a
   handoff, because they exist only in this conversation. `ceh-every-session:hand-off-session` writes
   it when installed. Otherwise it is `handoff/<YYYYMMDD-HHMMSS>-<session id>-handoff.md`, with each
   held task as its task block, each open worker with its session id, and the landing's step. Give the user its branch and path for the
@@ -321,5 +334,5 @@ run the same command again.
 
 Each reply that relays a report lists the workers waiting for the user, oldest first, each with its
 title, task and summary, then its question: the two options of the table in step 5, numbered, or
-the worker's own question as it asked it. Say once that a change can be typed instead. After a
+each of the worker's own questions that is still open, with its options. Say once that a change can be typed instead. After a
 landing, give the pull request link and the merge commit.

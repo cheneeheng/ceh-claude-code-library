@@ -1313,8 +1313,9 @@ the `cloud-worker` fixture in `checks/hooks.py` reads the prompt from the skill.
 | `plugins/standalone/ceh-session-orchestration/skills/orchestrate-cloud-workers/SKILL.md` | steps 4 and 5 | the report adds `pushed` and `uncommitted`, because a cloud container is deleted at close, and the task drops `commit`, because every worker commits and pushes. Default model, effort and the limit of 5 are stated, because no hook passes the settings on. A landing that stops asks the same land again or close |
 
 **Shared:** the other `kind: report` and `kind: task` keys, the single-quoting rule, the choice of model
-and effort, and which one question each report brings the user. Each skill loads alone, so the text
-is duplicated. Decision cards, handles and event lines are not shared: a cloud session keeps no
+and effort, which question each report brings the user, and how the `needs_user` list and its older
+text forms are read. Each skill loads alone, so the text is duplicated. `test_worker_report.py`
+compares the `needs_user` lines of both start prompts and the orchestration file's template. Decision cards, handles and event lines are not shared: a cloud session keeps no
 orchestration file to store a card in.
 
 ## Event words and decision handles

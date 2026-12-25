@@ -89,13 +89,15 @@ undo it.
    whose start prompt says it is a worker and what the orchestrator may ask of it.
 2. The worker does the task in `.claude/worktrees/<worker>` of its repository and sends back a
    YAML report: status,
-   summary, files changed, checks run, and anything only you can answer.
-3. The orchestrator relays the report with at most one question about the worker. To change
+   summary, files changed, checks run, and each question only you can answer, with the answers it
+   allows.
+3. The orchestrator relays the report with the worker's own questions, one card each, or else with
+   at most one question about the worker. To change
    something, type it instead of picking an option, and it goes to the worker as its next task.
 
    | The report                                   | What you are asked                                                                                   |
    | -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-   | A question only you can answer               | That question alone. Your answer goes to the worker and it continues                                 |
+   | Questions only you can answer                | Those questions alone, one card each. The worker continues once you have answered all of them        |
    | Blocked or failed, with no question          | Try again or close                                                                                   |
    | Done, with a next task queued for the worker | Next task or close                                                                                   |
    | Done, with new commits that can land         | Land or close                                                                                        |

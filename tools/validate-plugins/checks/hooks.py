@@ -1308,7 +1308,31 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         "    tasks:\n",
     )
 
+    # A report that lists its questions. good_oi's `needs_user: none` and oi_text are the older
+    # one-text form, which must still pass.
+    def oi_needs(value: str) -> str:
+        return good_oi.replace("needs_user: none", f"needs_user: {value}")
+
+    oi_asks = oi_needs(
+        "[{question: 'Keep a.md?', options: ['Keep it', 'Delete it']},"
+        " {question: 'May I install uv?', options: ['Yes', 'No']}]"
+    ).replace(
+        "    tasks:\n",
+        '    decisions:\n      - {id: w1.1, asked: "2026-11-25 12:20", state: answered, question: "Keep a.md?", options: [Keep it, Delete it], answer: Keep it}\n'
+        '      - {id: w1.2, asked: "2026-11-25 12:20", state: open, question: "May I install uv?", options: ["Yes", "No"]}\n'
+        "    tasks:\n",
+    )
+    oi_text = oi_needs("'Question 1: keep a.md? Question 2: may I install uv?'")
+    # A prepare report that asks nothing is a landing under way, however "nothing" is written.
+    oi_prepare = good_oi.replace(
+        "goal: Fix the typo in docs/a.md", "goal: Prepare branch x for landing"
+    )
+
     oi_bad = {
+        # Valid, among the bad ones: a list that holds one text.
+        "needs-text-item": oi_needs("['Keep a.md?']"),
+        "needs-one-option": oi_asks.replace("['Yes', 'No']", "['Yes']"),
+        "needs-no-options": oi_needs("[{question: 'Keep a.md?'}]"),
         "card-other-worker": oi_card.replace("id: w1.2", "id: w2.2"),
         "card-twice": oi_card.replace("id: w1.2", "id: w1.1"),
         "card-one-option": oi_card.replace("options: [Land, Close]", "options: [Land]"),
@@ -1379,12 +1403,19 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         *report_fixtures(oi, oi_stem, oi_effort, oi_effort.replace("effort: max", "effort: huge"), "held.1.effort: Input should be", "| A | sonnet (low) | fresh | . |\n| 2026-11-25 12:21 | A | by task (max) |", "orchestration-held-effort"),
         *report_fixtures(oi, oi_stem, good_oi + oi_wait, good_oi + oi_wait.replace("after: docs-sweep-w1}", "after: docs-sweep-w9}"), "held.3 waits for worker docs-sweep-w9, which is not in the file", "| 2026-11-25 12:21 | First | by task | fresh | apps/billing |\n| 2026-11-25 12:22 | Chain | by task | follows | - |\n| 2026-11-25 12:23 | Second | by task | after previous | apps/web |\n| 2026-11-25 12:24 | Third | by task | after docs-sweep-w1 | apps/billing |", "orchestration-wait"),
         *report_fixtures(oi, oi_stem, oi_card, oi_card.replace("state: open", "state: closed"), "workers.0.decisions.1.state: Input should be", "- Status: waiting for you: answer on t1\n- Decision w1.2: Keep a.md?\n- Model: inherit", "orchestration-card"),
+        *report_fixtures(oi, oi_stem, oi_asks, oi_asks.replace("options: ['Keep it', 'Delete it']", "answers: ['Keep it', 'Delete it']"), "needs_user", "- Status: waiting for you: answer on t1\n- Decision w1.2: May I install uv?\n- Model: inherit", "orchestration-asks"),
+        *report_fixtures(oi, oi_stem, oi_text, oi_needs("''"), "needs_user", oi_block, "orchestration-asks-text"),
+        *report_fixtures(oi, oi_stem, oi_prepare.replace("needs_user: none", "needs_user: []"), oi_needs("3"), "needs_user", "- Status: landing, no answer needed", "orchestration-asks-empty"),
+        *report_fixtures(oi, oi_stem, oi_prepare.replace("needs_user: none", "needs_user: [none]"), oi_needs("[3]"), "needs_user", "- Status: landing, no answer needed", "orchestration-asks-none"),
         *(
             {"script": f"{oi}/artifact-render-hook.py", "stdin": write_at(tmp / f"oi-{name}" / f"{oi_stem}.yaml"), "out": out}
             for name, out in (
                 ("card-other-worker", "w2.2 is not a decision of docs-sweep-w1"),
                 ("card-twice", "docs-sweep-w1 uses decision id w1.1 twice"),
                 ("card-one-option", "workers.0.decisions.0.options: List should have at least 2 items"),
+                ("needs-text-item", ""),
+                ("needs-one-option", "options: List should have at least 2 items"),
+                ("needs-no-options", "options: Field required"),
                 *((f"repo-{n}", "workers.0.repo: String should match pattern") for n in ("root", "drive", "backslash", "dot")),
                 ("repo-no-worktree", "docs-sweep-w1 has repo apps/billing with worktree none"),
                 ("held-worker-repo", "held.0 has repo with worker or follows"),

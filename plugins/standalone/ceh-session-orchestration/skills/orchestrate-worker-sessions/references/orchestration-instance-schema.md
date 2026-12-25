@@ -91,6 +91,9 @@ Each required unless marked optional, and no other key allowed:
   - `about`, `example` and `waits_on` (each optional): the card's explaining lines without their
     labels, left out of a land or close question that needs none.
   - `options`: 2 to 4 lines in the order shown, without their numbers, `(recommended)` included.
+  - `answer` (optional): the user's answer to a report's own question, as the option's text or the
+    words typed. It is kept so that an answer given while other questions of the report are open
+    still reaches the worker with them.
 - `workers[].tasks[]`: the task block's `id` (`t<n>`, counting from 1 within the worker), `goal`,
   `scope`, `inputs` (paths relative to the worker's repository, `[]` when none), `done_when`
   and `commit` (`true` or
@@ -108,8 +111,11 @@ Each required unless marked optional, and no other key allowed:
     writes them.
   - `report` (optional): `received` (time), and the report block's `status` (`done`, `blocked` or
     `failed`), `summary`, `files` (paths changed, `[]` when none), `checks` (each `command` and
-    `result`, `[]` when none) and `needs_user` (the question or approval only the user can give,
-    or `none`).
+    `result`, `[]` when none) and `needs_user`.
+  - `report.needs_user`: `none`, or a list with one item per question or approval only the user
+    can give, each a `question` and its `options`, the 2 to 4 answers it allows. A worker started
+    before the list form may send its questions as one text, or as a list of texts: the model
+    reads both, and reads `[]` and `[none]` as `none`.
 - `held` (optional): a list, absent or `[]` when nothing is held, of tasks not yet sent, kept
   here so a new orchestrator session still has them. Each entry has the task block's `goal`,
   `scope`, `inputs`, `done_when` and `commit`, plus:

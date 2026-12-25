@@ -19,7 +19,8 @@ This session is the orchestrator: the user talks to it only, and it hands each p
 full worker session, which does the work in its own worktree and reports back. A repository on a
 machine has one long-running orchestrator, and its file holds only the workers: who they are,
 whom they report to, their tasks and reports, and the tasks held for later. A report brings
-the user at most one question about its worker, such as land or close. A worker leaves the file
+the user the questions it asks, one card each, or else at most one question about its worker, such
+as land or close. A worker leaves the file
 once its landing is recorded, or it is removed or lost.
 
 ## Procedure
@@ -120,7 +121,7 @@ lowercased. With no such file, skip this step.
    name them, start the fresh ones as slots allow, never a waiting one, and send each entry with
    a `worker` when that worker may take it, as step 4 says. Last, in a session new to the file,
    show each open card of step 6 in full, oldest `asked` first, because none stands above it in
-   this conversation. A worker that waits for the user with no card in the file gets one first.
+   this conversation. A worker that waits for the user with no card in the file gets its cards first.
    After compaction or a resume of the same session, show no card again.
 
 The handover message, plain text and not a task block, with the names filled in:
@@ -318,9 +319,14 @@ files:
 checks:
   - command: '<command>'
     result: '<result>'
-needs_user: <a question or approval only the user can give, or none>
-Single-quote every files and checks value, writing a ' inside one as '', and write an empty list
-as [].
+needs_user:
+  - question: '<one question or approval only the user can give>'
+    options:
+      - '<an answer the user can pick, the recommended one first>'
+Write needs_user: none when you ask nothing. Otherwise give each question an item of its own, with
+2 to 4 options.
+Single-quote every files, checks, question and options value, writing a ' inside one as '', and
+write an empty files or checks list as [].
 Your `.agents_workspace` branch is never landed by you: the orchestrator sees to it after your
 session is stopped.
 A short plain-text progress note before the report is fine.
@@ -381,6 +387,9 @@ one idle notice.
   starts no landing: its event line says what it reports. Then read this session's name as the Rules say, and send the
   handover message to each other worker, no `closed` one, whose newest task is `sent` and
   whose `reports_to` differs, setting its `reports_to`.
+- **`needs_user`** is `none`, or a list with one item per question, each a `question` and its
+  `options`. A worker started before this form may send its questions as one text or as a list of
+  texts, which goes into the file as sent. `[]` and `[none]` mean `none`: write `none`.
 - A `blocked` report saying the worker has no `.agents_workspace` copy always goes to the user, never
   answered by this session. Its card says in plain words that the sync hook could not add the worker's workspace worktree, so no plan, record or log entry the
   worker writes reaches the main workspace, and that removing the worker deletes any file it wrote
@@ -480,7 +489,7 @@ Waits on it: the landing of the catalog change.
   `(cd "<repo>" && gh pr list --state merged --head "<branch>")`, else by saying it is gone.
 
 A card is settled, `state: answered`, in the write that records the answer, and in every write that
-sets its worker's `reported` tasks `answered` or that settles or replaces its question: a change
+sets its worker's `reported` tasks `answered` or that settles or replaces its question: a change or new work
 typed, a close, a landing that stops or is cut off, a new report. An answered card stays in the
 list until its worker leaves the file, so no handle is used twice.
 
@@ -492,16 +501,23 @@ A worker waits for the user when it is `idle`, except these two, which get no ca
 - Queued: not Landing, `held` has a prepare task for it, and none of its prepare or record tasks is
   `reported` as `blocked`, `failed` or with a question.
 
-Each worker that waits gets one question, by the first row that holds:
+Each worker that waits gets the question of the first row that holds:
 
-| The report                                                                | What the user sees                                         |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| The newest task is a prepare task already `answered`: its landing stopped | **Land again** or **Close**                                |
-| `needs_user` is not `none`, and the task is still `reported`              | Only the report's own question, with the answers it allows |
-| `blocked` or `failed`                                                     | **Try again** or **Close**                                 |
-| `done`, and `held` has a non-landing entry for the worker                 | **Next task** or **Close**                                 |
-| `done`, and land is offered as below                                      | **Land** or **Close**                                      |
-| `done`, anything else                                                     | No question: close the worker (step 7) and say so          |
+| The report                                                                | What the user sees                                       |
+| ------------------------------------------------------------------------- | -------------------------------------------------------- |
+| The newest task is a prepare task already `answered`: its landing stopped | **Land again** or **Close**                              |
+| `needs_user` is not `none`, and the task is still `reported`              | Only the report's own questions, one card each, as below |
+| `blocked` or `failed`                                                     | **Try again** or **Close**                               |
+| `done`, and `held` has a non-landing entry for the worker                 | **Next task** or **Close**                               |
+| `done`, and land is offered as below                                      | **Land** or **Close**                                    |
+| `done`, anything else                                                     | No question: close the worker (step 7) and say so        |
+
+**The report's own questions.** Each item of `needs_user` becomes one card: its `question` in the
+card's 25 words, its `options` in the order given, with "(recommended)" added to the first, and the
+three lines above the options written from the report. All cards of a report go into the file in one
+write and into the same reply. Never merge two items into a card or leave one out. A text, alone or
+as a list item, holds one or more questions: make one card for each question in it, with the answers
+the text allows, or, when it names none, with 2 to 4 you write.
 
 A record task's report gets the answers step 7 names instead. Add one more option only when it is a
 real alternative for this work, such as a fresh review before landing. On the last row, the event
@@ -546,7 +562,14 @@ included, or picked by handle, `w182.2: 1`, as step 6 says. The old `accept w<n>
 `keep w<n>` change nothing: say so and name the worker's open handle, or for a reject ask what to
 change.
 
-Every answer about a worker, except one that lets its running landing go on, and this session's own
+**An answer to one of a report's own questions** is written to its card's `answer`, with the card
+`answered`. While another question of that report is open, that is all: the task stays `reported`,
+nothing goes to the worker, and the reply names the handles still open. The answer to the last one
+settles the task as below and goes on with **Reply**, with the questions and answers of all the
+report's cards, those `asked` since the report was `received`. The worker gets one task, because
+each answer sent alone would start it before the rest is settled.
+
+Every other answer about a worker, except one that lets its running landing go on, and this session's own
 close of it, sets its `reported` tasks and open cards `answered`, in the write that records it. An
 answer that lets the landing go on settles only its own card. A task status in the file other than `sent` and
 `reported` reads as `answered`.
@@ -570,9 +593,10 @@ answer that lets the landing go on settles only its own card. A task status in t
   **A record task's report**. Whenever no record was made, say that the landing is not in the plan's
   record.
 - **Next task**: send the worker's next `held` chain task, as step 5 says.
-- **Reply**, which is an answer to a report's question, **try again**, or a change or new work typed
-  for a worker that waits or has a landing queued or running: send it as a follow-up task, as step 5 says, an
-  answer quoted in its `goal`. Ask which worker is meant when that is unclear. When an
+- **Reply**, which is the answers to a report's questions, **try again**, or a change or new work typed
+  for a worker that waits or has a landing queued or running: send it as a follow-up task, as step 5 says, each
+  answer quoted with its question in the `goal`. A change typed while questions of the report are
+  open carries the answers already given, and says which questions stay unanswered. Ask which worker is meant when that is unclear. When an
   answer about a work task leaves nothing to do, send no task and pick the worker's next question from step 6's table at once.
   - A change or new work deletes the worker's prepare tasks from `held` in the same write, because
     the branch changes first, and cuts off a running landing as above. When the prepare task is

@@ -30,6 +30,12 @@ one walker got a brief with no goal, and five were told to answer in another for
 reads. A walker that lacks a goal, a budget or another required input now names it and stops, where
 it used to walk without it.
 
+A worker of an orchestrator session now sends its questions as a list, each with the answers it
+allows. It sent one free text before, which could hold several questions, and the orchestrator split
+it by reading. Each question now reaches you on its own, with its options, you answer them in any
+order, and the worker gets all the answers in one task. Reports from workers started before this
+change are still read.
+
 A unit test of the workspace sync hook failed on a busy machine and passed on a rerun. It stopped
 `git worktree add` after about a second, and a slow git had not made a copy to test by then. It now
 stops git only once the checkout has begun. The hook is unchanged. No plugin version changes for this.
@@ -61,7 +67,7 @@ as received. No real audit has run with the new format yet. No plugin version ch
 | `ceh-python-service`           | 1.1.27  |
 | `ceh-security-audit`           | 1.1.32  |
 | `ceh-session-learning`         | 2.0.26  |
-| `ceh-session-orchestration`    | 1.1.6   |
+| `ceh-session-orchestration`    | 1.1.7   |
 | `ceh-testing`                  | 2.0.17  |
 | `ceh-usability`                | 2.0.15  |
 
@@ -71,6 +77,8 @@ as received. No real audit has run with the new format yet. No plugin version ch
   version in the new one, with every round, finding, status and note kept.
 - `tools/validate-plugins`: `test_decision_log_merge.py` merges entries made from the shipped
   template and fails when one does not stay whole.
+- `tools/validate-plugins`: `test_worker_report.py` fails when the two start prompts and the
+  orchestration file's template give a worker's questions different forms.
 
 ### Changed
 
@@ -80,6 +88,9 @@ as received. No real audit has run with the new format yet. No plugin version ch
   `plan-review/v4`, `code-review/v4` and `business-plan-review/v4`. `resolution` and the new
   `reopened` are lists of notes, and the number of notes must fit the finding's status.
 - `ceh-every-session`, `ceh-testing`: the same for `general-review/v2` and `test-review/v2`.
+- `ceh-session-orchestration`: `needs_user` in a worker's report is a list of questions, each with 2
+  to 4 options, or `none`, in both orchestrator skills. The orchestration file keeps each answer
+  until the worker has it.
 - `ceh-usability`: give the walker brief of both walkthrough skills one fixed YAML block, which
   `newcomer-simulator` reads by key.
 - `ceh-usability`: return `missing_inputs` in place of a walk when a required input is missing.
