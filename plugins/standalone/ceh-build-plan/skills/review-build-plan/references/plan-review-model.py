@@ -61,15 +61,14 @@ class Finding(_Strict):
     finding: Line
     fix: Line
     status: Literal["open", "fixed", "won't fix"]
-    # The edit, commit or PR that fixed it, or why it will not be fixed.
+    # The edit, commit or PR that fixed it, or why it will not be fixed. On an open finding, the
+    # note of one that was fixed and is reopened.
     resolution: Optional[Line] = None
 
     @model_validator(mode="after")
     def _resolution(self) -> Finding:
-        if (self.status == "open") != (self.resolution is None):
-            raise ValueError(
-                "resolution is required when status is not open, and only then"
-            )
+        if self.status != "open" and self.resolution is None:
+            raise ValueError("resolution is required when status is not open")
         return self
 
 

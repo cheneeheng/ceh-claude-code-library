@@ -9,6 +9,14 @@ before this repo live in
 
 ---
 
+## 2026-12-25
+
+### Plugin versions
+
+| Plugin           | Version |
+| ---------------- | ------- |
+| `ceh-build-plan` | 2.1.32  |
+
 ## 2026-12-24
 
 Two skills now leave their figures and markup to a script. `stress-test-unit-economics` had Claude
