@@ -1,4 +1,4 @@
-"""scripts: *.sh pass `bash -n` (+ shellcheck if available); *.py pass py_compile, in a plugin's
+"""scripts: *.sh pass `bash -n` (+ shellcheck if available); *.py compile, in a plugin's
 `scripts/` and in each plugin or repo-local skill's `scripts/`.
 
 `bash` and `shellcheck` are used when present and skipped otherwise, so a missing tool never causes
@@ -38,9 +38,11 @@ def check() -> None:
                     if r.returncode != 0:
                         fail(where, f"shellcheck error:\n{r.stdout.strip()}")
             elif script.suffix == ".py":
-                r = run([sys.executable, "-m", "py_compile", where])
-                if r.returncode != 0:
-                    fail(where, f"py_compile error: {r.stderr.strip()}")
+                # In this process: a Python start per script took minutes on a busy machine.
+                try:
+                    compile(script.read_bytes(), where, "exec")
+                except (SyntaxError, ValueError) as e:
+                    fail(where, f"does not compile: {e}")
 
 
 if __name__ == "__main__":
