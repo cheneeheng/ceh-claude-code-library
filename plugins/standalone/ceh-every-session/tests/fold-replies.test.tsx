@@ -408,6 +408,48 @@ test('the lines of a card with a handle fold, one line each, and /details on ope
   await shown.unmount()
 })
 
+const QUOTED = ['> _About:_ the old file.', '> _Example:_ a reader opens both.', '> _Waits on it:_ the landing.']
+const QUOTED_CARD = ['**Decision w182.2: Keep it?**', '', ...QUOTED, '', '1. Keep it (recommended)', '2. Delete it'].join('\n')
+// Sessions on an older plugin version still write the plain form.
+const plain = (text: string) => text.replace(/^> _(.+):_/gm, '$1:')
+
+for (const [form, card, lines] of [
+  ['the quoted form', QUOTED_CARD, QUOTED],
+  ['the older plain form', plain(QUOTED_CARD), QUOTED.map(plain)],
+] as const)
+  test(`a card in ${form} draws its context lines apart from its options`, async ($, on) => {
+    const box = promptBox(on)
+    const ui = await $.ui.mount({ surface: 'terminal', ...message(card) })
+    // The box around the context lines, with an empty row between it and the first option.
+    const context = async () => (await ui.findAll({ type: 'Box' })).find(one => one.props.marginBottom === 1)
+    expect(await context()).toBeUndefined()
+    await ui.press({ key: 'reply-1#d0' })
+    expect((await context())?.children.length).toBe(3)
+    for (const line of lines) expect(await ui.find({ type: 'Markdown', text: line })).toBeDefined()
+
+    expect((await ui.find({ key: 'reply-1#d0o0' }))?.text).toMatch(/1\. Keep it \(recommended\)/)
+    await ui.press({ key: 'reply-1#d0o1' })
+    expect(box.text).toBe('w182.2: 2')
+    await ui.unmount()
+  })
+
+test('a block with no handle folds its context lines like a card, and one without them has no fold', async ($, on) => {
+  const box = promptBox(on)
+  const explained = QUOTED_CARD.replace(' w182.2', '')
+  const ui = await $.ui.mount({ surface: 'terminal', ...message(`${explained}\n\n**Decision: Which port?**\nIt is public.\n\n1. 8080\n2. 3000`) })
+  expect(await ui.find({ text: /_About:_/ })).toBeUndefined()
+  expect((await ui.find({ key: 'reply-1#d0' }))?.text).toMatch(/▸ About this decision/)
+  await ui.press({ key: 'reply-1#d0' })
+  for (const line of QUOTED) expect(await ui.find({ type: 'Markdown', text: line })).toBeDefined()
+
+  expect(await ui.find({ key: 'reply-1#d1' })).toBeUndefined()
+  expect((await ui.find({ type: 'Text', text: 'It is public.' }))?.props.dimColor).toBe(true)
+  await ui.press({ key: 'reply-1#d0o1' })
+  await ui.press({ key: 'reply-1#d1o0' })
+  expect(box.text).toBe('1: 2\n2: 1')
+  await ui.unmount()
+})
+
 test('a card with a handle and no lines has no fold', async $ => {
   const ui = await $.ui.mount({ surface: 'terminal', ...message('**Decision w4.1: Land it?**\n\n1. Land\n2. Close') })
   expect(await ui.find({ key: 'reply-1#d0o0' })).toBeDefined()

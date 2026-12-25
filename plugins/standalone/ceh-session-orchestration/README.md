@@ -143,13 +143,14 @@ The line opens with one of seven words: `Started:`, `Reported:`, `Merged:`, `Clo
 waits for a slot or another worker), `Failed:` or `No change:`.
 
 A question to you is a card. Its name, such as `w182.2` for the second question of worker 182,
-never changes. A card that needs explaining has three lines above its options:
+never changes. A card that needs explaining has three quoted lines above its options:
 
 ```markdown
 **Decision w182.2: Keep the old catalog file next to the new one for a month?**
-About: the new catalog is a YAML file, and the old Markdown one still has readers.
-Example: a user who follows last year's guide opens the Markdown file and finds the list.
-Waits on it: the landing of the catalog change.
+
+> _About:_ the new catalog is a YAML file, and the old Markdown one still has readers.
+> _Example:_ a user who follows last year's guide opens the Markdown file and finds the list.
+> _Waits on it:_ the landing of the catalog change.
 
 1. Keep it for a month, then a backlog row removes it (recommended)
 2. Delete it now, so that link breaks today

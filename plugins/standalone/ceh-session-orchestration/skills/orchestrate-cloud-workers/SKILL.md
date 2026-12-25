@@ -224,6 +224,20 @@ once all of its questions have one, as one task that quotes each question with i
 an answer sent alone starts the worker before the rest is settled. A change the user types before
 that goes out at once, with the answers given so far and the questions left open.
 
+A question that needs explaining gets three context lines above its options, in a quote block with
+italic labels, so they stand apart from the options. Bold is for the question only:
+
+```markdown
+**Decision: Keep the old catalog file next to the new one for a month?**
+
+> _About:_ the new catalog is a YAML file, and the old Markdown one still has readers.
+> _Example:_ a user who follows last year's guide opens the Markdown file and finds the list.
+> _Waits on it:_ the landing of the catalog change.
+
+1. Keep it for a month (recommended)
+2. Delete it now, so that link breaks today
+```
+
 The option named first is the recommended one. A branch has commits to land when
 `gh api repos/<owner>/<repo>/compare/<default>...<branch> --jq .ahead_by` prints more than 0.
 

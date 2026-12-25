@@ -172,6 +172,9 @@ export const register: Register = on => {
           const id = decisionId(index)
           const chosen = picks[id]
           const isOpen = isAll !== opened.includes(id)
+          // The context lines of a card: quoted (`> _About:_ ...`), or plain under a handle, as an
+          // older plugin version writes them. A plain note with no handle stays one dimmed line.
+          const isFolding = decision.note.length > 0 && (!!decision.handle || decision.note[0]!.startsWith('>'))
 
           return (
             <Box flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
@@ -185,16 +188,16 @@ export const register: Register = on => {
                   {inline(decision.question)}
                 </Text>
               )}
-              {!decision.handle && decision.note.length > 0 && (
+              {!isFolding && decision.note.length > 0 && (
                 <Text dimColor>{inline(decision.note.join(' '))}</Text>
               )}
-              {decision.handle && decision.note.length > 0 && (
+              {isFolding && (
                 <Button key={id} plain onPress={() => toggle(id)}>
                   <Text dimColor>{isOpen ? '▾' : '▸'}</Text> About this decision
                 </Button>
               )}
-              {decision.handle && isOpen && decision.note.length > 0 && (
-                <Box flexDirection="column" paddingLeft={2}>
+              {isFolding && isOpen && (
+                <Box flexDirection="column" paddingLeft={2} marginBottom={1}>
                   {/* One Markdown per line, since one block may join single line breaks. */}
                   {decision.note.map(line => (
                     <Markdown text={line} />

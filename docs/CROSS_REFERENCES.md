@@ -1315,8 +1315,10 @@ the `cloud-worker` fixture in `checks/hooks.py` reads the prompt from the skill.
 **Shared:** the other `kind: report` and `kind: task` keys, the single-quoting rule, the choice of model
 and effort, which question each report brings the user, and how the `needs_user` list and its older
 text forms are read. Each skill loads alone, so the text is duplicated. `test_worker_report.py`
-compares the `needs_user` lines of both start prompts and the orchestration file's template. Decision cards, handles and event lines are not shared: a cloud session keeps no
-orchestration file to store a card in.
+compares the `needs_user` lines of both start prompts and the orchestration file's template. The form
+of a question's three context lines, a quote block with italic labels, is shared too, and the
+output style of `ceh-every-session` names it. Handles and event lines are not shared: a cloud
+session keeps no orchestration file to store a card in.
 
 ## Event words and decision handles
 

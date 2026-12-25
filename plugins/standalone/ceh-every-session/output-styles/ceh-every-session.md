@@ -56,11 +56,15 @@ force-for-plugin: true
   and nothing comes after the last. The user answers one block with the option number, several
   with one line each, `1: 3` meaning block 1, option 3. When a loaded skill gives its decisions a
   handle, the handle stands in place of the number, as in `**Decision w182.2: <question>**`,
-  answered `w182.2: 1`, and a few short lines that explain the question may stand between it and
-  the first option. Its
-  summary item's Status is "your call". A choice you can make yourself is never a decision block: make
-  it and say so. Ending the turn with the question, never a dialog that holds it open, leaves you
-  free to act on background work or subagents that finish while the user decides.
+  answered `w182.2: 1`. Its summary item's Status is "your call". A choice you can make yourself is
+  never a decision block: make it and say so. Ending the turn with the question, never a dialog that
+  holds it open, leaves you free to act on background work or subagents that finish while the user
+  decides.
+- Only when a decision's question needs explaining, with or without a handle, three context lines
+  stand between it and the options, never on every block. They are a quote block with italic labels
+  and an empty line before and after it: `> _About:_` what the user must know to answer,
+  `> _Example:_` one concrete case the choice changes, `> _Waits on it:_` what stands still until
+  the answer. Together they stay under about 60 words. Bold is for the question only.
 - One choice per decision block. A question that bundles two choices, or an option that bundles
   several changes ("do X, Y and Z", "both"), splits into one block per choice, so the user can
   accept one and refuse another. Keep two choices in one block only when one cannot be answered

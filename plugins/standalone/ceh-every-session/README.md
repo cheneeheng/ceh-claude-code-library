@@ -154,19 +154,21 @@ uses the first one loaded.
   and you answer one line each, as in `1: 3` for block 1, option 3. A skill may give a block a name
   in place of the number, as the orchestrator of `ceh-session-orchestration` does: you answer
   `**Decision w182.2: ...**` with `w182.2: 1`.
+- A question that needs explaining has three quoted lines above its options: what it is about, one
+  example, and what waits on your answer.
 - The agent says "I don't know" plainly, and separates what it verified from what it assumed.
 
 ### Folded replies
 
 On a Claude Code build with mods, the plugin also redraws these replies:
 
-| What you see         | How it works                                                                                                                                                                                                                                                                                 |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Folded topics        | The summary shows in a box, and each topic below it as a folded box that a click opens.                                                                                                                                                                                                      |
-| Decision options     | Each decision block shows as a box of options, titled `Decision:`, or `Decision 1:` and on when there are several. A sentence after the question, on its line or under it, shows dimmed below the title. A press fills the prompt box, unsent, with your pick in the form you would type it. |
-| Named decisions      | A block with a name, such as `w182.2`, shows the name in its title and its explaining lines under `About this decision`, which a click opens. A press adds `w182.2: 1` to what the prompt box already holds, so answers from several replies add up.                                         |
-| Event lines          | A one-line reply of the orchestrator, such as `Merged: ... Waiting: w174.1.`, shows its first word in a color, red for a failure. A press on a name in it fills `w174.1?`, which shows that question again, or `w174?`, which asks about the worker.                                         |
-| `/details on \| off` | `on` opens every topic and every named decision's lines, `off` folds them again, and `/details` alone toggles. The setting lasts for the session.                                                                                                                                            |
+| What you see         | How it works                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Folded topics        | The summary shows in a box, and each topic below it as a folded box that a click opens.                                                                                                                                                                                                                                                                               |
+| Decision options     | Each decision block shows as a box of options, titled `Decision:`, or `Decision 1:` and on when there are several. A sentence after the question, on its line or under it, shows dimmed below the title. A press fills the prompt box, unsent, with your pick in the form you would type it.                                                                          |
+| Named decisions      | A block with a name, such as `w182.2`, shows the name in its title and its explaining lines under `About this decision`, which a click opens, with an empty row before the options. Quoted lines, `> _About:_ ...`, fold the same way in a block with no name. A press adds `w182.2: 1` to what the prompt box already holds, so answers from several replies add up. |
+| Event lines          | A one-line reply of the orchestrator, such as `Merged: ... Waiting: w174.1.`, shows its first word in a color, red for a failure. A press on a name in it fills `w174.1?`, which shows that question again, or `w174?`, which asks about the worker.                                                                                                                  |
+| `/details on \| off` | `on` opens every topic and every named decision's lines, `off` folds them again, and `/details` alone toggles. The setting lasts for the session.                                                                                                                                                                                                                     |
 
 Only the drawing changes. The reply itself stays whole, and ctrl+o shows the raw text.
 

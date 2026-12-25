@@ -50,6 +50,13 @@ so a reworded heading lost the list. Each of those runs now replies with one YAM
 checks. A missing or broken block gives a warning row with the reason, and the report keeps the reply
 as received. No real audit has run with the new format yet. No plugin version changes for this.
 
+The lines that explain an orchestrator's question no longer blend into its options. About, Example
+and Waits on it are now a quote block with italic labels, so they stand apart in the mobile app too,
+which loads no mod. The folded replies leave an empty row between these lines and the options, and
+still draw a question that a session on an older plugin version wrote. Any session can now add the
+same three lines to a question that needs explaining, not only an orchestrator, and they fold under
+`About this decision`. No live session has written or drawn the new form yet.
+
 The same `SUMMARY.md` no longer calls an item left to you "not applied" when a later run of the
 audit changed its line. The list was written before the runs on the pinned files, those with a
 `model:` of their own, and nothing updated it afterwards. Such an item now reads "changed by a later
@@ -86,13 +93,13 @@ fail the check. No plugin version changes for this.
 | `ceh-coding-conduct`           | 2.5.37  |
 | `ceh-competitor-analysis`      | 1.2.35  |
 | `ceh-documentation`            | 1.0.26  |
-| `ceh-every-session`            | 2.11.42 |
+| `ceh-every-session`            | 2.11.43 |
 | `ceh-git-workflow`             | 3.0.36  |
 | `ceh-product-direction`        | 2.2.14  |
 | `ceh-python-service`           | 1.1.27  |
 | `ceh-security-audit`           | 1.1.33  |
 | `ceh-session-learning`         | 2.0.27  |
-| `ceh-session-orchestration`    | 1.1.8   |
+| `ceh-session-orchestration`    | 1.1.9   |
 | `ceh-testing`                  | 2.0.18  |
 | `ceh-usability`                | 2.0.16  |
 
@@ -119,6 +126,10 @@ fail the check. No plugin version changes for this.
 - `ceh-usability`: give the walker brief of both walkthrough skills one fixed YAML block, which
   `newcomer-simulator` reads by key.
 - `ceh-usability`: return `missing_inputs` in place of a walk when a required input is missing.
+- `ceh-session-orchestration`: write the three context lines of a question as a quote block with
+  italic labels, in both orchestrator skills.
+- `ceh-every-session`: the output style allows the context lines on every question that needs
+  explaining, named or not. The folded replies fold them and set them apart from the options.
 
 ### Fixed
 
