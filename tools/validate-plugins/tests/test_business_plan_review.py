@@ -173,6 +173,69 @@ class AddRoundTests(unittest.TestCase):
         self.assertEqual(finding["resolution"], ["A", "found fixed in round 2"])
         self.assertEqual(finding["reopened"], ["B"])
 
+    def test_a_returned_gap_reopens_its_fixed_finding_with_a_note(self):
+        self.add(rows(2, 2, 2, 1, 2, 2, 2))
+        self.add(rows(2, 2, 2, 2, 2, 2, 2))
+        code, out = self.add(rows(2, 2, 2, 1, 2, 2, 2))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(
+            self.saved()["findings"],
+            [
+                {
+                    "round": 1,
+                    "lens": "Money",
+                    "gap": "gap Money",
+                    "status": "open",
+                    "resolution": ["found fixed in round 2"],
+                    "reopened": ["found again in round 3: gap Money"],
+                }
+            ],
+        )
+        (md,) = self.folder.glob("*.md")
+        self.assertIn(
+            "open; resolved: found fixed in round 2; "
+            "reopened: found again in round 3: gap Money",
+            md.read_text(encoding="utf-8"),
+        )
+
+    def test_only_the_newest_fixed_finding_of_a_lens_is_reopened(self):
+        self.add(rows(2, 2, 2, 1, 2, 2, 2))
+        self.add(rows(2, 2, 2, 2, 2, 2, 2))
+        self.edit_saved(
+            (
+                "  status: fixed\n  resolution:\n  - found fixed in round 2\n",
+                "  status: fixed\n  resolution: [A]\n"
+                "- round: 1\n  lens: Money\n  gap: later\n"
+                "  status: fixed\n  resolution: [B, C]\n  reopened: [D]\n",
+            )
+        )
+        given = rows(2, 2, 2, 1, 2, 2, 2)
+        given["lenses"][3]["gap"] = "no cash date"
+        code, out = self.add(given)
+        self.assertEqual(code, 0, out)
+        older, newer = self.saved()["findings"]
+        self.assertEqual((older["status"], older.get("reopened")), ("fixed", None))
+        self.assertEqual(
+            (newer["status"], newer["gap"], newer["resolution"], newer["reopened"]),
+            (
+                "open",
+                "later",
+                ["B", "C"],
+                ["D", "found again in round 3: no cash date"],
+            ),
+        )
+
+    def test_a_declined_finding_is_not_reopened(self):
+        self.add(rows(2, 2, 2, 1, 2, 2, 2))
+        self.add(rows(2, 2, 2, 2, 2, 2, 2))
+        self.edit_saved(("  status: fixed\n", "  status: won't fix\n"))
+        code, out = self.add(rows(2, 2, 2, 1, 2, 2, 2))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(
+            [(f["round"], f["status"]) for f in self.saved()["findings"]],
+            [(1, "won't fix"), (3, "open")],
+        )
+
     def test_a_round_converts_a_review_of_the_version_before(self):
         self.add(rows(2, 2, 2, 1, 1, 2, 2))
         self.edit_saved(
