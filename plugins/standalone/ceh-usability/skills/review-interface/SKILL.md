@@ -115,20 +115,21 @@ Two corollaries worth checking explicitly:
 ### 5. Run the persona battery
 
 The three passes above find the failures you can see. The personas find the ones you cannot, because
-they constrain what the reader is allowed to know. Dispatch
-`ceh-usability:newcomer-simulator` per persona with a concrete in-product goal (not "explore":
-**"change the account email"**), the surface's entry point, an explicit allowlist of what they may
-read, and three things without which the battery misreports:
+they constrain what the reader is allowed to know. Dispatch one
+`ceh-usability:newcomer-simulator` per persona. Each prompt is the block under "The walker brief" in
+`${CLAUDE_SKILL_DIR}/references/personas-and-severity.md`, with `copy_code_blocks: false`, a concrete
+in-product `goal` (not "explore": **"change the account email"**) as its one `M1` row, and three keys
+without which the battery misreports:
 
-- **An audience baseline**: one line naming what this product's intended audience already knows
+- **baseline**: one line naming what this product's intended audience already knows
   ("a developer who has used a terminal, but has never seen this tool"). Without it, `Blank Slate`
   stalls on "terminal" and "browser tab" and returns a Blocker on every target that has ever
   existed. Everything inside the baseline is free; everything about _this_ product is not.
-- **An action budget for the goal**: the number of steps the interface's own affordances imply.
-  A walker who reaches the goal in triple that has found a real defect that no stall would catch.
-- **Whether it may run state-changing commands**: left unsaid, the walker assumes no and records
-  each one as a stall. When you allow them, run one persona at a time or give each walker its own
-  copy of the target.
+- **budget**: the number of steps the interface's own affordances imply. A walker who reaches the
+  goal in triple that has found a real defect that no stall would catch.
+- **may_change_state**: when `false`, the walker records each state-changing command as a stall.
+  When `true`, run one persona at a time or give each walker its own copy of the target through
+  `setup`.
 
 Web UI reminder: **the walkers cannot drive a browser**: their `tools` list has none. For a
 live web UI, either hold each persona yourself in the main session (accepting that you already know
@@ -136,8 +137,8 @@ too much) or hand the walker screenshots and page text instead of a URL. Say in 
 did.
 
 Read `${CLAUDE_SKILL_DIR}/references/personas-and-severity.md` before dispatching. It holds the
-five personas, each a constraint catching a distinct failure class, and the severity scale step 6
-ranks with. Run all five unless a surface makes one meaningless (`Small Screen` on a library API),
+five personas, each a constraint catching a distinct failure class, the walker brief, and the
+severity scale step 6 ranks with. Run all five unless a surface makes one meaningless (`Small Screen` on a library API),
 and record a skipped persona as a skip.
 
 ### 6. Rank by observed outcome
@@ -153,7 +154,8 @@ the finding's `fix` as the fact the fix must supply. `lookups` and `wait_s` have
 
 A walker that ran out of turns (`stopped_because: ran out of turns`) produced no result at all:
 re-dispatch it over a narrower goal, and never read turn exhaustion as a failure to complete. A
-return with no block, a block that does not parse, a `reached_goal` or `stopped_because` outside
+block holding only `missing_inputs` is a brief to correct and send again, as "The walker brief"
+says. A return with no block, a block that does not parse, a `reached_goal` or `stopped_because` outside
 its fixed values or disagreeing with the other, or a stall without exactly its five keys is an
 instrument failure: resume the walker once with SendMessage asking for the block alone, then
 re-dispatch it over a narrower goal. Overrunning the action budget (the last `milestones` row's
