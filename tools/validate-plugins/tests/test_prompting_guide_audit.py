@@ -738,6 +738,57 @@ parallel-plugins: 1
                     self.assertNotIn("All done.", lines)
                 self.run_main(audit, "--apply", "--plugins", other)
 
+        def test_an_owner_item_changed_by_a_later_pinned_run_is_not_shown_as_open(self):
+            file = "plugins/standalone/ceh-demo/agents/pinned.md"
+            head = "---\nname: pinned\nmodel: sonnet\n---\n\n"
+            old = head + "Stop early.\nKeep this.\n\nTwice.\nTwice.\n"
+            new = head + "Added.\nStop when done.\nKeep this.\nTwice.\n"
+            still, later = "not applied", "changed by a later run"
+            wheres = {
+                f"{file}:6": later,
+                "agents/pinned.md:6": later,
+                f"{file}:5-6": later,
+                f"{file}:9": later,  # one of two equal lines is gone
+                f"{file}:7": still,  # only moved
+                f"{file}:8": still,  # a blank line
+                f"{file}:99": still,
+                file: still,
+                "agents/shared.md:6": still,
+            }
+            self.reply = shared_reply(
+                items=[
+                    {"status": "not applied", "where": w, "item": "i", "detail": "d"}
+                    for w in wheres
+                ]
+            )
+
+            def edit(label, fail=False):
+                if "pinned file" in label:
+                    (self.repo / file).write_text(new, encoding="utf-8")
+                    if fail:
+                        raise RuntimeError("rate limit")
+
+            for name, on_call, code in (
+                ("the run ends", edit, 0),
+                ("the run fails after its edit", lambda label: edit(label, True), 1),
+            ):
+                with self.subTest(name):
+                    (self.repo / file).write_text(old, encoding="utf-8")
+                    self.on_call = on_call
+                    got, _ = self.run_main(
+                        audit, "--apply", "--plugins", "plugins/standalone/ceh-demo"
+                    )
+                    self.assertEqual(got, code)
+                    text = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
+                    self.assertEqual(
+                        sorted(
+                            re.findall(r"^\| ceh-demo \| (.*`, i\. d) \|$", text, re.M)
+                        ),
+                        sorted(
+                            f"{status}: `{w}`, i. d" for w, status in wheres.items()
+                        ),
+                    )
+
         def test_applied_edits_with_a_broken_reply_pass_with_a_warning(self):
             self.plugin("ceh-other")
             full = self.reply
