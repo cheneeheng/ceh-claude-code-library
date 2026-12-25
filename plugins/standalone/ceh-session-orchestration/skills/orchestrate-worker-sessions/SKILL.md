@@ -457,14 +457,18 @@ stays the output style's plain decision block.
 
 ```markdown
 **Decision w182.2: Keep the old catalog file next to the new one for a month?**
-About: the new catalog is a YAML file, and the old Markdown one still has readers.
-Example: a user who follows last year's guide opens the Markdown file and finds the list.
-Waits on it: the landing of the catalog change.
+
+> _About:_ the new catalog is a YAML file, and the old Markdown one still has readers.
+> _Example:_ a user who follows last year's guide opens the Markdown file and finds the list.
+> _Waits on it:_ the landing of the catalog change.
 
 1. Keep it for a month, then a backlog row removes it (recommended)
 2. Delete it now, so that link breaks today
 ```
 
+- The three context lines are a quote block with italic labels, with an empty line above it and one
+  before the first option, so they stand apart from the options wherever the reply is read. Bold is
+  for the question only.
 - The question names the work in at most 25 words and not the worker, since the handle does.
 - About says what the user must know to answer, in plain words and as if they had not seen the work
   before. Example is one concrete case the choice changes. Waits on it says what stands still until
