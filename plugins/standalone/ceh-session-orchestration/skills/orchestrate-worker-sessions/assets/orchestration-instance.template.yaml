@@ -24,6 +24,7 @@ workers:
         waits_on: <what waits>
         options:
           - <option>
+        answer: <answer>
     tasks:
       - id: t<n>
         goal: <goal>
@@ -45,7 +46,10 @@ workers:
           checks:
             - command: <command>
               result: <result>
-          needs_user: <question | none>
+          needs_user:
+            - question: <question>
+              options:
+                - <option>
 held:
   - goal: <goal>
     scope: <scope>

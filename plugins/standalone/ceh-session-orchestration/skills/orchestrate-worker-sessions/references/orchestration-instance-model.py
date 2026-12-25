@@ -11,7 +11,14 @@ import json
 from typing import Annotated, Literal, Optional, Union
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 NAME = "orchestration-instance"
 VERSION = 2
@@ -50,13 +57,30 @@ class Check(_Strict):
     result: Line
 
 
+class Ask(_Strict):
+    """One question of a report, with the answers it allows. The limits are a card's."""
+
+    question: Line
+    options: list[Line] = Field(min_length=2, max_length=4)
+
+
 class Report(_Strict):
     received: Time
     status: Literal["done", "blocked", "failed"]
     summary: Line
     files: list[Line]
     checks: list[Check]
-    needs_user: Line
+    # The text `none`, or the questions. Any other text, alone or in the list, is from a worker
+    # started before the list form.
+    needs_user: Union[list[Union[Ask, Line]], Line]
+
+    @field_validator("needs_user", mode="before")
+    @classmethod
+    def _nothing_asked(cls, value):
+        """`[]` and `[none]` read as `none`, so there is one value for no question."""
+        if isinstance(value, list):
+            return [item for item in value if item != "none"] or "none"
+        return value
 
 
 class Task(_Strict):
@@ -87,6 +111,8 @@ class Decision(_Strict):
     example: Optional[Line] = None
     waits_on: Optional[Line] = None
     options: list[Line] = Field(min_length=2, max_length=4)
+    # The user's answer to a report's own question, which waits here for the report's other ones.
+    answer: Optional[Line] = None
 
 
 class Worker(_Strict):

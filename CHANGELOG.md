@@ -23,6 +23,12 @@ one walker got a brief with no goal, and five were told to answer in another for
 reads. A walker that lacks a goal, a budget or another required input now names it and stops, where
 it used to walk without it.
 
+A worker of an orchestrator session now sends its questions as a list, each with the answers it
+allows. It sent one free text before, which could hold several questions, and the orchestrator split
+it by reading. Each question now reaches you on its own, with its options, you answer them in any
+order, and the worker gets all the answers in one task. Reports from workers started before this
+change are still read.
+
 A unit test of the workspace sync hook failed on a busy machine and passed on a rerun. It stopped
 `git worktree add` after about a second, and a slow git had not made a copy to test by then. It now
 stops git only once the checkout has begun. The hook is unchanged. No plugin version changes for this.
@@ -33,20 +39,26 @@ failure and keeps the rest of the report. No plugin version changes for this.
 
 ### Plugin versions
 
-| Plugin               | Version |
-| -------------------- | ------- |
-| `ceh-coding-conduct` | 2.5.35  |
-| `ceh-usability`      | 2.0.14  |
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-coding-conduct`        | 2.5.35  |
+| `ceh-session-orchestration` | 1.1.6   |
+| `ceh-usability`             | 2.0.14  |
 
 ### Added
 
 - `tools/validate-plugins`: `test_decision_log_merge.py` merges entries made from the shipped
   template and fails when one does not stay whole.
+- `tools/validate-plugins`: `test_worker_report.py` fails when the two start prompts and the
+  orchestration file's template give a worker's questions different forms.
 
 ### Changed
 
 - `ceh-coding-conduct`: the decision log format is `decision-log/v2`. An existing log gets the new
   `schema:` line with its next entry.
+- `ceh-session-orchestration`: `needs_user` in a worker's report is a list of questions, each with 2
+  to 4 options, or `none`, in both orchestrator skills. The orchestration file keeps each answer
+  until the worker has it.
 - `ceh-usability`: give the walker brief of both walkthrough skills one fixed YAML block, which
   `newcomer-simulator` reads by key.
 - `ceh-usability`: return `missing_inputs` in place of a walk when a required input is missing.
