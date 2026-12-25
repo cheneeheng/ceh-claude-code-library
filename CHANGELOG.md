@@ -11,6 +11,39 @@ before this repo live in
 
 ## 2026-12-25
 
+A saved review can now keep the story of a finding that was fixed and came back. The review skills
+told Claude to reopen such a finding with a note, and the format refused that note. A finding now
+keeps two lists, what resolved it and why it was reopened, and the Markdown shows them in time order.
+This holds for the plan, code, general, business plan and test reviews. A review saved in the older
+version still checks and renders as before, and the next round converts it with every round, status
+and note kept. No live review session has used the new versions yet.
+
+Decision log entries that parallel sessions write no longer tangle when git merges their copies of
+the log. Every entry opened with the same lines and took the next number, so git kept those lines
+once and wove two entries into one, in 31 of the 34 workspace merges replayed. A new entry now has
+an ID made of the time and the worker's name, such as `20261224-2320-w190`, and no Type and Mode
+lines. Your existing entries stay as they are.
+
+`simulate-newcomer-first-run` and `review-interface` now send each walker the same brief, one YAML
+block with fixed keys. Each skill described the inputs in its own words before. In saved test runs
+one walker got a brief with no goal, and five were told to answer in another form than the skill
+reads. A walker that lacks a goal, a budget or another required input now names it and stops, where
+it used to walk without it.
+
+A unit test of the workspace sync hook failed on a busy machine and passed on a rerun. It stopped
+`git worktree add` after about a second, and a slow git had not made a copy to test by then. It now
+stops git only once the checkout has begun. The hook is unchanged. No plugin version changes for this.
+
+The repo check, `validate.py`, ended in a traceback when one command in it passed its time limit,
+which happens on a busy machine, and every other result was lost. It now reports that command as a
+failure and keeps the rest of the report. No plugin version changes for this.
+
+The prompting-guide audit's `SUMMARY.md` no longer drops a table without a warning. The runs that
+propose edits replied in Markdown, and the script found a list only by the exact text of its heading,
+so a reworded heading lost the list. Each of those runs now replies with one YAML block the script
+checks. A missing or broken block gives a warning row with the reason, and the report keeps the reply
+as received. No real audit has run with the new format yet. No plugin version changes for this.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -19,7 +52,7 @@ before this repo live in
 | `ceh-build-plan`               | 2.1.32  |
 | `ceh-check-build-against-plan` | 1.1.38  |
 | `ceh-codebase-explanation`     | 1.3.40  |
-| `ceh-coding-conduct`           | 2.5.35  |
+| `ceh-coding-conduct`           | 2.5.36  |
 | `ceh-competitor-analysis`      | 1.2.34  |
 | `ceh-documentation`            | 1.0.26  |
 | `ceh-every-session`            | 2.11.41 |
@@ -31,6 +64,37 @@ before this repo live in
 | `ceh-session-orchestration`    | 1.1.6   |
 | `ceh-testing`                  | 2.0.17  |
 | `ceh-usability`                | 2.0.15  |
+
+### Added
+
+- `artifact.py convert`, in the 16 plugins that carry the script: rewrites a review of the older
+  version in the new one, with every round, finding, status and note kept.
+- `tools/validate-plugins`: `test_decision_log_merge.py` merges entries made from the shipped
+  template and fails when one does not stay whole.
+
+### Changed
+
+- `ceh-coding-conduct`: the decision log format is `decision-log/v2`. An existing log gets the new
+  `schema:` line with its next entry.
+- `ceh-build-plan`, `ceh-git-workflow`, `ceh-product-direction`: the formats are now
+  `plan-review/v4`, `code-review/v4` and `business-plan-review/v4`. `resolution` and the new
+  `reopened` are lists of notes, and the number of notes must fit the finding's status.
+- `ceh-every-session`, `ceh-testing`: the same for `general-review/v2` and `test-review/v2`.
+- `ceh-usability`: give the walker brief of both walkthrough skills one fixed YAML block, which
+  `newcomer-simulator` reads by key.
+- `ceh-usability`: return `missing_inputs` in place of a walk when a required input is missing.
+
+### Fixed
+
+- `ceh-coding-conduct`: two sessions that append to the decision log in parallel no longer take the
+  same ID, and their entries stay whole through the merge.
+- The five review formats accept a reopened finding with its note, which every one of them refused.
+- `tools/validate-plugins/tests/test_workspace_checkpoints.py`: the test of a workspace copy cut off
+  by the hook's time limit no longer depends on how fast the machine is.
+- `tools/validate-plugins/validate.py`: a command past its time limit fails its own check group, or
+  its own hook fixture, and the other results are still reported.
+- `.claude/skills/audit-plugin-against-prompting-guides`: an edit reply that cannot be read gives a
+  warning row in `SUMMARY.md`, where its tables used to go missing.
 
 ## 2026-12-24
 

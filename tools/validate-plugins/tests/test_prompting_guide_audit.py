@@ -73,6 +73,19 @@ pinned-files: { model: opus, effort: high }
 parallel-plugins: 1
 """
 
+    def yaml_block(lists: dict) -> str:
+        text = yaml.safe_dump({k: list(v) for k, v in lists.items()}, sort_keys=False)
+        return f"```yaml\n{text}```"
+
+    def shared_reply(kept=(), items=(), copies=()) -> str:
+        """The reply of a shared-files run, as edit-shared-files.md asks for it."""
+        return yaml_block({"kept-changes": kept, "items-left-to-the-owner": items,
+                           "copies-to-update": copies})  # fmt: skip
+
+    def pinned_reply(edits=(), copies=()) -> str:
+        """The reply of a pinned-file run, as edit-pinned-files.md asks for it."""
+        return yaml_block({"proposed-edits": edits, "copies-to-update": copies})
+
     class AuditTests(unittest.TestCase):
         def setUp(self):
             tmp = tempfile.TemporaryDirectory()
@@ -89,10 +102,8 @@ parallel-plugins: 1
             self.calls: list[dict] = []
             self.on_call = None  # called with each run's label, may raise
             self.denied = 0  # denied tool calls each run reports
-            self.reply = (
-                "## Kept changes\n\nNone.\n\n## Items left to the owner\n\nNone.\n\n"
-                "### Proposed edits\n\nNone."
-            )
+            self.reply = shared_reply()
+            self.pinned_reply = pinned_reply()
             self.failing = None  # a word of the command line that makes it exit 1
             self.commands: list[list[str]] = []  # every subprocess audit.py starts
             for target, name, value in (
@@ -136,7 +147,8 @@ parallel-plugins: 1
                 {"label": label, "turns": 1, "cost": 0.5, **dict.fromkeys(tokens, 1000)}
             )
             used = "" if label.startswith("ceh-broken") else f"{model}-5-5"
-            text = f"reply to {label}\n\n{self.reply}"
+            reply = self.pinned_reply if "pinned file" in label else self.reply
+            text = f"reply to {label}\n\n{reply}"
             return text, used, self.denied
 
         def real_claude(self, model="opus", **out) -> tuple[str, str, int]:
@@ -657,18 +669,14 @@ parallel-plugins: 1
                 self.assertIn(row, lines.splitlines())
 
         def test_applied_edits_without_their_list_fail_the_plugin(self):
-            for name, args, reply, want in (
-                ("no list", ["--apply"], "The kept changes stand.", 1),
-                (
-                    "no pinned list",
-                    ["--apply"],
-                    "## Kept changes\n\nNone.\n\n## Items left to the owner\n\nNone.",
-                    1,
-                ),
-                ("nothing was applied", [], "The kept changes stand.", 0),
+            none, edits = "The kept changes stand.", self.pinned_reply
+            for name, args, reply, pinned, want in (
+                ("no list", ["--apply"], none, edits, 1),
+                ("no pinned list", ["--apply"], self.reply, none, 1),
+                ("nothing was applied", [], none, none, 0),
             ):
                 with self.subTest(name):
-                    self.reply = reply
+                    self.reply, self.pinned_reply = reply, pinned
                     self.state(self.demo).unlink(missing_ok=True)
                     code, _ = self.run_main(audit, *args)
                     self.assertEqual(code, want)
@@ -680,20 +688,22 @@ parallel-plugins: 1
 
         def test_copies_to_update_reach_the_summary_and_survive_a_second_run(self):
             self.plugin("ceh-other")
-            self.reply += (
-                "\n\n### Copies to update\n\n- `docs/A.md:3`: `a | b`\n  becomes `c`\n"
-                "- `docs/B.md:4`: old\n\nThe check passed.\n"
-            )
-            row = "| ceh-demo | `docs/A.md:3`: `a \\| b` becomes `c` |"
+            copy = {"where": "docs/A.md:3", "old": "a |\nb", "new": "c"}
+            self.reply = shared_reply(copies=[copy])
+            other = {"where": "docs/B.md:4", "old": "d", "new": "e"}
+            self.pinned_reply = pinned_reply(copies=[copy, other])
+            self.pinned_reply += "\n\nThe check passed.\n"
+            row = "| ceh-demo | `docs/A.md:3`. Old: a \\| b. New: c |"
             code, _ = self.run_main(audit, "--plugins", "plugins/standalone/ceh-demo")
             self.assertEqual(code, 0)
             path = self.reports() / "SUMMARY.md"
             first = path.read_text(encoding="utf-8").splitlines()
             # The shared-files run and the pinned-file run named the same copies.
             self.assertEqual(first.count(row), 1)
-            self.assertIn("| ceh-demo | `docs/B.md:4`: old |", first)
+            self.assertIn("| ceh-demo | `docs/B.md:4`. Old: d. New: e |", first)
             self.assertNotIn("The check passed.", first)
-            self.reply = "## Kept changes\n\nNone.\n\n## Copies to update\n\nNone."
+            self.reply = shared_reply()
+            self.pinned_reply = pinned_reply()
             self.run_main(audit, "--plugins", "plugins/standalone/ceh-other")
             second = path.read_text(encoding="utf-8")
             self.assertEqual(second.splitlines().count(row), 1)
@@ -703,10 +713,14 @@ parallel-plugins: 1
         def test_items_left_to_the_owner_reach_the_summary_with_their_status(self):
             self.plugin("ceh-other")
             applied = "applied: `a.md:3`, the stop rule. Old: `x | y`. New: `z`"
-            skipped = "not applied: `b.md:9`, who commits. Reason: two skills disagree"
-            self.reply = self.reply.replace(
-                "owner\n\nNone.", f"owner\n\n- {applied}\n\n- {skipped}\n\nAll done."
-            )
+            skipped = "not applied: `b.md:9`, who commits. Two skills disagree"
+            items = [
+                {"status": "applied", "where": "a.md:3", "item": "the stop rule",
+                 "detail": "Old: `x | y`.\nNew: `z`"},
+                {"status": "not applied", "where": "b.md:9", "item": "who commits",
+                 "detail": "Two skills disagree"},
+            ]  # fmt: skip
+            self.reply = shared_reply(items=items) + "\n\nAll done."
             rows = [
                 f"| ceh-demo | {t} |" for t in (applied.replace("|", "\\|"), skipped)
             ]
@@ -714,7 +728,8 @@ parallel-plugins: 1
             code, _ = self.run_main(audit, "--apply", "--plugins", demo)
             self.assertEqual(code, 0)
             path = self.reports() / "SUMMARY.md"
-            self.reply = "## Kept changes\n\nNone."
+            self.reply = shared_reply()
+            self.pinned_reply = "No list."
             for name in ("first audit", "a second plugin that fails"):
                 with self.subTest(name):
                     lines = path.read_text(encoding="utf-8").splitlines()
@@ -723,25 +738,156 @@ parallel-plugins: 1
                     self.assertNotIn("All done.", lines)
                 self.run_main(audit, "--apply", "--plugins", other)
 
-        def test_applied_edits_without_the_owner_list_pass_with_a_warning(self):
+        def test_applied_edits_with_a_broken_reply_pass_with_a_warning(self):
             self.plugin("ceh-other")
             full = self.reply
-            missing = "## Kept changes\n\nNone.\n\n### Proposed edits\n\nNone."
-            warning = r"(?m)^\| ceh-demo \| \*\*WARNING:\*\* .*list is missing.*may have been applied"
+            broken = "```yaml\nkept-changes: []\ncopies-to-update: []\n```"
+            warning = r"(?m)^\| ceh-demo \| \*\*WARNING:\*\* .*could not be read"
+            applied = warning + ".*may have been applied"
             demo, other = (f"plugins/standalone/{p}" for p in ("ceh-demo", "ceh-other"))
-            for name, args, reply, warned in (
-                ("list missing", ["--apply", "--plugins", demo], missing, True),
-                ("kept by the next audit", ["--apply", "--plugins", other], full, True),
-                ("list there", ["--apply", "--plugins", demo], full, False),
-                ("nothing was applied", ["--plugins", demo], missing, False),
-            ):
+            for name, args, reply, want in (
+                ("broken", ["--apply", "--plugins", demo], broken, applied),
+                ("kept by the next audit", ["--apply", "--plugins", other], full, applied),
+                ("whole", ["--apply", "--plugins", demo], full, None),
+                ("nothing was applied", ["--plugins", demo], broken, warning),
+            ):  # fmt: skip
                 with self.subTest(name):
                     self.reply = reply
                     code, _ = self.run_main(audit, *args)
                     self.assertEqual(code, 0)
                     text = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
                     self.assertRegex(text, r"\| ceh-demo \| \[ceh-demo.*\| pass \|")
-                    (self.assertRegex if warned else self.assertNotRegex)(text, warning)
+                    if want:
+                        self.assertRegex(text, want)
+                    else:
+                        self.assertNotRegex(text, warning)
+                    if want != applied:
+                        self.assertNotRegex(text, applied)
+
+        def test_a_shared_files_reply_that_cannot_be_read_warns_in_both_tables(self):
+            copy = {"where": "docs/A.md:3", "old": "a", "new": "b"}
+            whole = shared_reply(copies=[copy])
+            for name, reply, reason in (
+                ("no block", "Nothing to change.", "0 closed `yaml` blocks"),
+                (
+                    "the old Markdown, reworded",
+                    "## Kept changes\n\nNone.\n\n#### Items for the owner\n\n- a\n\n"
+                    "## Copies that need updating\n\n- b",
+                    "0 closed `yaml` blocks",
+                ),
+                ("cut off", whole.removesuffix("```"), "0 closed `yaml` blocks"),
+                ("two blocks", f"{whole}\n\n{whole}", "2 closed `yaml` blocks"),
+                ("two blocks, one cut off", f"{whole}\n\n```yaml\na: 1", "is not closed"),
+                ("not YAML", "```yaml\nkept-changes: [\n```", "not YAML"),
+                ("not a mapping", "```yaml\n- a\n```", "(top level)"),
+                ("empty", "```yaml\n```", "(top level)"),
+                ("reworded key", whole.replace("copies-to-update", "copies"),
+                 "copies-to-update"),
+                ("key twice", whole.replace("```yaml\n", "```yaml\ncopies-to-update: []\n"),
+                 "copies-to-update is there twice"),
+                ("list left empty", whole.replace("kept-changes: []", "kept-changes:"),
+                 "kept-changes"),
+                ("missing field", shared_reply(copies=[{"where": "a", "old": "b"}]),
+                 "copies-to-update.0.new"),
+                ("empty field", shared_reply(copies=[{**copy, "where": " "}]),
+                 "copies-to-update.0.where"),
+                ("unknown status",
+                 shared_reply(items=[{"status": "done", "where": "a", "item": "b",
+                                      "detail": "c"}]),
+                 "items-left-to-the-owner.0.status"),
+            ):  # fmt: skip
+                with self.subTest(name):
+                    shutil.rmtree(self.repo / ".agents_workspace", ignore_errors=True)
+                    self.reply = reply
+                    code, _ = self.run_main(
+                        audit, "--plugins", "plugins/standalone/ceh-demo"
+                    )
+                    self.assertEqual(code, 0)
+                    text = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
+                    for heading in ("Items left to the owner", "Copies to update"):
+                        self.assertIn(f"\n## {heading}\n", text)
+                        table = text.split(f"\n## {heading}\n")[1].split("\n## ")[0]
+                        self.assertRegex(
+                            table,
+                            r"(?m)^\| ceh-demo \| \*\*WARNING:\*\* .*ceh-demo\.md",
+                        )
+                        self.assertIn(reason, table)
+                    # The reply itself is not lost.
+                    report = (self.reports() / "ceh-demo.md").read_text(encoding="utf-8")  # fmt: skip
+                    self.assertIn(reply, report)
+
+        def test_a_pinned_file_reply_that_cannot_be_read_warns_under_copies(self):
+            copy = {"where": "docs/A.md:3", "old": "a", "new": "b"}
+            whole = pinned_reply(copies=[copy])
+            for name, args, reply, reason in (
+                ("no block", [], "Nothing to change.", "0 closed `yaml` blocks"),
+                ("the old Markdown, reworded", [],
+                 "### Proposed edits\n\nNone.\n\n### Copies that need updating\n\n- b",
+                 "0 closed `yaml` blocks"),
+                ("cut off", [], whole.removesuffix("```"), "0 closed `yaml` blocks"),
+                ("reworded key", [], whole.replace("copies-to-update", "copies"),
+                 "copies-to-update"),
+                ("missing field", [], pinned_reply(edits=[{"where": "a", "why": "b"}]),
+                 "proposed-edits.0.before"),
+                ("the shared-files block", [], shared_reply(), "proposed-edits"),
+                ("reworded key after --apply", ["--apply"],
+                 whole.replace("copies-to-update", "copies"), "copies-to-update"),
+            ):  # fmt: skip
+                with self.subTest(name):
+                    shutil.rmtree(self.repo / ".agents_workspace", ignore_errors=True)
+                    self.pinned_reply = reply
+                    code, _ = self.run_main(
+                        audit, *args, "--plugins", "plugins/standalone/ceh-demo"
+                    )
+                    self.assertEqual(code, 0)
+                    text = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
+                    self.assertIn("\n## Copies to update\n", text)
+                    table = text.split("\n## Copies to update\n")[1].split("\n## ")[0]
+                    self.assertRegex(
+                        table,
+                        r"(?m)^\| ceh-demo \| \*\*WARNING:\*\* .*`agents/pinned\.md`"
+                        r".*ceh-demo\.md",
+                    )
+                    self.assertIn(reason, table)
+                    # The shared-files reply was whole, so its own list has nothing to warn of.
+                    self.assertNotIn("Items left to the owner", text)
+                    report = (self.reports() / "ceh-demo.md").read_text(encoding="utf-8")  # fmt: skip
+                    self.assertIn(reply, report)
+
+        def test_the_report_shows_the_edits_proposed_for_a_pinned_file(self):
+            edit = {"where": "agents/pinned.md:3", "why": "\"Be clear\"\nhttps://x",
+                    "before": "### Copies to update\n- not a copy", "after": "new"}  # fmt: skip
+            self.pinned_reply = pinned_reply(edits=[edit])
+            code, _ = self.run_main(audit)
+            self.assertEqual(code, 0)
+            report = (self.reports() / "ceh-demo.md").read_text(encoding="utf-8")
+            self.assertIn(
+                '### Proposed edits\n\n#### agents/pinned.md:3\n\n"Be clear" https://x\n\n'
+                "Before:\n\n    ### Copies to update\n    - not a copy\n\nAfter:\n\n    new\n\n"
+                "### Copies to update\n\nNone.\n",
+                report,
+            )
+            summary = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
+            self.assertNotIn("not a copy", summary)
+            self.assertNotIn("WARNING", summary)
+
+        def test_the_report_shows_the_kept_changes_and_text_around_the_block(self):
+            change = {"where": "a.md:3", "rule": "1", "why": "\"Be clear\"\nhttps://x",
+                      "before": "## Copies to update\n```\n- not a copy", "after": ""}  # fmt: skip
+            self.reply = shared_reply(kept=[change]) + "\n\nOne page did not load."
+            code, _ = self.run_main(audit)
+            self.assertEqual(code, 0)
+            report = (self.reports() / "ceh-demo.md").read_text(encoding="utf-8")
+            self.assertIn(
+                '## Kept changes\n\n### a.md:3\n\nRule 1. "Be clear" https://x\n\nBefore:\n\n'
+                "    ## Copies to update\n    ```\n    - not a copy\n\nAfter:\n\n    (nothing)\n",
+                report,
+            )
+            for text in ("reply to ceh-demo shared files", "One page did not load."):
+                self.assertIn(text, report)
+            summary = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
+            self.assertNotIn("not a copy", summary)
+            self.assertNotIn("WARNING", summary)
 
         def summary_of(self, report: str) -> list[str]:
             """The lines of the SUMMARY.md written for one ceh-demo report holding `report`."""
@@ -798,9 +944,9 @@ parallel-plugins: 1
                             self.assertEqual(lines.count(warning), int(warned))
 
         def test_every_line_of_the_reviewer_checklist_is_an_empty_tick_box(self):
-            for copies in ("", "\n\n### Copies to update\n\n- `docs/A.md:3`: old"):
+            for copies in ([], [{"where": "docs/A.md:3", "old": "a", "new": "b"}]):
                 with self.subTest(copies):
-                    self.reply += copies
+                    self.reply = shared_reply(copies=copies)
                     self.run_main(audit, "--plugins", "plugins/standalone/ceh-demo")
                     text = (self.reports() / "SUMMARY.md").read_text(encoding="utf-8")
                     checklist = text.split("## Reviewer checklist\n\n")[1].splitlines()
@@ -810,17 +956,25 @@ parallel-plugins: 1
 
         def test_the_shared_files_prompt_asks_for_every_item_left_to_the_owner(self):
             self.run_main(audit)
-            prompt = self.calls[1]["prompt"]
-            self.assertRegex(prompt, r"(?m)^## Items left to the owner$")
-            self.assertIn("`applied:`", prompt)
-            self.assertIn("`not applied:`", prompt)
+            # The example in the prompt is itself a reply audit.py reads, with one item per status.
+            reply, _ = audit.read_reply(self.calls[1]["prompt"], audit.SharedReply)
+            self.assertEqual(
+                [i.status for i in reply.items_left_to_the_owner],
+                ["applied", "not applied"],
+            )
+            self.assertEqual((len(reply.kept_changes), len(reply.copies_to_update)), (1, 1))  # fmt: skip
+
+        def test_the_example_in_the_pinned_files_prompt_is_a_reply_audit_reads(self):
+            self.run_main(audit)
+            reply, _ = audit.read_reply(self.calls[2]["prompt"], audit.PinnedReply)
+            self.assertEqual((len(reply.proposed_edits), len(reply.copies_to_update)), (1, 1))  # fmt: skip
 
         def test_edit_prompts_ask_for_copies_and_leave_validating_to_the_caller(self):
             self.run_main(audit)
             for call in self.calls[1:]:
                 with self.subTest(call["label"]):
                     self.assertIn("docs/CROSS_REFERENCES.md", call["prompt"])
-                    self.assertRegex(call["prompt"], r"(?m)^#{2,3} Copies to update$")
+                    self.assertRegex(call["prompt"], r"(?m)^copies-to-update:$")
                     self.assertIn("Do not run `validate.py`", call["prompt"])
 
         # The repo's own skills, audited as one unit

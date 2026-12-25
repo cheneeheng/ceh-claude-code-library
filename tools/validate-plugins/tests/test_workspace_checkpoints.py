@@ -655,14 +655,36 @@ class CutOffWorkspaceCopyTests(unittest.TestCase):
         return run_git(self.workspace, "ls-files").splitlines()
 
     def test_add_past_the_hook_budget_is_told_and_finished_by_the_next_start(self):
-        # A smudge filter that sleeps makes the checkout slow, as on a busy machine.
+        # A smudge filter that says it began and then sleeps holds the checkout at c.md.
+        begun = Path(self.scratch.name) / "begun"
         (self.workspace / ".gitattributes").write_text("c.md filter=slow\n")
-        run_git(self.workspace, "config", "filter.slow.smudge", "sleep 8; cat")
-        with patch.object(sync, "HOOK_BUDGET", 2, create=True):
+        smudge = f": > '{begun.as_posix()}'; sleep 15; cat"
+        run_git(self.workspace, "config", "filter.slow.smudge", smudge)
+        adds = []
+
+        class Add(subprocess.Popen):
+            """Starts the hook's wait for `git worktree add` once the checkout is at c.md. A busy
+            machine takes longer to get there than the hook waits, and a kill before that leaves
+            no half-made copy to test."""
+
+            def communicate(self, *args, **more):
+                if "worktree" in self.args and "add" in self.args and not adds:
+                    adds.append(self)
+                    while not begun.exists() and self.poll() is None:
+                        time.sleep(0.05)
+                return super().communicate(*args, **more)
+
+        with (
+            # Used up before the add, on any machine.
+            patch.object(sync, "HOOK_BUDGET", 0),
+            patch.object(sync.subprocess, "Popen", Add),
+        ):
             out = self.run_main("start", "SessionStart")
         self.assertIn("copy is only half made", out)
         self.assertNotIn("commit them in it", out)
-        time.sleep(9)  # a checkout process that outlived the kill would finish now
+        # Returns once no process of the add holds its output pipe: a checkout that outlived the
+        # kill finishes first, and has written the index.
+        adds[0].communicate()
         self.assertFalse((self.record() / "index").exists())
 
         run_git(self.workspace, "config", "--unset", "filter.slow.smudge")
@@ -673,7 +695,8 @@ class CutOffWorkspaceCopyTests(unittest.TestCase):
         ):
             if file.exists():
                 os.utime(file, (1, 1))
-        out = self.run_main("start", "SessionStart")
+        with patch.object(sync, "HOOK_BUDGET", 600):  # the repair is not timed here
+            out = self.run_main("start", "SessionStart")
         self.assertIn("commit them in it", out)
         self.assertEqual((self.path / "c.md").read_text(), "plan c.md\n" * 3)
         self.assertEqual(run_git(self.path, "status", "--porcelain"), "")

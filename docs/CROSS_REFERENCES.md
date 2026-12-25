@@ -852,6 +852,19 @@ an observed walker outcome, with anything unobserved demoted to an unranked `Hyp
 audit skill carries its own copy of the file. The README and the agent keep
 their own form because a reader and a walker each need a different one.
 
+## Usability walker brief
+
+**Canonical:** `plugins/standalone/ceh-usability/skills/review-interface/references/personas-and-severity.md` — § The walker brief
+
+| Copy                                                                                                      | Section              | Diverges                                                                       |
+| --------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/references/personas-and-severity.md` | whole file           | none                                                                           |
+| `plugins/standalone/ceh-usability/agents/newcomer-simulator.md`                                           | § What you are given | the same keys as a table for the walker, with what it does when one is missing |
+
+**Shared:** the prompt to a walker is one fenced `yaml` block, and its keys, in order. A walker that
+lacks a required key returns only `missing_inputs`. `test_walker_brief.py` checks that the agent
+reads the keys the reference writes and that neither skill lists inputs of its own.
+
 ## AG-UI styling lock and canvas extensions
 
 **Canonical:** `plugins/standalone/ceh-ag-ui/skills/build-ag-ui/assets/canvas-template/web/src/catalogue/define.ts` and `web/src/useAgent.ts` — `STYLE_KEY`, `defineComponent`, `render` (the enforced code)

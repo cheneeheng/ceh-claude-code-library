@@ -129,12 +129,12 @@ one change's reviewers; the log is the durable cross-session record. Write the e
 the decision, not reconstructed at the end. Explaining a judgment call in a commit body is the signal
 it also belongs here.
 
-Append to `.agents_workspace/DECISION_LOG.md` (the default convention). Create the file and any missing parent directories if they do not exist — creating and appending to this log is pre-authorized and never a scope violation. Use the next sequential integer as the entry ID (read the last entry's ID first). To use a different location, specify a `DECISION_LOG.md` path in your project `CLAUDE.md`; add the path to `.gitignore` if you do not want agent decision logs committed to the repo.
+Append to `.agents_workspace/DECISION_LOG.md` (the default convention). Create the file and any missing parent directories if they do not exist — creating and appending to this log is pre-authorized and never a scope violation. The entry ID is the time from `date +%Y%m%d-%H%M`, then `-` and your worker name (`w190`) or, for any other session, the first 8 characters of the session id `${CLAUDE_SESSION_ID}`. Never count up from the last entry, because parallel sessions would take the same number. To use a different location, specify a `DECISION_LOG.md` path in your project `CLAUDE.md`; add the path to `.gitignore` if you do not want agent decision logs committed to the repo.
 
 Each entry follows `${CLAUDE_SKILL_DIR}/assets/decision-log.template.md`, per `${CLAUDE_SKILL_DIR}/references/decision-log-schema.md`. A
 new log is a copy of the template. An existing
-log without its `schema:` line gets the template's frontmatter added at the top, and its entries
-stay as they are.
+log without the template's `schema:` line, or with an older version in it, gets the template's
+frontmatter at the top, and its entries stay as they are.
 
 ## Stop conditions
 

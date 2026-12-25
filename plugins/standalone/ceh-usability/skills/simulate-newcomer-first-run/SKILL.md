@@ -93,27 +93,17 @@ audience is people reading the source. Neither is anything you explained in this
 issue thread, or a commit message.
 
 **For a library, CLI, or API, the last milestone is the first real call**: the smallest program or
-command a developer would write from the docs, returning the documented result. Tell the walker to
-copy every code block on its path verbatim, with no edits, and to report each one whose output,
-error, or required setup differs from what the doc shows. A sample that only works after the walker
-fixes it is a stall, because a newcomer who pastes it gets the error instead.
+command a developer would write from the docs, returning the documented result. Set the brief's
+`copy_code_blocks: true`, so a sample that only works after an edit is a stall, because a newcomer
+who pastes it gets the error instead.
 
 ### 4. Dispatch cold walkers
 
-Spawn one `ceh-usability:newcomer-simulator` agent **per persona** (below). Each gets these six
-things, plus step 3's code-block instruction for a library, CLI, or API:
-
-1. The success goal from step 1, **and its milestones with their action budgets**.
-2. The audience baseline from step 2, verbatim.
-3. The entry point (a path, a command, or a page's text).
-4. Its persona constraint, verbatim.
-5. The frozen artifact set, as an explicit allowlist of paths, commands, and page texts. The walker
-   cannot open a URL, so save a page's text to a file and list that file.
-6. Whether it may run state-changing setup commands, see the isolation rule below.
-
-And one hard rule, which the agent restates back: **stop at the first point you cannot proceed
-without information that is not in the frozen set, and report exactly where.** Do not infer the
-missing step from how tools like this usually work. Do not fix anything.
+Spawn one `ceh-usability:newcomer-simulator` agent **per persona** (below). Each prompt is the block
+under "The walker brief" in `${CLAUDE_SKILL_DIR}/references/personas-and-severity.md`, with `goal`
+and `milestones` from step 1, `baseline` verbatim from step 2, and the frozen set of step 3 as
+`allowlist`. The walker cannot open a URL, so save a page's text to a file and list that file. The
+isolation rule below decides `may_change_state` and `setup`.
 
 **Isolation rule: this decides whether the walk is parallel.** Read-only walks run all five walkers
 at once; they cannot interfere. But a walk whose first step is `uv sync`, `npm install`, or `docker
@@ -135,8 +125,8 @@ instead of a URL.
 #### The personas
 
 Read `${CLAUDE_SKILL_DIR}/references/personas-and-severity.md` before dispatching. It holds the
-five personas, each a constraint catching a distinct failure class, and the severity scale step 5
-ranks with. Run all five unless a surface makes one meaningless (`Small Screen` on a library API);
+five personas, each a constraint catching a distinct failure class, the walker brief, and the
+severity scale step 5 ranks with. Run all five unless a surface makes one meaningless (`Small Screen` on a library API);
 skipping one is recorded as a skip, not omitted.
 
 ### 5. Score by observed outcome, not by appearance
@@ -167,7 +157,8 @@ A run that ends because the walker exhausted its turns (`stopped_because: ran ou
 actually reported is a finding. Resume the stopped walker first, so it carries on from where it
 stopped. When it cannot be resumed, re-dispatch over a **narrower goal** (one milestone per walker,
 chained), since the agent's turn ceiling is fixed in its frontmatter and a caller cannot raise it
-for one dispatch. A return with no block, a block that does not parse, a `reached_goal` or
+for one dispatch. A block holding only `missing_inputs` is a brief to correct and send again, as "The
+walker brief" says. A return with no block, a block that does not parse, a `reached_goal` or
 `stopped_because` outside its fixed values or disagreeing with the other, or a stall without
 exactly its five keys is an instrument failure too: resume the walker once with SendMessage asking
 for the block alone, then re-dispatch as for turn exhaustion. Merge nothing from it until it
