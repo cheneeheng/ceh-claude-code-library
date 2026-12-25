@@ -102,8 +102,9 @@ that runs the next skill. Do not open an earlier review, so its rounds cannot an
    the verdict and the next skills, adds the round to the newest review file or starts one, sets
    each finding to `open` or `fixed`, writes the `.md` beside the YAML, and prints the path, the
    verdict and the skill for each lens below 2. On exit 1, nothing was saved: fix what each line
-   names and rerun. A `business-plan-review/v2` file it names is first converted to `v4` in place,
-   per `${CLAUDE_SKILL_DIR}/references/business-plan-review-schema.md`.
+   names and rerun. It converts a `business-plan-review/v3` file itself. A `v2` file it names is
+   first converted to `v4` by hand, per the Convert rule in
+   `${CLAUDE_SKILL_DIR}/references/business-plan-review-schema.md`.
 
 Name the path in the reply. Never edit the generated `.md`. On exit 2, or without uv, write the round
 by hand into the newest review file, or into a copy of

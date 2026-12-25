@@ -9,8 +9,8 @@
 The rows file is the example in the skill's Output. The folder defaults to
 `.agents_workspace/product/review/business-plan`. The newest review there gets the round, or a new
 one is started. The script works out the total, the verdict, the next skills and the status of each
-finding, checks the whole file before it writes, and renders the Markdown. A round equal to the
-last one is not added again.
+finding, checks the whole file before it writes, and renders the Markdown. A review of an older
+version is converted by the round it gets. A round equal to the last one is not added again.
 
 Exit codes: 0 saved and rendered, 1 errors as `<path>: <where>: <error>` lines with nothing
 written, 2 any other failure.
@@ -120,13 +120,8 @@ def add(doc: dict, new: dict) -> None:
     still_open = [f for f in doc["findings"] if f["status"] == "open"]
     for f in still_open:
         if f["lens"] not in low:
-            note = f"found fixed in round {n}"
-            # A v3 file, which stays in its version, keeps one note instead of a list.
-            old = doc["schema"] == "business-plan-review/v3"
-            f |= {
-                "status": "fixed",
-                "resolution": note if old else [*f.get("resolution", []), note],
-            }
+            notes = [*f.get("resolution", []), f"found fixed in round {n}"]
+            f |= {"status": "fixed", "resolution": notes}
     known = {f["lens"] for f in still_open}
     doc["findings"] += [
         {"round": n, "lens": lens, "gap": gap, "status": "open"}
@@ -149,14 +144,17 @@ def main(argv: list[str]) -> int:
     if found:
         file = max(found, key=lambda p: NAME.match(p.name)[1])
         try:
-            errors, _, _ = artifact.validate(file)
+            errors, mod, saved = artifact.validate(file)
         except artifact.NoModel as e:
             print(f"{file}: {e}: convert it as the schema's Review lifecycle says")
             return 1
         if errors:
             print("\n".join(errors))
             return 1
-        doc = yaml.safe_load(file.read_text(encoding="utf-8"))
+        text = file.read_text(encoding="utf-8")
+        if not isinstance(saved, mod.MODEL):
+            text = artifact.converted(file, mod)
+        doc = yaml.safe_load(text)
     else:
         file = folder / f"{dt.datetime.now():%Y%m%d-%H%M%S}-business-plan-review.yaml"
         doc = {"schema": "business-plan-review/v4", "rounds": [], "findings": []}
@@ -168,8 +166,7 @@ def main(argv: list[str]) -> int:
         head = {"schema": doc["schema"], "plan": rows.plan, "product": rows.product}
         doc = head | {"rounds": doc["rounds"], "findings": doc["findings"]}
         try:
-            version = int(doc["schema"].rsplit("/v", 1)[1])
-            artifact.model_of(model, version).model_validate(doc)
+            model.MODEL.model_validate(doc)
         except ValidationError as e:
             print("\n".join(f"{source}: {p}" for p in problems(e)))
             return 1

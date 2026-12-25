@@ -173,15 +173,30 @@ class AddRoundTests(unittest.TestCase):
         self.assertEqual(finding["resolution"], ["A", "found fixed in round 2"])
         self.assertEqual(finding["reopened"], ["B"])
 
-    def test_a_review_of_the_version_before_gets_its_round_in_its_own_version(self):
-        self.add(rows(2, 2, 2, 1, 2, 2, 2))
-        self.edit_saved(("business-plan-review/v4", "business-plan-review/v3"))
-        code, out = self.add(rows(2, 2, 2, 2, 2, 2, 2))
+    def test_a_round_converts_a_review_of_the_version_before(self):
+        self.add(rows(2, 2, 2, 1, 1, 2, 2))
+        self.edit_saved(
+            ("business-plan-review/v4", "business-plan-review/v3"),
+            (
+                "gap: gap Money\n  status: open\n",
+                "gap: gap Money\n  status: won't fix\n  resolution: free for now\n"
+                "- round: 1\n  lens: Money\n  gap: other\n  status: open\n",
+            ),
+        )
+        first = self.saved()["rounds"][0]
+        code, out = self.add(rows(2, 2, 2, 1, 2, 2, 2))
         self.assertEqual(code, 0, out)
         doc = self.saved()
-        self.assertEqual(doc["schema"], "business-plan-review/v3")
-        self.assertEqual(len(doc["rounds"]), 2)
-        self.assertEqual(doc["findings"][0]["resolution"], "found fixed in round 2")
+        self.assertEqual(doc["schema"], "business-plan-review/v4")
+        self.assertEqual((len(doc["rounds"]), doc["rounds"][0]), (2, first))
+        self.assertEqual(
+            [(f["lens"], f["status"], f.get("resolution")) for f in doc["findings"]],
+            [
+                ("Money", "won't fix", ["free for now"]),
+                ("Money", "open", None),
+                ("Reach", "fixed", ["found fixed in round 2"]),
+            ],
+        )
 
     def test_a_repeated_run_adds_no_round(self):
         self.add(rows(2, 2, 2, 1, 1, 2, 2))

@@ -22,10 +22,11 @@ into each review format's schema, and only the Targets line differs.
   `^\d{8}-\d{6}-([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-)?<target>\.yaml$`, so an older name
   with a session id counts and `layout` never matches `workspace-layout`, and take the newest by
   time prefix. With none, save a new file. Older duplicates are left as written.
-- **Convert:** a found file of an older YAML version that `artifact.py check` exits 3 on is
-  rewritten in place to the new one, its content becoming round 1 and each of its findings `open`,
-  keeping its name. An older version the check still accepts is not converted: a new round follows
-  that version's own keys.
+- **Convert:** a round that edits a found file of an older YAML version first runs
+  `artifact.py convert` on it, which rewrites it in place in the new version with its name and every
+  round, finding, status and note kept. On exit 3 that version has no model left: rewrite the file by
+  hand, its content becoming round 1 and each of its findings `open`. A file no round edits stays in
+  its version.
 - **Cold round:** the reviewer reads the target before the review file, and a subagent reviewer
   gets the target and never the file, so earlier rounds cannot anchor it.
   A fix-check round, in a skill that has one, gets the previous round's blocking findings and the
@@ -103,6 +104,6 @@ Field paths count from 0, so `rounds.0.lenses.0` is round 1's Customer.
 **Quote a value that holds `: ` or ` #`, or starts with a quote**, because YAML reads ` #` as a
 comment: `evidence: '"We charge per seat" (§08)'`.
 
-**A `business-plan-review/v3` file** is still checked and rendered. It differs in its findings only:
-`resolution` is one line, required exactly when `status` is not `open`, and there is no `reopened`,
-so a finding reopened there drops its `resolution`.
+**A `business-plan-review/v3` file** is still checked and rendered until a round converts it, which
+`add-round.py` does by itself. It differs in its findings only: `resolution` is one line, required
+exactly when `status` is not `open`, and there is no `reopened`.

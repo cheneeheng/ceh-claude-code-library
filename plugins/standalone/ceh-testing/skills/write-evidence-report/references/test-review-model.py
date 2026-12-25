@@ -144,6 +144,8 @@ class TestReviewV1(_Review):
 MODEL = TestReview
 # Reviews saved in an older version are still checked and rendered, each by its own rules.
 OLD_MODELS = {1: TestReviewV1}
+# The list and the key in it that held one value there, which `artifact.py convert` turns into a list.
+NOW_LIST = ("findings", "resolution")
 
 
 def _key(key: str, value: object) -> str:

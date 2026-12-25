@@ -113,7 +113,8 @@ findings checked against their cited places, and the reply gives the verdict and
    1. Find the target's file in `.agents_workspace/product/review/general/` by its Lookup rule.
       A found file whose `subject` differs from this subject is not the target's file: save a new
       one whose target ends in `-2`, or the next free number.
-   2. In a found file, re-check each `open` finding against the subject as it is now, and set it
+   2. Convert a found file of an older version in place first, with
+      `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py convert <file>.yaml`. Then re-check each `open` finding against the subject as it is now, and set it
       `fixed`, adding `found fixed in round <n>` to its `resolution`, where the defect is gone.
    3. Merge the new round: a finding that repeats an `open` one is not added again, and one that
       repeats a `fixed` one reopens it: set it `open` and add a note to its `reopened`.

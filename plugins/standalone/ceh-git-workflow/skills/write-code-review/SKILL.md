@@ -158,8 +158,10 @@ review file, so earlier rounds do not anchor this one:
    with every `/` replaced by `-`, started with
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/code-review.template.yaml .agents_workspace/product/review/code/STAMP-<branch>.yaml`,
    which prints the path with the time in place of STAMP, then the template to fill. Without uv,
-   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found `code-review/v2` file is
-   converted to `v4` in place first.
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found file of an older version
+   is converted in place first, with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py convert <file>.yaml`, or by hand as the
+   lifecycle says when that exits 3.
 2. Re-check each `open` finding against the current diff and set it `fixed`, adding
    `found fixed in round <n>` to its `resolution`, where the code no longer has the defect.
 3. Append the round, and add its comments as findings with `round: <n>` and `status: open`,

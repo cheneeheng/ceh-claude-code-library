@@ -200,8 +200,10 @@ later session needs the findings and which are still open. Follow the schema's R
    `<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, started with
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/plan-review.template.yaml .agents_workspace/product/review/plan/STAMP-<plan-slug>.yaml`,
    which prints the path with the time in place of STAMP, then the template to fill. Without uv,
-   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found `plan-review/v2` file is
-   converted to `v4` in place first.
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found file of an older version
+   is converted in place first, with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py convert <file>.yaml`, or by hand as the
+   lifecycle says when that exits 3.
 2. Before merging the new round, re-check each `open` finding against the current plan and set it
    `fixed`, adding `found fixed in round <n>` to its `resolution`, where the plan no longer has the
    defect.

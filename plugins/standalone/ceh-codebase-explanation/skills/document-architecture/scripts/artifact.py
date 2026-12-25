@@ -2,30 +2,34 @@
 # requires-python = ">=3.10"
 # dependencies = ["pydantic>=2,<3", "pyyaml>=6,<7"]
 # ///
-"""Check a YAML artifact against its model, render its Markdown, start a new one, or list the build
-plans.
+"""Check a YAML artifact against its model, render its Markdown, convert an older one, start a new
+one, or list the build plans.
 
     uv run --script artifact.py check <file.yaml>
     uv run --script artifact.py render <file.yaml>
+    uv run --script artifact.py convert <file.yaml>
     uv run --script artifact.py new <template> <path with STAMP>
     uv run --script artifact.py list [folder ...] [--status <status>]...
 
 The model is `<name>-model.py` in a `references/` folder of this plugin, matched on the file's
 `schema: <name>/v<N>` key. `check` also reports a `.md` beside the YAML that differs from its
-rendering. `render` checks, then writes that `.md`. `new` prints the path with the current
-`YYYYMMDD-HHMMSS` in place of STAMP, then the template's text, and creates nothing. `list` prints
-one tab-separated line per plan, newest first: file, status, creation time, title. The folders
-default to `plan/` and the older `plans/` in `.agents_workspace/product/`. A plan whose status is no
-known one is `invalid`, and is listed whatever `--status` asks for. It checks nothing else.
+rendering. `render` checks, then writes that `.md`. `convert` checks a file of an older version whose
+model is still kept, rewrites it in the newest version with nothing dropped, and renders it. A file
+already of that version is left alone. `new` prints the path with the current `YYYYMMDD-HHMMSS` in
+place of STAMP, then the template's text, and creates nothing. `list` prints one tab-separated line
+per plan, newest first: file, status, creation time, title. The folders default to `plan/` and the
+older `plans/` in `.agents_workspace/product/`. A plan whose status is no known one is `invalid`, and
+is listed whatever `--status` asks for. It checks nothing else.
 
-Exit codes: 0 valid (and rendered), printed or listed, 1 errors as `<path>: <where>: <error>` lines,
-2 any other failure, 3 no model for the file's `<name>/v<N>`.
+Exit codes: 0 valid (and rendered or converted), printed or listed, 1 errors as
+`<path>: <where>: <error>` lines, 2 any other failure, 3 no model for the file's `<name>/v<N>`.
 """
 
 from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import os
 import re
 import sys
@@ -117,6 +121,32 @@ def validate(path: Path):
             errors.append(f"{path}: {loc}: {err['msg']}")
         doc = None
     return errors, mod, (doc if not errors else None)
+
+
+def converted(path: Path, mod) -> str:
+    """The text of a valid file of an older version, in the newest one: its schema line changes, and
+    each value under the module's NOW_LIST key becomes a list of one. All other text stays."""
+    import yaml
+
+    text = path.read_bytes().decode("utf-8")
+    rows, key = mod.NOW_LIST
+    root = {k.value: v for k, v in yaml.compose(text).value}
+    edits = [(root["schema"], f"{mod.NAME}/v{mod.VERSION}")]
+    for row in root[rows].value:
+        for k, v in row.value:
+            if k.value == key:
+                notes = [] if v.tag.endswith(":null") else [v.value]
+                edits.append((v, json.dumps(notes, ensure_ascii=False)))
+    # From the end, so an edit never moves the place of the next one.
+    for node, new in sorted(edits, key=lambda e: e[0].start_mark.index, reverse=True):
+        start, end = node.start_mark.index, node.end_mark.index
+        old = text[start:end]
+        # A block value ends after its line break, and a key with no value has no space after it.
+        new = new + old[len(old.rstrip()) :] if old else f" {new}"
+        text = text[:start] + new + text[end:]
+    # A result the model refuses raises here, before anything is written.
+    mod.MODEL.model_validate(yaml.safe_load(text))
+    return text
 
 
 def write_atomic(path: Path, text: str) -> None:
@@ -217,9 +247,9 @@ def main(argv: list[str]) -> int:
         return list_plans(argv[1:])
     if argv[:1] == ["new"]:
         return new_file(argv[1:])
-    if len(argv) != 2 or argv[0] not in ("check", "render"):
+    if len(argv) != 2 or argv[0] not in ("check", "render", "convert"):
         print(
-            "usage: artifact.py check|render <file.yaml>, new <template> <path>, "
+            "usage: artifact.py check|render|convert <file.yaml>, new <template> <path>, "
             "or list [folder ...]"
         )
         return 2
@@ -232,6 +262,14 @@ def main(argv: list[str]) -> int:
     if errors:
         print("\n".join(errors))
         return 1
+    if command == "convert":
+        version = f"{mod.NAME}/v{mod.VERSION}"
+        if isinstance(doc, mod.MODEL):
+            print(f"{path}: already {version}")
+            return 0
+        write_atomic(path, converted(path, mod))
+        print(f"{path}: converted to {version}")
+        return main(["render", str(path)])
     md = path.with_suffix(".md")
     text = mod.render(doc, path.name)
     if command == "render":

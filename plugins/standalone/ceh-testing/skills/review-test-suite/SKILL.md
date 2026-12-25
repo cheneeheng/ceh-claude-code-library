@@ -234,7 +234,9 @@ Save the review to `.agents_workspace/product/review/test/<YYYYMMDD-HHMMSS>-<tar
 `<target>` the suite's folder named as a path, filling `${CLAUDE_SKILL_DIR}/assets/test-review.template.yaml` per the
 `test-review/v2` section of `${CLAUDE_SKILL_DIR}/references/test-review-schema.md`, and name the path in the reply.
 Follow the schema's Review lifecycle: a later review of the same suite finds its file and adds a
-round, re-checking each `open` finding first. Start a new file with
+round, re-checking each `open` finding first. Convert a found file of an older version in place before
+that, with `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py convert <file>.yaml`. Start a new
+file with
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/test-review.template.yaml .agents_workspace/product/review/test/STAMP-<target>.yaml`,
 which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
 the time from `date +%Y%m%d-%H%M%S` and read the template. An older report in

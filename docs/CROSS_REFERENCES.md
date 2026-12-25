@@ -1205,8 +1205,8 @@ audit skills carry neither, because an audit no longer edits its target.
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/references/build-review-schema.md` | § Review lifecycle | Targets line: the plan's slug, and each round re-checks every item, so its items are its findings |
 
 **Shared:** every rule but the Targets line, word for word: the time-only name, the lookup that
-also accepts an older name with a session id, converting in place an older YAML version that has no
-model left, the cold round, re-checking open findings, merging a round, and ticking a finding off.
+also accepts an older name with a session id, converting an older YAML version in the round
+that edits it, the cold round, re-checking open findings, merging a round, and ticking a finding off.
 
 ## Review rounds
 

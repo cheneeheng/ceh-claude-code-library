@@ -132,18 +132,32 @@ FORMATS = {
 DRIVER = """
 import contextlib, importlib.util, io, json, sys
 for line in sys.stdin:
-    script, path = json.loads(line)
+    script, command, path = json.loads(line)
     spec = importlib.util.spec_from_file_location("artifact", script)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         try:
-            code = mod.main(["render", path])
+            code = mod.main([command, path])
         except Exception as e:
             code = f"{type(e).__name__}: {e}"
     print(json.dumps([code, out.getvalue()]), flush=True)
 """
+
+
+def to_yaml(doc):
+    """One `key: <JSON>` line per key. JSON is YAML, but a date and the schema stand unquoted."""
+    lines = [f"{k}: {json.dumps(v)}" for k, v in doc.items() if k != "schema"]
+    body = "\n".join(lines).replace(f'"{DAY}"', DAY)
+    return f"schema: {doc['schema']}\n{body}\n"
+
+
+def from_yaml(text):
+    """The document of a to_yaml text, without a YAML parser, which the stdlib lacks."""
+    first, *lines = text.replace(DAY, f'"{DAY}"').splitlines()
+    pairs = (line.split(": ", 1) for line in lines)
+    return {"schema": first.split(": ")[1]} | {k: json.loads(v) for k, v in pairs}
 
 
 @unittest.skipUnless(shutil.which("uv"), "needs uv")
@@ -160,32 +174,41 @@ class ReviewFindingTests(unittest.TestCase):
         )
         cls.addClassCleanup(cls.driver.communicate)
 
-    def render(self, name, version, status):
-        """The review with one finding holding `status`: (exit code, output, Markdown)."""
-        skill, _, review, finding, _ = FORMATS[name]
+    def review(self, name, version, *findings):
+        """The review of one format, as a document, with these findings."""
+        _, _, review, finding, _ = FORMATS[name]
         doc = {"schema": f"{name}/v{version}"} | json.loads(json.dumps(review))
-        doc["findings"] = [{"round": 1} | finding | status]
+        doc["findings"] = [{"round": 1} | finding | f for f in findings]
         if name == "business-plan-review":
-            # Money at 1 needs an open finding, and a second one keeps the case about the first.
             r = doc["rounds"][0]
             r["score"] = 13
             r["lenses"][3]["score"] = 1
             r["run_next"] = [{"skill": "stress-test-unit-economics", "lens": "Money"}]
-            other = {"round": 1, "lens": "Money", "gap": "other", "status": "open"}
-            doc["findings"].append(other)
+        return doc
+
+    def run_on(self, command, name, text):
+        """One command on a file of this text: (exit code, output, the file after it, Markdown)."""
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "20261225-120000-x.yaml"
-            # JSON is YAML, but a date must stand unquoted and the schema key on its own line.
-            schema = doc.pop("schema")
-            body = "\n".join(f"{k}: {json.dumps(v)}" for k, v in doc.items())
-            body = body.replace(f'"{DAY}"', DAY)
-            path.write_text(f"schema: {schema}\n{body}\n", encoding="utf-8")
-            script = PLUGINS / skill / "scripts/artifact.py"
-            self.driver.stdin.write(json.dumps([str(script), str(path)]) + "\n")
+            path.write_text(text, encoding="utf-8", newline="")
+            script = PLUGINS / FORMATS[name][0] / "scripts/artifact.py"
+            ask = json.dumps([str(script), command, str(path)])
+            self.driver.stdin.write(ask + "\n")
             self.driver.stdin.flush()
             code, out = json.loads(self.driver.stdout.readline())
             md = path.with_suffix(".md")
-            return code, out, md.read_text(encoding="utf-8") if md.exists() else ""
+            shown = md.read_text(encoding="utf-8") if md.exists() else ""
+            return code, out, path.read_bytes().decode("utf-8"), shown
+
+    def render(self, name, version, status):
+        """The review with one finding holding `status`: (exit code, output, Markdown)."""
+        doc = self.review(name, version, status)
+        if name == "business-plan-review":
+            # Money at 1 needs an open finding, and a second one keeps the case about the first.
+            other = {"round": 1, "lens": "Money", "gap": "other", "status": "open"}
+            doc["findings"].append(other)
+        code, out, _, md = self.run_on("render", name, to_yaml(doc))
+        return code, out, md
 
     def assert_rendered(self, version, cases):
         for name, (_, versions, _, _, line) in FORMATS.items():
@@ -278,6 +301,77 @@ class ReviewFindingTests(unittest.TestCase):
                 ({"status": "open", "reopened": ["B"]}, "Extra inputs"),
             ],
         )
+
+    def test_converting_keeps_every_round_status_and_note_and_a_finding_can_then_reopen(
+        self,
+    ):
+        awkward = 'said "no": [a, b] # c, naïve'
+        for name, (_, (new, old), _, _, line) in FORMATS.items():
+            with self.subTest(name):
+                before = self.review(
+                    name,
+                    old,
+                    {"status": "fixed", "resolution": "A"},
+                    {"status": "won't fix", "resolution": awkward},
+                    {"round": 2, "status": "open"},
+                )
+                before["rounds"].append(before["rounds"][0])
+                code, out, text, md = self.run_on("convert", name, to_yaml(before))
+                self.assertEqual(code, 0, out)
+                after = from_yaml(text)
+                expected = json.loads(json.dumps(before))
+                expected["schema"] = f"{name}/v{new}"
+                expected["findings"][0]["resolution"] = ["A"]
+                expected["findings"][1]["resolution"] = [awkward]
+                self.assertEqual(after, expected)
+                self.assertIn(line.format("fixed: A"), md.splitlines())
+
+                after["findings"][0] |= {"status": "open", "reopened": ["B"]}
+                code, out, _, md = self.run_on("render", name, to_yaml(after))
+                self.assertEqual(code, 0, out)
+                self.assertIn(
+                    line.format("open; resolved: A; reopened: B"), md.splitlines()
+                )
+
+    def test_converting_changes_only_the_version_and_the_notes(self):
+        head = (
+            "# kept\r\nschema: code-review/v3\r\nbranch: feat/x\r\nrounds:\r\n"
+            f"  - date: {DAY}\r\n    verdict: Comment\r\n    verdict_detail: none\r\n"
+            "    summary: |\r\n      Adds a resolution: field.\r\nfindings:\r\n"
+        )
+        row = "  - {}round: 1\r\n    location: a.py:1\r\n    label: advisory\r\n    comment: x\r\n    status: {}\r\n"
+        text = (
+            head
+            + row.format("", "fixed")
+            + "    resolution: commit abc, then b\r\n"
+            + row.format("", "won't fix")
+            + "    resolution: >-\r\n      folded\r\n      note\r\n"
+            + row.format("", "open")
+            + "    resolution: null\r\n"
+            + row.format("", "open")
+            + "    resolution:\r\n"
+        )
+        code, out, after, _ = self.run_on("convert", "code-review", text)
+        self.assertEqual(code, 0, out)
+        expected = (
+            text.replace("review/v3", "review/v4")
+            .replace("commit abc, then b", '["commit abc, then b"]')
+            .replace(">-\r\n      folded\r\n      note", '["folded note"]')
+            .replace("resolution: null", "resolution: []")
+            .replace("resolution:\r\n", "resolution: []\r\n")
+        )
+        self.assertEqual(after, expected)
+
+    def test_converting_leaves_a_file_alone_that_it_cannot_or_need_not_convert(self):
+        for name, (_, (new, old), _, _, _) in FORMATS.items():
+            broken = self.review(name, old, {"status": "fixed"})
+            current = self.review(name, new, {"status": "open"})
+            unknown = current | {"schema": f"{name}/v99"}
+            for doc, wanted in ((broken, 1), (current, 0), (unknown, 3)):
+                with self.subTest(name, wanted=wanted):
+                    text = to_yaml(doc)
+                    code, out, after, _ = self.run_on("convert", name, text)
+                    self.assertEqual((code, after), (wanted, text), out)
 
 
 if __name__ == "__main__":
