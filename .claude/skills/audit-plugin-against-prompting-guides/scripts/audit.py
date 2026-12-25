@@ -159,12 +159,15 @@ class _Strict(BaseModel):
     )
 
 
-class KeptChange(_Strict):
+class Change(_Strict):
     where: Text
-    rule: Literal["1", "2", "3", "4"]
     why: Text
     before: str
     after: str
+
+
+class KeptChange(Change):
+    rule: Literal["1", "2", "3", "4"]
 
 
 class OwnerItem(_Strict):
@@ -180,12 +183,23 @@ class Copy(_Strict):
     new: str
 
 
-class Reply(_Strict):
-    """The YAML block edit-shared-files.md asks for. That prompt's example is its other half."""
+# The YAML block each edit prompt asks for. The example in that prompt is its other half.
+class SharedReply(_Strict):
+    """edit-shared-files.md"""
 
     kept_changes: list[KeptChange]
     items_left_to_the_owner: list[OwnerItem]
     copies_to_update: list[Copy]
+
+
+class PinnedReply(_Strict):
+    """edit-pinned-files.md"""
+
+    proposed_edits: list[Change]
+    copies_to_update: list[Copy]
+
+
+Reply = SharedReply | PinnedReply
 
 
 class ReplyLoader(yaml.BaseLoader):
@@ -198,9 +212,9 @@ class ReplyLoader(yaml.BaseLoader):
         return super().construct_mapping(node, deep)
 
 
-def read_reply(text: str) -> tuple[Reply, str]:
-    """The YAML block of a shared-files reply, and the text around it. ValueError when the reply
-    has no block, more than one, or one that is cut off or malformed."""
+def read_reply(text: str, model: type[Reply]) -> tuple[Reply, str]:
+    """The YAML block of a reply, and the text around it. ValueError when the reply has no block,
+    more than one, or one that is cut off or malformed."""
     blocks = list(
         re.finditer(r"^(`{3,})ya?ml[ \t]*\n(.*?)^\1[ \t]*$", text, re.M | re.S)
     )
@@ -209,7 +223,7 @@ def read_reply(text: str) -> tuple[Reply, str]:
     if len(re.findall(r"^`{3,}ya?ml[ \t]*$", text, re.M)) > 1:
         raise ValueError("a second `yaml` block is not closed")
     try:
-        reply = Reply.model_validate(yaml.load(blocks[0][2], ReplyLoader))
+        reply = model.model_validate(yaml.load(blocks[0][2], ReplyLoader))
     except yaml.YAMLError as e:
         raise ValueError(f"not YAML: {e}") from e
     except ValidationError as e:
@@ -226,14 +240,18 @@ def one_line(text: str) -> str:
     return " ".join(text.split())
 
 
-def reply_markdown(text: str, stem: str, applied: bool) -> str:
-    """A shared-files reply as the report shows it, under the headings `listed` reads. One that
-    cannot be read is kept as received, after a warning row for each list."""
+def reply_markdown(text: str, stem: str, applied: bool, pinned_file: str = "") -> str:
+    """The reply of a shared-files run, or of the run on `pinned_file`, as the report shows it,
+    under the headings `listed` reads. One that cannot be read is kept as received, after a warning
+    row for each list it should hold."""
+    # A pinned file's reply stands under that file's own `##` heading.
+    level = "###" if pinned_file else "##"
     try:
-        reply, around = read_reply(text)
+        reply, around = read_reply(text, PinnedReply if pinned_file else SharedReply)
     except ValueError as e:
+        source = f"reply for `{pinned_file}`" if pinned_file else "shared-files reply"
         warning = (
-            f"- **WARNING:** the shared-files reply in {stem}.md could not be read "
+            f"- **WARNING:** the {source} in {stem}.md could not be read "
             f"({one_line(str(e))[:300]}). Read that report."
         )
         owner = (
@@ -241,33 +259,38 @@ def reply_markdown(text: str, stem: str, applied: bool) -> str:
             if applied
             else ""
         )
-        return (
-            f"## {OWNER}\n\n{warning}{owner}\n\n## {COPIES}\n\n{warning}\n\n"
-            f"## Reply as received\n\n{text}"
-        )
+        sections = [] if pinned_file else [(OWNER, warning + owner)]
+        sections += [(COPIES, warning), ("Reply as received", text)]
+        return "\n\n".join(f"{level} {heading}\n\n{body}" for heading, body in sections)
+    shared = isinstance(reply, SharedReply)
     changes = [
         # The wording is indented, because at column 0 a line of it could read as a heading.
-        f"### {one_line(c.where)}\n\nRule {c.rule}. {one_line(c.why)}\n\n"
+        f"{level}# {one_line(c.where)}\n\n"
+        f"{f'Rule {c.rule}. ' if shared else ''}{one_line(c.why)}\n\n"
         f"Before:\n\n{indent(c.before.rstrip() or '(nothing)', '    ')}\n\n"
         f"After:\n\n{indent(c.after.rstrip() or '(nothing)', '    ')}"
-        for c in reply.kept_changes
-    ]
-    items = [
-        f"- {i.status}: `{one_line(i.where)}`, {one_line(i.item)}. {one_line(i.detail)}"
-        for i in reply.items_left_to_the_owner
+        for c in (reply.kept_changes if shared else reply.proposed_edits)
     ]
     copies = [
         f"- `{one_line(c.where)}`. Old: {one_line(c.old)}. New: {one_line(c.new) or '(nothing)'}"
         for c in reply.copies_to_update
     ]
     sections = [
-        ("Kept changes", "\n\n".join(changes) or "None."),
-        (OWNER, "\n".join(items) or "None."),
-        (COPIES, "\n".join(copies) or "None."),
+        (
+            "Kept changes" if shared else "Proposed edits",
+            "\n\n".join(changes) or "None.",
+        )
     ]
+    if shared:
+        items = [
+            f"- {i.status}: `{one_line(i.where)}`, {one_line(i.item)}. {one_line(i.detail)}"
+            for i in reply.items_left_to_the_owner
+        ]
+        sections.append((OWNER, "\n".join(items) or "None."))
+    sections.append((COPIES, "\n".join(copies) or "None."))
     if around.strip():
         sections.append(("Text around the YAML block", around.strip()))
-    return "\n\n".join(f"## {heading}\n\n{body}" for heading, body in sections)
+    return "\n\n".join(f"{level} {heading}\n\n{body}" for heading, body in sections)
 
 
 def require_list(text: str, start: str, applied: bool) -> None:
@@ -494,10 +517,10 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
                 "",
                 f"Model: {used}, effort: {effort}. Edits last accepted for: {p['edits-accepted-for'] or 'never'}.",
                 "",
-                text,
+                reply_markdown(text, stem, apply, p["file"]),
             ]
             save()
-            require_list(text, "### Proposed edits", apply)
+            require_list(text, "proposed-edits:", apply)
         elif p["target"] is None:
             parts += [
                 "",
