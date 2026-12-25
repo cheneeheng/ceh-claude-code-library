@@ -232,9 +232,11 @@ advisory  tests/unit/test_parse.py:12  `path.write_text(sample)` 1.4s in tests/u
 
 Save the review to `.agents_workspace/product/review/test/<YYYYMMDD-HHMMSS>-<target>.yaml`, with
 `<target>` the suite's folder named as a path, filling `${CLAUDE_SKILL_DIR}/assets/test-review.template.yaml` per the
-`test-review/v1` section of `${CLAUDE_SKILL_DIR}/references/test-review-schema.md`, and name the path in the reply.
+`test-review/v2` section of `${CLAUDE_SKILL_DIR}/references/test-review-schema.md`, and name the path in the reply.
 Follow the schema's Review lifecycle: a later review of the same suite finds its file and adds a
-round, re-checking each `open` finding first. Start a new file with
+round, re-checking each `open` finding first. Convert a found file of an older version in place before
+that, with `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py convert <file>.yaml`. Start a new
+file with
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/test-review.template.yaml .agents_workspace/product/review/test/STAMP-<target>.yaml`,
 which prints the path with the time in place of STAMP, then the template to fill. Without uv, take
 the time from `date +%Y%m%d-%H%M%S` and read the template. An older report in
@@ -251,7 +253,7 @@ went unchecked and unrendered.
 ### Report-only mode
 
 Use it when the review is delegated to a subagent. A subagent cannot ask the parent anything, so
-the report has to stand alone. It returns one round and its findings as `test-review/v1` YAML,
+the report has to stand alone. It returns one round and its findings as `test-review/v2` YAML,
 never saved. Before the caller merges them into the review file, it reads the quoted line of every
 finding it saves and drops one whose line does not say what it claims, recording it in the round's
 `unverified` with the reason.
@@ -289,7 +291,7 @@ nothing. For a subject inside `.agents_workspace/`, make no branch and leave the
 workspace's own sync. With no user present, fix nothing and report the findings.
 
 This skill fixes the blocking findings first, and records each fix in the review's `fixed` and
-the finding's `status`.
+the finding's `status` and `resolution`.
 
 ## Stop conditions
 

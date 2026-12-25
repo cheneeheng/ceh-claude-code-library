@@ -149,7 +149,7 @@ threads.
 When the comments are posted on a PR, the PR is the record. Otherwise (a local diff, or comments
 not posted) save the summary, the line comments, and the verdict as a round of the branch's one
 review file in `.agents_workspace/product/review/code/`, filling
-`${CLAUDE_SKILL_DIR}/assets/code-review.template.yaml` per the `code-review/v3` section of
+`${CLAUDE_SKILL_DIR}/assets/code-review.template.yaml` per the `code-review/v4` section of
 `${CLAUDE_SKILL_DIR}/references/code-review-schema.md`, so the author can work through them in a later session, and
 name the path in the reply. Follow the schema's Review lifecycle, and read the diff before the
 review file, so earlier rounds do not anchor this one:
@@ -158,12 +158,15 @@ review file, so earlier rounds do not anchor this one:
    with every `/` replaced by `-`, started with
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/code-review.template.yaml .agents_workspace/product/review/code/STAMP-<branch>.yaml`,
    which prints the path with the time in place of STAMP, then the template to fill. Without uv,
-   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found `code-review/v2` file is
-   converted to `v3` in place first.
-2. Re-check each `open` finding against the current diff and set it `fixed`, with the resolution
-   `found fixed in round <n>`, where the code no longer has the defect.
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found file of an older version
+   is converted in place first, with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py convert <file>.yaml`, or by hand as the
+   lifecycle says when that exits 3.
+2. Re-check each `open` finding against the current diff and set it `fixed`, adding
+   `found fixed in round <n>` to its `resolution`, where the code no longer has the defect.
 3. Append the round, and add its comments as findings with `round: <n>` and `status: open`,
-   skipping one that repeats an `open` finding and reopening one that repeats a `fixed` finding.
+   skipping one that repeats an `open` finding. One that repeats a `fixed` finding reopens it: set
+   it `open` and add a note to its `reopened`.
 
 The plugin's hook checks the YAML on each write, renders the `.md` beside it
 and returns each error to fix. When it says the

@@ -27,7 +27,7 @@ What each skill's run looks like when it works, from the README's old Skills tab
 - `record-project-decisions`: each decision lands in its own file with a `Why:` line, and an
   inferred one names the file it came from.
 
-The formats each skill saves (`general-review/v1`, `general-audit/v1`, `repeat-mistake/v2`,
+The formats each skill saves (`general-review/v2`, `general-audit/v1`, `repeat-mistake/v2`,
 `stress-test/v3`, `handoff/v2`), `hand-off-session --file` and its caller fields are described in
 each skill's `SKILL.md` and `references/`.
 
@@ -193,7 +193,7 @@ its schema key in either retro folder is reported, not skipped. A plan, or a fil
 `VISION.yaml`, that has no `schema:` key is reported only inside `.agents_workspace`, because
 anywhere else it may be the project's own file. `stress-test-plan` saves its
 outcome as `stress-test/v3` when there is no plan file to write back to, which the hook checks and
-renders too. `review-anything` saves its review as `general-review/v1`, and `audit-anything` its
+renders too. `review-anything` saves its review as `general-review/v2`, and `audit-anything` its
 audit as `general-audit/v1`, which the hook checks and renders as well. Without `uv` the agent is
 told once per session that the file went unchecked.
 

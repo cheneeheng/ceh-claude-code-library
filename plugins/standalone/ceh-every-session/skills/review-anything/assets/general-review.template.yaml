@@ -1,4 +1,4 @@
-schema: general-review/v1
+schema: general-review/v2
 target: <target>
 subject:
   - <path>
@@ -18,4 +18,7 @@ findings:
     label: <blocking | advisory | question>
     comment: <comment>
     status: <open | fixed | won't fix>
-    resolution: <resolution>
+    resolution:
+      - <resolution>
+    reopened:
+      - <why it is open again>

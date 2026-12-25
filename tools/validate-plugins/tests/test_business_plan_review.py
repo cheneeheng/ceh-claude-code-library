@@ -148,9 +148,53 @@ class AddRoundTests(unittest.TestCase):
                 for f in doc["findings"]
             ],
             [
-                ("Money", 1, "fixed", "found fixed in round 2"),
+                ("Money", 1, "fixed", ["found fixed in round 2"]),
                 ("Reach", 1, "open", None),
                 ("Edge", 2, "open", None),
+            ],
+        )
+
+    def edit_saved(self, *changes):
+        (file,) = self.folder.glob("*.yaml")
+        text = file.read_text(encoding="utf-8")
+        for old, new in changes:
+            self.assertEqual(text.count(old), 1)
+            text = text.replace(old, new)
+        file.write_text(text, encoding="utf-8")
+
+    def test_a_reopened_finding_that_is_closed_again_keeps_its_earlier_notes(self):
+        self.add(rows(2, 2, 2, 1, 2, 2, 2))
+        self.edit_saved(
+            ("  status: open\n", "  status: open\n  resolution: [A]\n  reopened: [B]\n")
+        )
+        code, out = self.add(rows(2, 2, 2, 2, 2, 2, 2))
+        self.assertEqual(code, 0, out)
+        (finding,) = self.saved()["findings"]
+        self.assertEqual(finding["resolution"], ["A", "found fixed in round 2"])
+        self.assertEqual(finding["reopened"], ["B"])
+
+    def test_a_round_converts_a_review_of_the_version_before(self):
+        self.add(rows(2, 2, 2, 1, 1, 2, 2))
+        self.edit_saved(
+            ("business-plan-review/v4", "business-plan-review/v3"),
+            (
+                "gap: gap Money\n  status: open\n",
+                "gap: gap Money\n  status: won't fix\n  resolution: free for now\n"
+                "- round: 1\n  lens: Money\n  gap: other\n  status: open\n",
+            ),
+        )
+        first = self.saved()["rounds"][0]
+        code, out = self.add(rows(2, 2, 2, 1, 2, 2, 2))
+        self.assertEqual(code, 0, out)
+        doc = self.saved()
+        self.assertEqual(doc["schema"], "business-plan-review/v4")
+        self.assertEqual((len(doc["rounds"]), doc["rounds"][0]), (2, first))
+        self.assertEqual(
+            [(f["lens"], f["status"], f.get("resolution")) for f in doc["findings"]],
+            [
+                ("Money", "won't fix", ["free for now"]),
+                ("Money", "open", None),
+                ("Reach", "fixed", ["found fixed in round 2"]),
             ],
         )
 
@@ -211,7 +255,7 @@ class AddRoundTests(unittest.TestCase):
         file = self.folder / "20200101-000000-business-plan-review.yaml"
         for text, want in (
             ("schema: business-plan-review/v2\n", "convert"),
-            ("schema: business-plan-review/v3\nrounds: []\n", "rounds"),
+            ("schema: business-plan-review/v4\nrounds: []\n", "rounds"),
         ):
             with self.subTest(want):
                 file.write_text(text, encoding="utf-8")

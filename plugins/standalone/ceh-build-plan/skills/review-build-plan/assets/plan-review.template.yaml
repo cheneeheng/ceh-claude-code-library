@@ -1,4 +1,4 @@
-schema: plan-review/v3
+schema: plan-review/v4
 plan: .agents_workspace/product/plan/<file>.yaml
 rounds:
   - date: YYYY-MM-DD
@@ -24,4 +24,7 @@ findings:
     finding: <finding>
     fix: <fix>
     status: <open | fixed | won't fix>
-    resolution: <resolution>
+    resolution:
+      - <resolution>
+    reopened:
+      - <why it is open again>

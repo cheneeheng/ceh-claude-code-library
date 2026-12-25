@@ -1,4 +1,4 @@
-schema: business-plan-review/v3
+schema: business-plan-review/v4
 plan: <plan path>
 product: <product>
 rounds:
@@ -26,4 +26,7 @@ findings:
     lens: <lens>
     gap: <gap>
     status: <open | fixed | won't fix>
-    resolution: <resolution>
+    resolution:
+      - <resolution>
+    reopened:
+      - <why it is open again>

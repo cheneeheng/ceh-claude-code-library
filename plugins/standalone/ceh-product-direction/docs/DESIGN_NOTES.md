@@ -42,7 +42,7 @@ for `EVIDENCE.yaml` and the competitor reports, whose models three skills
 carry to read what the last round learned. They read the evidence roll-up and not the reports
 behind it, and leave out a file that fails its check instead of stopping, because it only adds
 candidates. It also checks and renders `review-business-plan`'s saved review
-(`business-plan-review/v3`, one file whose rounds and lens findings later reviews update in place) and `write-investor-materials`' `INVESTOR_DECK.yaml`
+(`business-plan-review/v4`, one file whose rounds and lens findings later reviews update in place) and `write-investor-materials`' `INVESTOR_DECK.yaml`
 (`investor-deck/v2`) and `INVESTOR_OUTREACH.yaml` (`investor-outreach/v2`). `generated-md-guard.py` (`PreToolUse`) denies a direct
 edit to a generated Markdown file and names its YAML. Both need `uv`: without it the agent is told
 once per session that the file went unchecked. `CEH_ARTIFACT_CHECK=off`, or `CEH_DISABLED_HOOKS`

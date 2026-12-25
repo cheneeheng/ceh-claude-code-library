@@ -11,6 +11,13 @@ before this repo live in
 
 ## 2026-12-25
 
+A saved review can now keep the story of a finding that was fixed and came back. The review skills
+told Claude to reopen such a finding with a note, and the format refused that note. A finding now
+keeps two lists, what resolved it and why it was reopened, and the Markdown shows them in time order.
+This holds for the plan, code, general, business plan and test reviews. A review saved in the older
+version still checks and renders as before, and the next round converts it with every round, status
+and note kept. No live review session has used the new versions yet.
+
 Decision log entries that parallel sessions write no longer tangle when git merges their copies of
 the log. Every entry opened with the same lines and took the next number, so git kept those lines
 once and wove two entries into one, in 31 of the 34 workspace merges replayed. A new entry now has
@@ -45,14 +52,29 @@ as received. No real audit has run with the new format yet. No plugin version ch
 
 ### Plugin versions
 
-| Plugin                      | Version |
-| --------------------------- | ------- |
-| `ceh-coding-conduct`        | 2.5.35  |
-| `ceh-session-orchestration` | 1.1.6   |
-| `ceh-usability`             | 2.0.14  |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.34  |
+| `ceh-build-plan`               | 2.1.32  |
+| `ceh-check-build-against-plan` | 1.1.38  |
+| `ceh-codebase-explanation`     | 1.3.40  |
+| `ceh-coding-conduct`           | 2.5.36  |
+| `ceh-competitor-analysis`      | 1.2.34  |
+| `ceh-documentation`            | 1.0.26  |
+| `ceh-every-session`            | 2.11.41 |
+| `ceh-git-workflow`             | 3.0.35  |
+| `ceh-product-direction`        | 2.2.12  |
+| `ceh-python-service`           | 1.1.27  |
+| `ceh-security-audit`           | 1.1.32  |
+| `ceh-session-learning`         | 2.0.26  |
+| `ceh-session-orchestration`    | 1.1.7   |
+| `ceh-testing`                  | 2.0.17  |
+| `ceh-usability`                | 2.0.15  |
 
 ### Added
 
+- `artifact.py convert`, in the 16 plugins that carry the script: rewrites a review of the older
+  version in the new one, with every round, finding, status and note kept.
 - `tools/validate-plugins`: `test_decision_log_merge.py` merges entries made from the shipped
   template and fails when one does not stay whole.
 - `tools/validate-plugins`: `test_worker_report.py` fails when the two start prompts and the
@@ -62,6 +84,10 @@ as received. No real audit has run with the new format yet. No plugin version ch
 
 - `ceh-coding-conduct`: the decision log format is `decision-log/v2`. An existing log gets the new
   `schema:` line with its next entry.
+- `ceh-build-plan`, `ceh-git-workflow`, `ceh-product-direction`: the formats are now
+  `plan-review/v4`, `code-review/v4` and `business-plan-review/v4`. `resolution` and the new
+  `reopened` are lists of notes, and the number of notes must fit the finding's status.
+- `ceh-every-session`, `ceh-testing`: the same for `general-review/v2` and `test-review/v2`.
 - `ceh-session-orchestration`: `needs_user` in a worker's report is a list of questions, each with 2
   to 4 options, or `none`, in both orchestrator skills. The orchestration file keeps each answer
   until the worker has it.
@@ -73,6 +99,7 @@ as received. No real audit has run with the new format yet. No plugin version ch
 
 - `ceh-coding-conduct`: two sessions that append to the decision log in parallel no longer take the
   same ID, and their entries stay whole through the merge.
+- The five review formats accept a reopened finding with its note, which every one of them refused.
 - `tools/validate-plugins/tests/test_workspace_checkpoints.py`: the test of a workspace copy cut off
   by the hook's time limit no longer depends on how fast the machine is.
 - `tools/validate-plugins/validate.py`: a command past its time limit fails its own check group, or

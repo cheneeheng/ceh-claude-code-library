@@ -1,4 +1,4 @@
-schema: code-review/v3
+schema: code-review/v4
 branch: <branch>
 rounds:
   - date: YYYY-MM-DD
@@ -12,4 +12,7 @@ findings:
     label: <blocking | advisory | question>
     comment: <comment>
     status: <open | fixed | won't fix>
-    resolution: <resolution>
+    resolution:
+      - <resolution>
+    reopened:
+      - <why it is open again>

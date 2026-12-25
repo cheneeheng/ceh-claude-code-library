@@ -25,7 +25,7 @@ the Markdown as it was. It checks a `<YYYYMMDD-HHMMSS>-<session-id>-security-aud
 plugins. `test-a-bug-fix` completes or creates a fix record, `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<slug>.yaml`
 (`fix-record/v3`), which the hook checks through the skill's model too, as `ceh-coding-conduct`'s
 does. `review-test-suite` saves its review as a `.yaml` in `.agents_workspace/product/review/test/`
-(`test-review/v1`), which the hook checks and renders too. An older `test-audit/v2` file has no
+(`test-review/v2`), which the hook checks and renders too. An older `test-audit/v2` file has no
 model left, so the hook stays silent on it. A build plan (`plan/v2`) is checked and rendered too,
 because `write-evidence-report` adds an Evidence line to its Record and carries the plan model.
 

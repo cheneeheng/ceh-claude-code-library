@@ -9,8 +9,8 @@
 The rows file is the example in the skill's Output. The folder defaults to
 `.agents_workspace/product/review/business-plan`. The newest review there gets the round, or a new
 one is started. The script works out the total, the verdict, the next skills and the status of each
-finding, checks the whole file before it writes, and renders the Markdown. A round equal to the
-last one is not added again.
+finding, checks the whole file before it writes, and renders the Markdown. A review of an older
+version is converted by the round it gets. A round equal to the last one is not added again.
 
 Exit codes: 0 saved and rendered, 1 errors as `<path>: <where>: <error>` lines with nothing
 written, 2 any other failure.
@@ -52,7 +52,7 @@ def load_artifact():
 
 
 artifact = load_artifact()
-model = artifact.load_model("business-plan-review", 3)
+model = artifact.load_model("business-plan-review", 4)
 
 
 class Rows(model._Strict):
@@ -120,7 +120,8 @@ def add(doc: dict, new: dict) -> None:
     still_open = [f for f in doc["findings"] if f["status"] == "open"]
     for f in still_open:
         if f["lens"] not in low:
-            f |= {"status": "fixed", "resolution": f"found fixed in round {n}"}
+            notes = [*f.get("resolution", []), f"found fixed in round {n}"]
+            f |= {"status": "fixed", "resolution": notes}
     known = {f["lens"] for f in still_open}
     doc["findings"] += [
         {"round": n, "lens": lens, "gap": gap, "status": "open"}
@@ -143,17 +144,20 @@ def main(argv: list[str]) -> int:
     if found:
         file = max(found, key=lambda p: NAME.match(p.name)[1])
         try:
-            errors, _, _ = artifact.validate(file)
+            errors, mod, saved = artifact.validate(file)
         except artifact.NoModel as e:
             print(f"{file}: {e}: convert it as the schema's Review lifecycle says")
             return 1
         if errors:
             print("\n".join(errors))
             return 1
-        doc = yaml.safe_load(file.read_text(encoding="utf-8"))
+        text = file.read_text(encoding="utf-8")
+        if not isinstance(saved, mod.MODEL):
+            text = artifact.converted(file, mod)
+        doc = yaml.safe_load(text)
     else:
         file = folder / f"{dt.datetime.now():%Y%m%d-%H%M%S}-business-plan-review.yaml"
-        doc = {"schema": "business-plan-review/v3", "rounds": [], "findings": []}
+        doc = {"schema": "business-plan-review/v4", "rounds": [], "findings": []}
 
     new = make_round(rows)
     if not doc["rounds"] or doc["rounds"][-1] != new:

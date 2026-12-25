@@ -50,9 +50,9 @@ quotes the plan, and the verdict is delivered.
    and `${CLAUDE_SKILL_DIR}/SKILL.md`, told that the skill-folder variable in that file's commands
    is not set for it and stands for the folder holding the file, and to run steps 3 to 6 on each and return
    one fenced `yaml` block as the last thing in its final message, never saved: a list with one item per plan, each the
-   plan's YAML path as `plan` and the plan-review/v3 keys of one round, without the keys only the
-   main session sets (`date` and `fixes_made`, and a finding's `round`, `status` and
-   `resolution`). Block style with every free-text value in double quotes, because a plan line
+   plan's YAML path as `plan` and the plan-review/v4 keys of one round, without the keys only the
+   main session sets (`date` and `fixes_made`, and a finding's `round`, `status`, `resolution` and
+   `reopened`). Block style with every free-text value in double quotes, because a plan line
    holds backticks, `: ` and commas, which break a plain value or split a flow-style one:
 
    ```yaml
@@ -128,7 +128,7 @@ quotes the plan, and the verdict is delivered.
    `draft` only while no phase is done. Put each open blocking finding under Open instead, its
    question opening with `Blocks building:` and the recommended fix as its assumption, and remove
    that item once the finding is fixed.
-   In the review file, set each finding it fixed to `fixed` with the edit as its resolution.
+   In the review file, set each finding it fixed to `fixed` and add the edit to its `resolution`.
 
 ## Rules
 
@@ -177,7 +177,7 @@ not known up front, so asking once at that point is still asking once.
 
 ## Output
 
-The review fills `${CLAUDE_SKILL_DIR}/assets/plan-review.template.yaml`, per the `plan-review/v3` section of
+The review fills `${CLAUDE_SKILL_DIR}/assets/plan-review.template.yaml`, per the `plan-review/v4` section of
 `${CLAUDE_SKILL_DIR}/references/plan-review-schema.md`, one file per plan that every review of the plan adds a round
 to. The plugin's hook checks the YAML on each write, renders the `.md` beside it
 and returns each error to fix. When it says the
@@ -200,13 +200,16 @@ later session needs the findings and which are still open. Follow the schema's R
    `<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, started with
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py new ${CLAUDE_SKILL_DIR}/assets/plan-review.template.yaml .agents_workspace/product/review/plan/STAMP-<plan-slug>.yaml`,
    which prints the path with the time in place of STAMP, then the template to fill. Without uv,
-   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found `plan-review/v2` file is
-   converted to `v3` in place first.
+   take the time from `date +%Y%m%d-%H%M%S` and read the template. A found file of an older version
+   is converted in place first, with
+   `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py convert <file>.yaml`, or by hand as the
+   lifecycle says when that exits 3.
 2. Before merging the new round, re-check each `open` finding against the current plan and set it
-   `fixed`, with the resolution `found fixed in round <n>`, where the plan no longer has the
+   `fixed`, adding `found fixed in round <n>` to its `resolution`, where the plan no longer has the
    defect.
 3. Append the round, and add its findings with `round: <n>` and `status: open`, skipping one that
-   repeats an `open` finding and reopening one that repeats a `fixed` finding.
+   repeats an `open` finding. One that repeats a `fixed` finding reopens it: set it `open` and add
+   a note to its `reopened`.
 
 The main session does this, never the subagent, which returns only its block. A report with more
 than one fenced `yaml` block fails, even when one of them is right: take none of them. Before

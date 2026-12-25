@@ -578,7 +578,7 @@ copy to check the file first. `validate.py` fails when a copy differs from the c
 | `plugins/standalone/ceh-testing/skills/write-evidence-report/references/test-review-schema.md` | whole file | none     |
 | `plugins/standalone/ceh-testing/skills/write-evidence-report/references/test-review-model.py`  | whole file | none     |
 
-**Shared:** the `test-review/v1` format. `review-test-suite` keeps one YAML per suite, and
+**Shared:** the `test-review/v2` format. `review-test-suite` keeps one YAML per suite, and
 `write-evidence-report` reads its `rounds` and `findings` by key, so it carries a copy to check the
 file first. `validate.py` fails when a copy differs from the canonical file.
 
@@ -1205,8 +1205,8 @@ audit skills carry neither, because an audit no longer edits its target.
 | `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/references/build-review-schema.md` | § Review lifecycle | Targets line: the plan's slug, and each round re-checks every item, so its items are its findings |
 
 **Shared:** every rule but the Targets line, word for word: the time-only name, the lookup that
-also accepts an older name with a session id, converting an older YAML version in place, the cold
-round, re-checking open findings, merging a round, and ticking a finding off.
+also accepts an older name with a session id, converting an older YAML version in the round
+that edits it, the cold round, re-checking open findings, merging a round, and ticking a finding off.
 
 ## Review rounds
 
@@ -1214,7 +1214,7 @@ round, re-checking open findings, merging a round, and ticking a finding off.
 
 | Copy                                                                   | Section  | Diverges                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` | § Rounds | Verdict names (Done and Cannot judge for Ready to build and Rethink), the fix checker (`independent-reader`, marked by a `summary` opening "Fix check:", whose brief also holds the kind `review` and the criteria, and which returns its own fenced `yaml` block in the `general-review/v1` keys where the canonical's subagent returns the `plan-review/v3` keys), round 1 as step 3 for step 2, "leave the subject not done" for "set the plan to `status: draft`", and "subject" and "ship" for "plan" and "build" |
+| `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` | § Rounds | Verdict names (Done and Cannot judge for Ready to build and Rethink), the fix checker (`independent-reader`, marked by a `summary` opening "Fix check:", whose brief also holds the kind `review` and the criteria, and which returns its own fenced `yaml` block in the `general-review/v2` keys where the canonical's subagent returns the `plan-review/v4` keys), round 1 as step 3 for step 2, "leave the subject not done" for "set the plan to `status: draft`", and "subject" and "ship" for "plan" and "build" |
 
 **Shared:** the round rule, word for word otherwise: a full cold round 1, blocking fixes only
 before round 2, a fix check as round 2 that gets the previous round's blocking findings and the

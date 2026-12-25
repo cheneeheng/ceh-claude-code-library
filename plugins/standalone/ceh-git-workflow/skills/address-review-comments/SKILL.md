@@ -38,8 +38,8 @@ every thread has a reply.
 5. **Reply in every thread** with the verdict and its evidence: the commit that fixes it, the
    output that shows the claim is wrong, or the question. Resolve a thread only when it is fixed
    or the reviewer agreed. For a saved review, tick each finding off in its YAML instead: `fixed`
-   with the fixing commit, or `won't fix` with the evidence, as its `resolution`, leaving an
-   unclear one `open`. This plugin's render hook checks the YAML and re-renders its `.md` on
+   with the fixing commit, or `won't fix` with the evidence, added to its `resolution` list (one
+   line in a `code-review/v3` file, which has no list), leaving an unclear one `open`. This plugin's render hook checks the YAML and re-renders its `.md` on
    each edit, and the generated `.md` is never edited by hand.
 
 ## Rules
