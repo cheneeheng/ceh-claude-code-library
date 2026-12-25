@@ -15,6 +15,10 @@ each with private temporary files and repositories. Fixtures from the same plugi
 stay together and run in their original order, including repeats and callbacks. Failures retain
 their original fixture numbering and report order.
 
+A command that passes its time limit is reported as a failure in its group, and the other groups
+keep their results. A slow hook fixture fails alone. In any other group, what comes after the slow
+command does not run, and the report says so.
+
 On Windows, shell checks use Git Bash from the Git installation found through `git` on `PATH`.
 They never fall back to WSL Bash. On macOS/Linux, they use `bash` on `PATH`. Both shell-check
 groups print the selected executable. Missing Bash skips shell checks locally and fails in CI.
