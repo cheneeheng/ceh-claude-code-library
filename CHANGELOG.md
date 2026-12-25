@@ -62,6 +62,12 @@ had to guess that its own fallback step applied. The evidence report no longer l
 report twice after its move to YAML, where the backup copy of the old Markdown counted as a second
 result. A repository audit found both. No live session has shown either fix yet.
 
+A business plan review now reopens the old finding when a fixed gap comes back. Its script added the
+gap as a new finding, so the history of one weakness was spread over several entries. The old finding
+is now open again with a note that names the round and the gap as that round words it. A gap you
+declined to fix stays declined, and a later low score still adds a new finding. No live review has
+shown this yet.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -75,7 +81,7 @@ result. A repository audit found both. No live session has shown either fix yet.
 | `ceh-documentation`            | 1.0.26  |
 | `ceh-every-session`            | 2.11.42 |
 | `ceh-git-workflow`             | 3.0.36  |
-| `ceh-product-direction`        | 2.2.13  |
+| `ceh-product-direction`        | 2.2.14  |
 | `ceh-python-service`           | 1.1.27  |
 | `ceh-security-audit`           | 1.1.33  |
 | `ceh-session-learning`         | 2.0.27  |
@@ -124,6 +130,8 @@ result. A repository audit found both. No live session has shown either fix yet.
   check says "the check could not run", the words the skills wait for.
 - `ceh-testing`: `collect.py` of `write-evidence-report` leaves out the `<metric>.v1.md` backup of a
   performance report that moved to YAML.
+- `ceh-product-direction`: `add-round.py` of `review-business-plan` reopens the newest fixed finding of
+  a lens that scores below 2 again, where it added a new finding.
 
 ## 2026-12-24
 
