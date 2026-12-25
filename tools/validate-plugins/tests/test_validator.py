@@ -619,6 +619,35 @@ class ProcessTests(unittest.TestCase):
             finally:
                 sys.path.remove(tmp)
 
+    def test_main_reports_a_timed_out_group_and_keeps_the_other_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "fixture_slow.py").write_text(
+                "import subprocess, sys\nfrom common import fail\ndef check():\n"
+                "    fail('slow', 'found before the limit')\n"
+                "    subprocess.run([sys.executable, '-c', 'import time; time.sleep(60)'], timeout=0.5)\n",
+                encoding="utf-8",
+            )
+            (Path(tmp) / "fixture_other.py").write_text(
+                "from common import fail\ndef check():\n    fail('other', 'problem')\n",
+                encoding="utf-8",
+            )
+            sys.path.insert(0, tmp)
+            try:
+                with (
+                    patch.object(validate, "CHECKS", ["fixture_slow", "fixture_other"]),
+                    contextlib.redirect_stdout(io.StringIO()) as out,
+                ):
+                    code = validate.main()
+            finally:
+                sys.path.remove(tmp)
+        slow, _, other = out.getvalue().partition("[fixture-other]")
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL: 3 problem(s) found", slow)
+        self.assertIn("[fixture-slow]", slow)
+        self.assertIn("slow: found before the limit", slow)
+        self.assertIn("timed out after 0.5 seconds", slow)
+        self.assertIn("other: problem", other)
+
     def test_main_keeps_report_order_and_failure_exit(self):
         with (
             patch.object(validate, "CHECKS", ["skill_refs", "keys"]),
