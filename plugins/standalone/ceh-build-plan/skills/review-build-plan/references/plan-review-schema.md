@@ -42,8 +42,8 @@ into each review format's schema, and only the Targets line differs.
   the verdict table in the skill, with the round number.
 - **Findings table:** one row per finding across every round, numbered from 1. Round is the round
   that raised it. Severity is `blocking` or `advisory`. Plan line is the plan line quoted. Finding
-  says what is wrong, Fix is the edit, and Status is `open`, `open: <resolution>` for a reopened
-  finding, `fixed: <resolution>` or `won't fix: <resolution>`.
+  says what is wrong, Fix is the edit, and Status is `open`, `fixed: <resolution>` or
+  `won't fix: <resolution>`.
 - **Rounds:** one section per round, oldest first, with its date and verdict, then:
   - **Lenses:** the lenses run, for example `Scope, Engineering`, then each lens skipped with its
     reason, for example `Skipped developer experience: no developer callers.`
@@ -80,9 +80,8 @@ Field paths count from 0, so `findings.0` is finding 1.
   left open, in fix mode, and `null` outside it, which leaves the section out.
 - `findings`: each with `round` (the 1-based round that raised it), `lens`, `severity`
   (`blocking` or `advisory`), `plan_line`, `finding` and `fix`, each one line, `status` (`open`,
-  `fixed` or `won't fix`), and `resolution` (optional), required when `status` is not `open`. An
-  `open` finding carries one only when it was reopened: the note the Merge rule asks for. The
-  renderer numbers them from 1, so no number is stored.
+  `fixed` or `won't fix`), and `resolution` (optional), required exactly when `status` is not
+  `open`. The renderer numbers them from 1, so no number is stored.
 - In each round, `Ready to build` allows no blocking finding that round raised, and
   `Revise first` needs one.
 - An empty list is `[]` and renders as `None`, or `No findings.` for `findings`.
