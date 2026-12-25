@@ -10,6 +10,16 @@ ARIA, focus. This plugin owns the comprehension layer and delegates the floor ra
 re-deriving it. `ceh-ui-design:design-ui` owns build-time visual decisions. Both hand-offs are
 conditional, so neither `ceh-web-frontend` nor `ceh-ui-design` is a dependency.
 
+## The walker brief is one YAML block
+
+Both walkthrough skills send `newcomer-simulator` the block in `personas-and-severity.md`, "The
+walker brief". Before 2026-12-25 each skill listed the inputs in prose. In four saved eval runs of
+2026-12-15, one of 21 briefs was the literal word `SHARED_BRIEF` with a persona and no goal, and
+five asked for other return values, which all five walkers then used in place of the agent's own.
+20 of the 21 also told the walker how to make its own copy of the target, which no input covered, so
+the block has a `setup` key. The brief is a message and never a saved file, so it has no model. The
+walker checks its own required keys and returns `missing_inputs` instead of walking.
+
 ## Report render and generated Markdown guard
 
 | Hook                     | Event                                        | Script                    | Default |

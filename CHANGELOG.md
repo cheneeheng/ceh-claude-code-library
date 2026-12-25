@@ -11,6 +11,12 @@ before this repo live in
 
 ## 2026-12-25
 
+`simulate-newcomer-first-run` and `review-interface` now send each walker the same brief, one YAML
+block with fixed keys. Each skill described the inputs in its own words before. In saved test runs
+one walker got a brief with no goal, and five were told to answer in another form than the skill
+reads. A walker that lacks a goal, a budget or another required input now names it and stops, where
+it used to walk without it.
+
 A unit test of the workspace sync hook failed on a busy machine and passed on a rerun. It stopped
 `git worktree add` after about a second, and a slow git had not made a copy to test by then. It now
 stops git only once the checkout has begun. The hook is unchanged. No plugin version changes for this.
@@ -18,6 +24,18 @@ stops git only once the checkout has begun. The hook is unchanged. No plugin ver
 The repo check, `validate.py`, ended in a traceback when one command in it passed its time limit,
 which happens on a busy machine, and every other result was lost. It now reports that command as a
 failure and keeps the rest of the report. No plugin version changes for this.
+
+### Plugin versions
+
+| Plugin          | Version |
+| --------------- | ------- |
+| `ceh-usability` | 2.0.14  |
+
+### Changed
+
+- `ceh-usability`: give the walker brief of both walkthrough skills one fixed YAML block, which
+  `newcomer-simulator` reads by key.
+- `ceh-usability`: return `missing_inputs` in place of a walk when a required input is missing.
 
 ### Fixed
 
