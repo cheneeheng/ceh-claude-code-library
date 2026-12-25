@@ -63,6 +63,7 @@ Set by the plan `20261221-210051-one-question-per-worker-report`:
 | Working                                      | an idle notice with no report: the worker is asked once for it (6)                                                         | Working                                     | yes          |
 | Working                                      | a later idle notice still with no report, the worker not running (6)                                                       | Working; you are offered ask again or close | yes          |
 | Waiting for you                              | an answer, try again, a change you type, or next task (7)                                                                  | Working                                     | yes          |
+| Waiting for you                              | an answer to one of a report's questions, with others still open: it is kept for the task that carries them all (7)        | Waiting for you                             | yes          |
 | Waiting for you                              | an answer about a work task that leaves the worker nothing to do (7)                                                       | Waiting for you, or Closed, by step 6       | by state     |
 | Any state but Lost                           | close, unless the worker's last branch is in (7)                                                                           | Closed                                      | no           |
 | Waiting for you                              | land, or land again (7)                                                                                                    | Landing, or queued behind another landing   | yes          |
@@ -115,6 +116,7 @@ A task's `status` records whether its report came back and was answered.
 | `sent`     | a report that does not parse, or one the file check blocks (6)                        | `sent`     |
 | `sent`     | a report from a closed worker, or on a task that is no longer its worker's newest (6) | `answered` |
 | `reported` | you answer about it: land, close, next task, try again, a reply, a change (7)         | `answered` |
+| `reported` | you answer one of the report's questions while another is open (7)                    | `reported` |
 | `reported` | the orchestrator closes the worker with no question (6)                               | `answered` |
 | `reported` | prepare task: the branch is in, the landing stops, or you answer it (7)               | `answered` |
 | `reported` | record task: `done` with no question, or you answer it (7)                            | `answered` |
