@@ -20,7 +20,7 @@ a removed plugin loses its row.
 | `ceh-product-direction`        | 2.2.11  | `2026-12-24` |
 | `ceh-check-build-against-plan` | 1.1.37  | `2026-12-24` |
 | `ceh-codebase-explanation`     | 1.3.39  | `2026-12-24` |
-| `ceh-coding-conduct`           | 2.5.34  | `2026-12-24` |
+| `ceh-coding-conduct`           | 2.5.35  | `2026-12-25` |
 | `ceh-competitor-analysis`      | 1.2.33  | `2026-12-24` |
 | `ceh-documentation`            | 1.0.25  | `2026-12-24` |
 | `ceh-every-session`            | 2.11.40 | `2026-12-24` |

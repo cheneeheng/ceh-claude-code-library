@@ -6,7 +6,7 @@ report with one fenced `yaml` block of what the caller writes there for it.
 ## Fields
 
 - `decisions`: a list, each with `timestamp`, `task`, `context`, `decision`, `impact_risk` and
-  `outcome`, the Decision log fields. The caller adds the ID, Type and Mode.
+  `outcome`, the Decision log fields. The caller adds the ID.
 - `records`: a list, each a new workspace file as `path` and `content`.
 
 ## Style

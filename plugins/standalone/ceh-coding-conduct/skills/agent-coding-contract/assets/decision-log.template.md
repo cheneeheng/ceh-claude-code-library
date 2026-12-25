@@ -1,13 +1,11 @@
 ---
-schema: decision-log/v1
+schema: decision-log/v2
 ---
 
 # Decision log
 
-### Entry <ID>
+### Entry <YYYYMMDD-HHMM>-<name>
 
-**Type:** Decision
-**Mode:** Autonomous
 **Timestamp:** <ISO-8601>
 **Task:** <task>
 
