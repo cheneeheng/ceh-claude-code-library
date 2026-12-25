@@ -423,7 +423,7 @@ class RepoSkillsTests(unittest.TestCase):
             (
                 "scripts",
                 {"demo/SKILL.md": ok, "demo/scripts/run.py": "def (\n"},
-                "py_compile error",
+                "does not compile",
             ),
             (
                 "invocations",

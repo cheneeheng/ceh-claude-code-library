@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch
 
@@ -122,7 +123,7 @@ class HookBatchTests(unittest.TestCase):
                 errors = common.run_check(hooks.check)
 
         wanted = (
-            "'hook-command' timed out after 30 seconds",
+            f"'hook-command' timed out after {hooks.HANG} seconds",
             "'setup-command' timed out after 30 seconds",
             "missing-2",
         )
@@ -130,6 +131,103 @@ class HookBatchTests(unittest.TestCase):
         for i, (error, want) in enumerate(zip(errors, wanted)):
             self.assertIn(f"hook fixture {i} (one/a.py)", error)
             self.assertIn(want, error)
+
+    def test_a_hook_that_needs_a_minute_on_a_busy_machine_passes(self):
+        def run(cmd, **kwargs):
+            if kwargs["timeout"] < 60:
+                raise subprocess.TimeoutExpired("hook-command", kwargs["timeout"])
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            plugin = Path(tmp) / "one"
+            (plugin / "hooks").mkdir(parents=True)
+            (plugin / "hooks/hooks.json").write_text(
+                json.dumps({"command": "python /scripts/a.py"}), encoding="utf-8"
+            )
+            fixtures = [{"script": "one/a.py", "stdin": {}}]
+            with (
+                patch.object(hooks, "plugin_dirs", return_value=[plugin]),
+                patch.object(hooks, "hook_fixtures", return_value=fixtures),
+                patch.object(hooks, "check_bash", return_value=None),
+                patch.object(hooks.os, "cpu_count", return_value=1),
+                patch.object(hooks.shutil, "which", return_value="uv"),
+                patch.object(hooks.subprocess, "run", side_effect=run),
+            ):
+                self.assertEqual(common.run_check(hooks.check), [])
+
+    def test_a_merge_that_takes_a_minute_on_a_busy_machine_is_waited_for(self):
+        clock = [0.0]
+
+        def sleep(seconds):
+            clock[0] += seconds
+
+        def read_text(path, **kwargs):
+            return "w1\n" if clock[0] >= 60 else ""
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(hooks.time, "time", side_effect=lambda: clock[0]),
+            patch.object(hooks.time, "sleep", side_effect=sleep),
+            patch.object(Path, "read_text", read_text),
+        ):
+            self.assertIsNone(hooks.settled(Path(tmp), "w1"))
+
+    def test_the_quota_fixtures_pass_when_the_run_reaches_them_after_20_minutes(self):
+        build = hooks.hook_fixtures
+        plugins = [p for p in hooks.plugin_dirs() if p.name == "ceh-every-session"]
+
+        def built_20_minutes_ago(tmp):
+            then = time.time() - 20 * 60
+            with patch.object(hooks.time, "time", return_value=then):
+                fixtures = build(tmp)
+            return [f for f in fixtures if f["script"] == "usage-limit-watch.py"]
+
+        with (
+            patch.object(hooks, "plugin_dirs", return_value=plugins),
+            patch.object(hooks, "hook_fixtures", side_effect=built_20_minutes_ago),
+            patch.object(hooks.os, "cpu_count", return_value=1),
+        ):
+            errors = common.run_check(hooks.check)
+        # The plugin's other scripts have no fixture here, and the check says so.
+        self.assertEqual([e for e in errors if e.startswith("hook fixture")], [])
+        self.assertTrue(errors)
+
+    def test_a_long_group_does_not_hold_up_the_groups_after_it(self):
+        third_ran = threading.Event()
+
+        def long_setup():
+            if not third_ran.wait(10):
+                raise subprocess.TimeoutExpired("the third group never started", 10)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            plugins = []
+            for name in ("one", "two", "three"):
+                plugin = Path(tmp) / name
+                (plugin / "hooks").mkdir(parents=True)
+                (plugin / "hooks/hooks.json").write_text(
+                    json.dumps({"command": "python /scripts/a.py"}), encoding="utf-8"
+                )
+                plugins.append(plugin)
+            fixtures = [
+                {"script": "one/a.py", "stdin": {}, "before": long_setup},
+                {"script": "two/a.py", "stdin": {}},
+                {"script": "three/a.py", "stdin": {}, "before": third_ran.set},
+            ]
+            with (
+                patch.object(hooks, "plugin_dirs", return_value=plugins),
+                patch.object(hooks, "hook_fixtures", return_value=fixtures),
+                patch.object(hooks, "check_bash", return_value=None),
+                patch.object(hooks.os, "cpu_count", return_value=2),
+                patch.object(hooks.shutil, "which", return_value="uv"),
+                patch.object(
+                    hooks.subprocess,
+                    "run",
+                    side_effect=lambda cmd, **_: subprocess.CompletedProcess(
+                        cmd, 0, "", ""
+                    ),
+                ),
+            ):
+                self.assertEqual(common.run_check(hooks.check), [])
 
     def test_a_log_read_refused_during_a_merge_is_read_again(self):
         # Windows refuses the read while git replaces the file, or reports the file as missing.

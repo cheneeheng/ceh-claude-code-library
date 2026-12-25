@@ -50,6 +50,13 @@ so a reworded heading lost the list. Each of those runs now replies with one YAM
 checks. A missing or broken block gives a warning row with the reason, and the report keeps the reply
 as received. No real audit has run with the new format yet. No plugin version changes for this.
 
+The repo check failed on a busy machine although nothing was wrong. It took so long that a test
+reading, written at the start, counted as out of date when its test ran, and a slow hook passed a
+limit meant for one that hangs. The reading no longer ages, and the limit is now 120 seconds. The
+hook tests also ran in four parts of very unequal length. A part that is done now takes over work
+from the others, so the check ends sooner. A machine so busy that a hook gives up on its own can still
+fail the check. No plugin version changes for this.
+
 ### Plugin versions
 
 | Plugin                         | Version |
@@ -104,6 +111,8 @@ as received. No real audit has run with the new format yet. No plugin version ch
   by the hook's time limit no longer depends on how fast the machine is.
 - `tools/validate-plugins/validate.py`: a command past its time limit fails its own check group, or
   its own hook fixture, and the other results are still reported.
+- `tools/validate-plugins/validate.py`: a busy machine no longer fails the hook fixtures of
+  `usage-limit-watch.py` or a hook that only runs slowly, and the four hook batches share the work.
 - `.claude/skills/audit-plugin-against-prompting-guides`: an edit reply that cannot be read gives a
   warning row in `SUMMARY.md`, where its tables used to go missing.
 
