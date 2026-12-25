@@ -1,4 +1,4 @@
-schema: test-review/v1
+schema: test-review/v2
 target: <target>
 rounds:
   - date: YYYY-MM-DD
@@ -17,7 +17,10 @@ findings:
     location: <path:line>
     finding: <finding>
     status: <open | fixed | won't fix>
-    resolution: <commit or reason>
+    resolution:
+      - <commit or reason>
+    reopened:
+      - <why it is open again>
 fixed:
   - fix: <fix>
     closes: <finding>

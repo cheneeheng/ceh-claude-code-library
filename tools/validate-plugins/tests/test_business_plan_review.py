@@ -148,11 +148,40 @@ class AddRoundTests(unittest.TestCase):
                 for f in doc["findings"]
             ],
             [
-                ("Money", 1, "fixed", "found fixed in round 2"),
+                ("Money", 1, "fixed", ["found fixed in round 2"]),
                 ("Reach", 1, "open", None),
                 ("Edge", 2, "open", None),
             ],
         )
+
+    def edit_saved(self, *changes):
+        (file,) = self.folder.glob("*.yaml")
+        text = file.read_text(encoding="utf-8")
+        for old, new in changes:
+            self.assertEqual(text.count(old), 1)
+            text = text.replace(old, new)
+        file.write_text(text, encoding="utf-8")
+
+    def test_a_reopened_finding_that_is_closed_again_keeps_its_earlier_notes(self):
+        self.add(rows(2, 2, 2, 1, 2, 2, 2))
+        self.edit_saved(
+            ("  status: open\n", "  status: open\n  resolution: [A]\n  reopened: [B]\n")
+        )
+        code, out = self.add(rows(2, 2, 2, 2, 2, 2, 2))
+        self.assertEqual(code, 0, out)
+        (finding,) = self.saved()["findings"]
+        self.assertEqual(finding["resolution"], ["A", "found fixed in round 2"])
+        self.assertEqual(finding["reopened"], ["B"])
+
+    def test_a_review_of_the_version_before_gets_its_round_in_its_own_version(self):
+        self.add(rows(2, 2, 2, 1, 2, 2, 2))
+        self.edit_saved(("business-plan-review/v4", "business-plan-review/v3"))
+        code, out = self.add(rows(2, 2, 2, 2, 2, 2, 2))
+        self.assertEqual(code, 0, out)
+        doc = self.saved()
+        self.assertEqual(doc["schema"], "business-plan-review/v3")
+        self.assertEqual(len(doc["rounds"]), 2)
+        self.assertEqual(doc["findings"][0]["resolution"], "found fixed in round 2")
 
     def test_a_repeated_run_adds_no_round(self):
         self.add(rows(2, 2, 2, 1, 1, 2, 2))
@@ -211,7 +240,7 @@ class AddRoundTests(unittest.TestCase):
         file = self.folder / "20200101-000000-business-plan-review.yaml"
         for text, want in (
             ("schema: business-plan-review/v2\n", "convert"),
-            ("schema: business-plan-review/v3\nrounds: []\n", "rounds"),
+            ("schema: business-plan-review/v4\nrounds: []\n", "rounds"),
         ):
             with self.subTest(want):
                 file.write_text(text, encoding="utf-8")

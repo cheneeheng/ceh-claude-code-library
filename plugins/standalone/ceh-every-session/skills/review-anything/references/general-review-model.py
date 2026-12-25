@@ -1,13 +1,15 @@
-"""general-review/v1: the general review's model and its Markdown renderer.
+"""general-review/v2: the general review's model and its Markdown renderer.
 
 The format in code, per general-review-schema.md beside this file: `artifact.py` validates a
-`<YYYYMMDD-HHMMSS>-<target>.yaml` with `MODEL` and writes `render(doc, source)` beside it. One file
-per target holds every review round and every finding with its status.
+`<YYYYMMDD-HHMMSS>-<target>.yaml` with `MODEL`, or with `OLD_MODELS` when it is of an older
+version, and writes `render(doc, source)` beside it. One file per target holds every review round
+and every finding with its status.
 """
 
 from __future__ import annotations
 
 import datetime as dt
+from itertools import zip_longest
 import json
 from typing import Annotated, Literal, Optional
 
@@ -15,7 +17,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 NAME = "general-review"
-VERSION = 1
+VERSION = 2
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Line = Annotated[
@@ -37,34 +39,68 @@ class Round(_Strict):
     not_covered: list[Line]
 
 
-class Finding(_Strict):
+class _Finding(_Strict):
     round: int = Field(ge=1)
     location: Location
     label: Literal["blocking", "advisory", "question"]
     comment: Line
     status: Literal["open", "fixed", "won't fix"]
-    # The fixing edit or commit, or why it will not be fixed.
+
+
+class Finding(_Finding):
+    # One note per time it was fixed (the edit or commit) or declined (why), oldest first.
+    resolution: list[Line] = []
+    # One note per time it was reopened after that, oldest first.
+    reopened: list[Line] = []
+
+    @model_validator(mode="after")
+    def _notes(self) -> Finding:
+        extra = len(self.resolution) - len(self.reopened)
+        if self.status == "open" and extra != 0:
+            raise ValueError(
+                "an open finding has as many resolution notes as reopened notes"
+            )
+        if self.status != "open" and extra != 1:
+            raise ValueError(
+                f"a finding with status {self.status} has one resolution note more than "
+                "reopened notes"
+            )
+        return self
+
+    def shown(self) -> str:
+        """The status with its notes, in time order once the finding was reopened."""
+        if not self.reopened:
+            return ": ".join([self.status, *self.resolution])
+        notes = zip_longest(self.resolution, self.reopened)
+        return self.status + "".join(
+            f"; resolved: {r}" + (f"; reopened: {o}" if o else "") for r, o in notes
+        )
+
+
+class FindingV1(_Finding):
     resolution: Optional[Line] = None
 
     @model_validator(mode="after")
-    def _resolution(self) -> Finding:
+    def _resolution(self) -> FindingV1:
         if (self.status == "open") != (self.resolution is None):
             raise ValueError(
                 "resolution is required when status is not open, and only then"
             )
         return self
 
+    def shown(self) -> str:
+        return f"{self.status}: {self.resolution}" if self.resolution else self.status
 
-class GeneralReview(_Strict):
-    schema_: Literal["general-review/v1"] = Field(alias="schema")
+
+class _Review(_Strict):
     target: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$")]
     subject: list[Line] = Field(min_length=1)
     criteria: list[Line] = Field(min_length=1)
     rounds: list[Round] = Field(min_length=1)
-    findings: list[Finding]
+    findings: list[_Finding]
 
     @model_validator(mode="after")
-    def _rounds(self) -> GeneralReview:
+    def _rounds(self) -> _Review:
         for f in self.findings:
             if f.round > len(self.rounds):
                 raise ValueError(f"findings: round {f.round} does not exist")
@@ -83,7 +119,19 @@ class GeneralReview(_Strict):
         return self
 
 
+class GeneralReview(_Review):
+    schema_: Literal["general-review/v2"] = Field(alias="schema")
+    findings: list[Finding]
+
+
+class GeneralReviewV1(_Review):
+    schema_: Literal["general-review/v1"] = Field(alias="schema")
+    findings: list[FindingV1]
+
+
 MODEL = GeneralReview
+# Reviews saved in an older version are still checked and rendered, each by its own rules.
+OLD_MODELS = {1: GeneralReviewV1}
 
 
 def _key(key: str, value: object) -> str:
@@ -95,7 +143,7 @@ def _key(key: str, value: object) -> str:
     return line
 
 
-def render(doc: GeneralReview, source: str) -> str:
+def render(doc: GeneralReview | GeneralReviewV1, source: str) -> str:
     """The review: the latest verdict, what was reviewed against what, every finding with its
     status, then each round. The same YAML always renders to the same text."""
     note = f"Do not edit. artifact.py renders this file from {source}: edit the YAML, then run artifact.py render."
@@ -128,9 +176,8 @@ def render(doc: GeneralReview, source: str) -> str:
         "",
     ]
     for f in doc.findings:
-        status = f"{f.status}: {f.resolution}" if f.resolution else f.status
         out.append(
-            f"- `{f.location}` [{f.label}] {f.comment} (round {f.round}, {status})"
+            f"- `{f.location}` [{f.label}] {f.comment} (round {f.round}, {f.shown()})"
         )
     if not doc.findings:
         out.append("None")

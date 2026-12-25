@@ -52,7 +52,7 @@ def load_artifact():
 
 
 artifact = load_artifact()
-model = artifact.load_model("business-plan-review", 3)
+model = artifact.load_model("business-plan-review", 4)
 
 
 class Rows(model._Strict):
@@ -120,7 +120,13 @@ def add(doc: dict, new: dict) -> None:
     still_open = [f for f in doc["findings"] if f["status"] == "open"]
     for f in still_open:
         if f["lens"] not in low:
-            f |= {"status": "fixed", "resolution": f"found fixed in round {n}"}
+            note = f"found fixed in round {n}"
+            # A v3 file, which stays in its version, keeps one note instead of a list.
+            old = doc["schema"] == "business-plan-review/v3"
+            f |= {
+                "status": "fixed",
+                "resolution": note if old else [*f.get("resolution", []), note],
+            }
     known = {f["lens"] for f in still_open}
     doc["findings"] += [
         {"round": n, "lens": lens, "gap": gap, "status": "open"}
@@ -153,7 +159,7 @@ def main(argv: list[str]) -> int:
         doc = yaml.safe_load(file.read_text(encoding="utf-8"))
     else:
         file = folder / f"{dt.datetime.now():%Y%m%d-%H%M%S}-business-plan-review.yaml"
-        doc = {"schema": "business-plan-review/v3", "rounds": [], "findings": []}
+        doc = {"schema": "business-plan-review/v4", "rounds": [], "findings": []}
 
     new = make_round(rows)
     if not doc["rounds"] or doc["rounds"][-1] != new:
@@ -162,7 +168,8 @@ def main(argv: list[str]) -> int:
         head = {"schema": doc["schema"], "plan": rows.plan, "product": rows.product}
         doc = head | {"rounds": doc["rounds"], "findings": doc["findings"]}
         try:
-            model.MODEL.model_validate(doc)
+            version = int(doc["schema"].rsplit("/v", 1)[1])
+            artifact.model_of(model, version).model_validate(doc)
         except ValidationError as e:
             print("\n".join(f"{source}: {p}" for p in problems(e)))
             return 1

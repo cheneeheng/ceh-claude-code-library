@@ -92,18 +92,19 @@ def security(commit):
     }
 
 
-def suite_review(target, *rounds):
+def suite_review(target, *rounds, version=2):
     """One round per (commit, verdict), each with an open and a fixed finding."""
     findings = []
     for n, (_, verdict) in enumerate(rounds, 1):
         label = "advisory" if verdict == "Done" else "blocking"
         f = {"round": n, "label": label, "location": f"t.py:{n}", "finding": "x"}
         findings.append(f | {"status": "open"})
-        findings.append(f | {"status": "fixed", "resolution": "abc1234"})
+        note = "abc1234" if version == 1 else ["abc1234"]
+        findings.append(f | {"status": "fixed", "resolution": note})
     shared = {"date": "DATE", "mode": "fix", "verdict_detail": "d", "unverified": []}
     shared["commands"] = [{"command": "pytest", "verdict": "ok"}]
     return {
-        "schema": "test-review/v1",
+        "schema": f"test-review/v{version}",
         "target": target,
         "rounds": [shared | {"commit": c, "verdict": v} for c, v in rounds],
         "findings": findings,
@@ -176,7 +177,8 @@ class CollectEvidenceTests(unittest.TestCase):
         cls.write(suite.format(1, "tests"), suite_review("tests", (c3, "Done")))
         rounds = [(c0, "Not yet"), (c2, "Not yet")]
         cls.write(suite.format(2, "tests"), suite_review("tests", *rounds))
-        unit = suite_review("tests-unit", (c3, "Done"))
+        # A review saved in the version before is still checked and read.
+        unit = suite_review("tests-unit", (c3, "Done"), version=1)
         cls.write(suite.format(1, "tests-unit"), unit)
 
         cls.write("plan/a.yaml", plan("building", 1, 2, ["Planned", "Checked"]))
@@ -311,6 +313,7 @@ class CollectEvidenceTests(unittest.TestCase):
         self.assertEqual(got[new]["figures"]["open"], {"blocking": 2})
         self.assertEqual(len(got[new]["open_issues"]), 2)
         self.assertIn("t.py:1", got[new]["open_issues"][0])
+        self.assertEqual(got[old]["check"], "ok")
         self.assertEqual(got[old]["figures"]["open"], {"advisory": 1})
         self.assertEqual(got[old]["open_issues"], [])
 

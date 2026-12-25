@@ -249,7 +249,7 @@ wording is how all three were skipped in one session.
 
 ## Artifact hooks
 
-`artifact-render-hook.py` (PostToolUse) checks a written code review (`code-review/v3`) or period
+`artifact-render-hook.py` (PostToolUse) checks a written code review (`code-review/v4`) or period
 retro (`period-retro/v3`) YAML against its model and renders its Markdown.
 `generated-md-guard.py` (PreToolUse) denies a hand edit to the generated Markdown, which the next
 render would overwrite.

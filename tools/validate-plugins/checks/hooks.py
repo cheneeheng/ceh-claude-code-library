@@ -1435,7 +1435,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     # The formats that were Markdown-only (.agents_workspace/product/plan/markdown-formats-yaml.yaml): each is found
     # by its schema key alone, so a file without one is skipped.
     good_pr = (
-        "schema: plan-review/v3\nplan: .agents_workspace/product/plan/wordy.yaml\nrounds:\n"
+        "schema: plan-review/v4\nplan: .agents_workspace/product/plan/wordy.yaml\nrounds:\n"
         "  - date: 2026-11-15\n    verdict: Revise first\n    lenses: [Scope, Engineering]\n"
         "    skipped: [{lens: Design, reason: no UI}]\n"
         "    questions: []\n    unverified: []\n    fixes_made: null\nfindings:\n"
@@ -1443,7 +1443,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         " finding: Proves nothing, fix: Run the tests, status: open}\n"
     )
     good_bpr = (
-        "schema: business-plan-review/v3\nplan: BUSINESS_PLAN.yaml\nproduct: Wordy\nrounds:\n"
+        "schema: business-plan-review/v4\nplan: BUSINESS_PLAN.yaml\nproduct: Wordy\nrounds:\n"
         "  - date: 2026-11-15\n    verdict: fix first\n    verdict_reason: No channel.\n    score: 11\n"
         "    headline_finding: No channel.\n    lenses:\n"
         # Money scores 1 and Reach 0, so the total is 11 and the verdict is fix first.
@@ -1472,7 +1472,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         "    skipped: [{candidate: inline helper, reason: coverage, note: untested}]\n    bugs: []\n"
     )
     good_tr = (
-        "schema: test-review/v1\ntarget: tests\nrounds:\n"
+        "schema: test-review/v2\ntarget: tests\nrounds:\n"
         "  - {date: 2026-11-15, commit: abc1234, mode: report-only, verdict: Not yet,"
         " verdict_detail: Mutants survive, commands: [{command: pytest, verdict: passed}], unverified: []}\n"
         "findings:\n"
@@ -1509,7 +1509,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         "text: |\n  1/ I wrote the parser by hand.\n"
     )
     good_cr2 = (
-        "schema: code-review/v3\nbranch: feat/export\nrounds:\n"
+        "schema: code-review/v4\nbranch: feat/export\nrounds:\n"
         "  - date: 2026-11-15\n    verdict: Request changes\n    verdict_detail: fix the swallowed error\n"
         "    summary: |\n      Adds CSV export.\n"
         "findings:\n  - {round: 1, location: 'app/export.py:42', label: blocking, comment: the except swallows it,"
@@ -1557,7 +1557,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         "---\nschema: session-retro/v3\nsession: de93dc4b\n---\n", encoding="utf-8"
     )
     good_gr = (
-        "schema: general-review/v1\ntarget: docs-pricing-md\nsubject: [docs/pricing.md]\n"
+        "schema: general-review/v2\ntarget: docs-pricing-md\nsubject: [docs/pricing.md]\n"
         "criteria: [docs/VISION.md]\nrounds:\n"
         "  - date: 2026-11-19\n    verdict: Not yet\n    verdict_detail: name the price\n"
         "    summary: |\n      A pricing draft.\n    not_covered: []\n"

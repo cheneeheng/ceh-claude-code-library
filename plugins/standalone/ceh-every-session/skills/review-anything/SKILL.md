@@ -114,9 +114,9 @@ findings checked against their cited places, and the reply gives the verdict and
       A found file whose `subject` differs from this subject is not the target's file: save a new
       one whose target ends in `-2`, or the next free number.
    2. In a found file, re-check each `open` finding against the subject as it is now, and set it
-      `fixed` with `found fixed in round <n>` where the defect is gone.
+      `fixed`, adding `found fixed in round <n>` to its `resolution`, where the defect is gone.
    3. Merge the new round: a finding that repeats an `open` one is not added again, and one that
-      repeats a `fixed` one reopens it with a note in its resolution.
+      repeats a `fixed` one reopens it: set it `open` and add a note to its `reopened`.
 
    The plugin's hook checks the YAML on each write, renders the `.md` beside it and returns each
    error to fix. When it says the check could not run, or no `.md` appears, run
@@ -138,7 +138,7 @@ nothing. For a subject inside `.agents_workspace/`, make no branch and leave the
 workspace's own sync. With no user present, fix nothing and report the findings.
 
 Fix the chosen blocking findings first and advisory ones only after a passing verdict, per Rounds,
-then set each fixed finding's `status` and `resolution`.
+then set each fixed finding's `status` and add the fix to its `resolution`.
 
 ## Rules
 
@@ -183,7 +183,7 @@ is not known up front, so asking once at that point is still asking once.
 
 ## Output
 
-A `general-review/v1` file, saved to
+A `general-review/v2` file, saved to
 `.agents_workspace/product/review/general/<YYYYMMDD-HHMMSS>-<target>.yaml`, with its `.md` rendered
 beside it. Start a new file
 with

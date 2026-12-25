@@ -55,12 +55,19 @@ def load_model(name: str, version: int):
         # Registered first, so pydantic can resolve the model's string annotations.
         sys.modules[spec.name] = mod
         spec.loader.exec_module(mod)
-        if mod.VERSION == version:
+        if model_of(mod, version):
             return mod
         raise NoModel(
             f"{name}/v{version} not checked, this plugin knows {name}/v{mod.VERSION}"
         )
     raise NoModel(f"{name}/v{version} not checked, this plugin has no {name} model")
+
+
+def model_of(mod, version: int):
+    """The model of one version: MODEL, one the module keeps for older files, or None."""
+    if version == mod.VERSION:
+        return mod.MODEL
+    return getattr(mod, "OLD_MODELS", {}).get(version)
 
 
 def cut_comments(text: str, node, yaml) -> list[str]:
@@ -103,7 +110,7 @@ def validate(path: Path):
         return [f"{path}:{where}: {getattr(e, 'problem', None) or e}"], mod, None
     errors = [f"{path}:{c}" for c in cut_comments(text, node, yaml)]
     try:
-        doc = mod.MODEL.model_validate(data)
+        doc = model_of(mod, int(m.group(2))).model_validate(data)
     except ValidationError as e:
         for err in e.errors():
             loc = ".".join(str(x) for x in err["loc"]) or "(top level)"

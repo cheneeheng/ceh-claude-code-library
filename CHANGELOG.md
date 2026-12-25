@@ -9,6 +9,29 @@ before this repo live in
 
 ---
 
+## 2026-12-25
+
+### Plugin versions
+
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.34  |
+| `ceh-build-plan`               | 2.1.32  |
+| `ceh-check-build-against-plan` | 1.1.38  |
+| `ceh-codebase-explanation`     | 1.3.40  |
+| `ceh-coding-conduct`           | 2.5.35  |
+| `ceh-competitor-analysis`      | 1.2.34  |
+| `ceh-documentation`            | 1.0.26  |
+| `ceh-every-session`            | 2.11.41 |
+| `ceh-git-workflow`             | 3.0.35  |
+| `ceh-product-direction`        | 2.2.12  |
+| `ceh-python-service`           | 1.1.27  |
+| `ceh-security-audit`           | 1.1.32  |
+| `ceh-session-learning`         | 2.0.26  |
+| `ceh-session-orchestration`    | 1.1.6   |
+| `ceh-testing`                  | 2.0.17  |
+| `ceh-usability`                | 2.0.15  |
+
 ## 2026-12-24
 
 Two skills now leave their figures and markup to a script. `stress-test-unit-economics` had Claude

@@ -18,19 +18,22 @@ into each review format's schema, and only the Targets line differs.
   `^\d{8}-\d{6}-([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-)?<target>\.yaml$`, so an older name
   with a session id counts and `layout` never matches `workspace-layout`, and take the newest by
   time prefix. With none, save a new file. Older duplicates are left as written.
-- **Convert:** a found file of the kind's older YAML version is rewritten in place to the new one,
-  its content becoming round 1 and each of its findings `open`, keeping its name.
+- **Convert:** a found file of an older YAML version that `artifact.py check` exits 3 on is
+  rewritten in place to the new one, its content becoming round 1 and each of its findings `open`,
+  keeping its name. An older version the check still accepts is not converted: a new round follows
+  that version's own keys.
 - **Cold round:** the reviewer reads the target before the review file, and a subagent reviewer
   gets the target and never the file, so earlier rounds cannot anchor it.
   A fix-check round, in a skill that has one, gets the previous round's blocking findings and the
   lines each fix changed, never the file.
 - **Re-check:** before a round is merged, each `open` finding is read against the current target
-  and set `fixed`, with the resolution `found fixed in round <n>`, where the target no longer has
-  the defect.
+  and set `fixed`, adding `found fixed in round <n>` to its `resolution`, where the target no
+  longer has the defect.
 - **Merge:** a finding that repeats an `open` one is not added again, and one that repeats a
-  `fixed` one reopens it with a note in its resolution.
-- **Tick off:** the session that makes a fix sets the finding's status and resolution (the edit,
-  commit or PR, or why it will not be fixed) when it knows of the review file.
+  `fixed` one reopens it: it is `open` again, with a note added to its `reopened` and its
+  `resolution` kept.
+- **Tick off:** the session that makes a fix sets the finding's status and adds to its `resolution`
+  (the edit, commit or PR, or why it will not be fixed) when it knows of the review file.
 - **Targets:** a build review's target is the plan's slug, and each round checks every plan item
   again, so a round's items are its findings and the Re-check, Merge and Tick off rules are met by
   the next round.
