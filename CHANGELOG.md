@@ -17,6 +17,14 @@ one walker got a brief with no goal, and five were told to answer in another for
 reads. A walker that lacks a goal, a budget or another required input now names it and stops, where
 it used to walk without it.
 
+A unit test of the workspace sync hook failed on a busy machine and passed on a rerun. It stopped
+`git worktree add` after about a second, and a slow git had not made a copy to test by then. It now
+stops git only once the checkout has begun. The hook is unchanged. No plugin version changes for this.
+
+The repo check, `validate.py`, ended in a traceback when one command in it passed its time limit,
+which happens on a busy machine, and every other result was lost. It now reports that command as a
+failure and keeps the rest of the report. No plugin version changes for this.
+
 ### Plugin versions
 
 | Plugin          | Version |
@@ -28,6 +36,13 @@ it used to walk without it.
 - `ceh-usability`: give the walker brief of both walkthrough skills one fixed YAML block, which
   `newcomer-simulator` reads by key.
 - `ceh-usability`: return `missing_inputs` in place of a walk when a required input is missing.
+
+### Fixed
+
+- `tools/validate-plugins/tests/test_workspace_checkpoints.py`: the test of a workspace copy cut off
+  by the hook's time limit no longer depends on how fast the machine is.
+- `tools/validate-plugins/validate.py`: a command past its time limit fails its own check group, or
+  its own hook fixture, and the other results are still reported.
 
 ## 2026-12-24
 

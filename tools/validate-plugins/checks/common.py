@@ -77,9 +77,13 @@ def rel(p: Path) -> str:
 
 
 def run_check(check: Callable[[], None]) -> list[str]:
-    """Run one check on a clean collector and return the problems it recorded."""
+    """Run one check on a clean collector and return the problems it recorded. A command past its
+    time limit is one of them, so it never costs the other checks their results."""
     errors.clear()
-    check()
+    try:
+        check()
+    except subprocess.TimeoutExpired as e:
+        fail("time limit", f"{e}, so the rest of this check did not run")
     return list(errors)
 
 

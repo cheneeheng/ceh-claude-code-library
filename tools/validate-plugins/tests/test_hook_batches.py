@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import threading
@@ -89,6 +90,46 @@ class HookBatchTests(unittest.TestCase):
         for i, error in enumerate(errors):
             self.assertIn(f"hook fixture {i}", error)
             self.assertIn(f"missing-{i}", error)
+
+    def test_a_timed_out_fixture_fails_and_the_next_ones_still_run(self):
+        def slow_setup():
+            raise subprocess.TimeoutExpired("setup-command", 30)
+
+        def run(cmd, input, **kwargs):
+            if json.loads(input).get("slow"):
+                raise subprocess.TimeoutExpired("hook-command", kwargs["timeout"])
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            plugin = Path(tmp) / "one"
+            (plugin / "hooks").mkdir(parents=True)
+            (plugin / "hooks/hooks.json").write_text(
+                json.dumps({"command": "python /scripts/a.py"}), encoding="utf-8"
+            )
+            fixtures = [
+                {"script": "one/a.py", "stdin": {"slow": True}},
+                {"script": "one/a.py", "stdin": {}, "before": slow_setup},
+                {"script": "one/a.py", "stdin": {}, "out": "missing-2"},
+            ]
+            with (
+                patch.object(hooks, "plugin_dirs", return_value=[plugin]),
+                patch.object(hooks, "hook_fixtures", return_value=fixtures),
+                patch.object(hooks, "check_bash", return_value=None),
+                patch.object(hooks.os, "cpu_count", return_value=1),
+                patch.object(hooks.shutil, "which", return_value="uv"),
+                patch.object(hooks.subprocess, "run", side_effect=run),
+            ):
+                errors = common.run_check(hooks.check)
+
+        wanted = (
+            "'hook-command' timed out after 30 seconds",
+            "'setup-command' timed out after 30 seconds",
+            "missing-2",
+        )
+        self.assertEqual(len(errors), 3, errors)
+        for i, (error, want) in enumerate(zip(errors, wanted)):
+            self.assertIn(f"hook fixture {i} (one/a.py)", error)
+            self.assertIn(want, error)
 
     def test_a_log_read_refused_during_a_merge_is_read_again(self):
         # Windows refuses the read while git replaces the file, or reports the file as missing.
