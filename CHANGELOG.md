@@ -50,26 +50,32 @@ so a reworded heading lost the list. Each of those runs now replies with one YAM
 checks. A missing or broken block gives a warning row with the reason, and the report keeps the reply
 as received. No real audit has run with the new format yet. No plugin version changes for this.
 
+When a saved file cannot be checked, for example because uv is missing, Claude is told so in the
+words the skills wait for, "the check could not run". The note used other words before, so a skill
+had to guess that its own fallback step applied. The evidence report no longer lists a performance
+report twice after its move to YAML, where the backup copy of the old Markdown counted as a second
+result. A repository audit found both. No live session has shown either fix yet.
+
 ### Plugin versions
 
 | Plugin                         | Version |
 | ------------------------------ | ------- |
-| `ceh-blog-and-seo`             | 2.0.34  |
-| `ceh-build-plan`               | 2.1.32  |
-| `ceh-check-build-against-plan` | 1.1.38  |
-| `ceh-codebase-explanation`     | 1.3.40  |
-| `ceh-coding-conduct`           | 2.5.36  |
-| `ceh-competitor-analysis`      | 1.2.34  |
+| `ceh-blog-and-seo`             | 2.0.35  |
+| `ceh-build-plan`               | 2.1.33  |
+| `ceh-check-build-against-plan` | 1.1.39  |
+| `ceh-codebase-explanation`     | 1.3.41  |
+| `ceh-coding-conduct`           | 2.5.37  |
+| `ceh-competitor-analysis`      | 1.2.35  |
 | `ceh-documentation`            | 1.0.26  |
-| `ceh-every-session`            | 2.11.41 |
-| `ceh-git-workflow`             | 3.0.35  |
-| `ceh-product-direction`        | 2.2.12  |
+| `ceh-every-session`            | 2.11.42 |
+| `ceh-git-workflow`             | 3.0.36  |
+| `ceh-product-direction`        | 2.2.13  |
 | `ceh-python-service`           | 1.1.27  |
-| `ceh-security-audit`           | 1.1.32  |
-| `ceh-session-learning`         | 2.0.26  |
-| `ceh-session-orchestration`    | 1.1.7   |
-| `ceh-testing`                  | 2.0.17  |
-| `ceh-usability`                | 2.0.15  |
+| `ceh-security-audit`           | 1.1.33  |
+| `ceh-session-learning`         | 2.0.27  |
+| `ceh-session-orchestration`    | 1.1.8   |
+| `ceh-testing`                  | 2.0.18  |
+| `ceh-usability`                | 2.0.16  |
 
 ### Added
 
@@ -106,6 +112,10 @@ as received. No real audit has run with the new format yet. No plugin version ch
   its own hook fixture, and the other results are still reported.
 - `.claude/skills/audit-plugin-against-prompting-guides`: an edit reply that cannot be read gives a
   warning row in `SUMMARY.md`, where its tables used to go missing.
+- `artifact-render-hook.py`, in the 14 plugins that carry it: the note about a file it could not
+  check says "the check could not run", the words the skills wait for.
+- `ceh-testing`: `collect.py` of `write-evidence-report` leaves out the `<metric>.v1.md` backup of a
+  performance report that moved to YAML.
 
 ## 2026-12-24
 
