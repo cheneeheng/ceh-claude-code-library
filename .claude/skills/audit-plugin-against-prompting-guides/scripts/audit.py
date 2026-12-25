@@ -38,8 +38,12 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from textwrap import indent
+from typing import Annotated, Literal
 
 import detect
+import yaml
+from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 
 REPO = detect.REPO
 CLAUDE = shutil.which("claude") or "claude"
@@ -145,15 +149,156 @@ def render(template: str, **values: str) -> str:
     return (PROMPTS / template).read_text(encoding="utf-8").format(**values)
 
 
-def has_heading(text: str, heading: str) -> bool:
-    return heading in map(str.rstrip, text.splitlines())
+Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
-def require_list(text: str, heading: str, applied: bool) -> None:
-    """Applied edits whose reply does not list them would land with nothing to review them by."""
-    if applied and not has_heading(text, heading):
+class _Strict(BaseModel):
+    # The reply's keys are the field names with hyphens.
+    model_config = ConfigDict(
+        extra="forbid", alias_generator=lambda name: name.replace("_", "-")
+    )
+
+
+class Change(_Strict):
+    where: Text
+    why: Text
+    before: str
+    after: str
+
+
+class KeptChange(Change):
+    rule: Literal["1", "2", "3", "4"]
+
+
+class OwnerItem(_Strict):
+    status: Literal["applied", "not applied"]
+    where: Text
+    item: Text
+    detail: Text
+
+
+class Copy(_Strict):
+    where: Text
+    old: Text
+    new: str
+
+
+# The YAML block each edit prompt asks for. The example in that prompt is its other half.
+class SharedReply(_Strict):
+    """edit-shared-files.md"""
+
+    kept_changes: list[KeptChange]
+    items_left_to_the_owner: list[OwnerItem]
+    copies_to_update: list[Copy]
+
+
+class PinnedReply(_Strict):
+    """edit-pinned-files.md"""
+
+    proposed_edits: list[Change]
+    copies_to_update: list[Copy]
+
+
+Reply = SharedReply | PinnedReply
+
+
+class ReplyLoader(yaml.BaseLoader):
+    """Every value stays text, and a key given twice is an error, because YAML would drop one."""
+
+    def construct_mapping(self, node, deep=False):
+        keys = [str(k.value) for k, _ in node.value]
+        if twice := {k for k in keys if keys.count(k) > 1}:
+            raise yaml.YAMLError(f"{', '.join(sorted(twice))} is there twice")
+        return super().construct_mapping(node, deep)
+
+
+def read_reply(text: str, model: type[Reply]) -> tuple[Reply, str]:
+    """The YAML block of a reply, and the text around it. ValueError when the reply has no block,
+    more than one, or one that is cut off or malformed."""
+    blocks = list(
+        re.finditer(r"^(`{3,})ya?ml[ \t]*\n(.*?)^\1[ \t]*$", text, re.M | re.S)
+    )
+    if len(blocks) != 1:
+        raise ValueError(f"it has {len(blocks)} closed `yaml` blocks, not one")
+    if len(re.findall(r"^`{3,}ya?ml[ \t]*$", text, re.M)) > 1:
+        raise ValueError("a second `yaml` block is not closed")
+    try:
+        reply = model.model_validate(yaml.load(blocks[0][2], ReplyLoader))
+    except yaml.YAMLError as e:
+        raise ValueError(f"not YAML: {e}") from e
+    except ValidationError as e:
+        raise ValueError(
+            "; ".join(
+                f"{'.'.join(map(str, err['loc'])) or '(top level)'}: {err['msg']}"
+                for err in e.errors()
+            )
+        ) from e
+    return reply, text[: blocks[0].start()] + text[blocks[0].end() :]
+
+
+def one_line(text: str) -> str:
+    return " ".join(text.split())
+
+
+def reply_markdown(text: str, stem: str, applied: bool, pinned_file: str = "") -> str:
+    """The reply of a shared-files run, or of the run on `pinned_file`, as the report shows it,
+    under the headings `listed` reads. One that cannot be read is kept as received, after a warning
+    row for each list it should hold."""
+    # A pinned file's reply stands under that file's own `##` heading.
+    level = "###" if pinned_file else "##"
+    try:
+        reply, around = read_reply(text, PinnedReply if pinned_file else SharedReply)
+    except ValueError as e:
+        source = f"reply for `{pinned_file}`" if pinned_file else "shared-files reply"
+        warning = (
+            f"- **WARNING:** the {source} in {stem}.md could not be read "
+            f"({one_line(str(e))[:300]}). Read that report."
+        )
+        owner = (
+            " An item left to you may have been applied: look through this plugin's diff."
+            if applied
+            else ""
+        )
+        sections = [] if pinned_file else [(OWNER, warning + owner)]
+        sections += [(COPIES, warning), ("Reply as received", text)]
+        return "\n\n".join(f"{level} {heading}\n\n{body}" for heading, body in sections)
+    shared = isinstance(reply, SharedReply)
+    changes = [
+        # The wording is indented, because at column 0 a line of it could read as a heading.
+        f"{level}# {one_line(c.where)}\n\n"
+        f"{f'Rule {c.rule}. ' if shared else ''}{one_line(c.why)}\n\n"
+        f"Before:\n\n{indent(c.before.rstrip() or '(nothing)', '    ')}\n\n"
+        f"After:\n\n{indent(c.after.rstrip() or '(nothing)', '    ')}"
+        for c in (reply.kept_changes if shared else reply.proposed_edits)
+    ]
+    copies = [
+        f"- `{one_line(c.where)}`. Old: {one_line(c.old)}. New: {one_line(c.new) or '(nothing)'}"
+        for c in reply.copies_to_update
+    ]
+    sections = [
+        (
+            "Kept changes" if shared else "Proposed edits",
+            "\n\n".join(changes) or "None.",
+        )
+    ]
+    if shared:
+        items = [
+            f"- {i.status}: `{one_line(i.where)}`, {one_line(i.item)}. {one_line(i.detail)}"
+            for i in reply.items_left_to_the_owner
+        ]
+        sections.append((OWNER, "\n".join(items) or "None."))
+    sections.append((COPIES, "\n".join(copies) or "None."))
+    if around.strip():
+        sections.append(("Text around the YAML block", around.strip()))
+    return "\n\n".join(f"{level} {heading}\n\n{body}" for heading, body in sections)
+
+
+def require_list(text: str, start: str, applied: bool) -> None:
+    """Applied edits whose reply does not list them would land with nothing to review them by.
+    `start` opens the line the list begins with."""
+    if applied and not any(line.startswith(start) for line in text.splitlines()):
         raise RuntimeError(
-            f"edits may be applied, but the reply has no list of them (`{heading}`): "
+            f"edits may be applied, but the reply has no list of them (`{start}`): "
             "check the plugin's diff, or revert it and audit the plugin again with --plugins"
         )
 
@@ -315,19 +460,13 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
             tools,
         )
         denied += n
-        if apply and not has_heading(text, f"## {OWNER}"):
-            # Written as the missing list, so SUMMARY.md shows it and a later audit keeps it.
-            text += (
-                f"\n\n## {OWNER}\n\n- **WARNING:** this list is missing from the reply, and an item "
-                "left to you may have been applied. Look through this plugin's diff yourself."
-            )
         parts += [
             "",
             f"## Shared files checked against {', '.join(guides)}",
             "",
             f"Model: {used}, effort: {effort}. Raw output: [{raw_path.name}]({raw_path.name}).",
             "",
-            text,
+            reply_markdown(text, stem, apply),
         ]
         checked = set(audit["shared-files-checked-against"]) | set(guides)
         audit = {
@@ -340,7 +479,7 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
             "pinned-files": audit["pinned-files"],
         }
         save()
-        require_list(text, "## Kept changes", apply)
+        require_list(text, "kept-changes:", apply)
 
     for p, entry in zip(state["pinned"], audit["pinned-files"]):
         if p["stale"]:
@@ -378,10 +517,10 @@ def audit_plugin(state: dict, run: dict, stem: str) -> dict:
                 "",
                 f"Model: {used}, effort: {effort}. Edits last accepted for: {p['edits-accepted-for'] or 'never'}.",
                 "",
-                text,
+                reply_markdown(text, stem, apply, p["file"]),
             ]
             save()
-            require_list(text, "### Proposed edits", apply)
+            require_list(text, "proposed-edits:", apply)
         elif p["target"] is None:
             parts += [
                 "",

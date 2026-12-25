@@ -18,18 +18,34 @@ agent's role, tools, inputs, and output contract unchanged. Tie every edit to a 
 An edit can leave the same rule worded the old way elsewhere. For each edit, look for `{file}` and
 the section in `docs/CROSS_REFERENCES.md`, which lists text several files share, and search
 `plugins/`, `docs/` and `.claude/skills/` for the wording it replaces. Edit only `{file}`, and list
-every match in another file under Copies to update.
+every match in another file under `copies-to-update`.
 
 Do not run `validate.py` or any other validator, because the caller runs them after your reply.
 
-Reply with only this Markdown, no preamble:
+A script reads your reply. Reply with only one fenced YAML block, with exactly these two keys and
+the fields shown, all of them required:
 
-### Proposed edits
+```yaml
+proposed-edits:
+  - where: <file>:<line>
+    why: |-
+      "<backing quote>" <its URL>
+    before: |-
+      <old wording>
+    after: |-
+      <new wording>
+copies-to-update:
+  - where: <file>:<line>
+    old: |-
+      <the old wording it still has>
+    new: |-
+      <the new wording it needs>
+```
 
-One `#### <line or section>` heading per edit, then: the guide quote with its URL, and the edit as
-a before/after pair. Write "None." if the file already fits the model.
+- `proposed-edits`: one entry per edit to `{file}`, applied or not.
+- `copies-to-update`: one entry per place in another file.
 
-### Copies to update
-
-One bullet, on one line, per place in another file: `<file>:<line>`, the old wording it still has, and the new
-wording it needs. Write "None." if there is none.
+Write `[]` for a list with no entry, as in `proposed-edits: []` when the file already fits the
+model. Keep every free text in a `|-` block as shown, indented under its key, so quotes, colons and
+code need no escaping. When the first line of a wording starts with a space, write `|2-` in place of
+`|-`.

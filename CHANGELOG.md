@@ -31,6 +31,12 @@ The repo check, `validate.py`, ended in a traceback when one command in it passe
 which happens on a busy machine, and every other result was lost. It now reports that command as a
 failure and keeps the rest of the report. No plugin version changes for this.
 
+The prompting-guide audit's `SUMMARY.md` no longer drops a table without a warning. The runs that
+propose edits replied in Markdown, and the script found a list only by the exact text of its heading,
+so a reworded heading lost the list. Each of those runs now replies with one YAML block the script
+checks. A missing or broken block gives a warning row with the reason, and the report keeps the reply
+as received. No real audit has run with the new format yet. No plugin version changes for this.
+
 ### Plugin versions
 
 | Plugin               | Version |
@@ -59,6 +65,8 @@ failure and keeps the rest of the report. No plugin version changes for this.
   by the hook's time limit no longer depends on how fast the machine is.
 - `tools/validate-plugins/validate.py`: a command past its time limit fails its own check group, or
   its own hook fixture, and the other results are still reported.
+- `.claude/skills/audit-plugin-against-prompting-guides`: an edit reply that cannot be read gives a
+  warning row in `SUMMARY.md`, where its tables used to go missing.
 
 ## 2026-12-24
 
