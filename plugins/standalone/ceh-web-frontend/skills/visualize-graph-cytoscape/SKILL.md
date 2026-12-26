@@ -8,7 +8,7 @@ disable-model-invocation: false
 user-invocable: true
 compatibility: >-
   Requires the `cytoscape` package installed from npm (via `bun add`, npm, or a CDN script tag)
-  and a browser to render the graph. The bundled `scripts/to-elements.js` is dependency-free but
+  and a browser to render the graph. The bundled `to-elements.js` is dependency-free but
   needs Node.js 18+ when required server-side; loaded via a script tag it needs only the browser.
   Layout extensions (`cytoscape-dagre`, `-fcose`) are separate npm packages.
 license: Apache-2.0
@@ -118,17 +118,18 @@ layouts on trees look like accidents.
 
 Real inputs are almost never already in elements JSON. They arrive in one of four shapes,
 and converting them is where dangling edges and duplicate ids get introduced. Use the
-bundled helper rather than writing the conversion by hand each time:
+bundled helper rather than writing the conversion by hand each time. Copy
+`${CLAUDE_SKILL_DIR}/scripts/to-elements.js` beside the file that uses it:
 
 ```js
-// scripts/to-elements.js — works in Node and the browser
+// to-elements.js — works in Node and the browser
 const {
   fromParentPointer,
   fromDependsOn,
   fromEdgeList,
   fromAdjacency,
   sanitize,
-} = require("./scripts/to-elements.js");
+} = require("./to-elements.js");
 ```
 
 | Input shape                                               | Example                     | Use                                                                           |
@@ -407,8 +408,8 @@ Load these as needed; do not read all of them upfront.
 - `${CLAUDE_SKILL_DIR}/references/performance.md` — scaling to thousands of elements, and when to stop
 - `${CLAUDE_SKILL_DIR}/references/checklist.md` — pre-delivery verification
 - `${CLAUDE_SKILL_DIR}/assets/template.html` — a complete, working, themeable single-file visualizer
-- `scripts/to-elements.js` — data-shape converters and the `sanitize()` guard; require it
-  rather than rewriting the conversion, and surface its `warnings`
+- `${CLAUDE_SKILL_DIR}/scripts/to-elements.js` — data-shape converters and the `sanitize()` guard;
+  copy and require it rather than rewriting the conversion, and surface its `warnings`
 
 ## Stop conditions
 

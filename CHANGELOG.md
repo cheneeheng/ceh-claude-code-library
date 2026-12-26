@@ -9,6 +9,22 @@ before this repo live in
 
 ---
 
+## 2026-12-26
+
+The graph visualizer skill now names its `to-elements.js` helper by the skill's own folder and has
+Claude copy it beside the file that uses it. The skill's example required `./scripts/to-elements.js`,
+which does not exist in your project. No live session has run the new steps yet.
+
+### Plugin versions
+
+| Plugin             | Version |
+| ------------------ | ------- |
+| `ceh-web-frontend` | 1.3.16  |
+
+### Fixed
+
+- `ceh-web-frontend`: `visualize-graph-cytoscape` no longer cites bare `scripts/` or `assets/` paths.
+
 ## 2026-12-25
 
 A saved review can now keep the story of a finding that was fixed and came back. The review skills
