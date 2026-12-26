@@ -174,9 +174,18 @@ last 205 of 1,522 files (`f3b4e923` in the workspace repo).
 
 What the script does now:
 
-- It counts `HOOK_BUDGET` (20 s) from its own start. Past it, it kills git's process tree and still
-  has time to tell the session. It keeps the half-made copy, so a slow machine does not start over.
-  In a run with the add slowed down, a budget of 22 s ended the hook after 27.2 s, hence 20.
+- The start hook makes no copy itself since 2026-12-26. It starts a detached `copy-worker`, which
+  commits the main workspace and adds the copy, and waits for it until `HOOK_BUDGET` (20 s from the
+  hook's own start) ends. A copy that is whole by then gives the usual note. Otherwise the session is
+  told to wait, with a Bash command that ends once the copy is whole, and the worker goes on. Before
+  that the hook killed the add at its budget: on a loaded machine one start alone got 341 of
+  1,805 files, because 12 s were gone before the add began and it wrote about 40 files a second.
+- The worker has `COPY_TIME` (10 minutes), so a hung git ends some day. Past it, it kills git's
+  process tree and keeps the half-made copy, which `repair()` goes on with. While git runs, the worker
+  touches the hold every `BEAT` (10 s), so no other hook takes the copy for a cut-off one.
+- The hooks reference allows a process that outlives its hook when its stdout and stderr are
+  redirected, which `detach()` does. It does not say what happens to such a process when the hook
+  itself times out, so the hook must end before Claude Code's 30 s.
 - `create()` writes a hold, `.git/ceh-held/<branch hash>` in the main workspace, before the add and
   removes it once the copy is whole. The hold names the commit the copy started from. A copy is
   half made while its hold exists, or when git still locks it as `initializing` or it has no index,

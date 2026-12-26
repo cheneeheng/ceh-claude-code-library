@@ -82,7 +82,9 @@ does nothing without one, on a detached `HEAD`, or in a bare repository.
   the next session start, and the agent is told how to merge it by hand. When it cannot add the
   worktree's workspace, it tells the agent to write nothing there and to tell you, because no
   hook merges a file written there and removing the worktree deletes it. On a slow machine the
-  copy can be cut off partway. The hook then commits and merges nothing from it, tells the agent,
+  copy can take longer than a session start may wait. It then goes on in the background, and the
+  agent is told to wait and how to see that it is whole. If the copy is still cut off partway, such
+  as by a restart of the computer, the hook commits and merges nothing from it, tells the agent,
   and finishes it at the end of a later turn or at the next start, keeping files written there.
   When files written or committed there may have replaced older notes, it names them and waits
   until they are put back or you release the copy with the command it gives.

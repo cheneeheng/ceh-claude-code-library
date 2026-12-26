@@ -11,6 +11,30 @@ before this repo live in
 
 ## 2026-12-26
 
+A new worktree session on a busy machine no longer ends up with half of its `.agents_workspace`
+files. The start hook made the whole copy itself and had to stop after 20 seconds, which is too short
+for 1,800 files when the machine is slow, even with one session starting. A background process now
+makes the copy and may take up to 10 minutes. A session whose copy is not ready in time is told to
+wait, with a command that ends once the copy is whole. No live session has used this yet.
+
+A business plan review now tells Claude to leave a finding open after the plan is edited, and only
+the next review round closes it. The text told the session that made the edit to mark the finding
+fixed at once, and the format's check refused that, so the next round could not be saved until the
+finding was open again. The check is unchanged, and the other reviews still let the session that
+makes a fix close its finding. No live review has shown this yet.
+
+An orchestrator in a cloud session no longer waits on a full temp folder before it writes a file
+there. Its scope guard looked for a workspace beside every folder above the file, and took 144
+seconds on one machine with 5,480 entries in the temp folder. Claude Code stops the hook after 10
+seconds. It now looks only beside a git repository, and follows the `.agents_workspace` link in the
+path itself. The same look takes 0.01 seconds, and the repo check no longer slows down with the temp
+folder. A workspace that is not cloned yet is now recognised only through that link, not by its real
+path. No live cloud session has run the new guard yet.
+
+The graph visualizer skill now names its `to-elements.js` helper by the skill's own folder and has
+Claude copy it beside the file that uses it. The skill's example required `./scripts/to-elements.js`,
+which does not exist in your project. No live session has run the new steps yet.
+
 A stress test of a build plan now marks a question that building cannot start without, so a build
 stops on it. The stress test never wrote the words `Blocks building:`, which
 `ceh-build-plan:implement-from-plan` stops on, so such a question left in a ready plan would not stop
@@ -26,10 +50,14 @@ calls it at the right moment is not known.
 
 ### Plugin versions
 
-| Plugin               | Version |
-| -------------------- | ------- |
-| `ceh-coding-conduct` | 2.6.0   |
-| `ceh-every-session`  | 2.11.44 |
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-coding-conduct`        | 2.6.0   |
+| `ceh-every-session`         | 2.11.44 |
+| `ceh-git-workflow`          | 3.0.37  |
+| `ceh-product-direction`     | 2.2.15  |
+| `ceh-session-orchestration` | 1.1.10  |
+| `ceh-web-frontend`          | 1.3.16  |
 
 ### Added
 
@@ -44,7 +72,14 @@ calls it at the right moment is not known.
 
 ### Fixed
 
+- `ceh-git-workflow`: `sync-agents-workspace.py` finishes a worktree's workspace copy in a detached
+  process when the start hook's time is too short, and tells the session how to wait for it.
+- `ceh-product-direction`: the business plan review format's Tick off rule no longer allows a status
+  its own check refuses.
+- `ceh-session-orchestration`: `orchestrator-scope-guard` no longer resolves a path for every entry
+  beside each folder above an edited file.
 - `ceh-every-session:stress-test-plan` opens a build-blocking question with `Blocks building:`.
+- `ceh-web-frontend`: `visualize-graph-cytoscape` no longer cites bare `scripts/` or `assets/` paths.
 
 ## 2026-12-25
 
