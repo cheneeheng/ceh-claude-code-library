@@ -26,3 +26,11 @@ Each entry goes below the last, and no entry is edited, renumbered or removed.
 Sessions in parallel worktrees append to their own copies, which git later joins line by line. A
 counted ID would be taken twice, and a header line that is the same in every entry makes git weave
 two entries into one, so add neither.
+
+## Why Markdown and not YAML
+
+People and agents read an entry as text, and no skill or script reads the log field by field. A bad
+join in Markdown leaves the other entries readable, while in YAML one misplaced line can stop the
+whole log from parsing. YAML would also add a check and a generated Markdown copy to every append.
+It pays off once a script reads the fields, such as one that checks part of the understood-by-itself
+rule by rejecting an empty Context or Decision.
