@@ -33,4 +33,4 @@ a removed plugin loses its row.
 | `ceh-testing`                  | 2.0.18  | `2026-12-25` |
 | `ceh-ui-design`                | 1.0.25  | `2026-12-24` |
 | `ceh-usability`                | 2.0.16  | `2026-12-25` |
-| `ceh-web-frontend`             | 1.3.15  | `2026-12-24` |
+| `ceh-web-frontend`             | 1.3.16  | `2026-12-26` |
