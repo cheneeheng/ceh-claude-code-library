@@ -17,16 +17,41 @@ fixed at once, and the format's check refused that, so the next round could not 
 finding was open again. The check is unchanged, and the other reviews still let the session that
 makes a fix close its finding. No live review has shown this yet.
 
+An orchestrator in a cloud session no longer waits on a full temp folder before it writes a file
+there. Its scope guard looked for a workspace beside every folder above the file, and took 144
+seconds on one machine with 5,480 entries in the temp folder. Claude Code stops the hook after 10
+seconds. It now looks only beside a git repository, and follows the `.agents_workspace` link in the
+path itself. The same look takes 0.01 seconds, and the repo check no longer slows down with the temp
+folder. A workspace that is not cloned yet is now recognised only through that link, not by its real
+path. No live cloud session has run the new guard yet.
+
+The graph visualizer skill now names its `to-elements.js` helper by the skill's own folder and has
+Claude copy it beside the file that uses it. The skill's example required `./scripts/to-elements.js`,
+which does not exist in your project. No live session has run the new steps yet.
+
+A stress test of a build plan now marks a question that building cannot start without, so a build
+stops on it. The stress test never wrote the words `Blocks building:`, which
+`ceh-build-plan:implement-from-plan` stops on, so such a question left in a ready plan would not stop
+a build. The gap was found by reading the two skills, and no case of it is recorded. No session has
+run the new wording yet.
+
 ### Plugin versions
 
-| Plugin                  | Version |
-| ----------------------- | ------- |
-| `ceh-product-direction` | 2.2.15  |
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-every-session`         | 2.11.44 |
+| `ceh-product-direction`     | 2.2.15  |
+| `ceh-session-orchestration` | 1.1.10  |
+| `ceh-web-frontend`          | 1.3.16  |
 
 ### Fixed
 
 - `ceh-product-direction`: the business plan review format's Tick off rule no longer allows a status
   its own check refuses.
+- `ceh-session-orchestration`: `orchestrator-scope-guard` no longer resolves a path for every entry
+  beside each folder above an edited file.
+- `ceh-every-session:stress-test-plan` opens a build-blocking question with `Blocks building:`.
+- `ceh-web-frontend`: `visualize-graph-cytoscape` no longer cites bare `scripts/` or `assets/` paths.
 
 ## 2026-12-25
 
