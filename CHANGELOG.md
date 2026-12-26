@@ -11,6 +11,12 @@ before this repo live in
 
 ## 2026-12-26
 
+A new worktree session on a busy machine no longer ends up with half of its `.agents_workspace`
+files. The start hook made the whole copy itself and had to stop after 20 seconds, which is too short
+for 1,800 files when the machine is slow, even with one session starting. A background process now
+makes the copy and may take up to 10 minutes. A session whose copy is not ready in time is told to
+wait, with a command that ends once the copy is whole. No live session has used this yet.
+
 A business plan review now tells Claude to leave a finding open after the plan is edited, and only
 the next review round closes it. The text told the session that made the edit to mark the finding
 fixed at once, and the format's check refused that, so the next round could not be saved until the
@@ -40,12 +46,15 @@ run the new wording yet.
 | Plugin                      | Version |
 | --------------------------- | ------- |
 | `ceh-every-session`         | 2.11.44 |
+| `ceh-git-workflow`          | 3.0.37  |
 | `ceh-product-direction`     | 2.2.15  |
 | `ceh-session-orchestration` | 1.1.10  |
 | `ceh-web-frontend`          | 1.3.16  |
 
 ### Fixed
 
+- `ceh-git-workflow`: `sync-agents-workspace.py` finishes a worktree's workspace copy in a detached
+  process when the start hook's time is too short, and tells the session how to wait for it.
 - `ceh-product-direction`: the business plan review format's Tick off rule no longer allows a status
   its own check refuses.
 - `ceh-session-orchestration`: `orchestrator-scope-guard` no longer resolves a path for every entry

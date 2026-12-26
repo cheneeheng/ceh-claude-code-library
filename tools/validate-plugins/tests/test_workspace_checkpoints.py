@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import DEFAULT, Mock, patch
 
 
 SCRIPT = (
@@ -329,7 +329,16 @@ def project_started(root):
     run_hook("start", "SessionStart", str(top), str(root))
 
 
-def run_hook(event, hook, cwd, session):
+def copy_in_process(run_in, *worker):
+    """Stands in for detach(): runs the copy worker here, and starts no other worker."""
+    if worker[0] != "copy-worker":
+        return DEFAULT
+    with patch.object(sync.sys, "argv", ["sync", *worker]):
+        sync.main()
+    return Mock(**{"poll.return_value": 0})
+
+
+def run_hook(event, hook, cwd, session, detach=copy_in_process):
     """(stdout, the detach mock) of one hook event in worktree w1's session."""
     payload = {
         "cwd": cwd,
@@ -342,10 +351,10 @@ def run_hook(event, hook, cwd, session):
         patch.object(sync.sys, "argv", ["sync", event, cwd]),
         patch.object(sync.sys, "stdin", io.StringIO(json.dumps(payload))),
         patch.object(sync.sys, "stdout", out),
-        patch.object(sync, "detach") as detach,
+        patch.object(sync, "detach", side_effect=detach) as detached,
     ):
         sync.main()
-    return out.getvalue(), detach
+    return out.getvalue(), detached
 
 
 class WorkspacePushTests(unittest.TestCase):
@@ -570,7 +579,7 @@ class MissingWorkspaceCopyTests(unittest.TestCase):
             patch.object(sync.sys, "argv", ["sync", "start"]),
             patch.object(sync.sys, "stdin", io.StringIO(json.dumps(payload))),
             patch.object(sync.sys, "stdout", out),
-            patch.object(sync, "detach"),
+            patch.object(sync, "detach", side_effect=copy_in_process),
         ):
             sync.main()
         return out.getvalue()
@@ -654,7 +663,50 @@ class CutOffWorkspaceCopyTests(unittest.TestCase):
     def main_files(self):
         return run_git(self.workspace, "ls-files").splitlines()
 
-    def test_add_past_the_hook_budget_is_told_and_finished_by_the_next_start(self):
+    def test_a_copy_slower_than_the_hook_is_finished_in_the_background(self):
+        # A smudge filter holds the checkout at c.md until the test lets it go on.
+        go = Path(self.scratch.name) / "go"
+        self.addCleanup(go.touch)
+        (self.workspace / ".gitattributes").write_text("c.md filter=slow\n")
+        smudge = f"while [ ! -e '{go.as_posix()}' ]; do sleep 0.1; done; cat"
+        run_git(self.workspace, "config", "filter.slow.smudge", smudge)
+        workers = []
+        real = sync.detach
+
+        def detach(*args):
+            workers.append(real(*args))
+            return workers[-1]
+
+        with patch.object(sync, "HOOK_BUDGET", 0):
+            out, _ = run_hook(
+                "start", "SessionStart", str(self.top), self.scratch.name, detach
+            )
+        self.assertIn("still being made", out)
+        self.assertIn(self.hold().as_posix(), out)
+        self.assertIn(
+            "commit them in it", out
+        )  # it gets no other note once it is whole
+        self.assertIsNone(workers[0].poll())
+        go.touch()
+        workers[0].wait(120)
+        # Whole with no later event.
+        self.assertEqual((self.path / "c.md").read_text(), "plan c.md\n" * 3)
+        self.assertEqual(run_git(self.path, "status", "--porcelain"), "")
+        self.assertFalse(self.hold().exists())
+
+    def test_a_long_copy_keeps_its_hold_fresh_so_no_event_repairs_it(self):
+        self.hold().parent.mkdir()
+        self.hold().write_text(run_git(self.workspace, "rev-parse", "HEAD"))
+        os.utime(self.hold(), (1, 1))
+        nap = ("-c", "alias.nap=!sleep 2", "nap")
+        with patch.object(sync, "BEAT", 0.1):
+            code, _ = sync.run_until(
+                time.monotonic() + 60, self.workspace, *nap, hold=self.hold()
+            )
+        self.assertEqual(code, 0)
+        self.assertTrue(self.hold().stat().st_mtime > 1)
+
+    def test_a_copy_past_the_workers_time_is_told_and_finished_by_the_next_start(self):
         # A smudge filter that says it began and then sleeps holds the checkout at c.md.
         begun = Path(self.scratch.name) / "begun"
         (self.workspace / ".gitattributes").write_text("c.md filter=slow\n")
@@ -663,8 +715,8 @@ class CutOffWorkspaceCopyTests(unittest.TestCase):
         adds = []
 
         class Add(subprocess.Popen):
-            """Starts the hook's wait for `git worktree add` once the checkout is at c.md. A busy
-            machine takes longer to get there than the hook waits, and a kill before that leaves
+            """Starts the worker's wait for `git worktree add` once the checkout is at c.md. A busy
+            machine takes longer to get there than the worker waits, and a kill before that leaves
             no half-made copy to test."""
 
             def communicate(self, *args, **more):
@@ -676,7 +728,7 @@ class CutOffWorkspaceCopyTests(unittest.TestCase):
 
         with (
             # Used up before the add, on any machine.
-            patch.object(sync, "HOOK_BUDGET", 0),
+            patch.object(sync, "COPY_TIME", 0),
             patch.object(sync.subprocess, "Popen", Add),
         ):
             out = self.run_main("start", "SessionStart")
