@@ -29,7 +29,7 @@ a removed plugin loses its row.
 | `ceh-python-service`           | 1.1.27  | `2026-12-25` |
 | `ceh-security-audit`           | 1.1.33  | `2026-12-25` |
 | `ceh-session-learning`         | 2.0.27  | `2026-12-25` |
-| `ceh-session-orchestration`    | 1.1.9   | `2026-12-25` |
+| `ceh-session-orchestration`    | 1.1.10  | `2026-12-26` |
 | `ceh-testing`                  | 2.0.18  | `2026-12-25` |
 | `ceh-ui-design`                | 1.0.25  | `2026-12-24` |
 | `ceh-usability`                | 2.0.16  | `2026-12-25` |
