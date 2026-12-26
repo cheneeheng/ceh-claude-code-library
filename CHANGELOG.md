@@ -13,8 +13,9 @@ before this repo live in
 
 An orchestrator in a cloud session no longer waits on a full temp folder before it writes a file
 there. Its scope guard looked for a workspace beside every folder above the file, and took 144
-seconds on one machine with 5,480 entries in the temp folder, where Claude Code stops the hook after 10. It now looks only beside a git repository, and follows the `.agents_workspace` link in the path
-itself. The same look takes 0.01 seconds, and the repo check no longer slows down with the temp
+seconds on one machine with 5,480 entries in the temp folder. Claude Code stops the hook after 10
+seconds. It now looks only beside a git repository, and follows the `.agents_workspace` link in the
+path itself. The same look takes 0.01 seconds, and the repo check no longer slows down with the temp
 folder. A workspace that is not cloned yet is now recognised only through that link, not by its real
 path. No live cloud session has run the new guard yet.
 
