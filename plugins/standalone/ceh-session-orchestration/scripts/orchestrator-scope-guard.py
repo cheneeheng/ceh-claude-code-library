@@ -168,18 +168,27 @@ def loads_cloud_skill(payload: dict) -> bool:
     return loaded
 
 
-def cloud_places(target: Path) -> tuple[bool, Path]:
+def cloud_places(path: Path) -> tuple[bool, Path]:
     """Whether the file is in a git repository or the workspace, and the workspace folder it is
-    judged by."""
+    judged by. path is absolute and not resolved, so a workspace link in it still shows."""
+    target = path.resolve()
+    for p in path.parents:
+        # The link's target may not be cloned yet.
+        if p.name == ".agents_workspace" and p.is_symlink():
+            workspace = p.resolve()
+            if workspace in target.parents:
+                return True, workspace
     for d in target.parents:
-        # less-code: finds a workspace beside the code repository, where the skill puts it, cloned
-        # or not. One elsewhere is not recognised, so its files are denied too.
-        if d.parent.is_dir() and any(
-            (c / ".agents_workspace").resolve() == d for c in d.parent.iterdir()
-        ):
-            return True, d
         if (d / ".git").exists():
-            return True, d if d.name == ".agents_workspace" else d / ".agents_workspace"
+            # less-code: by its real path, a workspace is recognised only when it is cloned and
+            # beside the code repository, where the skill puts it. Only a repository's siblings are
+            # looked at, with one check each: a temp folder holds thousands of entries.
+            if d.name == ".agents_workspace" or any(
+                link.is_symlink() and link.resolve() == d
+                for link in (c / ".agents_workspace" for c in d.parent.iterdir())
+            ):
+                return True, d
+            return True, d / ".agents_workspace"
     return False, target
 
 
@@ -300,7 +309,7 @@ def main() -> None:
         workspace = os.path.join(root, ".agents_workspace")
         own = [os.path.join(root, ".gitignore")]
         if cloud:
-            in_project, place = cloud_places(resolved)
+            in_project, place = cloud_places(cwd / path)
             workspace, own = str(place), []
 
         def at(name: str) -> str:

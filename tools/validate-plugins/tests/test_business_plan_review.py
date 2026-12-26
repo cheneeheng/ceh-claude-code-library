@@ -162,6 +162,23 @@ class AddRoundTests(unittest.TestCase):
             text = text.replace(old, new)
         file.write_text(text, encoding="utf-8")
 
+    def test_the_text_leaves_a_finding_open_because_the_check_refuses_it_closed(self):
+        schema = SKILL / "references/business-plan-review-schema.md"
+        text = " ".join(schema.read_text(encoding="utf-8").split())
+        rule = re.search(r"- \*\*Tick off:\*\* (.*?) - \*\*Targets", text)[1]
+        self.assertIn("leaves the finding `open`", rule)
+        self.assertNotIn("sets the finding's status", rule)
+        for status in ("fixed", "won't fix"):
+            with self.subTest(status):
+                shutil.rmtree(self.folder, ignore_errors=True)
+                self.add(rows(2, 2, 2, 1, 2, 2, 2))
+                self.edit_saved(
+                    ("  status: open\n", f"  status: {status}\n  resolution: [A]\n")
+                )
+                code, out = self.add(rows(2, 2, 2, 2, 2, 2, 2))
+                self.assertEqual(code, 1, out)
+                self.assertIn("Money scored below 2 in the latest round", out)
+
     def test_a_reopened_finding_that_is_closed_again_keeps_its_earlier_notes(self):
         self.add(rows(2, 2, 2, 1, 2, 2, 2))
         self.edit_saved(
