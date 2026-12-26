@@ -43,8 +43,10 @@ the user ends the session, and the plan records the outcome.
    `## Decisions` section in a Markdown plan file, the verdict as its first line, then each
    settled question with its answer and one-line reason, then `## Open` for what is left. A
    `plan/v2` YAML plan takes the decisions and open questions in its own keys and never the
-   verdict, because its model allows no other key, so the verdict goes in the reply. With no
-   plan file, save the same two sections to the topic's one file in
+   verdict, because its model allows no other key, so the verdict goes in the reply. In a build
+   plan of either format, when building cannot start until an open question is answered, open
+   that question with `Blocks building:`, because `ceh-build-plan:implement-from-plan` stops on
+   those words and would otherwise build past it. With no plan file, save the same two sections to the topic's one file in
    `.agents_workspace/product/review/stress-test/`, filling `${CLAUDE_SKILL_DIR}/assets/stress-test.template.yaml` per
    the `stress-test/v3` section of `${CLAUDE_SKILL_DIR}/references/stress-test-schema.md`, and put them in your reply
    too, so the settled answers outlive the session. Find the topic's file as the schema's Review
