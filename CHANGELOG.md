@@ -9,6 +9,25 @@ before this repo live in
 
 ---
 
+## 2026-12-26
+
+A new worktree session on a busy machine no longer ends up with half of its `.agents_workspace`
+files. The start hook made the whole copy itself and had to stop after 20 seconds, which is too short
+for 1,800 files when the machine is slow, even with one session starting. A background process now
+makes the copy and may take up to 10 minutes. A session whose copy is not ready in time is told to
+wait, with a command that ends once the copy is whole. No live session has used this yet.
+
+### Plugin versions
+
+| Plugin             | Version |
+| ------------------ | ------- |
+| `ceh-git-workflow` | 3.0.37  |
+
+### Fixed
+
+- `ceh-git-workflow`: `sync-agents-workspace.py` finishes a worktree's workspace copy in a detached
+  process when the start hook's time is too short, and tells the session how to wait for it.
+
 ## 2026-12-25
 
 A saved review can now keep the story of a finding that was fixed and came back. The review skills

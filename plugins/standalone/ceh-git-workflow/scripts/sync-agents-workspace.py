@@ -9,10 +9,13 @@ the worktree gets a real git worktree of the workspace repo instead, at
 branch the main workspace has checked out.
 
 Arguments, one per event:
-  start   in a linked worktree, commit the main workspace's pending changes, then create its
-          workspace, so an uncommitted plan reaches it; in a main checkout, catch up: merge every
-          ceh-ws/<X>/ branch not yet merged, and report each merge that failed. On SessionStart,
-          in either checkout, also tell the agent to commit its own workspace files.
+  start   in a linked worktree, start copy-worker detached and wait for it until the hook's budget
+          ends, then tell the session how to wait for the rest; in a main checkout, catch up: merge
+          every ceh-ws/<X>/ branch not yet merged, and report each merge that failed. On
+          SessionStart, in either checkout, also tell the agent to commit its own workspace files.
+  copy-worker <worktree> <tries>
+          commit the main workspace's pending changes, so an uncommitted plan reaches the copy,
+          then create the worktree's workspace, however slow the machine is.
   commit  commit the workspace changes, so a removed worktree loses nothing and a main checkout's
           plans and records are committed in the session that wrote them. Check pending source
           PR merges and commit their workspace checkpoints first.
@@ -61,11 +64,15 @@ from pathlib import Path
 
 WORKSPACE = ".agents_workspace"
 PREFIX = "ceh-ws/"
-# Seconds from the script's start until it stops an add or a repair itself, before Claude Code stops
-# the hook at 30 s and discards its note. docs/DESIGN_NOTES.md, "Cut-off workspace copies".
+# Seconds from the script's start until it stops waiting for a copy or stops a repair, before Claude
+# Code stops the hook at 30 s and discards its note. docs/DESIGN_NOTES.md, "Cut-off workspace copies".
 HOOK_BUDGET = 20
+# Seconds a detached copy-worker may take, so a hung git ends and repair() can take over.
+COPY_TIME = 600
+# Seconds between two touches of the hold while a copy is being made, well below CUT_OFF_AGE.
+BEAT = 10
 # Seconds without a change to its locks before a cut-off copy is repaired: longer than any hook
-# runs, so an add or a repair still at work is never disturbed.
+# runs, and a copy-worker keeps its hold fresh, so an add or a repair at work is never disturbed.
 CUT_OFF_AGE = 60
 # Seconds of the budget a commit or merge after a repair needs, as git()'s own timeout.
 MERGE_TIME = 10
@@ -95,6 +102,19 @@ CUT_OFF_NOTE = (
     "and do not delete its index.lock. No hook commits or merges from it until it is whole. Tell the user, and if you "
     "are a worker session, report it as blocked."
 )
+
+
+def copying_note(path, hold):
+    """For a session whose copy is not whole when its hook must end."""
+    return (
+        f"This worktree's {WORKSPACE} copy is still being made by a background process, because "
+        "the machine is slow. Until it is whole, git shows files as deleted that are not, so write "
+        "and commit nothing there, and do not delete its index.lock. Before work that needs the "
+        "folder, wait for it with this Bash command, run in the background: "
+        f'until [ -e "{path.as_posix()}/.git" ] && [ ! -e "{hold.as_posix()}" ]; do sleep 2; done '
+        f"If it has not ended after {COPY_TIME // 60} minutes, stop it and tell the user, and if "
+        "you are a worker session, report it as blocked. Once the copy is whole:"
+    )
 
 
 def git(cwd, *args, timeout=10, env=None):
@@ -622,8 +642,8 @@ def create(top, main_ws, x, branch, line, deadline, tries=1):
     """Add <top>/.agents_workspace as a worktree of the main workspace repo. The main workspace's
     pending changes are committed first, because a worktree holds only committed files and a plan
     written in the main checkout must reach it. With tries > 1, a commit that leaves changes
-    pending, as when another process holds the index, is retried 0.5 s apart. True when this call
-    made a whole copy."""
+    pending, as when another process holds the index, is retried 0.5 s apart. The copy is whole
+    once its hold is gone."""
     path = top / WORKSPACE
     if os.path.lexists(path):
         return
@@ -650,35 +670,36 @@ def create(top, main_ws, x, branch, line, deadline, tries=1):
     if fresh:
         write_hold(hold, start)
     args = ("-b", branch, str(path)) if new else (str(path), branch)
-    whole = add_worktree(main_ws, deadline, *args)
+    whole = add_worktree(main_ws, deadline, hold, *args)
     if whole and not new and start != tip(main_ws, x):
-        whole = take_in(path, x, deadline)
+        whole = take_in(path, x, deadline, hold)
     if fresh and (whole or not os.path.lexists(path)):
         hold.unlink()
-    return whole
 
 
 def merged(main_ws, branch):
     return git(main_ws, "merge-base", "--is-ancestor", branch, "HEAD")[0] == 0
 
 
-def take_in(path, x, deadline):
+def take_in(path, x, deadline, hold):
     """Merge <x> into a copy whose branch may predate the main workspace's last commits. A conflict
     is aborted and left to the later merge into <x>. False when the merge was cut off."""
     code, _ = run_until(
         deadline,
         path,
         *("-c", f"core.attributesFile={UNION}", "merge", "--no-edit", "-q", x),
+        hold=hold,
     )
     if code and merging(path):
         git(path, "merge", "--abort")
     return code != 124
 
 
-def run_until(deadline, repo, *args, stdin=b""):
+def run_until(deadline, repo, *args, stdin=b"", hold=None):
     """(exit code, stdout bytes) of a git call that may take until the deadline. Past it, kill
     git's whole process tree and return 124: the checkout child outlives a kill of git alone and
-    keeps writing (seen on Windows)."""
+    keeps writing (seen on Windows). A hold is touched every BEAT seconds meanwhile, so that no
+    repair() takes this call for a cut-off one."""
     group = {} if os.name == "nt" else {"start_new_session": True}
     process = subprocess.Popen(
         ["git", "-C", str(repo), *WORKERS, *args],
@@ -687,24 +708,35 @@ def run_until(deadline, repo, *args, stdin=b""):
         stderr=subprocess.DEVNULL,
         **group,
     )
-    try:
-        out, _ = process.communicate(stdin, max(1, deadline - time.monotonic()))
-        return process.returncode, out
-    except subprocess.TimeoutExpired:
-        if os.name == "nt":
-            subprocess.run(
-                ["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True
-            )
-        else:
-            os.killpg(process.pid, signal.SIGKILL)
-        process.wait()
-        return 124, b""
+    while True:
+        left = max(1, deadline - time.monotonic())
+        try:
+            out, _ = process.communicate(stdin, min(left, BEAT) if hold else left)
+            return process.returncode, out
+        except subprocess.TimeoutExpired:
+            stdin = None  # communicate() takes input on its first call only
+            if not hold or time.monotonic() >= deadline:
+                break
+            try:
+                os.utime(hold)
+            except OSError:
+                pass  # released by hand
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True
+        )
+    else:
+        os.killpg(process.pid, signal.SIGKILL)
+    process.wait()
+    return 124, b""
 
 
-def add_worktree(main_ws, deadline, *args):
+def add_worktree(main_ws, deadline, hold, *args):
     """git worktree add. Cut off at the deadline, it leaves a half-made copy that repair() goes on
     with, so a slow machine keeps what it already wrote. False on failure."""
-    return run_until(deadline, main_ws, "worktree", "add", "-q", *args)[0] == 0
+    return (
+        run_until(deadline, main_ws, "worktree", "add", "-q", *args, hold=hold)[0] == 0
+    )
 
 
 def repair(main_ws, path, record, x, branch, deadline):
@@ -810,7 +842,7 @@ def repair(main_ws, path, record, x, branch, deadline):
             f'are instead, release the copy: git -C "{path}" worktree unlock "{path}"; '
             f'rm "{hold}"'
         )
-    if moved and not take_in(path, x, deadline):
+    if moved and not take_in(path, x, deadline, hold):
         return later  # out of time
     locked.unlink(missing_ok=True)
     hold.unlink()
@@ -1011,7 +1043,7 @@ def catch_up(main_ws, x):
 
 def detach(run_in, *worker):
     """Start this script with the worker arguments in its own process group, so it outlives the
-    hook."""
+    hook. Returns the process."""
     args = [sys.executable, "-I", "-S", os.path.abspath(__file__), *worker]
     # The worker runs in the main checkout, so it never holds the worktree folder open.
     io = dict(
@@ -1021,19 +1053,16 @@ def detach(run_in, *worker):
         cwd=str(run_in),
     )
     if os.name != "nt":
-        subprocess.Popen(args, start_new_session=True, **io)
-        return
+        return subprocess.Popen(args, start_new_session=True, **io)
     # CREATE_NO_WINDOW, not DETACHED_PROCESS: its git.exe children share one hidden console
     # instead of flashing a window each.
     flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
     try:
-        subprocess.Popen(
+        return subprocess.Popen(
             args, creationflags=flags | subprocess.CREATE_BREAKAWAY_FROM_JOB, **io
         )
-    except (
-        OSError
-    ):  # the job forbids breakaway; the next session start's catch-up still merges
-        subprocess.Popen(args, creationflags=flags, **io)
+    except OSError:  # the job forbids breakaway; a later event still merges or repairs
+        return subprocess.Popen(args, creationflags=flags, **io)
 
 
 def own_worktree(payload):
@@ -1072,7 +1101,7 @@ def main():
         if len(sys.argv) > 2:
             push(Path(sys.argv[2]))
         return
-    if event == "end-worker":
+    if event in ("end-worker", "copy-worker"):
         cwd = sys.argv[2] if len(sys.argv) > 2 else ""
         payload = {}
     else:
@@ -1158,6 +1187,12 @@ def main():
             start_context(notes, hook)
     else:
         branch = f"{PREFIX}{x}/{top.name}"
+        if event == "copy-worker":
+            limit = time.monotonic() + COPY_TIME
+            create(top, main_ws, x, branch, line, limit, int(sys.argv[3]))
+            if tracked:
+                sync_remote(main_ws, inline=False)
+            return
         tries = (
             10 if subagent else 1
         )  # 5 s inside the 30 s budget, for parallel subagents
@@ -1177,7 +1212,15 @@ def main():
             )
         late = repaired and time.monotonic() > deadline - MERGE_TIME
         if event == "start":
-            added = create(top, main_ws, x, branch, line, deadline, tries)
+            if not os.path.lexists(top / WORKSPACE):
+                worker = detach(main_checkout, "copy-worker", str(top), str(tries))
+                while worker.poll() is None:
+                    if time.monotonic() > deadline:
+                        note = copying_note(top / WORKSPACE, hold)
+                        start_context([note, WORKSPACE_NOTE], hook)
+                        return
+                    time.sleep(0.1)
+                tracked = False  # The worker pushes what it committed.
             if half_made(top, hold):
                 reason = reason or (
                     "The hook at the end of a turn goes on with it, a minute after the cut-off at "
@@ -1185,15 +1228,15 @@ def main():
                 )
                 notes = [CUT_OFF_NOTE, reason]
             # A failed add, or a plain folder.
-            elif not added and not workspace_repo(top)[0]:
+            elif not workspace_repo(top)[0]:
                 notes = [MISSING_NOTE, *([reason] if hold.exists() else [])]
             start_context(notes, hook)
         elif hold.exists() or half_made(top, hold):
             warn_once(
                 str(payload.get("session_id") or os.getpid()),
                 f"workspace copy cut off: {reason}",
-                f"Nothing in {top.name}'s {WORKSPACE} copy was committed or merged: its checkout "
-                f"was cut off, so a commit there would delete files. {reason}",
+                f"Nothing in {top.name}'s {WORKSPACE} copy was committed or merged: it is not "
+                f"whole yet, so a commit there would delete files. {reason}",
             )
         elif late and event != "end-worker":
             # Claude Code's 30 s stop must not land inside a commit or a merge. A Stop leaves the
