@@ -122,7 +122,7 @@ Unless explicitly requested, do not:
 
 ### Decision log
 
-Invoke the Skill tool with skill="ceh-coding-conduct:log-decision" as soon as you resolve genuine ambiguity or make a choice the user did not specify, and write the entry then: a commit message, PR or chat summary does not replace it.
+Invoke the Skill tool with skill="ceh-coding-conduct:log-decision" as soon as you resolve genuine ambiguity or make a choice the user did not specify, and write the entry then: a commit message, PR or chat summary does not replace it. Straightforward execution of a clearly scoped task gets no entry.
 
 ## Stop conditions
 

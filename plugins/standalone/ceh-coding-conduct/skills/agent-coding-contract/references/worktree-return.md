@@ -7,7 +7,9 @@ report with one fenced `yaml` block of what the caller writes there for it.
 
 - `decisions`: a list, each with `timestamp`, `task`, `context`, `decision`, `impact_risk` and
   `outcome`, the fields of an entry of `ceh-coding-conduct:log-decision`. Each is understood by
-  itself, as that skill says. The caller adds the ID.
+  itself, as that skill says. When you are the caller, load the skill before you write them to the
+  log, because it holds the log's path, the entry form and the ID, which you add:
+  Invoke the Skill tool with skill="ceh-coding-conduct:log-decision".
 - `records`: a list, each a new workspace file as `path` and `content`.
 
 ## Style
