@@ -11,6 +11,12 @@ before this repo live in
 
 ## 2026-12-26
 
+A business plan review now tells Claude to leave a finding open after the plan is edited, and only
+the next review round closes it. The text told the session that made the edit to mark the finding
+fixed at once, and the format's check refused that, so the next round could not be saved until the
+finding was open again. The check is unchanged, and the other reviews still let the session that
+makes a fix close its finding. No live review has shown this yet.
+
 An orchestrator in a cloud session no longer waits on a full temp folder before it writes a file
 there. Its scope guard looked for a workspace beside every folder above the file, and took 144
 seconds on one machine with 5,480 entries in the temp folder. Claude Code stops the hook after 10
@@ -34,11 +40,14 @@ run the new wording yet.
 | Plugin                      | Version |
 | --------------------------- | ------- |
 | `ceh-every-session`         | 2.11.44 |
+| `ceh-product-direction`     | 2.2.15  |
 | `ceh-session-orchestration` | 1.1.10  |
 | `ceh-web-frontend`          | 1.3.16  |
 
 ### Fixed
 
+- `ceh-product-direction`: the business plan review format's Tick off rule no longer allows a status
+  its own check refuses.
 - `ceh-session-orchestration`: `orchestrator-scope-guard` no longer resolves a path for every entry
   beside each folder above an edited file.
 - `ceh-every-session:stress-test-plan` opens a build-blocking question with `Blocks building:`.

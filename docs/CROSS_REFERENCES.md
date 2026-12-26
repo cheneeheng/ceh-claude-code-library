@@ -1195,16 +1195,16 @@ audit skills carry neither, because an audit no longer edits its target.
 
 **Canonical:** `plugins/standalone/ceh-build-plan/skills/review-build-plan/references/plan-review-schema.md` — § Review lifecycle
 
-| Copy                                                                                                                | Section            | Diverges                                                                                          |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-git-workflow/skills/write-code-review/references/code-review-schema.md`                     | § Review lifecycle | Targets line: the branch, with every `/` replaced by `-`                                          |
-| `plugins/standalone/ceh-product-direction/skills/review-business-plan/references/business-plan-review-schema.md`    | § Review lifecycle | Targets line: the fixed target `business-plan-review`                                             |
-| `plugins/standalone/ceh-every-session/skills/stress-test-plan/references/stress-test-schema.md`                     | § Review lifecycle | Targets line: the topic, and its open list is the findings                                        |
-| `plugins/standalone/ceh-every-session/skills/review-anything/references/general-review-schema.md`                   | § Review lifecycle | Targets line: the subject's path, and a differing `subject` is a new file                         |
-| `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-schema.md`                          | § Review lifecycle | Targets line: the suite's folder, named as a path                                                 |
-| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/references/build-review-schema.md` | § Review lifecycle | Targets line: the plan's slug, and each round re-checks every item, so its items are its findings |
+| Copy                                                                                                                | Section            | Diverges                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-git-workflow/skills/write-code-review/references/code-review-schema.md`                     | § Review lifecycle | Targets line: the branch, with every `/` replaced by `-`                                                                                           |
+| `plugins/standalone/ceh-product-direction/skills/review-business-plan/references/business-plan-review-schema.md`    | § Review lifecycle | Targets line: the fixed target `business-plan-review`. Tick off line: only the next round closes a finding, and the opening says both lines differ |
+| `plugins/standalone/ceh-every-session/skills/stress-test-plan/references/stress-test-schema.md`                     | § Review lifecycle | Targets line: the topic, and its open list is the findings                                                                                         |
+| `plugins/standalone/ceh-every-session/skills/review-anything/references/general-review-schema.md`                   | § Review lifecycle | Targets line: the subject's path, and a differing `subject` is a new file                                                                          |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/references/test-review-schema.md`                          | § Review lifecycle | Targets line: the suite's folder, named as a path                                                                                                  |
+| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/references/build-review-schema.md` | § Review lifecycle | Targets line: the plan's slug, and each round re-checks every item, so its items are its findings                                                  |
 
-**Shared:** every rule but the Targets line, word for word: the time-only name, the lookup that
+**Shared:** every rule but the lines named under Diverges, word for word: the time-only name, the lookup that
 also accepts an older name with a session id, converting an older YAML version in the round
 that edits it, the cold round, re-checking open findings, merging a round, and ticking a finding off.
 
