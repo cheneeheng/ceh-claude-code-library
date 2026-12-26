@@ -13,7 +13,7 @@ it, stays as written.
 ## Review lifecycle
 
 Every saved review follows these rules, whatever its kind. The section is copied word for word
-into each review format's schema, and only the Targets line differs.
+into each review format's schema, and here only the Tick off and Targets lines differ.
 
 - **Name:** `.agents_workspace/product/review/<kind>/<YYYYMMDD-HHMMSS>-<target>.yaml`, the time
   printed by `artifact.py new` when the file is first saved, never changed after. It
@@ -37,8 +37,9 @@ into each review format's schema, and only the Targets line differs.
 - **Merge:** a finding that repeats an `open` one is not added again, and one that repeats a
   `fixed` one reopens it: it is `open` again, with a note added to its `reopened` and its
   `resolution` kept.
-- **Tick off:** the session that makes a fix sets the finding's status and adds to its `resolution`
-  (the edit, commit or PR, or why it will not be fixed) when it knows of the review file.
+- **Tick off:** a session that edits the plan to close a gap, or declines to, leaves the finding
+  `open`, because the check needs an `open` finding for every lens below 2 in the latest round.
+  The next round's Re-check sets it `fixed`.
 - **Targets:** a business plan review's target is the fixed name `business-plan-review`.
 
 ## Body

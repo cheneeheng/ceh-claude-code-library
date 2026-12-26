@@ -9,6 +9,25 @@ before this repo live in
 
 ---
 
+## 2026-12-26
+
+A business plan review now tells Claude to leave a finding open after the plan is edited, and only
+the next review round closes it. The text told the session that made the edit to mark the finding
+fixed at once, and the format's check refused that, so the next round could not be saved until the
+finding was open again. The check is unchanged, and the other reviews still let the session that
+makes a fix close its finding. No live review has shown this yet.
+
+### Plugin versions
+
+| Plugin                  | Version |
+| ----------------------- | ------- |
+| `ceh-product-direction` | 2.2.15  |
+
+### Fixed
+
+- `ceh-product-direction`: the business plan review format's Tick off rule no longer allows a status
+  its own check refuses.
+
 ## 2026-12-25
 
 A saved review can now keep the story of a finding that was fixed and came back. The review skills
