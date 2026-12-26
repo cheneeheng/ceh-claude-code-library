@@ -122,19 +122,7 @@ Unless explicitly requested, do not:
 
 ### Decision log
 
-**When to log:** Only when you resolved genuine ambiguity or made a choice the user did not specify. Straightforward execution of a clearly scoped task gets no entry.
-
-**A commit message, PR, or chat summary does not substitute for a Decision log entry** — those serve
-one change's reviewers; the log is the durable cross-session record. Write the entry when you make
-the decision, not reconstructed at the end. Explaining a judgment call in a commit body is the signal
-it also belongs here.
-
-Append to `.agents_workspace/DECISION_LOG.md` (the default convention). Create the file and any missing parent directories if they do not exist — creating and appending to this log is pre-authorized and never a scope violation. The entry ID is the time from `date +%Y%m%d-%H%M`, then `-` and your worker name (`w190`) or, for any other session, the first 8 characters of the session id `${CLAUDE_SESSION_ID}`. Never count up from the last entry, because parallel sessions would take the same number. To use a different location, specify a `DECISION_LOG.md` path in your project `CLAUDE.md`; add the path to `.gitignore` if you do not want agent decision logs committed to the repo.
-
-Each entry follows `${CLAUDE_SKILL_DIR}/assets/decision-log.template.md`, per `${CLAUDE_SKILL_DIR}/references/decision-log-schema.md`. A
-new log is a copy of the template. An existing
-log without the template's `schema:` line, or with an older version in it, gets the template's
-frontmatter at the top, and its entries stay as they are.
+Invoke the Skill tool with skill="ceh-coding-conduct:log-decision" as soon as you resolve genuine ambiguity or make a choice the user did not specify, and write the entry then: a commit message, PR or chat summary does not replace it.
 
 ## Stop conditions
 

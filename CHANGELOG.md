@@ -17,11 +17,30 @@ stops on it. The stress test never wrote the words `Blocks building:`, which
 a build. The gap was found by reading the two skills, and no case of it is recorded. No session has
 run the new wording yet.
 
+A decision log entry is now written so that you understand it by itself, without opening the code or
+an earlier entry. It may point at a file only for context too large to write out, and the pointer
+says what you find there and at which commit. The rule and the entry format moved out of the coding
+contract into a skill of their own, `log-decision`, and the contract keeps one line that says when to
+call it. Existing entries stay as they are. No session has run the new skill yet, so whether an agent
+calls it at the right moment is not known.
+
 ### Plugin versions
 
-| Plugin              | Version |
-| ------------------- | ------- |
-| `ceh-every-session` | 2.11.44 |
+| Plugin               | Version |
+| -------------------- | ------- |
+| `ceh-coding-conduct` | 2.6.0   |
+| `ceh-every-session`  | 2.11.44 |
+
+### Added
+
+- `ceh-coding-conduct:log-decision` holds the decision log's entry format, the entry ID rule, and the
+  rule that every entry is understood by itself.
+
+### Changed
+
+- `ceh-coding-conduct:agent-coding-contract` says only when to log a decision and calls
+  `log-decision` for the rest.
+- A subagent with no Skill tool is told to read `log-decision` before it logs a decision.
 
 ### Fixed
 

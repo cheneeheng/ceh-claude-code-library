@@ -1,6 +1,6 @@
 # Decision log schema
 
-The append-only log `agent-coding-contract` keeps at `.agents_workspace/DECISION_LOG.md`, unless the
+The append-only log `log-decision` keeps at `.agents_workspace/DECISION_LOG.md`, unless the
 project `CLAUDE.md` names another path. A new log is a copy of `../assets/decision-log.template.md`,
 relative to this file.
 
@@ -18,8 +18,8 @@ Each entry goes below the last, and no entry is edited, renumbered or removed.
   `-2`.
 - **Timestamp:** ISO-8601.
 - **Task:** a brief description of the task.
-- **Context:** what was ambiguous, or why a choice was needed.
-- **Decision:** what was chosen and why.
+- **Context:** the facts that forced the choice: what was ambiguous, or why a choice was needed.
+- **Decision:** what was chosen, the options weighed, and why this one won.
 - **Impact / Risk:** potential side effects.
 - **Outcome:** the observed result, if there is one yet.
 
