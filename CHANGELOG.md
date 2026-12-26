@@ -9,6 +9,24 @@ before this repo live in
 
 ---
 
+## 2026-12-26
+
+A stress test of a build plan now marks a question that building cannot start without, so a build
+stops on it. The stress test never wrote the words `Blocks building:`, which
+`ceh-build-plan:implement-from-plan` stops on, so such a question left in a ready plan would not stop
+a build. The gap was found by reading the two skills, and no case of it is recorded. No session has
+run the new wording yet.
+
+### Plugin versions
+
+| Plugin              | Version |
+| ------------------- | ------- |
+| `ceh-every-session` | 2.11.44 |
+
+### Fixed
+
+- `ceh-every-session:stress-test-plan` opens a build-blocking question with `Blocks building:`.
+
 ## 2026-12-25
 
 A saved review can now keep the story of a finding that was fixed and came back. The review skills
