@@ -35,7 +35,9 @@ contract load, so the full skill now loads at session start instead.
 
 **When a subagent starts** — a `SubagentStart` hook runs the same two scripts, because neither
 `SessionStart` nor `UserPromptSubmit` fires inside a subagent. An agent with a restricted tool list
-has no Skill tool, so the directive points it at both skills' `SKILL.md` files to read instead. The
+has no Skill tool, so the directive points it at both skills' `SKILL.md` files to read instead, and
+at the one of `log-decision` before it logs a decision: six tester agents can write files and have no
+Skill tool. The
 read-only agents are skipped: `Explore`, `Plan`, `bulk-reader`, `newcomer-simulator`,
 `competitor-analyst`, `transcript-analyst`, `independent-reader`, and every agent whose name ends in
 `-reviewer`.
@@ -58,6 +60,16 @@ Hooks are enforcement, so each one is kept on a failure that guidance alone did 
   failure: the fix record (`fix-record/v3`, `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<slug>.yaml`) is a handoff to
   `ceh-testing:test-a-bug-fix` and to later sessions, so it is checked whether or not
   `ceh-testing` is installed. See Fix record render and generated Markdown guard below.
+
+## The decision log is a skill of its own
+
+Since 2026-12-26 the entry format, the entry ID and the rule that an entry is understood by itself
+live in `log-decision`, on the user's choice. The contract keeps one line that says when to call it.
+
+The risk is a call that is never made. The contract's line is a load on a condition, and the one
+measured above, `write-less-code` "before non-trivial logic", was followed in 2 of 19 sessions. A
+missed call now loses the log's path and format too. No session has tested the line yet. A session
+that makes a choice the user did not specify and logs no entry reopens the split.
 
 ## Fix record render and generated Markdown guard
 

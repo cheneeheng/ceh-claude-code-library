@@ -23,7 +23,7 @@ EOF
 
 SYSTEM_MESSAGE='"systemMessage": "ceh-coding-conduct: loading the coding contract for this session.",'
 if [ "$EVENT" = SubagentStart ]; then
-  CONTEXT=${CONTEXT/If a skill is unavailable, state that briefly and continue./If you have no Skill tool, Read ${CLAUDE_PLUGIN_ROOT}/skills/agent-coding-contract/SKILL.md and ${CLAUDE_PLUGIN_ROOT}/skills/write-less-code/SKILL.md instead.}
+  CONTEXT=${CONTEXT/If a skill is unavailable, state that briefly and continue./If you have no Skill tool, Read ${CLAUDE_PLUGIN_ROOT}/skills/agent-coding-contract/SKILL.md and ${CLAUDE_PLUGIN_ROOT}/skills/write-less-code/SKILL.md instead, and ${CLAUDE_PLUGIN_ROOT}/skills/log-decision/SKILL.md before you log a decision.}
   SYSTEM_MESSAGE=
 fi
 

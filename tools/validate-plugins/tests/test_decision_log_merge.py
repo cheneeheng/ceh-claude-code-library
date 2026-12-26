@@ -10,7 +10,7 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[3]
 TEMPLATE = (
-    REPO / "plugins/standalone/ceh-coding-conduct/skills/agent-coding-contract"
+    REPO / "plugins/standalone/ceh-coding-conduct/skills/log-decision"
     "/assets/decision-log.template.md"
 )
 HEAD, ENTRY = TEMPLATE.read_text(encoding="utf-8").split("### ", 1)

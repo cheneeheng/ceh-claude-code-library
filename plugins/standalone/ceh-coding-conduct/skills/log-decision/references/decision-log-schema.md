@@ -1,6 +1,6 @@
 # Decision log schema
 
-The append-only log `agent-coding-contract` keeps at `.agents_workspace/DECISION_LOG.md`, unless the
+The append-only log `log-decision` keeps at `.agents_workspace/DECISION_LOG.md`, unless the
 project `CLAUDE.md` names another path. A new log is a copy of `../assets/decision-log.template.md`,
 relative to this file.
 
@@ -18,11 +18,19 @@ Each entry goes below the last, and no entry is edited, renumbered or removed.
   `-2`.
 - **Timestamp:** ISO-8601.
 - **Task:** a brief description of the task.
-- **Context:** what was ambiguous, or why a choice was needed.
-- **Decision:** what was chosen and why.
+- **Context:** the facts that forced the choice: what was ambiguous, or why a choice was needed.
+- **Decision:** what was chosen, the options weighed, and why this one won.
 - **Impact / Risk:** potential side effects.
 - **Outcome:** the observed result, if there is one yet.
 
 Sessions in parallel worktrees append to their own copies, which git later joins line by line. A
 counted ID would be taken twice, and a header line that is the same in every entry makes git weave
 two entries into one, so add neither.
+
+## Why Markdown and not YAML
+
+People and agents read an entry as text, and no skill or script reads the log field by field. A bad
+join in Markdown leaves the other entries readable, while in YAML one misplaced line can stop the
+whole log from parsing. YAML would also add a check and a generated Markdown copy to every append.
+It pays off once a script reads the fields, such as one that checks part of the understood-by-itself
+rule by rejecting an empty Context or Decision.

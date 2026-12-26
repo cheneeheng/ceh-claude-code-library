@@ -2811,6 +2811,8 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         # Context injectors: valid JSON naming their skill, silent when switched off.
         {"script": "load-contract.sh", "stdin": {}, "out": "ceh-coding-conduct:agent-coding-contract"},
         {"script": "load-contract.sh", "stdin": {}, "args": ["SubagentStart"], "out": '"hookEventName": "SubagentStart"'},
+        # Some tester agents can write the decision log and have no Skill tool to load its format.
+        {"script": "load-contract.sh", "stdin": {}, "args": ["SubagentStart"], "out": "/skills/log-decision/SKILL.md"},
         {"script": "load-contract.sh", "stdin": {}, "env": {"CEH_DISABLED_HOOKS": "load-contract"}, "out": ""},
         {"script": "inject-less-code-reminder.sh", "stdin": {}, "out": "WRITE LESS CODE"},
         {"script": "inject-less-code-reminder.sh", "stdin": {}, "env": {"CEH_DISABLED_HOOKS": "inject-less-code-reminder"}, "out": ""},
