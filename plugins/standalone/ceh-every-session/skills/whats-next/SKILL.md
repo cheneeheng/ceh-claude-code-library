@@ -74,8 +74,8 @@ has one to three suggestions, each with the exact way to start it, and the choic
   chooses what runs, so a suggestion that starts itself takes that choice away.
 - Suggest an installed skill or agent first, and a plugin to install only through step 4. Never
   name a plugin from memory, which may be stale or not in any marketplace the user added. When
-  step 4's command fails, point to the install guide,
-  https://raw.githubusercontent.com/cheneeheng/ceh-claude-code-library/main/docs/GETTING_STARTED.md.
+  step 4's command fails, point to the setup document,
+  https://raw.githubusercontent.com/cheneeheng/ceh-claude-code-library/main/docs/SET_UP_AND_UPDATE_PLUGINS.md.
 - Rank by fit to the moment, not by breadth: the skill whose trigger matches what the user is about
   to do comes first.
 - Give the reason for each suggestion from what was read ("`.agents_workspace/product/plan/auth.yaml` exists and no code

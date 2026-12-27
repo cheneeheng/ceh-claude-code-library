@@ -17,11 +17,35 @@ save did not ask at all, and its second recommended keeping the files. The recom
 to delete them, because git holds a copy of each file the question names. No live session has used
 the new wording yet.
 
+An agent can now set up or update your plugins from one document,
+`docs/SET_UP_AND_UPDATE_PLUGINS.md`. Updating had no written steps, and what an update needs beyond
+the update command, such as replacing a renamed plugin, stood only in this file, between text that
+is not about updating. The document holds the setup rules that stood in the getting-started guide
+and the README, the update steps, and a table of only the updates that need an extra step. The agent
+replaces a renamed plugin without asking, and asks before it removes one with no replacement or
+changes one of your files. The commands were run on scratch installs, one of them upgraded from the
+plugins of 2026-12-02. No agent has followed the document yet.
+
 ### Plugin versions
 
 | Plugin              | Version |
 | ------------------- | ------- |
-| `ceh-every-session` | 2.11.45 |
+| `ceh-every-session` | 2.11.46 |
+
+### Added
+
+- `docs/SET_UP_AND_UPDATE_PLUGINS.md`: how an agent installs or updates the plugins, and which
+  updates need an extra step. The `retired-names` check skips it, because it lists every retired
+  plugin.
+
+### Changed
+
+- `docs/GETTING_STARTED.md` and the README send an agent to the new document, and the guide gives the
+  line to type for an update.
+- `ceh-every-session:whats-next` points to the new document when it cannot list the plugins you could
+  install.
+- `add-plugin-component` and the changelog rule: a change that needs an extra step from users adds a
+  row to the table.
 
 ### Fixed
 
