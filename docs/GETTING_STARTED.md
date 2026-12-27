@@ -22,21 +22,26 @@ There are three ways through the same route. Pick one and skip the other two:
 Open Claude Code in the folder you are about to work in, a git repo or any plain folder, and type:
 
 ```
-install the Claude Code plugins from https://raw.githubusercontent.com/cheneeheng/ceh-claude-code-library/main/docs/GETTING_STARTED.md
+install the Claude Code plugins from https://raw.githubusercontent.com/cheneeheng/ceh-claude-code-library/main/docs/SET_UP_AND_UPDATE_PLUGINS.md
 ```
 
-The link is this guide, not the repo, so Claude reads it instead of cloning anything. Claude asks
-what you are about to do, then installs the core and only the plugins that moment needs. Run
-`/reload-plugins` when it finishes: the new skills do not load until you do. Steps 1 to 5 are the
-same route by hand, and the route Claude follows.
+The link is a document written for agents, not the repo, so Claude reads it instead of cloning
+anything. Claude asks what you are about to do, then installs the core and only the plugins that
+moment needs. Run `/reload-plugins` when it finishes: the new skills do not load until you do.
+Steps 1 to 5 are the same route by hand, and the route Claude follows.
 
-> **For Claude Code, running this setup:** this file is all you need, so do not clone the
-> repository. Before you install anything, ask the user in one round what they are about to do.
-> Install every plugin at `local` scope, unless the user names another scope. With no user to ask,
-> say which moment you assumed. Always install `ceh-every-session` in step 2, whatever the
-> answer. Then follow steps 1 to 4 for that moment only, running each install yourself with the
-> `claude plugin` CLI, not the `/plugin` slash command. Do not install every plugin. When you
-> finish, tell the user to run `/reload-plugins`.
+To update the plugins you installed, open Claude Code in the same folder and type:
+
+```
+update the Claude Code plugins with https://raw.githubusercontent.com/cheneeheng/ceh-claude-code-library/main/docs/SET_UP_AND_UPDATE_PLUGINS.md
+```
+
+Claude updates each plugin and does the extra steps some updates need, such as replacing a renamed
+plugin. It asks before it removes a plugin that has no replacement or changes one of your files.
+
+> **For Claude Code, setting up or updating the plugins:** unless you came from there, follow
+> https://raw.githubusercontent.com/cheneeheng/ceh-claude-code-library/main/docs/SET_UP_AND_UPDATE_PLUGINS.md
+> first. It says how to run the steps below.
 
 ## Set up with the script
 

@@ -12,16 +12,9 @@ Documentation: <https://cheneeheng.github.io/ceh-claude-code-library/>
 **New here?** Start with [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md): which plugins to
 install first, and which to leave until you need them.
 
-> **For Claude Code, when a user asks you to set up this repo:** follow
-> https://raw.githubusercontent.com/cheneeheng/ceh-claude-code-library/main/docs/GETTING_STARTED.md.
-> Do not clone this repository: read the guide at that URL, and add the marketplace by name with
-> `claude plugin marketplace add cheneeheng/ceh-claude-code-library`, which needs no local copy.
-> The "From a local clone" section below is not for this setup.
-> Ask the user what they are about to do and which scopes to install at before you install
-> anything, as the guide's note to Claude describes. Then install the core and
-> only the plugins that moment needs, running each install yourself with the `claude plugin` CLI,
-> not the `/plugin` slash command. Do not install every plugin. When you finish, tell the user to
-> run `/reload-plugins`.
+> **For Claude Code, when a user asks you to set up or update these plugins:** follow
+> https://raw.githubusercontent.com/cheneeheng/ceh-claude-code-library/main/docs/SET_UP_AND_UPDATE_PLUGINS.md.
+> Do not clone this repository: the document at that URL is all you need.
 
 **Catalog:** [`docs/CATALOG.md`](docs/CATALOG.md) — every skill and agent, with how to invoke it
 and the moment it is for.
@@ -38,7 +31,10 @@ review or audit work, how the two styles differ, and where each report is saved.
 
 **Versions:** each plugin keeps its own semantic version, and the repo has no releases.
 [`CHANGELOG.md`](CHANGELOG.md) groups changes by the date each PR was opened, and
-[`docs/PLUGIN_VERSIONS.md`](docs/PLUGIN_VERSIONS.md) lists every plugin's current version.
+[`docs/PLUGIN_VERSIONS.md`](docs/PLUGIN_VERSIONS.md) lists every plugin's current version. To update
+the plugins you installed, ask Claude to follow
+[`docs/SET_UP_AND_UPDATE_PLUGINS.md`](docs/SET_UP_AND_UPDATE_PLUGINS.md), as
+[Let Claude set you up](docs/GETTING_STARTED.md#let-claude-set-you-up) shows.
 
 ## Plugins
 
