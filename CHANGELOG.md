@@ -9,6 +9,25 @@ before this repo live in
 
 ---
 
+## 2026-12-27
+
+Saving a handoff now asks you about deleting the older ones even when you once said you prefer to
+keep files. One session took such a remark, made about something else, as your answer: its first
+save did not ask at all, and its second recommended keeping the files. The recommended answer stays
+to delete them, because git holds a copy of each file the question names. No live session has used
+the new wording yet.
+
+### Plugin versions
+
+| Plugin              | Version |
+| ------------------- | ------- |
+| `ceh-every-session` | 2.11.45 |
+
+### Fixed
+
+- `ceh-every-session:hand-off-session` no longer lets a general wish to keep files answer the
+  question about older handoffs or change its recommended option.
+
 ## 2026-12-26
 
 A new worktree session on a busy machine no longer ends up with half of its `.agents_workspace`
