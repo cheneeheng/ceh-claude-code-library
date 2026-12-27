@@ -9,7 +9,8 @@ compatibility: >-
   can be messaged. git for worker worktrees, without which
   workers run one at a time in the current folder. uv 0.4.19+ for the orchestration file check, without
   which the file goes unchecked and unrendered. gh, signed in, without which no branch lands on a
-  GitHub remote.
+  GitHub remote. On a version without the denyInsteadOfPrompting setting, a worker's permission
+  prompt waits until morning in a night run.
 license: Apache-2.0
 ---
 
@@ -33,7 +34,7 @@ once its landing is recorded, or it is removed or lost.
 - **A cloud session does not use this standard.** When `CLAUDE_CODE_REMOTE` is `true`, invoke the
   Skill tool with skill="ceh-session-orchestration:orchestrate-cloud-workers" instead.
 - **When no user is present**, start no worker: a worker's approval request, and its report,
-  would reach nobody. A headless `claude -p` run never loads this standard, because the plugin's
+  would reach nobody. A night run the user started is the exception, per step 8. A headless `claude -p` run never loads this standard, because the plugin's
   loader skips it. Any other session with no user present, because the prompt or the caller says
   so, edits nothing itself either, since the scope guard denies it: stop and report that the work
   needs a session that is not the orchestrator, or that the user sets
@@ -905,6 +906,39 @@ answer that lets the landing go on settles only its own card. A task status in t
   keep waiting (only while the worker stays closed in the file, since it may still be landed), or
   drop it. Start removes `after`, drop deletes the entry, in the write that records the answer. A
   worker leaves the file only in a write that also settles each entry waiting for it.
+
+### 8. Night run
+
+This section holds while the morning report that `ceh-every-session:go-to-bed` started in this
+session says `status: running`. It adds to that skill, and wins over the steps above where they
+differ.
+
+- **Start work.** The user started the run and reads the report, so start held tasks as slots free
+  up. A worker started now gets `"permissions":{"denyInsteadOfPrompting":true}` in the `--settings`
+  JSON of step 4, beside `env`, so a call that would prompt is denied and reported as blocked.
+- **Every task sent at night** ends its `scope` with: "A night run is on: take the conservative
+  option that can be undone, report only what cannot be settled that way, and first do all work
+  that does not depend on it."
+- **A report's question** goes through the skill's order: look it up, take the conservative option
+  that can be undone, else defer. A settled one is stored as an `answered` card whose `answer` starts
+  with `night run:`, and its follow-up task says that the orchestrator chose it during a night run,
+  never that the user said it. A deferred one is stored as an `open` card, listed under Questions,
+  and shown in the morning.
+- **Never land.** A landing under way stops before its next push, pull request or merge, and needs
+  the user's word again in the morning. A finished branch goes under Waits for your word with its
+  `land w<n>`. A task waiting for another worker's landing waits for the morning.
+- **Free a slot** for a held task by closing the longest idle worker whose newest report is `done`,
+  with no held task, no open question from a report and no stopped landing, because a close would
+  lose those. The land or close question of a `done` report does not count, since the morning report
+  carries it. With no such worker, the held task waits, and the report says so.
+- **A blocked or failed task** gets one try again, when something can be changed. Then list it.
+- **On each wake** read `claude agents --json --all` once. A worker shown `waiting` holds a permission
+  prompt: list it under Questions with `claude attach <worker name>`, and go on with the others.
+- **The scope guard's call limit** is no refusal: run the identical call again.
+- **After a 5-hour pause,** send each worker whose task was cut off a task to go on from its handoff,
+  quoting the command the user typed, because a worker takes an override only in the user's words.
+- **The end time** starts no new task. List a worker still busy under Not finished as running.
+- **The morning reply** shows the report, then every open card in full, oldest `asked` first.
 
 ## Rules
 

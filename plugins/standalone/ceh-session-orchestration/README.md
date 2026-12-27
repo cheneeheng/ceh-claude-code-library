@@ -278,6 +278,19 @@ open. With Remote Control and "Push when actions required" turned on in `/config
 worker's approval prompt reaches your phone. That is what the author observed, and Claude Code does
 not document it.
 
+### Overnight
+
+Type `/ceh-every-session:go-to-bed` in the orchestrator session before you leave it, with
+[`ceh-every-session`](../ceh-every-session/README.md) installed. The orchestrator then starts its
+held tasks as slots free up, settles or defers each worker's question, and shows one report in the
+morning with every open question.
+
+- Nothing lands at night. The report lists each finished branch with the `land w<n>` to type.
+- To free a slot it may close an idle worker that is done and asks nothing. The branch and worktree
+  stay.
+- A worker started during the night has its permission prompts denied and reports them. A worker that
+  was already running keeps an open prompt until you answer it, and the report names it.
+
 ### Running from a hub
 
 A hub is a folder, a git repository or a plain one, that holds the nested repositories you work

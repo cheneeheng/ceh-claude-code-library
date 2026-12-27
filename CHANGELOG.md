@@ -26,14 +26,28 @@ replaces a renamed plugin without asking, and asks before it removes one with no
 changes one of your files. The commands were run on scratch installs, one of them upgraded from the
 plugins of 2026-12-02. No agent has followed the document yet.
 
+One command before bed now keeps a session working until morning. Type
+`/ceh-every-session:go-to-bed`, and the session goes through its open tasks until 08:00, the time
+you give, or your next message. It settles a question with a choice that can be undone, defers the
+rest, and shows one morning report. Pushes, pull requests and merges wait for you, and a hook refuses
+them together with every permission prompt, because an open prompt would hold the session until you
+wake. When the 5-hour limit is near, it pauses and goes on after the reset. The weekly limit ends it.
+An orchestrator session takes the same command and keeps its workers going. The hook and the timers
+are covered by tests, and no real night has run yet.
+
 ### Plugin versions
 
-| Plugin              | Version |
-| ------------------- | ------- |
-| `ceh-every-session` | 2.11.46 |
+| Plugin                      | Version |
+| --------------------------- | ------- |
+| `ceh-every-session`         | 2.12.0  |
+| `ceh-session-orchestration` | 1.1.11  |
 
 ### Added
 
+- `ceh-every-session:go-to-bed`: works through a session's open tasks overnight and leaves one
+  morning report. Only you can start it.
+- The `night-guard` hook of `ceh-every-session`: during a night run it refuses pushes, pull requests,
+  merges, `gh release create` and permission prompts.
 - `docs/SET_UP_AND_UPDATE_PLUGINS.md`: how an agent installs or updates the plugins, and which
   updates need an extra step. The `retired-names` check skips it, because it lists every retired
   plugin.
@@ -46,6 +60,9 @@ plugins of 2026-12-02. No agent has followed the document yet.
   install.
 - `add-plugin-component` and the changelog rule: a change that needs an extra step from users adds a
   row to the table.
+- `ceh-every-session:usage-limit-handoff` lets a night run go on after the 5-hour limit resets.
+- `ceh-session-orchestration:orchestrate-worker-sessions` has a Night run step: held tasks start,
+  worker questions are settled or deferred, and nothing lands until you say so.
 
 ### Fixed
 

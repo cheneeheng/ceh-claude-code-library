@@ -93,7 +93,8 @@ Each required unless marked optional, and no other key allowed:
   - `options`: 2 to 4 lines in the order shown, without their numbers, `(recommended)` included.
   - `answer` (optional): the user's answer to a report's own question, as the option's text or the
     words typed. It is kept so that an answer given while other questions of the report are open
-    still reaches the worker with them.
+    still reaches the worker with them. An `answer` that starts with `night run:` was chosen by the
+    orchestrator during a night run, and is never quoted as the user's words.
 - `workers[].tasks[]`: the task block's `id` (`t<n>`, counting from 1 within the worker), `goal`,
   `scope`, `inputs` (paths relative to the worker's repository, `[]` when none), `done_when`
   and `commit` (`true` or

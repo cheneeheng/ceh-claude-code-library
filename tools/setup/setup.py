@@ -157,7 +157,7 @@ PLUGINS = {
         "dependencies": [],
         "requires": [],
         "degrades": {
-            "python3": ["hooks"],
+            "python3": ["hooks", "go-to-bed"],
             "uv": [
                 "hooks",
                 "audit-anything",
