@@ -117,10 +117,12 @@ spare handoff file costs nothing and a missing one loses the state.
    exist, because `-C` makes them relative to that folder. Exit 0 means git holds a committed,
    unchanged copy. A handoff with any other exit stays, and you say so. Ask once about the ones
    that passed, naming them: delete them and commit the deletion (recommended), or keep them, for
-   example because another session still works from one. A request that asked for the cleanup is
-   already the yes. On a yes, run the same command without `--dry-run` on the files you named, and
-   no others. In a workspace that is a git repository of its own, commit only the deleted paths
-   there. In any other repository, leave the deletion staged and uncommitted, and say so.
+   example because another session still works from one. Ask even when the user has said they prefer
+   to keep files: that is no answer to this question, and it does not change the recommended option,
+   because git keeps every copy that passed. A request that asked for the cleanup is already the
+   yes. On a yes, run the same command without `--dry-run` on the files you named, and no others. In
+   a workspace that is a git repository of its own, commit only the deleted paths there. In any
+   other repository, leave the deletion staged and uncommitted, and say so.
 
 Saving does not end the session. Keep working afterwards if the user asks, and save again later:
 each save is a new file, never an edit of an old one, except with `--file`, which overwrites its
