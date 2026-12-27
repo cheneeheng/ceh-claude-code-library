@@ -44,7 +44,8 @@ plugins of 2026-12-02. No agent has followed the document yet.
   line to type for an update.
 - `ceh-every-session:whats-next` points to the new document when it cannot list the plugins you could
   install.
-- `add-plugin-component`: a change that needs an extra step from users adds a row to the table.
+- `add-plugin-component` and the changelog rule: a change that needs an extra step from users adds a
+  row to the table.
 
 ### Fixed
 

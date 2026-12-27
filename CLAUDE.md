@@ -22,7 +22,8 @@ are in `docs/VISION.md`, "Scope: the product lifecycle" and "How the library is 
 table's Core row is the list `validate.py` checks Core dependencies against. The rules for
 splitting are in `decision-plugin-boundaries.md`, `decision-no-bundles.md`,
 `decision-every-session-admission.md`, and `decision-shared-standards-duplication.md`.
-`docs/GETTING_STARTED.md` is the install entry point.
+`docs/GETTING_STARTED.md` is the install entry point for people, and
+`docs/SET_UP_AND_UPDATE_PLUGINS.md` the entry point for agents.
 
 ## Structure
 
@@ -34,7 +35,7 @@ splitting are in `decision-plugin-boundaries.md`, `decision-no-bundles.md`,
 .claude-plugin/               # Marketplace manifest (marketplace.json)
 archive/                      # Retired plugins or plugin contents — unpublished, not validated
 .github/workflows/            # validate.yml — runs validate.py on push and PR; docs.yml — tests and builds docs/starlight/ on a PR that touches its sources, and publishes it from main; audit-plugin-against-prompting-guides.yml — audit draft PR, started by hand while its weekly schedule is off
-docs/                         # GETTING_STARTED.md (user-facing install guide), CATALOG.md (every skill and agent), and maintainer docs — VISION.md, STRATEGY.md, CROSS_REFERENCES.md, PLUGIN_DEPENDENCIES.md, ENVIRONMENT_VARIABLES.md, TESTING_WORKFLOW.md, RETRO_WORKFLOW.md, REVIEW_AND_AUDIT_SKILLS.md, PLUGIN_VERSIONS.md, IDEAS.md (open and rejected ideas), IDEAS_DONE.md (built ideas)
+docs/                         # GETTING_STARTED.md (user-facing install guide), SET_UP_AND_UPDATE_PLUGINS.md (what an agent follows to install or update the plugins), CATALOG.md (every skill and agent), and maintainer docs — VISION.md, STRATEGY.md, CROSS_REFERENCES.md, PLUGIN_DEPENDENCIES.md, ENVIRONMENT_VARIABLES.md, TESTING_WORKFLOW.md, RETRO_WORKFLOW.md, REVIEW_AND_AUDIT_SKILLS.md, PLUGIN_VERSIONS.md, IDEAS.md (open and rejected ideas), IDEAS_DONE.md (built ideas)
 docs/starlight/               # The docs site (Astro Starlight) — generates its pages from README.md, some of docs/ and the plugin READMEs
 plugins/                      # All plugins — one directory per plugin, no stage subfolders
 └── standalone/
@@ -174,6 +175,7 @@ Where they conflict, this section wins:
 | `docs/CATALOG.md`                                            | Every skill and agent, grouped by plugin, with its Invoke cell                 |
 | `CONTRIBUTING.md`                                            | Repo tools, the local CI gate, and pre-commit formatting                       |
 | `docs/GETTING_STARTED.md`                                    | First-time install route: the core, then one plugin per stage reached          |
+| `docs/SET_UP_AND_UPDATE_PLUGINS.md`                          | What an agent follows to install or update the plugins, and every extra step   |
 | `docs/VISION.md`                                             | Identity, scope, goals, and principles: why the rules here are what they are   |
 | `docs/STRATEGY.md`                                           | How the plugins form one system: stages, handoff files, how work is chosen     |
 | `docs/CROSS_REFERENCES.md`                                   | Content duplicated across skills: canonical source and every copy              |
