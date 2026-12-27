@@ -106,6 +106,7 @@ the other. Each hook is a standalone script with no shared module, so the list i
 | `plugins/standalone/ceh-every-session/scripts/bulk-read-bash-guard.py`             | top of `main()`        | `sys.exit(0)` instead of `return`           |
 | `plugins/standalone/ceh-every-session/scripts/usage-limit-watch.py`                | top of `main()`        | `sys.exit(0)` instead of `return`           |
 | `plugins/standalone/ceh-every-session/scripts/ask-user-question-guard.py`          | top of `main()`        | `sys.exit(0)` instead of `return`           |
+| `plugins/standalone/ceh-every-session/scripts/night-guard.py`                      | top of `main()`        | none                                        |
 | `plugins/standalone/ceh-build-plan/scripts/build-record-guard.py`                  | top of `main()`        | none                                        |
 | `plugins/standalone/ceh-git-workflow/scripts/sync-agents-workspace.py`             | top of `main()`        | none                                        |
 | `plugins/standalone/ceh-testing/scripts/skill-started-guard.py`                    | top of `main()`        | none                                        |
