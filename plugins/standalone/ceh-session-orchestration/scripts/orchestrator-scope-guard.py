@@ -46,15 +46,15 @@ REASON = (
     "This session is the orchestrator of this repository, so it edits no project file and starts "
     "no subagent. Start a worker for this work, as step 4 of the orchestration skill says. A "
     "worker may start subagents for its own task, so a request for subagents, such as a review on "
-    "another model, goes into the worker's brief. With no user present, start no worker: "
-    f"stop and report this. {OFF}"
+    "another model, goes into the worker's brief. With no user present "
+    f"and no night run on, start no worker: stop and report this. {OFF}"
 )
 COPY_REASON = (
     "This session is the orchestrator, and the scope guard already denied {name} in the repository "
     "on this message. Writing it outside the repository is the same work in another place, so it "
     "is denied too. Stop this work and start a worker for it, as step 4 of the "
-    "orchestration skill says. A worker's prompt file takes a name of its own. With no user present, start no "
-    f"worker: stop and report this. {OFF}"
+    "orchestration skill says. A worker's prompt file takes a name of its own. With no user present "
+    f"and no night run on, start no worker: stop and report this. {OFF}"
 )
 
 # Set from 124 turns of 13 past orchestrator sessions: every turn that did a worker's task
@@ -66,8 +66,8 @@ COUNT_REASON = (
     "PowerShell calls on this message, past its limit of {limit}, so the task has outgrown a look. "
     "Stop, and start a worker with what you have found so far, as step 4 of the "
     "orchestration skill says. Run a call again only when it is a worker start or the orchestrator's own "
-    "bookkeeping: the same call run again passes once. With no user present, start no worker: "
-    f"stop and report this. {OFF}"
+    "bookkeeping: the same call run again passes once. With no user present "
+    f"and no night run on, start no worker: stop and report this. {OFF}"
 )
 
 

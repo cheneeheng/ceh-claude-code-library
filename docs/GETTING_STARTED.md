@@ -207,6 +207,16 @@ Without a branch, Claude's edit is denied with
 anyway, set `CEH_BRANCH_GUARD` to `off`, as described in
 [Environment variables](ENVIRONMENT_VARIABLES.md).
 
+### Leave a session working overnight
+
+With `ceh-every-session` installed, type `/ceh-every-session:go-to-bed` before you leave a session.
+It works through the open tasks until 08:00, or the time you give, and shows one report in the
+morning. Pushes, pull requests and merges wait for you.
+
+Switch to auto mode first (Shift+Tab), or have permission rules that cover the work, because every
+permission prompt is refused at night. Leave the computer on and awake, and the session open.
+[A night run](../plugins/standalone/ceh-every-session/README.md#a-night-run) has the details.
+
 ## 3. Add the plugin for what you are about to do
 
 `--scope local` keeps a plugin to the folder that needs it, a git repo or any plain folder, so a

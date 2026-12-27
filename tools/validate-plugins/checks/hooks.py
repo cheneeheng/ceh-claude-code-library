@@ -2286,6 +2286,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         # Deny: the real mistake replayed, matched by session id, then by CLAUDE_PID after /clear.
         guard_case("plan", "Write", plan_write, me, out=deny),
         guard_case("plan-reason", "Write", plan_write, me, out="goes into the worker's brief"),
+        guard_case("plan-night", "Write", plan_write, me, out="no night run on, start no worker"),
         guard_case("plan-pid", "Write", plan_write, {**me, "sessionId": "other"}, session_id="new", env={"CLAUDE_PID": "101"}, out=deny),
         guard_case("relative", "Edit", {"file_path": "src/a.py"}, me, out=deny),
         guard_case("subfolder", "Edit", {"file_path": "a.py"}, me, cwd="src/deep", out=deny),
@@ -2466,6 +2467,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
     guard_fixtures += [
         count_case("10", "Bash", ls, repeat=10, out=""),
         count_case("11", "Bash", ls, repeat=11, out=denial),
+        count_case("11-night", "Bash", ls, repeat=11, out="no night run on, start no worker"),
         # The 11th is denied and its identical retry passes, once.
         count_case("retry-once", "Bash", ls, repeat=12, out=""),
         count_case("retry-twice", "Bash", ls, repeat=13, out=denial),
@@ -2507,6 +2509,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         count_case("nested-other-agent", "Agent", {"prompt": "x"}, then=nest, lock=not_me, extra=nested_cwd, out=""),
         # Session 2cdd014c, lines 269 and 277: a denied retro is not written to the scratchpad instead.
         count_case("copy", "Write", retro_copy, then=deny_retro, out=copy_denial),
+        count_case("copy-night", "Write", retro_copy, then=deny_retro, out="no night run on, start no worker"),
         count_case("copy-edit", "Edit", retro_copy, then=deny_retro, out=copy_denial),
         # No retry passes, unlike a counted call.
         count_case("copy-twice", "Write", retro_copy, then=deny_retro, repeat=2, out=copy_denial),
@@ -2547,6 +2550,98 @@ def hook_fixtures(tmp: Path) -> list[dict]:
             return problem
 
         return {**case, "before": before, "after": after}
+
+    # night-guard: one report per session id, in a project whose subfolder the calls run in.
+    night = tmp / "night"
+    (night / "sub").mkdir(parents=True)
+    reports = night / ".agents_workspace" / "handoff"
+    reports.mkdir(parents=True)
+
+    def night_report(session: str, status: str, hours: float) -> str:
+        ends = dt.datetime.now() + dt.timedelta(hours=hours)
+        path = reports / f"20261227-230000-{session}-morning-report.md"
+        path.write_text(
+            f"---\nschema: morning-report/v1\nends: {ends:%Y-%m-%d %H:%M}\nstatus: {status}\n---\n",
+            encoding="utf-8",
+        )
+        return path.as_posix()
+
+    night_p = night_report("night-on", "running", 8)
+    night_report("night-late", "running", -0.5)
+    night_report("night-old", "running", -2)
+    night_report("night-ended", "ended", 8)
+
+    def night_case(
+        stdin: dict,
+        out: str,
+        session: str = "night-on",
+        event: str = "PreToolUse",
+        **extra,
+    ) -> dict:
+        call = {
+            "cwd": str(night / "sub"),
+            "hook_event_name": event,
+            "session_id": session,
+        }
+        return {
+            "script": "night-guard.py",
+            "stdin": {**call, **stdin},
+            "out": out,
+            **extra,
+        }
+
+    push, prompt = "wait for the user's word", "nobody is there to answer"
+    ask = {"event": "PermissionRequest"}
+    mcp_pr = {
+        "tool_name": "mcp__github__create_pull_request",
+        "tool_input": {"title": "x"},
+    }
+    night_fixtures = [
+        *(
+            night_case(bash(command), push)
+            for command in (
+                "git push",
+                "git -C ../other push -u origin feat/x",
+                'git -c "user.name=x y" push',
+                "npm test && git push",
+                "timeout 60 git push",
+                "GIT_TRACE=1 git push",
+                "git commit -F - <<'EOF' && git push\nfix: don't\nEOF",
+                "bash -c 'git push'",
+                "git add . # don't\ngit push",
+                "gh pr create --fill",
+                "gh -R o/r pr merge 12 --merge",
+                "gh pr -R o/r ready 12",
+                "gh release create v1",
+            )
+        ),
+        night_case(pwsh("if ($?) { git push }"), push),
+        night_case(mcp_pr, push),
+        night_case(bash("git push"), push, "night-late"),
+        night_case({**bash("git push"), "agent_id": "a1"}, push),
+        night_case({**bash("git push"), "cwd": str(tmp)}, push, env={"CLAUDE_PROJECT_DIR": str(night)}),
+        *(
+            night_case(bash(command), "")
+            for command in (
+                "git stash push -m x",
+                'git commit -m "docs: say when to git push; git push waits"',
+                "git commit -m \"$(cat <<'EOF'\nfix: a \"b\" c\n\ngit push waits\nEOF\n)\"",
+                "git add push.md",
+                "git log --grep push",
+                "gh pr view 12",
+                "echo git push",
+            )
+        ),
+        night_case({"tool_name": "WebFetch", "tool_input": {"url": "x"}}, prompt, **ask),
+        night_case(edit(small_p, str(night)), prompt, **ask),
+        night_case(edit(night_p, str(night)), '"allow"', **ask),
+        *(
+            night_case(call, "", session, **extra)
+            for session in ("night-ended", "night-old", "night-none")
+            for call, extra in ((bash("git push"), {}), (bash("curl x"), ask))
+        ),
+        night_case(bash("git push"), "", env={"CEH_DISABLED_HOOKS": "night-guard"}),
+    ]  # fmt: skip
 
     claimed = tmp / "claimed.yaml"
     claimed.write_text("schema: plan/v2\n", encoding="utf-8")
@@ -2818,6 +2913,7 @@ def hook_fixtures(tmp: Path) -> list[dict]:
         {"script": "inject-less-code-reminder.sh", "stdin": {}, "env": {"CEH_DISABLED_HOOKS": "inject-less-code-reminder"}, "out": ""},
         *orchestrator_fixtures,
         *guard_fixtures,
+        *night_fixtures,
         *sweep_fixtures,
     ]  # fmt: skip
 

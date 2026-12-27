@@ -89,6 +89,7 @@ Suggest one only when its plugin is enabled.
 | Skill                              | Start it                                             | When it fits                                                                          |
 | ---------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `ceh-coding-conduct:refactor-repo` | `/ceh-coding-conduct:refactor-repo [module-or-path]` | A whole codebase or module has grown complex and should shrink, not one branch's diff |
+| `ceh-every-session:go-to-bed`      | `/ceh-every-session:go-to-bed [HH:MM] [extra work]`  | The user leaves for the night while tasks of this session are still open              |
 
 ## Output
 

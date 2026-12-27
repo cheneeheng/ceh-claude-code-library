@@ -37,7 +37,8 @@ includes `review-business-plan`'s `scripts/add-round.py`,
 `ceh-testing:write-evidence-report`'s `scripts/collect.py`,
 `scripts/read-handoff-files.py` in `ceh-blog-and-seo`'s `draft-post` and
 `write-project-listing-text`, `make-page-crawlable`'s `scripts/check-page-head.py`,
-`write-llms-txt`'s `scripts/check-llms-txt.py`, and
+`write-llms-txt`'s `scripts/check-llms-txt.py`,
+`ceh-every-session:go-to-bed`'s `scripts/night-timer.py`, and
 `scripts/artifact.py` in each skill that carries a YAML format's model, except a format only
 scripts read, which the script that loads it checks (`decision-output-templates.md`), and the
 scripts of the repo-local skills `add-plugin-component`, `audit-plugin-against-prompting-guides`,

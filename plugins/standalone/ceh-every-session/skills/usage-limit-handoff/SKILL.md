@@ -57,5 +57,10 @@ Execute these steps in order, then end the turn.
 - The quota reading is account-wide: claude.ai web, desktop, mobile and Claude Code all draw
   from the same pool, so usage can climb without this session doing anything.
 - If the guard fires while mid-handoff, ignore it: the protocol is already running.
+- **A night run the user started with `/ceh-every-session:go-to-bed`** may go on after the 5-hour
+  window resets, never after the weekly limit. In that session, starting its timers after the
+  handoff and going on at the resume time are allowed, because the command was the user's word to
+  continue. In a worker session, a task that quotes that typed command after the reset is the same
+  word.
 - Resume with `/ceh-every-session:hand-off-session load` in a fresh session rather than
   replaying the old one with `--resume` — the replay spends the quota that just reset.

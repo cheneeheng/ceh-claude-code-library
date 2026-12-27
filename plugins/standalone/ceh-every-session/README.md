@@ -7,6 +7,7 @@ What it does for you:
 
 - **Keeps a session's state.** Save where you are to a file, load it in a later session, and stop
   cleanly before the account usage limit cuts the session off.
+- **Works while you sleep.** One command before bed, and one report in the morning.
 - **Keeps large files out of the context.** A small, cheap agent reads them and returns only the
   answer.
 - **Gets answers.** Research a question with cited sources, send questions to someone outside the
@@ -24,7 +25,7 @@ See [Getting started](../../../docs/GETTING_STARTED.md). Some parts need more in
 
 | Needs                                  | For                                                                   | Without it                                                                                              |
 | -------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `python3` on PATH                      | Every hook                                                            | Not tested. A hook that fails blocks no work                                                            |
+| `python3` on PATH                      | Every hook, and the timers of `go-to-bed`                             | Not tested. A hook that fails blocks no work, and a night run stops at its first wait                   |
 | [uv](https://docs.astral.sh/uv/)       | Checking saved files such as a handoff or a plan against their format | The file is read unchecked, and the agent says so                                                       |
 | A Claude Code build with mods          | Folded replies                                                        | Replies show as plain text                                                                              |
 | A statusline export of the rate limits | The usage-limit guard, see [Usage-limit guard](#usage-limit-guard)    | The guard does nothing, and warns once per session if you set its variables or the export folder exists |
@@ -34,6 +35,7 @@ See [Getting started](../../../docs/GETTING_STARTED.md). Some parts need more in
 | Skill                      | Say or type                                                                                                                      | What it does                                                                                                                                                                                                                                                                                            |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `hand-off-session`         | "save where we are", "pick this up", `/ceh-every-session:hand-off-session save` or `load [path]`                                 | Save writes the goal, what is done, what is open and the pending decisions to `.agents_workspace/handoff/`, copies in what older handoffs left open, and asks before deleting those. Load checks the newest one against the repo and resumes from its first open step.                                  |
+| `go-to-bed`                | Only by typing `/ceh-every-session:go-to-bed [HH:MM] [extra work]`                                                               | Works through the session's open tasks until 08:00, or the time you give, and shows one morning report. Pushes, pull requests and merges wait for you. See [A night run](#a-night-run). It's working if the first reply names the end time and a numbered work list.                                    |
 | `write-questionnaire`      | "make a questionnaire for the team", "read the answers back", `/ceh-every-session:write-questionnaire write` or `read [path]`    | Turns the session's open questions into one file someone outside the session can answer, each with its context and a recommended default. Later it reads the answers back and lists what is still open. It can post to a GitHub issue instead with `--issue`.                                           |
 | `write-research-note`      | "research how X handles Y", `/ceh-every-session:write-research-note <question>`                                                  | A background agent reads primary sources and writes one note to `.agents_workspace/research/` with every claim cited. The session then checks the citations the answer rests on.                                                                                                                        |
 | `whats-next`               | "what's next?", "which skill do I use", `/ceh-every-session:whats-next [what you want to do]`                                    | Reads the project, a repo or any plain folder, and the newest handoff, then suggests one to three installed skills or agents, each with the reason and how to start it. When nothing installed fits, it suggests up to two plugins not yet installed, with their install command. It runs none of them. |
@@ -56,7 +58,7 @@ See [Getting started](../../../docs/GETTING_STARTED.md). Some parts need more in
 
 ## Hooks
 
-Four guards run by themselves while the plugin is enabled. A guard never blocks work because of its
+Five guards run by themselves while the plugin is enabled. A guard never blocks work because of its
 own error. [Settings](#settings) tunes or turns them off.
 
 | Guard                                                 | What it does for you                                                          | Default                                |
@@ -65,6 +67,7 @@ own error. [Settings](#settings) tunes or turns them off.
 | [Bulk-read guards](#bulk-read-guards)                 | Send whole-file reads of large files to `bulk-reader`                         | Off until you set a line threshold     |
 | [Question guard](#question-guard)                     | Turns a question dialog into a decision block at the end of the reply         | On                                     |
 | [Handoff render and guard](#handoff-render-and-guard) | Checks each saved handoff and keeps its readable Markdown copy in step        | On                                     |
+| [Night guard](#night-guard)                           | Refuses pushes, merges and permission prompts while you sleep                 | Acts only during a night run           |
 
 ### Usage-limit guard
 
@@ -122,6 +125,19 @@ agent. The other stops a hand edit to that generated Markdown and names the YAML
 The same pair covers the other files this plugin's skills save or check, such as reviews, audits
 and plans.
 
+### Night guard
+
+While the session's morning report says `status: running`, the guard refuses two things in the
+session and its subagents:
+
+- `git push`, opening, merging or marking ready a pull request, and `gh release create`, whether
+  through `git`, `gh` or a GitHub MCP tool. Another route, such as `gh api`, is held back only by the
+  skill's written rules.
+- Every permission prompt, because an open prompt would hold the session until morning. Only an edit
+  of the report itself is allowed.
+
+It stops by itself when the run ends, or one hour after the end time at the latest.
+
 ## Settings
 
 Set a variable under `env` in a Claude Code settings file. The
@@ -130,15 +146,35 @@ undo it.
 
 | Variable                    | Default              | Effect                                                                                                                                                                                                     |
 | --------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CEH_DISABLED_HOOKS`        | unset (all hooks on) | Comma-separated hook names to skip: `usage-limit-watch`, `bulk-read-guard`, `bulk-read-bash-guard`, `ask-user-question-guard`, `artifact-render-hook`, `generated-md-guard`                                |
-| `CEH_USAGE_LIMIT_THRESHOLD` | `90`                 | The usage percentage at which the usage-limit guard fires                                                                                                                                                  |
+| `CEH_DISABLED_HOOKS`        | unset (all hooks on) | Comma-separated hook names to skip: `usage-limit-watch`, `bulk-read-guard`, `bulk-read-bash-guard`, `ask-user-question-guard`, `artifact-render-hook`, `generated-md-guard`, `night-guard`                 |
+| `CEH_USAGE_LIMIT_THRESHOLD` | `90`                 | The usage percentage at which the usage-limit guard fires, and the weekly percentage at which a paused night run ends                                                                                      |
 | `CEH_USAGE_STALE_MINUTES`   | `15`                 | A usage reading older than this is treated as unknown                                                                                                                                                      |
 | `CEH_BULK_READER_MIN_LINES` | unset (guards off)   | The line count from which a whole-file read is sent to `bulk-reader`. `999999` suspends the guards for a session                                                                                           |
 | `CEH_BULK_READER_ALLOW`     | unset                | File patterns the bulk-read guards never stop, such as `*.lock:*/migrations/*`, separated by `;` on Windows                                                                                                |
 | `CEH_ARTIFACT_CHECK`        | unset (check on)     | `off` turns the handoff render and guard off                                                                                                                                                               |
 | `CEH_USER_RULES_DIR`        | `~/.claude/rules/`   | Where `record-project-decisions` writes a decision that binds all your projects. Set it to keep those rules in a git-tracked folder. The skill then adds one import line per rule to `~/.claude/CLAUDE.md` |
+| `CLAUDE_PROJECT_DIR`        | set by Claude Code   | The folder where the night guard looks for the session's morning report. Not for you to set                                                                                                                |
 
 ## How it works
+
+### A night run
+
+Type `/ceh-every-session:go-to-bed` in the session you are in before you leave it, for example
+`/ceh-every-session:go-to-bed 07:30 also update the docs`.
+
+- The session needs auto mode, or permission rules that cover the work, because every prompt is
+  refused. Leave the computer on and awake, and the session open.
+- A question it can settle with a choice that can be undone is settled and recorded. Any other
+  question waits in the report, and the rest of the work goes on.
+- Your next message ends the run and shows the report, unless you add work, correct the list or say
+  to go on.
+- When the 5-hour limit is near, the run saves a handoff, pauses, and goes on after the reset. The
+  weekly limit ends it. Without the [usage export](#usage-limit-guard), it sees neither limit coming.
+- The [`ceh-git-workflow`](../ceh-git-workflow/README.md) sync hook still pushes an
+  `.agents_workspace` branch that already has an upstream, at night too.
+
+An orchestrator of [`ceh-session-orchestration`](../ceh-session-orchestration/README.md) takes the
+same command and keeps its workers going.
 
 ### Reply format
 
