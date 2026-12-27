@@ -33,7 +33,9 @@ ALLOWED: dict[str, set[str]] = {
     "ceh-workflow-builder": {"docs/IDEAS.md", "docs/IDEAS_DONE.md"},
     "ceh-workflow-runner": {"docs/IDEAS.md", "docs/IDEAS_DONE.md"},
 }
-# archive/ and CHANGELOG.md are records of what was true when written.
+# archive/ and CHANGELOG.md are records of what was true when written. The update document lists
+# every retired name with its replacement.
+SKIPPED = {"CHANGELOG.md", "SET_UP_AND_UPDATE_PLUGINS.md"}
 ROOTS = ("plugins", "docs", "tools", ".claude", ".github")
 MARKETPLACE = REPO / ".claude-plugin" / "marketplace.json"
 TOKEN_PAT = re.compile(r"\bceh-[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -51,7 +53,7 @@ def check() -> None:
             continue
         if path != MARKETPLACE and (
             path.suffix not in HYGIENE_SUFFIXES
-            or path.name == "CHANGELOG.md"
+            or path.name in SKIPPED
             or (
                 path.relative_to(REPO).parts[0] not in ROOTS
                 and not (path.parent == REPO and path.suffix == ".md")
