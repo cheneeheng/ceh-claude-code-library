@@ -92,8 +92,10 @@ In the hand-over, give the reproducer and each sibling a value line: `<test> —
 <behavior>; fails_when: <the defect returns>; why_new: <why no existing test caught it>`. The
 reproducer's `why_new` is the gap that let the bug ship.
 
-The commit carries the footer `Refs: fix/<stem>`, the fix record's whole file stem, in the format
-in `${CLAUDE_SKILL_DIR}/references/fix-record-schema.md`, when the cause is in this repo's code or config. Look for
+When the cause is in this repo's code or config, the commit carries the footer
+`Refs: fix/<time stamp>`, the `YYYYMMDD-HHMMSS` that opens the fix record's file name and never the
+words after it, in the format in `${CLAUDE_SKILL_DIR}/references/fix-record-schema.md`. Once the
+commit exists, add its short hash and subject line to the issue's `fix`. Look for
 the open record of the bug's functionality, `status: diagnosed`, in
 `.agents_workspace/product/fix/*.yaml` (and the older `fixes/` beside it), found as the format's
 "Finding the record of a functionality" says, or a `*.md` with no YAML beside it, which

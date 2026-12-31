@@ -61,16 +61,16 @@ diagnosed`), add the hand-over to its `issues` with `status: diagnosed`. Otherwi
    `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py render <the record>.yaml`. Never edit the
    generated `.md`. On exit 2 or 3, or without uv, say in the reply that the record went unchecked
    and unrendered. The chat ends with the session, and the record is how a later reader learns why
-   the fix exists. The fix's commit message carries the footer `Refs: fix/<stem>`, the record's
-   whole file stem. No fix will land here when the cause is outside this repo or the user declined
-   the fix: then the issue is `declined`, with its Cause naming where the fix belongs or why it was
+   the fix exists. The fix's commit message carries the footer `Refs: fix/<time stamp>`,
+   the `YYYYMMDD-HHMMSS` that opens the record's file name and never the words after it. No fix will
+   land here when the cause is outside this repo or the user declined the fix: then the issue is `declined`, with its Cause naming where the fix belongs or why it was
    declined. A fix that waits on a user decision is open work, and nothing reports the bug as done.
 9. **Hand over the fix.** When the fix lands in this session, load `ceh-testing:test-a-bug-fix`
    before writing it: it turns the step 1 command into a regression test and drives the fix.
    Without `ceh-testing` installed, write the failing test before the fix yourself, then in the
    record's YAML set the issue's `fix`, one `tests` item per test and its `status: fixed`, set the
    record's derived `status`, and commit the fix and the test with the footer
-   `Refs: fix/<stem>`.
+   `Refs: fix/<time stamp>`. Then add the commit's short hash and subject line to the issue's `fix`.
 
 ## Rules
 

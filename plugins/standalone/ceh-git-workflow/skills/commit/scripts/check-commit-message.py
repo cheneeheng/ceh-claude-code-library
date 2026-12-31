@@ -4,6 +4,10 @@
 Usage:
     python3 check-commit-message.py <file>
     python3 check-commit-message.py -m "<subject>"
+    python3 check-commit-message.py --workspace <file>     # a commit inside .agents_workspace/
+
+A workspace path and a `Refs: fix/` or `Refs: plan/` footer with more than a time stamp are errors
+without --workspace. A private figure or quote is not checked: no pattern can tell it.
 
 Exit 0: the format holds. Exit 1: one error per line. Exit 2: wrong arguments or no such file.
 Mood, a lowercase first word and a body that says why are not checked: no pattern gets them right.
@@ -19,6 +23,25 @@ SUBJECT = re.compile(r"(?P<type>\w+)(?:\((?P<scope>[^()]+)\))?!?: \S.*")
 WIDTH = 72
 # A line that cannot be wrapped: indented code, a link, or a trailer.
 UNWRAPPABLE = re.compile(r" {4}|\t|.*://|\w+(-\w+)+: |\w+: \S+$")
+# A footer that names a fix record or plan, and the only form of its value that is not private.
+RECORD_REF = re.compile(r"refs:\s*((?:fix(?:es)?|plans?)/.*)", re.IGNORECASE)
+TIME_STAMP_REF = re.compile(r"(fix|plan)/[0-9]{8}-[0-9]{6}")
+
+
+def private_errors(message):
+    found = []
+    for number, line in enumerate(message.strip("\r\n").splitlines(), start=1):
+        if ".agents_workspace/" in line:
+            found.append(
+                f"line {number}: drop the `.agents_workspace/` path, the workspace is private"
+            )
+        ref = RECORD_REF.match(line)
+        if ref and not TIME_STAMP_REF.fullmatch(ref[1].rstrip()):
+            found.append(
+                f"line {number}: name only the time stamp, `Refs: fix/<YYYYMMDD-HHMMSS>` or "
+                "`Refs: plan/<YYYYMMDD-HHMMSS>`, or drop the footer"
+            )
+    return found
 
 
 def errors(message):
@@ -49,6 +72,9 @@ def errors(message):
 
 
 def main(args):
+    workspace = args[:1] == ["--workspace"]
+    if workspace:
+        args = args[1:]
     if len(args) == 2 and args[0] == "-m":
         message = args[1]
     elif len(args) == 1:
@@ -61,7 +87,7 @@ def main(args):
     else:
         print(__doc__, file=sys.stderr)
         return 2
-    found = errors(message)
+    found = errors(message) + ([] if workspace else private_errors(message))
     for error in found:
         print(error, file=sys.stderr)
     return 1 if found else 0

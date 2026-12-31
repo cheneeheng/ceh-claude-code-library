@@ -726,10 +726,23 @@ canonical file.
 model, and `fix-record.template.yaml` (canonical in
 `find-root-cause/assets/`, beside the canonical schema's `references/`), byte for byte: the `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<slug>.yaml` location,
 one functionality per record and the slug lookup, the write-only-for-repo-causes rule, the record status derived from its issues' four statuses, the
-`plan:` and `previous:` rules, the sections each issue's status keeps, and the `Refs:` footer and
-saved-alone rules. `find-root-cause` writes the record and `test-a-bug-fix` completes or creates
+`plan:` and `previous:` rules, the sections each issue's status keeps, and the `Refs:` footer,
+commit-naming and saved-alone rules. `find-root-cause` writes the record and `test-a-bug-fix` completes or creates
 it, and each plugin carries a copy so it works installed alone. `validate.py` fails when a copy
 differs from the canonical file.
+
+## Private workspace text
+
+**Canonical:** `plugins/standalone/ceh-git-workflow/skills/commit/SKILL.md` — § Message, "Write only what a reader of this repository can have"
+
+| Copy                                                                   | Section                    | Diverges                                           |
+| ---------------------------------------------------------------------- | -------------------------- | -------------------------------------------------- |
+| `plugins/standalone/ceh-git-workflow/skills/pull-request/SKILL.md`     | § PR title and description | covers the title and body, the link is a body line |
+| `plugins/standalone/ceh-git-workflow/skills/update-changelog/SKILL.md` | § Rules                    | covers an entry, allows no link                    |
+
+**Shared:** text published with the source repository names no `.agents_workspace/` file and gives no
+figure, quote or decision that stands only there, and the one link is a time stamp. The canonical
+rule alone lets a commit inside the workspace name its files.
 
 ## Handoff format
 

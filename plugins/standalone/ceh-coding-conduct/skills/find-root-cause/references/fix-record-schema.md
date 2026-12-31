@@ -79,11 +79,14 @@ in the fix folder against `^(\d{8}-\d{6}-)?<slug>\.yaml$`, newest by time prefix
   `declined` and `unreproduced` are final. The PR that lands the fix sets each issue it fixed to
   `fixed`.
 - **`Refs:` footer.** The record does not ride in the fix's commit. The fix's commit message
-  carries the footer `Refs: fix/<stem>`, the record's whole file stem, so
-  `git log -E --grep "fix(es)?/<stem>"` in the source repo finds the fix, also under the older
-  `Refs: fixes/<slug>`. The record carries no commit SHA, because it is written before the commit
-  exists. A record with no fix (every issue `unreproduced` or `declined`) is saved alone, so the
-  investigation is not lost.
+  carries the footer `Refs: fix/<time stamp>`, the `YYYYMMDD-HHMMSS` that opens the record's file
+  name and never the words after it, because the record is private and the message is not. A record
+  with no time stamp in its name gets no footer. `git log --grep "fix/<time stamp>"` in the source
+  repo finds the fix. An older commit may carry the whole file stem, or `Refs: fixes/<slug>`.
+- **The record names the commit.** Once the commit exists, the issue's `fix` names it by short hash
+  and subject line. The subject still finds it when a rebase changes the hash, and it tells which
+  record is meant when two share a time stamp. A record with no fix (every issue `unreproduced` or
+  `declined`) is saved alone, so the investigation is not lost.
 - **Only what ran.** Each Result and the Prediction quote output that a command produced. A
   conclusion from reading code is labelled inferred.
 

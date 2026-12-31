@@ -348,9 +348,23 @@ GOOD = {
     "long link": "docs: a\n\nSee https://example.com/" + "a" * 80,
     "long code line": "docs: a\n\n    " + LONG,
     "one long word": "docs: a\n\n" + "a" * 90,
-    "long reference": "fix: a\n\nRefs: fix/" + "a" * 80,
+    "issue reference": "fix: a\n\nRefs #456",
+    "fix record time stamp": "fix: a\n\nRefs: fix/20261230-123315",
+    "plan time stamp": "feat: a\n\nRefs: plan/20261230-123315",
 }
-BAD = {
+# Refused in a source repository, allowed with --workspace.
+PRIVATE = {
+    "workspace path": ("docs: a\n\nSee .agents_workspace/product/x.yaml", "line 3"),
+    "workspace path in the subject": ("docs: add .agents_workspace/x.md", "line 1"),
+    "long reference": ("fix: a\n\nRefs: fix/" + "a" * 80, "time stamp"),
+    "plan name": ("feat: a\n\nRefs: plan/export-csv", "time stamp"),
+    "name after the time stamp": (
+        "fix: a\n\nRefs: fix/20261230-123315-export-csv",
+        "time stamp",
+    ),
+    "older plural folder": ("fix: a\n\nRefs: fixes/20261230-123315", "time stamp"),
+}
+BAD = PRIVATE | {
     "no type": ("fixed bug", "type"),
     "unknown type": ("feature: add b", "type"),
     "capital scope": ("fix(Orders): a", "scope"),
@@ -391,6 +405,13 @@ class CommitMessage(unittest.TestCase):
                 done = self.check(message)
                 self.assertEqual(done.returncode, 1)
                 self.assertIn(word, done.stderr)
+
+    def test_a_workspace_commit_may_name_its_files(self):
+        for name, (message, _) in PRIVATE.items():
+            with self.subTest(name):
+                done = self.main("--workspace", "-m", message)
+                self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.main("--workspace", "-m", "fixed bug").returncode, 1)
 
     def test_every_error_is_listed_at_once(self):
         self.assertEqual(

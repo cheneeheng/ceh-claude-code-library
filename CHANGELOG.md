@@ -9,6 +9,42 @@ before this repo live in
 
 ---
 
+## 2027-01-01
+
+Commit messages, pull requests and changelog entries no longer give away what stands in your private
+`.agents_workspace/`. Two skills told the agent to put the file name of a fix record, which says what
+the bug was, into the commit message of the source repository, and nothing said that a figure or
+quote from the workspace must stay out. The link is now a time stamp and nothing more, as in
+`Refs: fix/20261230-123315`, and the record names the commit, so the link works from both sides. The
+message check refuses a workspace path and a longer `Refs:` footer. It cannot recognize a private
+figure, so that part rests on the written rule. Messages already committed stay as they are. No live
+session has used the new wording yet.
+
+### Plugin versions
+
+| Plugin               | Version |
+| -------------------- | ------- |
+| `ceh-build-plan`     | 2.1.34  |
+| `ceh-coding-conduct` | 2.6.1   |
+| `ceh-git-workflow`   | 3.0.38  |
+| `ceh-testing`        | 2.0.19  |
+
+### Changed
+
+- `ceh-build-plan:implement-from-plan` gives a phase's commit the footer `Refs: plan/<time stamp>`.
+- `ceh-coding-conduct:find-root-cause` and `ceh-testing:test-a-bug-fix` add the commit's short hash
+  and subject line to the fix record.
+
+### Fixed
+
+- `ceh-git-workflow:commit`, `ceh-git-workflow:pull-request` and `ceh-git-workflow:update-changelog`
+  keep workspace file names, figures, quotes and decisions out of what they write.
+- The message check of `ceh-git-workflow:commit` refuses an `.agents_workspace/` path, and a `Refs:`
+  footer that names more of a fix record or plan than its time stamp. `--workspace` allows both for a
+  commit inside the workspace.
+- `ceh-coding-conduct:find-root-cause` and `ceh-testing:test-a-bug-fix` write the time stamp of the
+  fix record into the footer, not its file name.
+
 ## 2026-12-27
 
 Saving a handoff now asks you about deleting the older ones even when you once said you prefer to
