@@ -82,7 +82,10 @@ report is saved.
    waits on a user decision, with `status_detail` naming that decision: one outside this repo, or
    one whose route's plugin is not installed, which waits on the user installing it. When the
    repo's README, `CLAUDE.md` or `AGENTS.md` names a backlog file, a row added there counts as
-   handed off, with `status_detail` naming the row. When the user later decides, the session
+   handed off, with `status_detail` naming the row. A commit message, or a row in a backlog file
+   outside `.agents_workspace/`, names no file of that workspace, by path or by stem, and gives no
+   figure, quote or decision that stands only there, because the workspace is private and pushed text
+   cannot be taken back. When the user later decides, the session
    acting on it sets the root cause's `status` and `status_detail` in place and renders the retro
    again, and the file keeps its name. A Claude Code root cause is always out of scope: filing its
    bug report is outward-facing.

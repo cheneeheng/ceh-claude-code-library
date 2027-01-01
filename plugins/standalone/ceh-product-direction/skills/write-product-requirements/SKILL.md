@@ -209,6 +209,11 @@ against`, say so, and suggest `ceh-product-direction:write-vision-and-strategy`.
 - Build skills read this file and must not read business material, so it carries no pricing,
   unit economics, kill criteria, contacts, a home path, or any test, stage or date from a
   business plan, and it never quotes `.agents_workspace/product/business/`.
+- A PRD kept outside `.agents_workspace/` is published with the repository. In it, name no file of that
+  workspace, by path or by stem, in a `#` comment either, and give no figure or quote that stands only
+  there, because the workspace is private and a pushed file cannot be taken back. Carry a decision over
+  in words that stand alone. Only `plans` keeps its paths, because the build skills match a plan by
+  them.
 - Write the YAML only. `PRD.md` is rendered from it, and the caller commits both.
 
 ## Output

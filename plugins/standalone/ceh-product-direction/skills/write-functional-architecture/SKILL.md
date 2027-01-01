@@ -161,6 +161,10 @@ Ask these of every state, every question and every feature:
 - Write the YAML only. `FUNCTIONAL_ARCHITECTURE.md` is rendered from it.
 - The file carries no pricing, unit economics, contacts, a home path, or any test, stage or date
   from a business plan.
+- A file kept outside `.agents_workspace/`, beside a PRD kept there, is published with the repository.
+  In it, name no file of that workspace, by path or by stem, and give no figure or quote that stands
+  only there, because the workspace is private and a pushed file cannot be taken back. Carry a decision
+  over in words that stand alone.
 
 ## Output
 

@@ -337,9 +337,9 @@ commit: true.
 
 In a commit message, changelog entry or pull request text, name no `.agents_workspace` file, by path
 or by stem, give no figure, quote or decision that stands only there, and quote no task message,
-because the workspace is private and pushed text cannot be taken back. The one link allowed is
-Refs: plan/<time stamp> or Refs: fix/<time stamp>, the time that opens the file's name. A commit
-inside `.agents_workspace` may name its files.
+because the workspace is private and pushed text cannot be taken back. The one link allowed, in a
+commit footer or a pull request body line, is Refs: plan/<time stamp> or Refs: fix/<time stamp>, the
+time that opens the file's name. A commit inside `.agents_workspace` may name its files.
 
 Never wait more than about 50 minutes inside one turn, because the one-hour prompt cache can expire
 during the wait and idle compaction starts only after a turn ends: start a long command with the

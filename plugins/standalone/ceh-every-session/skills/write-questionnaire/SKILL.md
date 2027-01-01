@@ -71,7 +71,9 @@ in read mode, every answer is applied or listed as still open.
 - In an issue's title and body, name no `.agents_workspace/` file, by path or by stem, and give no
   figure, quote or decision that stands only there, because the workspace is private and a posted
   issue cannot be taken back. A question that cannot be asked without such a fact is posted only when
-  the user said that fact may be published. Otherwise leave it out and name it in the reply.
+  the user said, in this session or in the launch prompt, that the fact may go into that repo. Leave
+  to open issues is not that word. Otherwise leave the question out and name it in the reply. When no
+  question is left, post nothing and say so.
 
 ## Output
 

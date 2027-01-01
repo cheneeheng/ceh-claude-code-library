@@ -134,9 +134,9 @@ outward-facing unless the task quotes the user's own words for it. When a permis
 a step, do not get around it: report the refusal.
 In a commit message, changelog entry or pull request text, name no .agents_workspace file, by path or
 by stem, give no figure, quote or decision that stands only there, and quote no task message, because
-the workspace is private and pushed text cannot be taken back. The one link allowed is
-Refs: plan/<time stamp> or Refs: fix/<time stamp>, the time that opens the file's name. A commit
-inside .agents_workspace may name its files.
+the workspace is private and pushed text cannot be taken back. The one link allowed, in a commit
+footer or a pull request body line, is Refs: plan/<time stamp> or Refs: fix/<time stamp>, the time
+that opens the file's name. A commit inside .agents_workspace may name its files.
 
 B. Before any other work, and again whenever the folder is missing, such as after a reopen:
 attach <workspace owner>/<workspace repo> with the add_repo tool, access push. In the code

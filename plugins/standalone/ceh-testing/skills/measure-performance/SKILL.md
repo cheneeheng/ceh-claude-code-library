@@ -60,10 +60,11 @@ and either way the baseline and every attempt are recorded.
    a function that takes 2% of the time.
 5. **One change per measurement.** Make one change, re-measure the same way, and keep it only if
    the gain clears the noise band from step 2. Keep the tests green after each change. Commit each
-   kept win on its own, with before and after numbers in the commit message. Give the command that
-   measured them, so they stand alone, and name no `.agents_workspace/` file and no other figure, quote
-   or decision that stands only there, because the workspace is private and a pushed message cannot be
-   taken back. Revert a change that
+   kept win on its own, with before and after numbers in the commit message. Give the measured
+   command, the part after `--`, and the number of runs, so they stand alone, but not the path of
+   `time-command.py`, which can hold your home folder. Name no `.agents_workspace/` file and no other
+   figure, quote or decision that stands only there, because the workspace is private and a pushed
+   message cannot be taken back. Revert a change that
    does not clear the noise. Add each attempt to the file's `attempts`, kept or not.
 6. **Check for regressions the same way**: same command, same input, same machine as the baseline.
    A difference inside the noise band is reported as "no measurable change", not as a regression or

@@ -52,6 +52,10 @@ that holds this file, and `echo "$CLAUDE_CODE_SESSION_ID"` in Bash prints the se
   is in no commit cannot be pointed at, so quote the part that matters. For a file in an
   `.agents_workspace` that is a repository of its own, the commit is that repository's, and the
   pointer says so.
+- **A log kept outside `.agents_workspace/` is published with the repository,** unless git ignores it.
+  In it, point at no file of that workspace, by path or by stem, and give no figure or quote that
+  stands only there, because the workspace is private and a pushed file cannot be taken back. Carry a
+  decision over in words that stand alone.
 - **Write the entry when you make the decision,** not reconstructed at the end. A commit message, PR
   or chat summary does not replace it: those serve one change's reviewers, and the log is the record
   that lasts across sessions. Explaining a judgment call in a commit body is the signal that it also

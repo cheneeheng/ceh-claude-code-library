@@ -133,6 +133,7 @@ and a published version cannot be taken back.
 uv run mypy .                 # stop here if it fails
 uv run pytest                 # stop here if it fails
 uv build                      # produces dist/*.whl and dist/*.tar.gz (wheel + sdist)
+tar -tzf dist/*.tar.gz        # stop here if it lists .agents_workspace
 uvx twine check dist/*        # validate metadata before upload
 uv publish --publish-url https://test.pypi.org/legacy/   # TestPyPI dry run first
 uv publish                    # then the real PyPI
@@ -140,6 +141,9 @@ uv publish                    # then the real PyPI
 
 - Always build **both** a wheel and an sdist: the wheel installs fast, and the sdist serves source
   builds and distro packagers.
+- Hatchling packs every file `.gitignore` does not name, so a private `.agents_workspace/` that is
+  ignored only in `.git/info/exclude`, or not at all, goes into the sdist. When the listing shows it,
+  add `exclude = [".agents_workspace"]` under `[tool.hatch.build]`, empty `dist/` and build again.
 - Publish to **TestPyPI** and install from it once before publishing to real PyPI.
 - A version is published exactly once — PyPI rejects re-uploads. Bump the version to fix a bad release.
 

@@ -136,6 +136,10 @@ With no PRD, run Covers against the features taken in step 1 and mark Qualities
   remove the mark once the code matches the diagram.
 - Write the YAML only. `ARCHITECTURE.md` is rendered from it.
 - The file carries no pricing, unit economics, or any test, stage or date from a business plan.
+- A file kept outside `.agents_workspace/` is published with the repository. In it, name no file of that
+  workspace, by path or by stem, and give no figure or quote that stands only there, because the
+  workspace is private and a pushed file cannot be taken back. Carry a decision over in words that
+  stand alone.
 
 ## Output
 

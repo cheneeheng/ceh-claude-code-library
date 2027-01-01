@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -455,6 +456,16 @@ class CommitMessage(unittest.TestCase):
                 done = self.check(message)
                 self.assertEqual(done.returncode, 1)
                 self.assertIn(word, done.stderr)
+
+    def test_the_way_out_for_a_branch_stands_only_where_it_applies(self):
+        for name in ("file name in the body", "name after the time stamp"):
+            with self.subTest(name):
+                self.assertNotIn("a branch", self.check(PRIVATE[name][0]).stderr)
+
+    def test_a_long_run_of_spaces_is_fast(self):
+        start = time.perf_counter()
+        self.check("fix: a\n\nRefs:" + " " * 16000 + "x")
+        self.assertLess(time.perf_counter() - start, 5)
 
     def test_a_workspace_commit_may_name_its_files(self):
         for name, (message, _) in PRIVATE.items():

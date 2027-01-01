@@ -44,11 +44,16 @@ def private_errors(message):
                 "To name only the folder, leave out the slash"
             )
         ref = RECORD_REF.match(line)
-        if DATED_NAME.search(line) or (ref and not PUBLIC_REFS.fullmatch(ref[1])):
+        dated = DATED_NAME.search(line)
+        if dated or (ref and not PUBLIC_REFS.fullmatch(ref[1])):
             found.append(
                 f"line {number}: name a workspace file only by its time stamp, in the footer "
-                "`Refs: fix/<YYYYMMDD-HHMMSS>` or `Refs: plan/<YYYYMMDD-HHMMSS>`, or not at all. "
-                "Put a branch or a link on a line that does not start with `Refs`"
+                "`Refs: fix/<YYYYMMDD-HHMMSS>` or `Refs: plan/<YYYYMMDD-HHMMSS>`, or not at all"
+                + (
+                    ""
+                    if dated
+                    else ". Put a branch or a link on a line that does not start with `Refs`"
+                )
             )
     return found
 
