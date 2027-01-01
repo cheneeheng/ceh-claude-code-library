@@ -46,7 +46,8 @@ order, and the verdict, so the author knows exactly what blocks the merge.
    one more background subagent with the spec path and the diff path, and keep it apart from the
    stack reviewers. It returns the spec return block (Subagent returns), and a `missing`
    requirement becomes a `[blocking]` finding at its `spec_location` with the comment
-   `missing from the spec: <spec_line>`. A spec given as an issue is saved to `<scratch>/spec.md`
+   `missing from the spec: <spec_line>`. Posting a finding against a workspace spec follows the
+   private-text rule under Rules instead. A spec given as an issue is saved to `<scratch>/spec.md`
    first and passed as that path, so every requirement has a `path:line`. Spec findings are never merged into or re-ranked against the standards
    findings: they answer "is it the right change", the rest answer "is the change written well",
    and a merge lets a style nit outrank a missing requirement. A missing requirement is
@@ -128,8 +129,10 @@ Examples:
   repository can have. Name no `.agents_workspace/` file, by path or by stem, and give no figure,
   quote or decision that stands only there: the workspace is private, and a posted review cannot be
   taken back. Give the reason in words that stand alone. When the spec of step 3 is a workspace
-  file, a posted finding says in your own words what the change lacks, with no spec line and no
-  `spec_location`. A review saved in the workspace may name its files and quote them.
+  file, the posted **Against the spec** list holds only the missing and diverging requirements, each
+  in your own words with its label, and no spec line or `spec_location`. Such a finding needs no
+  quote and is not dismissed for lacking one. A review saved in the workspace may name its files and
+  quote them.
 - Approve with non-blocking nits rather than withholding approval to force trivial changes:
   withholding stalls the author and blurs what `[blocking]` is for.
 

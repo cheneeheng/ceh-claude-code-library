@@ -356,6 +356,7 @@ GOOD = {
     "time stamp before an issue": "fix: a\n\nRefs: fix/20261230-123315, #12",
     "two time stamps": "fix: a\n\nRefs: plan/20261230-123315, fix/20261230-123316",
     "git ref at a line start": "fix: a\n\nrefs/heads/fix/login was stale.",
+    "folder that ends in fix": "fix: a\n\nRefs: bugfix/login",
     "workspace folder without the slash": "docs: say that .agents_workspace is ignored",
 }
 # Refused in a source repository, allowed with --workspace.
@@ -388,6 +389,16 @@ PRIVATE = {
         "fix: a\n\nRefs: #12 and plan/export-csv",
         "time stamp",
     ),
+    "words before the time stamp": (
+        "fix: a\n\nRefs: export-csv fix/20261230-123315",
+        "time stamp",
+    ),
+    "words between time stamps": (
+        "fix: a\n\nRefs: fix/20261230-123315 export-csv plan/20261230-123315",
+        "time stamp",
+    ),
+    "short number for a time stamp": ("fix: a\n\nRefs: fix/2026-1", "time stamp"),
+    "branch in the footer": ("fix: a\n\nRefs: branch fix/login", "a branch or a link"),
     "singular footer": ("fix: a\n\nRef : fix/export-csv", "time stamp"),
     "older plural folder": ("fix: a\n\nRefs: fixes/20261230-123315", "time stamp"),
     "older plural plan folder": ("fix: a\n\nRefs: plans/20261230-123315", "time stamp"),

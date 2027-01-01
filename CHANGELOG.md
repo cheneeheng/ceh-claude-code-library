@@ -12,14 +12,15 @@ before this repo live in
 ## 2027-01-01
 
 Commit messages, pull requests, posted reviews and replies, changelog entries, tags and release
-notes no longer give away what stands in your private `.agents_workspace/`. Two skills told the agent to put the file name of a fix record, which says what
-the bug was, into the commit message of the source repository, and nothing said that a figure or
-quote from the workspace must stay out. The link is now a time stamp and nothing more, as in
-`Refs: fix/20261230-123315`, and the record names the commit, so the link works from both sides. The
-message check refuses a workspace path, the name of a dated workspace file, and a longer `Refs:`
-footer. A message that only names the folder writes it without the slash. The check cannot recognize
-a private figure, so that part rests on the written rule. Messages already committed stay as they
-are. No live session has used the new wording yet.
+notes no longer give away what stands in your private `.agents_workspace/`. Two skills told the agent
+to put the file name of a fix record, which says what the bug was, into the commit message of the
+source repository, and nothing said that a figure or quote from the workspace must stay out. The
+link is now a time stamp and nothing more, as in `Refs: fix/20261230-123315`, and the record names
+the commit, so the link works from both sides. A script checks commit messages only: it refuses a
+workspace path, the name of a dated workspace file, and a longer `Refs:` footer. A message that only
+names the folder writes it without the slash. The script cannot recognize a private figure, so that
+part, and every other text, rests on the written rule. Messages already committed stay as they are.
+No live session has used the new wording yet.
 
 ### Plugin versions
 

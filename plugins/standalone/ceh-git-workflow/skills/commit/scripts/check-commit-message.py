@@ -25,9 +25,10 @@ WIDTH = 72
 # A line that cannot be wrapped: indented code, a link, or a trailer.
 UNWRAPPABLE = re.compile(r" {4}|\t|.*://|\w+(-\w+)+: |\w+: \S+$")
 # A footer line that names a fix record or plan, but no git ref such as refs/heads/fix/x. Its value
-# may hold only time stamps and issue numbers.
+# may hold only time stamps and issue numbers, so a branch or a link there is refused too. The
+# lookahead before the value keeps a long run of spaces or colons from being tried at every split.
 RECORD_REF = re.compile(
-    r"\W*refs?\b(?!/)[\s:]*(.*\b(?:fix(?:es)?|plans?)/.*)", re.IGNORECASE
+    r"\W*refs?\b(?!/)[\s:]*(?![\s:])(.*\b(?:fix(?:es)?|plans?)/.*)", re.IGNORECASE
 )
 PUBLIC_REFS = re.compile(r"((^|[,\s]+)((fix|plan)/[0-9]{8}-[0-9]{6}|#[0-9]+))+\s*")
 # The name of a dated workspace file, wherever it stands.
@@ -46,7 +47,8 @@ def private_errors(message):
         if DATED_NAME.search(line) or (ref and not PUBLIC_REFS.fullmatch(ref[1])):
             found.append(
                 f"line {number}: name a workspace file only by its time stamp, in the footer "
-                "`Refs: fix/<YYYYMMDD-HHMMSS>` or `Refs: plan/<YYYYMMDD-HHMMSS>`, or not at all"
+                "`Refs: fix/<YYYYMMDD-HHMMSS>` or `Refs: plan/<YYYYMMDD-HHMMSS>`, or not at all. "
+                "Put a branch or a link on a line that does not start with `Refs`"
             )
     return found
 
