@@ -353,6 +353,9 @@ GOOD = {
     "plan time stamp": "feat: a\n\nRefs: plan/20261230-123315",
     "time stamp and a trailing space": "fix: a\n\nRefs: fix/20261230-123315 \n\nx",
     "time stamp after an issue": "fix: a\n\nRefs: #12, fix/20261230-123315",
+    "time stamp before an issue": "fix: a\n\nRefs: fix/20261230-123315, #12",
+    "two time stamps": "fix: a\n\nRefs: plan/20261230-123315, fix/20261230-123316",
+    "git ref at a line start": "fix: a\n\nrefs/heads/fix/login was stale.",
     "workspace folder without the slash": "docs: say that .agents_workspace is ignored",
 }
 # Refused in a source repository, allowed with --workspace.
@@ -379,6 +382,13 @@ PRIVATE = {
         "fix: a\n\nRefs: #12, plan/export-csv",
         "time stamp",
     ),
+    "undated name in a bullet": ("fix: a\n\n- Refs: plan/export-csv", "time stamp"),
+    "undated name in backticks": ("fix: a\n\nRefs: `plan/export-csv`", "time stamp"),
+    "undated name after a word": (
+        "fix: a\n\nRefs: #12 and plan/export-csv",
+        "time stamp",
+    ),
+    "singular footer": ("fix: a\n\nRef : fix/export-csv", "time stamp"),
     "older plural folder": ("fix: a\n\nRefs: fixes/20261230-123315", "time stamp"),
     "older plural plan folder": ("fix: a\n\nRefs: plans/20261230-123315", "time stamp"),
     "capital footer": ("fix: a\n\nREFS: plan/export-csv", "time stamp"),
@@ -452,7 +462,7 @@ class CommitMessage(unittest.TestCase):
         self.assertEqual(run(MESSAGE, "-m", "fix: a.", cwd=".").returncode, 1)
 
     def test_wrong_arguments(self):
-        for args in ((), ("missing.txt",)):
+        for args in ((), ("missing.txt",), ("-m", "fix: a", "--workspace")):
             with self.subTest(args):
                 self.assertEqual(self.main(*args).returncode, 2)
 

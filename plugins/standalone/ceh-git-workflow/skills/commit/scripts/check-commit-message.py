@@ -7,7 +7,8 @@ Usage:
     python3 check-commit-message.py --workspace <file>     # a commit inside .agents_workspace/
 
 A workspace path, the name of a dated workspace file, and a `Refs: fix/` or `Refs: plan/` footer
-with more than a time stamp are errors without --workspace. A private figure or quote is not checked: no pattern can tell it.
+with more than time stamps and issue numbers are errors without --workspace. A private figure or
+quote is not checked: no pattern can tell it.
 
 Exit 0: the format holds. Exit 1: one error per line. Exit 2: wrong arguments or no such file.
 Mood, a lowercase first word and a body that says why are not checked: no pattern gets them right.
@@ -23,11 +24,12 @@ SUBJECT = re.compile(r"(?P<type>\w+)(?:\((?P<scope>[^()]+)\))?!?: \S.*")
 WIDTH = 72
 # A line that cannot be wrapped: indented code, a link, or a trailer.
 UNWRAPPABLE = re.compile(r" {4}|\t|.*://|\w+(-\w+)+: |\w+: \S+$")
-# A footer that names a fix record or plan, and the only form of its value that is not private.
+# A footer line that names a fix record or plan, but no git ref such as refs/heads/fix/x. Its value
+# may hold only time stamps and issue numbers.
 RECORD_REF = re.compile(
-    r"\s*refs\b:?\s*(?:#\d+,?\s*)*((?:fix(?:es)?|plans?)/.*)", re.IGNORECASE
+    r"\W*refs?\b(?!/)[\s:]*(.*\b(?:fix(?:es)?|plans?)/.*)", re.IGNORECASE
 )
-TIME_STAMP_REF = re.compile(r"(fix|plan)/[0-9]{8}-[0-9]{6}")
+PUBLIC_REFS = re.compile(r"((^|[,\s]+)((fix|plan)/[0-9]{8}-[0-9]{6}|#[0-9]+))+\s*")
 # The name of a dated workspace file, wherever it stands.
 DATED_NAME = re.compile(r"[0-9]{8}-[0-9]{6}-\w")
 
@@ -41,9 +43,7 @@ def private_errors(message):
                 "To name only the folder, leave out the slash"
             )
         ref = RECORD_REF.match(line)
-        if DATED_NAME.search(line) or (
-            ref and not TIME_STAMP_REF.fullmatch(ref[1].rstrip())
-        ):
+        if DATED_NAME.search(line) or (ref and not PUBLIC_REFS.fullmatch(ref[1])):
             found.append(
                 f"line {number}: name a workspace file only by its time stamp, in the footer "
                 "`Refs: fix/<YYYYMMDD-HHMMSS>` or `Refs: plan/<YYYYMMDD-HHMMSS>`, or not at all"
