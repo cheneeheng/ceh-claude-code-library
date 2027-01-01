@@ -131,6 +131,7 @@ overrides the format rules above.
 
 - **Banned tells apply here too:** punchy standalone one-liner paragraphs; aphoristic closers; imperative lessons aimed at the reader ("Don't design your own. Surface theirs."); "If you're building X, then Y" prescriptions; bold pseudo-headers as section labels; tidy meta-takeaway sign-offs; CTA endings ("follow for more", "what do you think?").
 - **Never invent** a scene, feeling, number, or claim the post doesn't contain. The adaptation compresses the post, it doesn't add to it. Reuse the post's own sentences where they fit.
+- **Private text:** name no `.agents_workspace/` file, by path or by stem, and take no figure, quote or decision from one, because the workspace is private and a published adaptation cannot be taken back. The post itself is the author's to publish, wherever it is saved. Where it names such a file, leave the name out and say so.
 - **Endings:** each format ends on the post's open thread or a plain link to it, never a lesson and never an engagement prompt. A bare `[link]` is a link, not a CTA.
 - **Highly technical post**: keep the technical language, don't dumb it down.
 - **Personal or emotional post**: preserve the honest voice, don't make it corporate.

@@ -106,6 +106,15 @@ When in doubt between PATCH and MINOR, PATCH. Doubt about MAJOR follows the
   that passed the gate on `main`: `git pull origin main` first.
 - Never tag or release on a red gate. Surface it and wait.
 
+### Private text
+
+In the tag message and the release notes, write only what a reader of this repository can have. Name
+no `.agents_workspace/` file, by path or by stem, and give no figure, quote or decision that stands
+only there: the workspace is private, and a published tag or release cannot be taken back. Give the
+reason in words that stand alone. Changelog text that breaks this is fixed in `CHANGELOG.md` before
+the tag, not only in the notes. When the bump is already on `main`, land that fix through a pull
+request like any other change, then tag its merge commit.
+
 ### Attribution
 
 | Artifact             | Setting              | Where the line goes             |

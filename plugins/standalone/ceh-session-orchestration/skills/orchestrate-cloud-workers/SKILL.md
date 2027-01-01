@@ -132,6 +132,11 @@ Push your own branch <outcome_branch>, and in the workspace repository the branc
 force-push, and open no pull request: the orchestrator does that. Do nothing else that is irreversible or
 outward-facing unless the task quotes the user's own words for it. When a permission check refuses
 a step, do not get around it: report the refusal.
+In a commit message, changelog entry or pull request text, name no .agents_workspace file, by path or
+by stem, give no figure, quote or decision that stands only there, and quote no task message, because
+the workspace is private and pushed text cannot be taken back. The one link allowed, in a commit
+footer or a pull request body line, is Refs: plan/<time stamp> or Refs: fix/<time stamp>, the time
+that opens the file's name. A commit inside .agents_workspace may name its files.
 
 B. Before any other work, and again whenever the folder is missing, such as after a reopen:
 attach <workspace owner>/<workspace repo> with the add_repo tool, access push. In the code
@@ -252,7 +257,10 @@ and one merge. One landing runs at a time.
 1. **Prepare.** Send the worker a task: merge `origin/<default>` into its branch, never rebase, run
    the repository's own missing landing steps such as a changelog entry, run its checks, push, and
    report with the pull request title as `summary` and an added key `body`, the pull request text
-   as a `|` block. A question or a failure in that report stops the landing.
+   as a `|` block. Repeat in the task that the title, the body and the changelog entry name no
+   `.agents_workspace` file and give no figure, quote or decision that stands only there, apart from
+   a body line `Refs: plan/<time stamp>` or `Refs: fix/<time stamp>`. A question or a failure in that
+   report stops the landing.
 2. **Open.** `<sha>` is the code branch's hash in `pushed`, checked as in step 5. Write `body` to a
    file in the scratchpad. Reuse an open pull request from an earlier try, which
    `gh api "repos/<owner>/<repo>/pulls?state=open&head=<owner>:<branch>" --jq '.[].number'` prints.

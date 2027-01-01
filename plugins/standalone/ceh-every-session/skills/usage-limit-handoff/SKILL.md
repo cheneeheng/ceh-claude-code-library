@@ -38,7 +38,8 @@ Execute these steps in order, then end the turn.
 2. **Secure unsaved state.** If uncommitted changes exist and committing was already authorized,
    commit them; otherwise leave the working tree as-is and describe its state in the artifact.
    Never commit or stash unprompted just because the session is ending: the end of a session
-   authorizes no change to the user's working tree.
+   authorizes no change to the user's working tree. The message names no `.agents_workspace/` file and
+   gives no figure, quote or decision that stands only there, because the workspace is private.
 3. **Save the handoff.** Invoke the Skill tool with skill="ceh-every-session:hand-off-session"
    and args `save`, and follow its save procedure: it writes the artifact under
    `.agents_workspace/handoff/`, appends the entry to the global index at

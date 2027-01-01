@@ -55,9 +55,11 @@ Every commit is one logical change with a Conventional Commits message:
    and Bash.
 
 The check stops the commit and lists each error in the type, the scope's case, the subject's length
-and final period, the blank line, the body's width and a revert's body. Fix them and run the
-command again. Mood, a lowercase first word and what the body explains stay yours to check. When
-`python3` is missing, run the `git commit` part alone and check every rule yourself.
+and final period, the blank line, the body's width, a revert's body, an `.agents_workspace/` path
+(the bare folder goes without the slash) and a fix record or plan named by more than its time stamp.
+Fix them and run the command again. Mood, a lowercase first word, what the body explains and whether a figure or
+quote is private stay yours to check. When `python3` is missing, run the `git commit` part alone and
+check every rule yourself.
 
 ## Rules
 
@@ -81,6 +83,12 @@ lowercase and consistent with scopes already used in the log (`git log --oneline
   ≤ 72 characters.
 - Body: explain _why_, not _what_ — the diff already shows what changed. Wrap at 72 columns.
   Use `-` bullets for multiple points. Separate it from the subject with one blank line.
+- Write only what a reader of this repository can have. Name no `.agents_workspace/` file, by path
+  or by stem, and give no figure, quote or decision that stands only there: the workspace is
+  private, and a pushed message cannot be taken back. Give the reason in words that stand alone.
+  The one link allowed is a footer with the time stamp of the fix record or plan and nothing after
+  it: `Refs: fix/20261230-123315` or `Refs: plan/<time stamp>`. A commit inside the workspace
+  repository may name its files in full.
 - Breaking changes: `BREAKING CHANGE:` footer with migration notes (or a `!` after the
   type/scope: `feat(api)!: ...`).
 - Reference issues: `Closes #123` (auto-closes on merge) or `Refs #456` (links only) in footer.
@@ -93,7 +101,15 @@ lowercase and consistent with scopes already used in the log (`git log --oneline
 When `.agents_workspace/` is a git repo of its own and the turn wrote files there, commit them in
 that repo before the turn ends: `git -C .agents_workspace add <your files>`, then a commit whose
 subject names what was written (`docs(plan): add the export plan`), whose body says why, and which
-ends with the attribution line. Stage only the files this turn wrote. The plugin's Stop hook
+ends with the attribution line. Write it to a temp file as in step 3, and check it with `--workspace`
+first, which lets it name workspace files:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/check-commit-message.py" --workspace msg.txt &&
+  git -C .agents_workspace commit -F "$PWD/msg.txt" && rm msg.txt
+```
+
+Stage only the files this turn wrote. The plugin's Stop hook
 commits whatever is left under a generic `chore(workspace): sync ...` subject, which says nothing
 about the change.
 

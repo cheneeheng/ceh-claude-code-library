@@ -48,6 +48,10 @@ every thread has a reply.
   code are performative: a reviewer reads them as a fix promised and stops looking.
 - A pushback cites code or output, never preference. "I'd rather keep it" is not a reason. "The
   caller at `api.py:88` already validates this, see the test at `test_api.py:40`" is.
+- In a reply for a pull request, posted by you or handed to the user to post, write only what a
+  reader of this repository can have. Name no `.agents_workspace/` file, by path or by stem, and
+  give no figure, quote or decision that stands only there: the workspace is private, and a posted
+  reply cannot be taken back. Give the reason in words that stand alone. A `resolution` in a saved review may name workspace files.
 - A comment that asks for more than the PR's scope gets a reply naming the follow-up, not a
   drive-by change in this PR.
 - Never resolve a `[blocking]` thread you pushed back on. The reviewer resolves it, or the

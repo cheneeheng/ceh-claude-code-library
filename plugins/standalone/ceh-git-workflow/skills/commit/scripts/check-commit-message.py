@@ -4,6 +4,11 @@
 Usage:
     python3 check-commit-message.py <file>
     python3 check-commit-message.py -m "<subject>"
+    python3 check-commit-message.py --workspace <file>     # a commit inside .agents_workspace/
+
+A workspace path, the name of a dated workspace file, and a `Refs: fix/` or `Refs: plan/` footer
+with more than time stamps and issue numbers are errors without --workspace. A private figure or
+quote is not checked: no pattern can tell it.
 
 Exit 0: the format holds. Exit 1: one error per line. Exit 2: wrong arguments or no such file.
 Mood, a lowercase first word and a body that says why are not checked: no pattern gets them right.
@@ -19,6 +24,38 @@ SUBJECT = re.compile(r"(?P<type>\w+)(?:\((?P<scope>[^()]+)\))?!?: \S.*")
 WIDTH = 72
 # A line that cannot be wrapped: indented code, a link, or a trailer.
 UNWRAPPABLE = re.compile(r" {4}|\t|.*://|\w+(-\w+)+: |\w+: \S+$")
+# A footer line that names a fix record or plan, but no git ref such as refs/heads/fix/x. Its value
+# may hold only time stamps and issue numbers, so a branch or a link there is refused too. The
+# lookahead before the value keeps a long run of spaces or colons from being tried at every split.
+RECORD_REF = re.compile(
+    r"\W*refs?\b(?!/)[\s:]*(?![\s:])(.*\b(?:fix(?:es)?|plans?)/.*)", re.IGNORECASE
+)
+PUBLIC_REFS = re.compile(r"((^|[,\s]+)((fix|plan)/[0-9]{8}-[0-9]{6}|#[0-9]+))+\s*")
+# The name of a dated workspace file, wherever it stands.
+DATED_NAME = re.compile(r"[0-9]{8}-[0-9]{6}-\w")
+
+
+def private_errors(message):
+    found = []
+    for number, line in enumerate(message.strip("\r\n").splitlines(), start=1):
+        if re.search(r"\.agents_workspace[/\\]", line):
+            found.append(
+                f"line {number}: drop the `.agents_workspace/` path, the workspace is private. "
+                "To name only the folder, leave out the slash"
+            )
+        ref = RECORD_REF.match(line)
+        dated = DATED_NAME.search(line)
+        if dated or (ref and not PUBLIC_REFS.fullmatch(ref[1])):
+            found.append(
+                f"line {number}: name a workspace file only by its time stamp, in the footer "
+                "`Refs: fix/<YYYYMMDD-HHMMSS>` or `Refs: plan/<YYYYMMDD-HHMMSS>`, or not at all"
+                + (
+                    ""
+                    if dated
+                    else ". Put a branch or a link on a line that does not start with `Refs`"
+                )
+            )
+    return found
 
 
 def errors(message):
@@ -49,6 +86,9 @@ def errors(message):
 
 
 def main(args):
+    workspace = args[:1] == ["--workspace"]
+    if workspace:
+        args = args[1:]
     if len(args) == 2 and args[0] == "-m":
         message = args[1]
     elif len(args) == 1:
@@ -61,7 +101,7 @@ def main(args):
     else:
         print(__doc__, file=sys.stderr)
         return 2
-    found = errors(message)
+    found = errors(message) + ([] if workspace else private_errors(message))
     for error in found:
         print(error, file=sys.stderr)
     return 1 if found else 0

@@ -73,7 +73,12 @@ reason recorded.
       record.
    5. Set the phase's Status to `done` with its evidence: the commit, or the check command and
       one line of its passing output. Append a Built Phase line to the plan's `## Record`. When
-      this is the plan's first `done` phase, set `status: building`.
+      this is the plan's first `done` phase, set `status: building`. When the phase is committed,
+      its message carries the footer `Refs: plan/<time stamp>`: the `YYYYMMDD-HHMMSS` that opens
+      the plan's file name, never the words after it, because the plan is private and the message
+      is not. A plan with no time stamp in its name gets no footer. The rest of the message, and a
+      changelog entry, name no `.agents_workspace/` file and give no figure, quote or decision that
+      stands only there, because pushed text cannot be taken back.
 4. **Check the build, then close the plan.** When every phase is `done`, the plan is still
    `building`, and a run that finds it so starts here. When `ceh-check-build-against-plan` is
    installed, run `ceh-check-build-against-plan:check-build-against-plan` on the plan, which adds

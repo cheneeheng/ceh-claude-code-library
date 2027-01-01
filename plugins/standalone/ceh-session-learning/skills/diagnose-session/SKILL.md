@@ -82,7 +82,10 @@ report is saved.
    waits on a user decision, with `status_detail` naming that decision: one outside this repo, or
    one whose route's plugin is not installed, which waits on the user installing it. When the
    repo's README, `CLAUDE.md` or `AGENTS.md` names a backlog file, a row added there counts as
-   handed off, with `status_detail` naming the row. When the user later decides, the session
+   handed off, with `status_detail` naming the row. A commit message, or a row in a backlog file
+   outside `.agents_workspace/`, names no file of that workspace, by path or by stem, and gives no
+   figure, quote or decision that stands only there, because the workspace is private and pushed text
+   cannot be taken back. When the user later decides, the session
    acting on it sets the root cause's `status` and `status_detail` in place and renders the retro
    again, and the file keeps its name. A Claude Code root cause is always out of scope: filing its
    bug report is outward-facing.
@@ -97,10 +100,12 @@ Only when the report will leave this machine (an issue, a bug report, a message 
    `generated_from` and `generated_note` lines, so the copy is yours to edit, then edit it. Replace secrets and
    tokens with `<secret>`, and email addresses, home directory paths, hostnames, internal repo and
    customer names, and personal data with placeholders such as `<email>` and `<home>`. Cut quotes
-   the diagnosis does not need.
+   the diagnosis does not need. Cut each `.agents_workspace/` file name, by path or by stem, and each
+   figure, quote or decision that stands only there, because the workspace is private and a posted
+   report cannot be taken back.
 2. **Audit the scrub with a fresh reader.** Dispatch one background subagent, which never saw the
    original, to read the copy and grep it for what step 1 removes (`@`, `/Users/`, `C:\Users\`,
-   `/home/`, `sk-`, `ghp_`, `token`, `password`, `key`) and end its final message with one
+   `/home/`, `.agents_workspace`, `sk-`, `ghp_`, `token`, `password`, `key`) and end its final message with one
    fenced `yaml` block, nothing after it, block style with every free-text value in double quotes:
 
    ```yaml

@@ -57,6 +57,10 @@ less accurately and asks questions the transcript already answers.
   run shows one path, and a branch nobody ran is a guess that will mislead the next run.
 - **No secrets.** A token, password, or key that appeared in the session never goes into the file.
   Name the environment variable or the place it is read from instead.
+- **No private text in a repo skill.** Name no single `.agents_workspace/` file, by path or by stem,
+  and give no figure, quote or decision that stands only there, because the workspace is private and
+  a pushed skill cannot be taken back. A folder or fixed file name a step reads or writes may be
+  named. A correction goes in as its rule and reason, in your own words.
 - **Irreversible steps pause.** A step that pushed, published, deployed, sent, or deleted gets an
   explicit confirmation line before it, and the skill sets `disable-model-invocation: true` so it
   runs only when a person invokes it.

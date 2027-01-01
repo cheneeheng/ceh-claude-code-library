@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -348,9 +349,73 @@ GOOD = {
     "long link": "docs: a\n\nSee https://example.com/" + "a" * 80,
     "long code line": "docs: a\n\n    " + LONG,
     "one long word": "docs: a\n\n" + "a" * 90,
-    "long reference": "fix: a\n\nRefs: fix/" + "a" * 80,
+    "issue reference": "fix: a\n\nRefs #456",
+    "fix record time stamp": "fix: a\n\nRefs: fix/20261230-123315",
+    "plan time stamp": "feat: a\n\nRefs: plan/20261230-123315",
+    "time stamp and a trailing space": "fix: a\n\nRefs: fix/20261230-123315 \n\nx",
+    "time stamp after an issue": "fix: a\n\nRefs: #12, fix/20261230-123315",
+    "time stamp before an issue": "fix: a\n\nRefs: fix/20261230-123315, #12",
+    "two time stamps": "fix: a\n\nRefs: plan/20261230-123315, fix/20261230-123316",
+    "git ref at a line start": "fix: a\n\nrefs/heads/fix/login was stale.",
+    "folder that ends in fix": "fix: a\n\nRefs: bugfix/login",
+    "workspace folder without the slash": "docs: say that .agents_workspace is ignored",
 }
-BAD = {
+# Refused in a source repository, allowed with --workspace.
+PRIVATE = {
+    "workspace path": ("docs: a\n\nSee .agents_workspace/product/x.yaml", "line 3"),
+    "workspace path in the subject": ("docs: add .agents_workspace/x.md", "line 1"),
+    "long reference": ("fix: a\n\nRefs: fix/" + "a" * 80, "time stamp"),
+    "plan name": ("feat: a\n\nRefs: plan/export-csv", "time stamp"),
+    "name after the time stamp": (
+        "fix: a\n\nRefs: fix/20261230-123315-export-csv",
+        "time stamp",
+    ),
+    "words after the time stamp": (
+        "fix: a\n\nRefs: fix/20261230-123315 export-csv",
+        "time stamp",
+    ),
+    "extension after the time stamp": (
+        "fix: a\n\nRefs: fix/20261230-123315.yaml",
+        "time stamp",
+    ),
+    "undated name, indented": ("fix: a\n\n Refs: fix/export-csv", "time stamp"),
+    "undated name without a colon": ("fix: a\n\nRefs fix/export-csv", "time stamp"),
+    "undated name after an issue": (
+        "fix: a\n\nRefs: #12, plan/export-csv",
+        "time stamp",
+    ),
+    "undated name in a bullet": ("fix: a\n\n- Refs: plan/export-csv", "time stamp"),
+    "undated name in backticks": ("fix: a\n\nRefs: `plan/export-csv`", "time stamp"),
+    "undated name after a word": (
+        "fix: a\n\nRefs: #12 and plan/export-csv",
+        "time stamp",
+    ),
+    "words before the time stamp": (
+        "fix: a\n\nRefs: export-csv fix/20261230-123315",
+        "time stamp",
+    ),
+    "words between time stamps": (
+        "fix: a\n\nRefs: fix/20261230-123315 export-csv plan/20261230-123315",
+        "time stamp",
+    ),
+    "short number for a time stamp": ("fix: a\n\nRefs: fix/2026-1", "time stamp"),
+    "branch in the footer": ("fix: a\n\nRefs: branch fix/login", "a branch or a link"),
+    "singular footer": ("fix: a\n\nRef : fix/export-csv", "time stamp"),
+    "older plural folder": ("fix: a\n\nRefs: fixes/20261230-123315", "time stamp"),
+    "older plural plan folder": ("fix: a\n\nRefs: plans/20261230-123315", "time stamp"),
+    "capital footer": ("fix: a\n\nREFS: plan/export-csv", "time stamp"),
+    "backslash path": ("docs: a\n\nSee .agents_workspace\\product\\x.yaml", "slash"),
+    "file name in the body": ("fix: a\n\nSee 20261230-123315-export-csv.", "line 3"),
+    "file name without a colon": (
+        "fix: a\n\nRefs fix/20261230-123315-export-csv",
+        "time stamp",
+    ),
+    "file name after an issue": (
+        "fix: a\n\nRefs: #12, plan/20261230-123315-export-csv",
+        "time stamp",
+    ),
+}
+BAD = PRIVATE | {
     "no type": ("fixed bug", "type"),
     "unknown type": ("feature: add b", "type"),
     "capital scope": ("fix(Orders): a", "scope"),
@@ -392,6 +457,23 @@ class CommitMessage(unittest.TestCase):
                 self.assertEqual(done.returncode, 1)
                 self.assertIn(word, done.stderr)
 
+    def test_the_way_out_for_a_branch_stands_only_where_it_applies(self):
+        for name in ("file name in the body", "name after the time stamp"):
+            with self.subTest(name):
+                self.assertNotIn("a branch", self.check(PRIVATE[name][0]).stderr)
+
+    def test_a_long_run_of_spaces_is_fast(self):
+        start = time.perf_counter()
+        self.check("fix: a\n\nRefs:" + " " * 40000 + "x")
+        self.assertLess(time.perf_counter() - start, 5)
+
+    def test_a_workspace_commit_may_name_its_files(self):
+        for name, (message, _) in PRIVATE.items():
+            with self.subTest(name):
+                done = self.main("--workspace", "-m", message)
+                self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.main("--workspace", "-m", "fixed bug").returncode, 1)
+
     def test_every_error_is_listed_at_once(self):
         self.assertEqual(
             len(self.check("Fixed it.\nWhy.").stderr.strip().splitlines()), 3
@@ -402,7 +484,7 @@ class CommitMessage(unittest.TestCase):
         self.assertEqual(run(MESSAGE, "-m", "fix: a.", cwd=".").returncode, 1)
 
     def test_wrong_arguments(self):
-        for args in ((), ("missing.txt",)):
+        for args in ((), ("missing.txt",), ("-m", "fix: a", "--workspace")):
             with self.subTest(args):
                 self.assertEqual(self.main(*args).returncode, 2)
 

@@ -148,7 +148,9 @@ That is the entire signal. When it fires, exactly two responses are legitimate:
 
 1. Revert — the change was supposed to preserve behavior and did not.
 2. Declare it — the change is intentional. Say so explicitly, in the commit body and the PR, showing
-   the before/after values and why the new one is correct.
+   the before/after values and why the new one is correct. Name no `.agents_workspace/` file there, and
+   give no figure, quote or decision that stands only in one, because the workspace is private and
+   pushed text cannot be taken back.
 
 Silently regenerating the golden file because the new output "looks fine" throws away the only
 protection the process gave you. Treat an unexplained snapshot update in review as blocking.

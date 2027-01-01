@@ -74,6 +74,9 @@ against the current code.
   plain and technical.
 - **Update in place.** No "Recent changes" section: that is `CHANGELOG.md`.
 - **No speculation.** Only document what you can verify from the code.
+- **Write only what a reader of this repository can have.** Name no `.agents_workspace/` file, by path
+  or by stem, and give no figure, quote or decision that stands only there, because the workspace is
+  private and a pushed README cannot be taken back.
 - **Keep examples runnable.** Flags, args, and paths must match current code.
 - **Update the table of contents** if one exists and you added or removed a section.
 - Never delete existing content unless it is factually wrong.

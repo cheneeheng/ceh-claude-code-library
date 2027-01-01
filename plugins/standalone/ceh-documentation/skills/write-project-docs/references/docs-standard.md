@@ -243,6 +243,10 @@ A copied sample keeps its source's status: a snippet copied onto `docs/index.md`
 - **Never invent.** Every command, flag, default, signature, label, and rationale comes from the
   code, its history, a design record, or the documented behavior of a named dependency or tool
   (Docker, uvicorn, the stdlib). Anything else is a `[VERIFY: …]`.
+- **Private text stays out.** Write only what a reader of the docs can have. Name no
+  `.agents_workspace/` file, by path or by stem, and give no figure, quote or decision that stands only
+  there, because the workspace is private and a published page cannot be taken back. The one
+  exception is a design reason on a Concept page, as `write-concept-docs` step 2 limits it.
 - **Conventions are not inventions, if declared.** When a procedure needs a name the project does
   not define (a container name, a volume, a backup directory), pick one, declare every such name
   once in a "Names used in this guide" table — on the system-overview page when there is one,

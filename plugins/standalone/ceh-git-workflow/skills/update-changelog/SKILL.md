@@ -129,5 +129,8 @@ newest-first, no duplicates.
 
 - Document only changes that git log and diffs show.
 - Never include secrets, credentials, or internal infra details.
+- Write only what a reader of this repository can have. Name no `.agents_workspace/` file, by path
+  or by stem, and give no figure, quote or decision that stands only there: the workspace is
+  private, and a pushed entry cannot be taken back. Give the reason in words that stand alone.
 - Only modify `CHANGELOG.md`.
 - Versions must always increase.

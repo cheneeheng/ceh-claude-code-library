@@ -161,13 +161,18 @@ Ask these of every state, every question and every feature:
 - Write the YAML only. `FUNCTIONAL_ARCHITECTURE.md` is rendered from it.
 - The file carries no pricing, unit economics, contacts, a home path, or any test, stage or date
   from a business plan.
+- When step 1 found the PRD outside `.agents_workspace/`, this file sits beside it and is published with
+  the repository. In it, name no file of that workspace, by path or by stem, and give no figure or
+  quote that stands only there, because the workspace is private and a pushed file cannot be taken
+  back. Carry a decision over in words that stand alone. The bare names `PRD.yaml` and
+  `ARCHITECTURE.yaml` may stand.
 
 ## Output
 
 `FUNCTIONAL_ARCHITECTURE.yaml` follows
 `${CLAUDE_SKILL_DIR}/assets/functional-architecture.template.yaml`, per
-`${CLAUDE_SKILL_DIR}/references/functional-architecture-schema.md`, and goes in
-`.agents_workspace/product/`, beside `PRD.yaml`. `FUNCTIONAL_ARCHITECTURE.md` is rendered beside
+`${CLAUDE_SKILL_DIR}/references/functional-architecture-schema.md`, and goes beside
+`PRD.yaml`, in `.agents_workspace/product/` unless step 1 found the PRD elsewhere. `FUNCTIONAL_ARCHITECTURE.md` is rendered beside
 it and never edited by hand.
 
 The plugin's hook checks the YAML on each write, renders the `.md` beside it and returns each error

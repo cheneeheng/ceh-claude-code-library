@@ -121,6 +121,11 @@ installed.
 - **A project decision is committed,** where the project is a git repo. Its `decision-` files are the record people
   read and review, not agent scratch, so they are never added to `.gitignore`. A user decision
   lives in the user rules folder, never in the project. The agent's decision log stays separate.
+- **A project decision file holds only what a reader of the repository can have.** Carry over the
+  decision and its one-line reason, in words that stand alone. Name no `.agents_workspace/` file, by
+  path or by stem, and give no figure or quote that stands only there, because the workspace is private
+  and a pushed file cannot be taken back. Write such a `source` as the schema says, and name the file
+  in the reply. A folder or fixed file name the rule itself is about may be named.
 - **Current decisions only.** A replaced decision is edited in place or its file deleted, never
   marked "previously". Git keeps what came before, and every line loads in every session.
 - **A rule, not its history.** Comparisons and long reasoning stay in their source document. The

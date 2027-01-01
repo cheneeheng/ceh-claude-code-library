@@ -86,6 +86,9 @@ not as a later "SEO pass".
   React helmet-equivalent block is a few lines.
 - Never trade accessibility for SEO. Semantic headings, landmarks, and alt text serve both;
   when they appear to conflict, accessibility wins.
+- In page text, head tags and JSON-LD, write only what a visitor can have. Name no
+  `.agents_workspace/` file, by path or by stem, and give no figure, quote or decision that stands only
+  there, because the workspace is private and a published page cannot be taken back.
 
 ## Output
 

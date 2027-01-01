@@ -198,3 +198,8 @@ root `product/` in a repo whose `CLAUDE.md` names no location, exists and
 `.agents_workspace/product/ARCHITECTURE.yaml` does not, move it there first and say so.
 The whole document stays in the one YAML, so the spine, the diagrams and the decision trail are
 readable and greppable in one place.
+
+A file kept outside `.agents_workspace/` is published with the repository. In it, name no file of that
+workspace, by path or by stem, and give no figure or quote that stands only there, because the
+workspace is private and a pushed file cannot be taken back. Carry a decision over in words that stand
+alone.

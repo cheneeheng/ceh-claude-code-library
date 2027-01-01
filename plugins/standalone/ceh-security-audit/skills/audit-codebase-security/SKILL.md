@@ -119,7 +119,13 @@ report-only subagent, route nothing: the report stands, and a calling agent does
 Each chosen finding ends handed off or dropped with a reason, and stays open only while it
 waits on a user decision: one outside the repo, or a route whose plugin is not installed. A row in
 a backlog file the repo names (in its README, `CLAUDE.md` or `AGENTS.md`) counts as handed off, and
-an open finding gets one there too. Every plan, fix record, rule or backlog row names the audit
-file and the finding as its source, the finding by its `id` where the format has one, else by its
-`location`. The reply lists each chosen finding with where it went.
-A committed secret always goes to the user, because rotating it is the owner's call.
+an open finding gets one there too. Every plan, fix record or backlog row inside
+`.agents_workspace/` names the audit file and the finding as its source, the finding by its `id`
+where the format has one, else by its `location`. Anything written outside it, such as a rule, a row
+in a committed backlog or a plan in a committed folder, says what it must in words that stand alone:
+it names no file of that workspace, by path or by stem, and gives no figure or quote that stands only
+there, because the workspace is private and a pushed file cannot be taken back. The reply lists each
+chosen finding with where it went.
+A committed secret always goes to the user, because rotating it is the owner's call. A hole not yet
+fixed is described in no file outside `.agents_workspace/`, because that would publish it: no backlog
+row, no plan, and no rule that says where it is. Name it in the reply instead.

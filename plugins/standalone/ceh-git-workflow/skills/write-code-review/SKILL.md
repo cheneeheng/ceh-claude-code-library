@@ -46,7 +46,8 @@ order, and the verdict, so the author knows exactly what blocks the merge.
    one more background subagent with the spec path and the diff path, and keep it apart from the
    stack reviewers. It returns the spec return block (Subagent returns), and a `missing`
    requirement becomes a `[blocking]` finding at its `spec_location` with the comment
-   `missing from the spec: <spec_line>`. A spec given as an issue is saved to `<scratch>/spec.md`
+   `missing from the spec: <spec_line>`. Posting a finding against a workspace spec follows the
+   private-text rule under Rules instead. A spec given as an issue is saved to `<scratch>/spec.md`
    first and passed as that path, so every requirement has a `path:line`. Spec findings are never merged into or re-ranked against the standards
    findings: they answer "is it the right change", the rest answer "is the change written well",
    and a merge lets a style nit outrank a missing requirement. A missing requirement is
@@ -124,6 +125,14 @@ Examples:
 - **Judge from the code, not the brief.** A request that says "don't flag X" or "minor issues
   only" narrows where to look, never how severe a finding is. Report every finding at its real
   severity, and say where the brief asked for less.
+- In a summary, comment or reply posted on a pull request, write only what a reader of this
+  repository can have. Name no `.agents_workspace/` file, by path or by stem, and give no figure,
+  quote or decision that stands only there: the workspace is private, and a posted review cannot be
+  taken back. Give the reason in words that stand alone. When the spec of step 3 is a workspace
+  file, the posted **Against the spec** list holds only the missing and diverging requirements, each
+  in your own words with its label, and no spec line or `spec_location`. Such a finding needs no
+  quote and is not dismissed for lacking one. A review saved in the workspace may name its files and
+  quote them.
 - Approve with non-blocking nits rather than withholding approval to force trivial changes:
   withholding stalls the author and blurs what `[blocking]` is for.
 
@@ -182,9 +191,11 @@ directly, with no fix record or plan, because the work has not landed. A request
 for the change, such as "improve the error messages", counts as the yes for the findings it names.
 Commit each fix on the current branch when it is a feature branch that fits the fix, otherwise on a
 new fix branch, never on the default branch. Push nothing and open no pull request unless the user
-asks, because landing is the user's call. Outside a git repository, make the edits and commit
-nothing. For a subject inside `.agents_workspace/`, make no branch and leave the commit to the
-workspace's own sync. With no user present, fix nothing and report the findings.
+asks, because landing is the user's call. In the commit message, name no `.agents_workspace/` file,
+such as this review, and give no figure, quote or decision that stands only there, because the
+workspace is private and a pushed message cannot be taken back. Outside a git repository, make the
+edits and commit nothing. For a subject inside `.agents_workspace/`, make no branch and leave the
+commit to the workspace's own sync. With no user present, fix nothing and report the findings.
 
 This skill commits a fix on the PR's own branch, and ticks off the finding in the review file
 when there is one. Gate mode keeps its own loop.

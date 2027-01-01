@@ -192,6 +192,13 @@ Attribution: end the PR body with the `attribution.pr` line the session's Git in
 verbatim. Never substitute a literal from this skill or from memory. If no line is supplied, or the
 setting is `false` or empty, omit it and check the box.
 
+In the title and the body, write only what a reader of this repository can have. Name no
+`.agents_workspace/` file, by path or by stem, and give no figure, quote or decision that stands
+only there: the workspace is private, and a published pull request cannot be taken back. Give the
+reason in words that stand alone. The one link allowed is a line in the body with the time stamp of
+the fix record or plan and nothing after it: `Refs: fix/20261230-123315` or
+`Refs: plan/<time stamp>`.
+
 Write the body to a temp file and pass `--body-file`, for `gh pr create` and `gh pr edit` alike.
 Never inline it with a shell heredoc or a PowerShell here-string: the temp file avoids all quoting
 and behaves the same in both shells.

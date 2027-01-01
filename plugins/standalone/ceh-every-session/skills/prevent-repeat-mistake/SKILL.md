@@ -74,6 +74,11 @@ waiting for the user's approval.
 - A new check must not fail on correct existing files. Run it over what is already there before
   calling it done, and fix or exempt real violations only with the user's approval.
 - Correcting the file the mistake landed in is part of the fix, but it is not the fix.
+- A check, test, fixture or guidance line for the repository's own files names no
+  `.agents_workspace/` file, by path or by stem, and gives no figure, quote or decision that stands
+  only there, because the workspace is private and a pushed file cannot be taken back. When the
+  mistake sits in such a file, keep a made-up case of the same shape. A folder the check itself reads
+  may be named.
 
 ## Output
 

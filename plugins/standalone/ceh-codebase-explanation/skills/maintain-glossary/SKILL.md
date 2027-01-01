@@ -59,6 +59,9 @@ the code or text that still uses a rejected alias is reported.
   written against the old one.
 - The reason a term was chosen, when it was a real trade-off, belongs in the Key Decisions log of
   ceh-codebase-explanation:document-architecture, not in the entry.
+- The glossary is committed, so write only what a reader of the repository can have. Name no
+  `.agents_workspace/` file, by path or by stem, and give no figure, quote or decision that stands only
+  there, because the workspace is private and a pushed file cannot be taken back.
 
 ## Output
 

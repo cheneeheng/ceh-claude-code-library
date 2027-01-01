@@ -64,8 +64,12 @@ When `<root>/.agents_workspace/product/ARCHITECTURE.yaml` exists, or one at the 
 `uv run --script ${CLAUDE_SKILL_DIR}/scripts/artifact.py check <path to that ARCHITECTURE.yaml>`
 (format in `${CLAUDE_SKILL_DIR}/references/architecture-schema.md`). On exit 1, stop and report
 its errors, unless the only error is a stale `.md`. On exit 2 or 3, or without uv, say in the
-reply that the file went unchecked, and go on. When git ignores the file, name it in `Source:` as
-plain text, because a docs reader cannot open a link to it.
+reply that the file went unchecked, and go on.
+
+A design record in `.agents_workspace/` is private, and a published page cannot be taken back. Cite a
+public source for the same reason when there is one. Otherwise carry over only why the published
+behavior is as it is, in your own words, with no figure, quote, date, name or unbuilt plan from the
+record. Never name the file, by path or by stem: write `Source: the project's design records, not published.`
 
 ### 3. Write each page
 
@@ -150,4 +154,5 @@ docs/concepts/
 Pages under `<root>/docs/concepts/`. End the reply with the report of
 `${CLAUDE_SKILL_DIR}/references/docs-standard.md` §10. When `write-project-docs` called this skill,
 end instead with the return block of standard §10, every Concept row carrying `why_source`: the
-source its "Why" section cites (`"ADR 0001"`), or `"none found"`.
+source its "Why" section cites (`"ADR 0001"`, or `"design records, not published"` for a private one),
+or `"none found"`.

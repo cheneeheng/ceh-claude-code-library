@@ -144,6 +144,7 @@ Wait for their answers, then address what they raise specifically.
 - **When the two conflict**: the author's vocabulary, register, and perspective are kept, and the banned tells are quieted even when the author wrote them. Say so in the diagnosis so the author can push back. A blog voice defined in the target repo's `CLAUDE.md` overrides both.
 - **Fix real problems only**: if the draft is already good, say so. Don't manufacture edits to justify the skill being invoked.
 - **Specifics over generalities**: replace an abstraction with a concrete detail the draft, the earlier posts, or the author supplies. Never invent a scene, feeling, number, or claim, because the post speaks as the author.
+- **Private text**: add no `.agents_workspace/` file name, by path or by stem, and no figure, quote or decision that stands only there, because the workspace is private and a published post cannot be taken back. Where the draft names such a file, say so in the diagnosis and cut the name. The author's own draft is theirs to publish, wherever it is saved, so keep the figures and quotes it holds.
 - **Draft in another language**: edit in that language with the same framework. Don't translate unless asked.
 - **Very long draft (3,000+ words)**: same process, with the Padding test applied to every section. Flag if it would be stronger as two pieces.
 - **No identifiable thesis**: name it in the diagnosis, offer your best inference as a question with options, and confirm before editing, because editing toward the wrong thesis polishes the wrong post.

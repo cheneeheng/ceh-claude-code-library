@@ -335,6 +335,12 @@ A short plain-text progress note before the report is fine.
 You may start subagents for your own task. Commit on your branch only when the task says
 commit: true.
 
+In a commit message, changelog entry or pull request text, name no `.agents_workspace` file, by path
+or by stem, give no figure, quote or decision that stands only there, and quote no task message,
+because the workspace is private and pushed text cannot be taken back. The one link allowed, in a
+commit footer or a pull request body line, is Refs: plan/<time stamp> or Refs: fix/<time stamp>, the
+time that opens the file's name. A commit inside `.agents_workspace` may name its files.
+
 Never wait more than about 50 minutes inside one turn, because the one-hour prompt cache can expire
 during the wait and idle compaction starts only after a turn ends: start a long command with the
 Bash tool's run_in_background, and a subagent that may run that long in the background, then end
@@ -636,7 +642,7 @@ answer that lets the landing go on settles only its own card. A task status in t
   kind: task
   id: t<n>
   goal: Prepare branch <branch> for landing
-  scope: "<branch> and the pull request text only. Merge origin/<default> into the branch when it is behind, never rebase or amend, because the branch may already be on origin. Run the repository's own local landing steps that are still missing, such as a changelog entry or a version bump, and commit. Push nothing, open no pull request and merge nothing into <default>: the orchestrator does that. Write the pull request body to a file in your temp folder, outside the repository. The pull request title holds no double quote, dollar sign, backtick or backslash."
+  scope: "<branch> and the pull request text only. Merge origin/<default> into the branch when it is behind, never rebase or amend, because the branch may already be on origin. Run the repository's own local landing steps that are still missing, such as a changelog entry or a version bump, and commit. Push nothing, open no pull request and merge nothing into <default>: the orchestrator does that. Write the pull request body to a file in your temp folder, outside the repository. The title, the body and the changelog entry name no .agents_workspace file, by path or by stem, and give no figure, quote or decision that stands only there, because the workspace is private and a published pull request cannot be taken back. The one link allowed is a body line, Refs: plan/<time stamp> or Refs: fix/<time stamp>. The pull request title holds no double quote, dollar sign, backtick or backslash."
   inputs: []
   done_when: "The branch holds origin/<default>, its working tree is clean, the repository's own checks pass, summary is the pull request title, files lists the body file first as an absolute path with forward slashes, and the first check is git rev-parse HEAD with the full hash as its result"
   commit: true

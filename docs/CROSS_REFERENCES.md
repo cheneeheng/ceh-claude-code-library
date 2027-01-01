@@ -65,13 +65,14 @@ retroactive ladder below re-frames the same six rungs, so a rung change propagat
 
 **Canonical:** `plugins/standalone/ceh-coding-conduct/skills/shrink-diff/SKILL.md` — § The retroactive ladder + § Behavior preservation
 
-| Copy                                                                  | Section                                            | Diverges                                                                          |
-| --------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `plugins/standalone/ceh-coding-conduct/skills/refactor-repo/SKILL.md` | § The retroactive ladder + § Behavior preservation | none in the text; applied per approved cluster rather than to the branch seed set |
+| Copy                                                                  | Section                                            | Diverges                                                                                                                   |
+| --------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-coding-conduct/skills/refactor-repo/SKILL.md` | § The retroactive ladder + § Behavior preservation | the private-text bullet, which also covers a pull request; applied per approved cluster rather than to the branch seed set |
 
 **Shared:** both blocks word for word — the six retroactive rungs, and the behavior-preservation
 bullets (no behavior change in a refactor, tests before and after, mechanical transforms only
 without coverage, pin behavior with `ceh-testing:verify-behavior-preserved`, `refactor:` commits).
+The private-text bullet is registered under "Private workspace text".
 
 ## Explanation honesty rules
 
@@ -726,10 +727,77 @@ canonical file.
 model, and `fix-record.template.yaml` (canonical in
 `find-root-cause/assets/`, beside the canonical schema's `references/`), byte for byte: the `.agents_workspace/product/fix/<YYYYMMDD-HHMMSS>-<slug>.yaml` location,
 one functionality per record and the slug lookup, the write-only-for-repo-causes rule, the record status derived from its issues' four statuses, the
-`plan:` and `previous:` rules, the sections each issue's status keeps, and the `Refs:` footer and
-saved-alone rules. `find-root-cause` writes the record and `test-a-bug-fix` completes or creates
+`plan:` and `previous:` rules, the sections each issue's status keeps, and the `Refs:` footer,
+commit-naming and saved-alone rules. `find-root-cause` writes the record and `test-a-bug-fix` completes or creates
 it, and each plugin carries a copy so it works installed alone. `validate.py` fails when a copy
 differs from the canonical file.
+
+## Private workspace text
+
+**Canonical:** `plugins/standalone/ceh-git-workflow/skills/commit/SKILL.md` — § Message, "Write only what a reader of this repository can have"
+
+| Copy                                                                                          | Section                             | Diverges                                                                                                                 |
+| --------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `plugins/standalone/ceh-git-workflow/skills/pull-request/SKILL.md`                            | § PR title and description          | covers the title and body, the link is a body line                                                                       |
+| `plugins/standalone/ceh-git-workflow/skills/update-changelog/SKILL.md`                        | § Rules                             | covers an entry, names no link                                                                                           |
+| `plugins/standalone/ceh-git-workflow/skills/release/SKILL.md`                                 | § Private text                      | covers the tag message and release notes, names no link, sends a fix to the changelog first                              |
+| `plugins/standalone/ceh-git-workflow/skills/address-review-comments/SKILL.md`                 | § Rules                             | covers a posted reply, names no link, exempts a saved review                                                             |
+| `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md`                       | § Rules                             | covers a posted review, names no link, exempts a saved review, says how to post a finding against a workspace spec       |
+| `plugins/standalone/ceh-git-workflow/skills/update-readme/SKILL.md`                           | § Rules                             | covers the README, names no link                                                                                         |
+| `plugins/standalone/ceh-git-workflow/skills/write-period-retro/SKILL.md`                      | § Procedure step 6                  | covers a direct fix's commit message and a row in a backlog file outside the workspace                                   |
+| `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md`               | § Acting on findings                | covers a rule, backlog row or plan outside the workspace, and keeps an unfixed hole out of all three                     |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`                         | § Acting on findings                | covers a rule, backlog row or plan outside the workspace                                                                 |
+| `plugins/standalone/ceh-build-plan/skills/write-build-plan/SKILL.md`                          | § Rules                             | same as `write-technical-design`, for a plan in a committed folder                                                       |
+| `plugins/standalone/ceh-build-plan/skills/implement-from-plan/SKILL.md`                       | § Procedure step 3                  | covers a phase's commit message and a changelog entry                                                                    |
+| `plugins/standalone/ceh-build-plan/skills/write-technical-design/SKILL.md`                    | § What always holds                 | covers the file when it is kept outside the workspace                                                                    |
+| `plugins/standalone/ceh-codebase-explanation/skills/document-architecture/SKILL.md`           | § Storage                           | same as `write-technical-design`                                                                                         |
+| `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/SKILL.md`      | § What always holds                 | same as `write-technical-design`, lets the bare names `PRD.yaml` and `ARCHITECTURE.yaml` stand                           |
+| `plugins/standalone/ceh-product-direction/skills/write-product-requirements/SKILL.md`         | § What always holds                 | same as `write-technical-design`, covers `#` comments, and lets `plans` keep its paths                                   |
+| `plugins/standalone/ceh-coding-conduct/skills/log-decision/SKILL.md`                          | § Rules                             | covers a log kept outside the workspace that git does not ignore                                                         |
+| `plugins/standalone/ceh-coding-conduct/skills/agent-coding-contract/SKILL.md`                 | § Core rules                        | a table row for any published text no other skill owns, lets a path the code reads be named                              |
+| `plugins/standalone/ceh-coding-conduct/skills/find-root-cause/SKILL.md`                       | § Procedure step 8                  | covers the fix's commit message                                                                                          |
+| `plugins/standalone/ceh-coding-conduct/skills/refactor-repo/SKILL.md`                         | § Behavior preservation             | covers commit messages and pull requests                                                                                 |
+| `plugins/standalone/ceh-coding-conduct/skills/shrink-diff/SKILL.md`                           | § Behavior preservation             | covers commit messages                                                                                                   |
+| `plugins/standalone/ceh-testing/skills/test-a-bug-fix/SKILL.md`                               | § Procedure step 6                  | covers the fix's commit message                                                                                          |
+| `plugins/standalone/ceh-testing/skills/measure-performance/SKILL.md`                          | § Procedure step 5                  | covers commit messages, allows the measured numbers with their command                                                   |
+| `plugins/standalone/ceh-testing/skills/verify-behavior-preserved/SKILL.md`                    | § Procedure step 5                  | covers a declared change in a commit body and a pull request                                                             |
+| `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md`                        | § Fixing findings                   | covers a fix's commit message, and is the canonical text of "Review fixes on a yes", whose copies carry the sentence too |
+| `plugins/standalone/ceh-every-session/skills/usage-limit-handoff/SKILL.md`                    | § Main session step 2               | covers the commit that secures the work                                                                                  |
+| `plugins/standalone/ceh-every-session/skills/write-questionnaire/SKILL.md`                    | § Rules                             | covers an issue, posts a question that needs a private fact only on the user's word                                      |
+| `plugins/standalone/ceh-every-session/skills/record-project-decisions/SKILL.md`               | § Rules                             | carries over the decision and its reason, the schema says how to write a private `source`                                |
+| `plugins/standalone/ceh-every-session/skills/prevent-repeat-mistake/SKILL.md`                 | § Rules                             | covers checks, tests, fixtures and guidance, a made-up case replaces a private one                                       |
+| `plugins/standalone/ceh-session-learning/skills/turn-session-into-skill/SKILL.md`             | § Rules                             | covers a repo skill, lets a folder or fixed file name a step uses be named                                               |
+| `plugins/standalone/ceh-session-learning/skills/diagnose-session/SKILL.md`                    | § Procedure step 6, § Sharing       | step 6 as `write-period-retro`, and part of the scrub of the shareable copy                                              |
+| `plugins/standalone/ceh-session-orchestration/skills/orchestrate-worker-sessions/SKILL.md`    | § 4 start prompt, prepare task      | covers commits, changelog and pull request text of a worker, and lets it quote no task message                           |
+| `plugins/standalone/ceh-session-orchestration/skills/orchestrate-cloud-workers/SKILL.md`      | § 4 start prompt part A, § 6 step 1 | same as `orchestrate-worker-sessions`                                                                                    |
+| `plugins/standalone/ceh-codebase-explanation/skills/maintain-glossary/SKILL.md`               | § Rules                             | covers the glossary                                                                                                      |
+| `plugins/standalone/ceh-codebase-explanation/skills/explain-until-understood/SKILL.md`        | § Persisting the explanation        | covers the one page it may write into `docs/`                                                                            |
+| `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/SKILL.md`          | § Rules                             | covers a doc kept outside the workspace, carries over what the owner confirms, allows the `CLAUDE.md` pointer            |
+| `plugins/standalone/ceh-python-library/skills/publish-python-library/SKILL.md`                | § Private text                      | covers what ships in the package, and Build and publish checks the sdist for the folder                                  |
+| `plugins/standalone/ceh-documentation/skills/write-api-reference/references/docs-standard.md` | § 8 Voice                           | covers docs pages, excepts a design reason, is copied whole per "Docs standard"                                          |
+| `plugins/standalone/ceh-documentation/skills/write-concept-docs/SKILL.md`                     | § Procedure step 2                  | says what may be carried over from a private design record                                                               |
+| `plugins/standalone/ceh-documentation/skills/write-examples/SKILL.md`                         | § Rules                             | covers examples, comments and their README                                                                               |
+| `plugins/standalone/ceh-blog-and-seo/skills/draft-post/SKILL.md`                              | § Private text                      | covers a post, carries over the handoff fields and what the author clears                                                |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/SKILL.md`              | § Rules                             | same as `draft-post`, for a listing                                                                                      |
+| `plugins/standalone/ceh-blog-and-seo/skills/edit-post/SKILL.md`                               | § Rules                             | also cuts a file name the draft holds, keeps the author's own figures and quotes                                         |
+| `plugins/standalone/ceh-blog-and-seo/skills/repurpose-post/SKILL.md`                          | § Rules                             | leaves out a file name the post holds, may use the rest of the post                                                      |
+| `plugins/standalone/ceh-blog-and-seo/skills/make-page-crawlable/SKILL.md`                     | § Rules                             | covers page text, head tags and JSON-LD                                                                                  |
+| `plugins/standalone/ceh-blog-and-seo/skills/write-llms-txt/SKILL.md`                          | § Rules                             | covers `llms.txt`                                                                                                        |
+| `plugins/standalone/ceh-usability/skills/write-plain-language/SKILL.md`                       | § Keep private text out             | covers product text                                                                                                      |
+| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`                      | § Writing the replacement           | covers error text, lets a path the program reads be named                                                                |
+
+**Shared:** published text names no `.agents_workspace/` file and gives no figure, quote or decision
+that stands only there. Where a link is allowed, it is a time stamp. A copy may leave out "by path or
+by stem" and "give the reason in words that stand alone" to stay short, since "name no file" covers
+both forms of the name. A copy for a file that records decisions, such as a plan, a PRD or a decision
+log, leaves out "decision" and says to carry it over in words that stand alone. The canonical rule
+lets a commit inside the workspace name its files. A new skill that writes published text gets a copy
+and a row here, and so does one whose design document, plan or log a repo may keep at a committed
+path. One that only saves into the workspace, writes code, replies in chat, or calls a skill that holds the rule gets none. The form of the link, the time stamp
+that opens the file name and no footer without one, is also written out in
+`ceh-coding-conduct:find-root-cause` (steps 8 and 9), `ceh-testing:test-a-bug-fix` (step 6),
+`ceh-build-plan:implement-from-plan` (step 3) and `fix-record-schema.md`, and
+`commit/scripts/check-commit-message.py` enforces it.
 
 ## Handoff format
 
@@ -991,7 +1059,8 @@ delete".
 `record-project-decisions`, anything else in the repo fixed directly, outside the repo left for the
 user), acting on every in-scope route in the same session, every issue ending handed off or dropped
 with a reason and left open only while it waits on a user decision (an uninstalled route, or one
-outside the repo), a row in a backlog file the repo names counting as handed off, a later status
+outside the repo), a row in a backlog file the repo names counting as handed off, no private text in
+a commit message or a committed backlog row, a later status
 update made in place, and the
 one-file save: every issue, in the repo or outside it, in
 `.agents_workspace/product/retro/<YYYYMMDD-HHMMSS>-<session-id>-<kind>.yaml`, with its `.md`
@@ -1018,9 +1087,9 @@ session.
 
 **Canonical:** `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md` — § Acting on findings
 
-| Copy                                                                  | Section              | Diverges                            |
-| --------------------------------------------------------------------- | -------------------- | ----------------------------------- |
-| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md` | § Acting on findings | drops the committed-secret sentence |
+| Copy                                                                  | Section              | Diverges                                                                |
+| --------------------------------------------------------------------- | -------------------- | ----------------------------------------------------------------------- |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md` | § Acting on findings | drops the last two sentences, on a committed secret and an unfixed hole |
 
 **Shared:** the whole section word for word: the report stays as saved; the closing question which
 findings to act on; only the findings the user chooses in the session are acted on, and none is
@@ -1028,8 +1097,9 @@ fixed directly, each going to a fix record, a plan or a rule before any edit; no
 with no user to choose; the route table (the "Retro routing and report location" table above minus
 its agent-mistake row and its fixed-directly row, with "any other change" joining the feature row);
 each chosen finding ending handed off or dropped with a reason, open only while it waits on a user
-decision, with a backlog row where the repo names a backlog file; each destination naming the
-audit file and the finding by `id`, else `location`; and the reply listing where each went. An edit
+decision, with a backlog row where the repo names a backlog file; each plan, fix
+record or backlog row inside the workspace naming the audit file and the finding by `id`, else
+`location`, and nothing written outside it doing so; and the reply listing where each went. An edit
 to a row both tables share is mirrored in the retro entry in the same session.
 
 ## Eval case strictness levels
@@ -1252,7 +1322,8 @@ no-loop rule, and only then the owner table of that kind. Security of a codebase
 **Shared:** the closing question once after the report, fixing only the chosen findings directly
 with no fix record or plan, a request that itself asks for the change counting as the yes, a
 commit on a fitting feature branch or a new fix branch and never on the default branch, no push
-and no pull request unless asked, no commit outside git, the `.agents_workspace/` subject left to
+and no pull request unless asked, no private workspace text in the commit message, no commit outside
+git, the `.agents_workspace/` subject left to
 the workspace sync, and no fix with no user present. A skill whose loop has its own order
 (blocking first per its rounds, or one Blocker at a time) keeps it and names it here. The first
 four copies open the section with the two paragraphs of "Shipped-work test" below.

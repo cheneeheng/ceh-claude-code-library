@@ -58,7 +58,8 @@ in the fix folder against `^(\d{8}-\d{6}-)?<slug>\.yaml$`, newest by time prefix
     and whether it was refuted or confirmed, with the output that decided it.
   - **Cause:** the `file:line` or condition, then one sentence on the chain from cause to symptom.
   - **Prediction:** a command, and the result predicted and then seen.
-  - **Fix:** one or two sentences: what changed and why that removes the cause.
+  - **Fix:** one or two sentences: what changed and why that removes the cause. Once
+    committed, also the commit's short hash and subject line.
   - **Tests:** one bullet per test: `protects` names the behavior, `fails_when` the defect
     returning, `why_new` why no existing test caught it.
   - **Unverified:** what stayed unrun and why, or `none`.
@@ -79,10 +80,14 @@ in the fix folder against `^(\d{8}-\d{6}-)?<slug>\.yaml$`, newest by time prefix
   `declined` and `unreproduced` are final. The PR that lands the fix sets each issue it fixed to
   `fixed`.
 - **`Refs:` footer.** The record does not ride in the fix's commit. The fix's commit message
-  carries the footer `Refs: fix/<stem>`, the record's whole file stem, so
-  `git log -E --grep "fix(es)?/<stem>"` in the source repo finds the fix, also under the older
-  `Refs: fixes/<slug>`. The record carries no commit SHA, because it is written before the commit
-  exists. A record with no fix (every issue `unreproduced` or `declined`) is saved alone, so the
+  carries the footer `Refs: fix/<time stamp>`, the `YYYYMMDD-HHMMSS` that opens the record's file
+  name and never the words after it, because the record is private and the message is not. A record
+  with no time stamp in its name gets no footer. `git log --grep "fix/<time stamp>"` in the source
+  repo finds the fix. An older commit may carry the whole file stem, or `Refs: fixes/<slug>`.
+- **The record names the commit.** Once the commit exists, the issue's `fix` names it by short hash
+  and subject line. The subject still finds it when a rebase changes the hash, and it tells which
+  record is meant when two share a time stamp.
+- **A record with no fix is saved alone**, when every issue is `unreproduced` or `declined`, so the
   investigation is not lost.
 - **Only what ran.** Each Result and the Prediction quote output that a command produced. A
   conclusion from reading code is labelled inferred.
@@ -130,7 +135,7 @@ failure, and `3` means no model for that version. Field paths count from 0, so
     lands elsewhere, and `chain`, cause to symptom.
   - `prediction`: a list, `[]` when none, each with `command` (optional) and `result`, the result
     predicted and then seen, one sentence each.
-  - `fix` (optional): what changed and why. `tests`: a list, `[]` when none, each with `test`,
+  - `fix` (optional): what changed and why, and the commit once it exists. `tests`: a list, `[]` when none, each with `test`,
     `protects`, `fails_when` and `why_new`.
   - `unverified`: what stayed unrun, or `none`.
 

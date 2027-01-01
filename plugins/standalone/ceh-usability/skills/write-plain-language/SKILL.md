@@ -121,6 +121,12 @@ when they read badly:
 Ambiguity is the cost of over-simplifying, and it is a usability failure in its own right. **Say
 less, not vaguer.**
 
+### Keep private text out
+
+Product text is read by anyone who has the product. Name no `.agents_workspace/` file, by path or by
+stem, and give no figure, quote or decision that stands only there, such as a planned price or a
+feature not yet built, because the workspace is private and shipped text cannot be taken back.
+
 ## Output
 
 A rewrite table, shown before any string is changed in place:

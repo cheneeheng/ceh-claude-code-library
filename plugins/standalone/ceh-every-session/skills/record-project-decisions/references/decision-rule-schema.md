@@ -16,7 +16,10 @@ fields serve a human tracing the decision and cost no context.
 - **`source`:** always quoted, because sources hold `: ` and backticks, and single-quoted when the
   value holds a double quote. A path,
   `conversation`, or `<file> (<short commit hash>)` for a decision moved out of an existing file
-  such as `CLAUDE.md`, naming the commit that first added it there.
+  such as `CLAUDE.md`, naming the commit that first added it there. In a project decision, a source in
+  the private `.agents_workspace/` is never named: a plan or fix record is written
+  `plan/<time stamp>` or `fix/<time stamp>`, the `YYYYMMDD-HHMMSS` that opens its file name, and any
+  other, or one with no time stamp, `private workspace`.
 - **`paths`:** optional, after `source`, a list of globs. Set it only when the decision concerns
   one part of the tree, and Claude Code then loads the file once a matching file is read instead of
   at launch.

@@ -275,7 +275,7 @@ render would overwrite.
 | `skills/update-changelog/scripts/check-semver.py`                  | Validate `CHANGELOG.md` — semver format, date order, no duplicates; accepts `-` or `—` date separators (used by `update-changelog`)                                                                                             |
 | `skills/update-changelog/scripts/collect-changes.py`               | Print the commits since the last tag by changelog section, with the bump level and next version                                                                                                                                 |
 | `skills/write-period-retro/scripts/collect-period-history.py`      | Print a period's commits by group, merges, churn, reverts, fixes of a fix, and pull request times and sizes                                                                                                                     |
-| `skills/commit/scripts/check-commit-message.py`                    | Check a commit message's type, scope, lengths, blank line and final period                                                                                                                                                      |
+| `skills/commit/scripts/check-commit-message.py`                    | Check a commit message's type, scope, lengths, blank line, final period and workspace names                                                                                                                                     |
 
 ```bash
 python3 skills/update-changelog/scripts/check-semver.py CHANGELOG.md
