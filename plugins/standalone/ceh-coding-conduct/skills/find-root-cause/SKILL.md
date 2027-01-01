@@ -63,7 +63,9 @@ diagnosed`), add the hand-over to its `issues` with `status: diagnosed`. Otherwi
    and unrendered. The chat ends with the session, and the record is how a later reader learns why
    the fix exists. The fix's commit message carries the footer `Refs: fix/<time stamp>`,
    the `YYYYMMDD-HHMMSS` that opens the record's file name and never the words after it. A record
-   with no time stamp in its name gets no footer. No fix will land here when the cause is outside
+   with no time stamp in its name gets no footer. The rest of the message names no
+   `.agents_workspace/` file and gives no figure, quote or decision that stands only there, because the
+   workspace is private and a pushed message cannot be taken back. No fix will land here when the cause is outside
    this repo or the user declined the fix: then the issue is `declined`, with its Cause naming where
    the fix belongs or why it was declined. A fix that waits on a user decision is open work, and
    nothing reports the bug as done.

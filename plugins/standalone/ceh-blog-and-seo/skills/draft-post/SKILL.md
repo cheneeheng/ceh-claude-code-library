@@ -192,6 +192,14 @@ If the user wants a different angle or structure, **re-draft**: a revision that 
 
 ## Rules
 
+### Private text
+
+Write only what a reader of the post can have. Name no `.agents_workspace/` file, by path or by stem,
+and give no figure, quote or decision that stands only there, because the workspace is private and a
+published post cannot be taken back. Two things may be carried over in your own words: the product
+handoff fields, within the limits of step 2, and what the author says in this session may be
+published.
+
 ### Voice
 
 Personal voice, not influencer style: the reader overhears the reasoning, not a lecture. If the

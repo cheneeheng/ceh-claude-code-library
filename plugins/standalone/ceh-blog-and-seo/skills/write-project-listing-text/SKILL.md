@@ -86,6 +86,11 @@ and zero external dependencies.`
 
 - Put the pitch before any badges, otherwise the excerpt window fills with shield URLs.
 - Attach a verifiable fact to every marketing adjective.
+- Write only what a reader of the listing can have. Name no `.agents_workspace/` file, by path or by
+  stem, and give no figure, quote or decision that stands only there, because the workspace is private
+  and a published listing cannot be taken back. Two things may be carried over in your own words: the
+  product handoff fields, within the limits of step 1, and what the author says in this session may
+  be published.
 - No keyword-stuffed descriptions: package indexes and engines both derank them.
 - Post-change accuracy of the README belongs to `ceh-git-workflow:update-readme`. Head tags,
   sitemaps, and structured data on HTML pages belong to `ceh-blog-and-seo:make-page-crawlable`.

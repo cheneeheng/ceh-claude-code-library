@@ -101,6 +101,11 @@ way.
 - Build skills read both docs and must not read business material, so neither carries pricing,
   unit economics, kill criteria, contacts, a home path, or any test, stage, date or validation
   experiment from a business plan, and neither quotes `.agents_workspace/product/business/`.
+- A doc kept outside `.agents_workspace/`, such as `docs/VISION.md`, is published with the repository.
+  In it, carry over from the workspace only what the owner confirms in step 7, in words that stand
+  alone. Name no workspace file, by path or by stem, and give no figure or quote that stands only
+  there, because the workspace is private and a pushed file cannot be taken back. The `CLAUDE.md`
+  pointer may name the two docs by their fixed paths, and says nothing of their content.
 - Write files only. The caller commits them.
 
 ## Output

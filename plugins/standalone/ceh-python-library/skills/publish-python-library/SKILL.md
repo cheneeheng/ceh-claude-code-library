@@ -120,6 +120,13 @@ tests run against the built/installed library, catching missing-data and packagi
 
 Always ship `py.typed` so consumers get your type hints.
 
+### Private text
+
+The README, the docstrings, the changelog and the `pyproject.toml` metadata ship with the package. In
+them, write only what a user of the package can have. Name no `.agents_workspace/` file, by path or by
+stem, and give no figure, quote or decision that stands only there, because the workspace is private
+and a published version cannot be taken back.
+
 ### Build and publish
 
 ```bash

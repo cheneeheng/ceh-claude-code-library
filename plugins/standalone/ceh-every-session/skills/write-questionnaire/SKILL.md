@@ -68,6 +68,10 @@ in read mode, every answer is applied or listed as still open.
 - Writing the file sends nothing. Delivering it to the reader (email, chat, a ticket) is the
   user's step unless they asked you to do it. The issue form is that delivery, so it posts only
   under the authorization in Write step 5.
+- In an issue's title and body, name no `.agents_workspace/` file, by path or by stem, and give no
+  figure, quote or decision that stands only there, because the workspace is private and a posted
+  issue cannot be taken back. A question that cannot be asked without such a fact is posted only when
+  the user said that fact may be published. Otherwise leave it out and name it in the reply.
 
 ## Output
 

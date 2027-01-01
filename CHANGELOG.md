@@ -11,9 +11,10 @@ before this repo live in
 
 ## 2027-01-01
 
-Commit messages, pull requests, posted reviews and replies, changelog entries, tags and release
-notes no longer give away what stands in your private `.agents_workspace/`. Two skills told the agent
-to put the file name of a fix record, which says what the bug was, into the commit message of the
+Text the skills publish no longer gives away what stands in your private `.agents_workspace/`. That
+covers commit messages, pull requests, reviews, replies, issues, changelogs, releases, READMEs, docs
+pages, blog posts, listings, committed rule and skill files, and the words inside a product. Two
+skills told the agent to put the file name of a fix record, which says what the bug was, into the commit message of the
 source repository, and nothing said that a figure or quote from the workspace must stay out. The
 link is now a time stamp and nothing more, as in `Refs: fix/20261230-123315`, and the record names
 the commit, so the link works from both sides. A script checks commit messages only: it refuses a
@@ -22,14 +23,30 @@ names the folder writes it without the slash. The script cannot recognize a priv
 part, and every other text, rests on the written rule. Messages already committed stay as they are.
 No live session has used the new wording yet.
 
+Some skills read a workspace file on purpose to write public text, and each now says what may be
+carried over. A post or a listing may use the product fields its script prints, in its own words,
+and whatever you clear for publishing in that session. A concept page may give the reason behind published behavior,
+without naming the private record it comes from. A decision file carries the decision and its
+reason, and names a private source by time stamp only.
+
 ### Plugin versions
 
-| Plugin               | Version |
-| -------------------- | ------- |
-| `ceh-build-plan`     | 2.1.34  |
-| `ceh-coding-conduct` | 2.6.1   |
-| `ceh-git-workflow`   | 3.0.38  |
-| `ceh-testing`        | 2.0.19  |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-blog-and-seo`             | 2.0.36  |
+| `ceh-build-plan`               | 2.1.34  |
+| `ceh-check-build-against-plan` | 1.1.40  |
+| `ceh-codebase-explanation`     | 1.3.42  |
+| `ceh-coding-conduct`           | 2.6.1   |
+| `ceh-documentation`            | 1.0.27  |
+| `ceh-every-session`            | 2.12.1  |
+| `ceh-git-workflow`             | 3.0.38  |
+| `ceh-product-direction`        | 2.2.16  |
+| `ceh-python-library`           | 1.0.9   |
+| `ceh-session-learning`         | 2.0.28  |
+| `ceh-session-orchestration`    | 1.1.12  |
+| `ceh-testing`                  | 2.0.19  |
+| `ceh-usability`                | 2.0.17  |
 
 ### Changed
 
@@ -44,6 +61,11 @@ No live session has used the new wording yet.
 - `ceh-git-workflow:release` does the same for the tag message and release notes, and
   `ceh-git-workflow:write-code-review` and `ceh-git-workflow:address-review-comments` for what they
   post on a pull request. A review saved in the workspace may still name workspace files.
+- 39 more skills that write published text hold the same rule, each with what may be carried over.
+  `docs/CROSS_REFERENCES.md`, "Private workspace text", lists them.
+- `ceh-documentation:write-concept-docs` no longer names a git-ignored design file on a docs page.
+- `ceh-session-orchestration` tells each worker to keep private text out of its commits and of the
+  pull request text it prepares.
 - The message check of `ceh-git-workflow:commit` refuses an `.agents_workspace/` path, and a fix
   record or plan named by more than its time stamp. `--workspace` allows both for a commit inside the
   workspace.

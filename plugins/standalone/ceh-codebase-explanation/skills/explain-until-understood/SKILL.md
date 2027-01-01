@@ -283,6 +283,8 @@ Explaining slides naturally into writing it down. Keep the boundary explicit:
   the nearest, and it will reshape the material into diagrams plus Key Decisions rather than
   preserve the explanation you just gave. Having named the gap, write the file yourself if the user
   still wants it, keeping the explanation's shape. This is the one repo path this skill may write.
+  In it, name no `.agents_workspace/` file, by path or by stem, and give no figure, quote or decision
+  that stands only there, because the workspace is private and a pushed page cannot be taken back.
 
 ### Learning workspace
 

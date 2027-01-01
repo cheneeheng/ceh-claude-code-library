@@ -97,10 +97,12 @@ Only when the report will leave this machine (an issue, a bug report, a message 
    `generated_from` and `generated_note` lines, so the copy is yours to edit, then edit it. Replace secrets and
    tokens with `<secret>`, and email addresses, home directory paths, hostnames, internal repo and
    customer names, and personal data with placeholders such as `<email>` and `<home>`. Cut quotes
-   the diagnosis does not need.
+   the diagnosis does not need. Cut each `.agents_workspace/` file name, by path or by stem, and each
+   figure, quote or decision that stands only there, because the workspace is private and a posted
+   report cannot be taken back.
 2. **Audit the scrub with a fresh reader.** Dispatch one background subagent, which never saw the
    original, to read the copy and grep it for what step 1 removes (`@`, `/Users/`, `C:\Users\`,
-   `/home/`, `sk-`, `ghp_`, `token`, `password`, `key`) and end its final message with one
+   `/home/`, `.agents_workspace`, `sk-`, `ghp_`, `token`, `password`, `key`) and end its final message with one
    fenced `yaml` block, nothing after it, block style with every free-text value in double quotes:
 
    ```yaml

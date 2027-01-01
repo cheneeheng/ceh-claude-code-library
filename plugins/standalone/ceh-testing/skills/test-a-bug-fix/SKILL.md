@@ -95,7 +95,9 @@ reproducer's `why_new` is the gap that let the bug ship.
 When the cause is in this repo's code or config, the commit carries the footer
 `Refs: fix/<time stamp>`, the `YYYYMMDD-HHMMSS` that opens the fix record's file name and never the
 words after it, in the format in `${CLAUDE_SKILL_DIR}/references/fix-record-schema.md`. A record with
-no time stamp in its name gets no footer. Look for
+no time stamp in its name gets no footer. The rest of the message names no `.agents_workspace/` file
+and gives no figure, quote or decision that stands only there, because the workspace is private and a
+pushed message cannot be taken back. Look for
 the open record of the bug's functionality, `status: diagnosed`, in
 `.agents_workspace/product/fix/*.yaml` (and the older `fixes/` beside it), found as the format's
 "Finding the record of a functionality" says, or a `*.md` with no YAML beside it, which

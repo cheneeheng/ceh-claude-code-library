@@ -103,6 +103,9 @@ and the links are ordered by what a newcomer needs first.
   `llms-full.txt` is for.
 - **Do not treat it as a substitute for the HTML head surface.** `llms.txt` has no bearing on
   search indexing or link previews. Those still need `ceh-blog-and-seo:make-page-crawlable`.
+- **Write only what a reader of the site can have.** Name no `.agents_workspace/` file, by path or by
+  stem, and give no figure, quote or decision that stands only there, because the workspace is private
+  and a published file cannot be taken back.
 
 ## Output
 

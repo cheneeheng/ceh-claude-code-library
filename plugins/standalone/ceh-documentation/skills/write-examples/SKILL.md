@@ -202,6 +202,9 @@ section with one `###` heading per file and its output in a `text` block. If the
   not run the example. It counts as cannot run here.
 - Keep the example files free of generated output, and never commit secrets used to run them.
 - Never mix the tour and recipe tracks in one file.
+- In the examples, their comments and the README, write only what a reader of the repository can have.
+  Name no `.agents_workspace/` file, by path or by stem, and give no figure, quote or decision that
+  stands only there, because the workspace is private and a pushed file cannot be taken back.
 
 ## Output
 

@@ -170,9 +170,11 @@ directly, with no fix record or plan, because the work has not landed. A request
 for the change, such as "improve the error messages", counts as the yes for the findings it names.
 Commit each fix on the current branch when it is a feature branch that fits the fix, otherwise on a
 new fix branch, never on the default branch. Push nothing and open no pull request unless the user
-asks, because landing is the user's call. Outside a git repository, make the edits and commit
-nothing. For a subject inside `.agents_workspace/`, make no branch and leave the commit to the
-workspace's own sync. With no user present, fix nothing and report the findings.
+asks, because landing is the user's call. In the commit message, name no `.agents_workspace/` file,
+such as this review, and give no figure, quote or decision that stands only there, because the
+workspace is private and a pushed message cannot be taken back. Outside a git repository, make the
+edits and commit nothing. For a subject inside `.agents_workspace/`, make no branch and leave the
+commit to the workspace's own sync. With no user present, fix nothing and report the findings.
 
 This skill fixes only Gaps and Deviations whose correct form the plan states, as step 4 says, and
 records them in the round's `fixed`.

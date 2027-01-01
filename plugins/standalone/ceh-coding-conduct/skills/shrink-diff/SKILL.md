@@ -103,6 +103,9 @@ A refactor changes shape, never behavior:
   and commit those pins on their own before touching the code. A green existing suite is the weaker
   check: it only proves what it already covered.
 - Commit refactors with the `refactor:` type, separate from any other change.
+- In a commit message, name no `.agents_workspace/` file, by path or by stem, and give no figure,
+  quote or decision that stands only there, because the workspace is private and pushed text cannot
+  be taken back.
 
 ## Output
 
