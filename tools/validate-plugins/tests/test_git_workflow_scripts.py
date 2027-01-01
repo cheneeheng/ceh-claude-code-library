@@ -351,6 +351,7 @@ GOOD = {
     "issue reference": "fix: a\n\nRefs #456",
     "fix record time stamp": "fix: a\n\nRefs: fix/20261230-123315",
     "plan time stamp": "feat: a\n\nRefs: plan/20261230-123315",
+    "workspace folder without the slash": "docs: say that .agents_workspace is ignored",
 }
 # Refused in a source repository, allowed with --workspace.
 PRIVATE = {
@@ -363,6 +364,18 @@ PRIVATE = {
         "time stamp",
     ),
     "older plural folder": ("fix: a\n\nRefs: fixes/20261230-123315", "time stamp"),
+    "older plural plan folder": ("fix: a\n\nRefs: plans/20261230-123315", "time stamp"),
+    "capital footer": ("fix: a\n\nREFS: plan/export-csv", "time stamp"),
+    "backslash path": ("docs: a\n\nSee .agents_workspace\\product\\x.yaml", "slash"),
+    "file name in the body": ("fix: a\n\nSee 20261230-123315-export-csv.", "line 3"),
+    "file name without a colon": (
+        "fix: a\n\nRefs fix/20261230-123315-export-csv",
+        "time stamp",
+    ),
+    "file name after an issue": (
+        "fix: a\n\nRefs: #12, plan/20261230-123315-export-csv",
+        "time stamp",
+    ),
 }
 BAD = PRIVATE | {
     "no type": ("fixed bug", "type"),

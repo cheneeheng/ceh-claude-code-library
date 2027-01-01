@@ -94,8 +94,7 @@ reproducer's `why_new` is the gap that let the bug ship.
 
 When the cause is in this repo's code or config, the commit carries the footer
 `Refs: fix/<time stamp>`, the `YYYYMMDD-HHMMSS` that opens the fix record's file name and never the
-words after it, in the format in `${CLAUDE_SKILL_DIR}/references/fix-record-schema.md`. Once the
-commit exists, add its short hash and subject line to the issue's `fix`. Look for
+words after it, in the format in `${CLAUDE_SKILL_DIR}/references/fix-record-schema.md`. Look for
 the open record of the bug's functionality, `status: diagnosed`, in
 `.agents_workspace/product/fix/*.yaml` (and the older `fixes/` beside it), found as the format's
 "Finding the record of a functionality" says, or a `*.md` with no YAML beside it, which
@@ -121,6 +120,9 @@ with the reproducer as its `symptom` and `diagnosis.known_from_report` naming wh
 gives the cause, `previous:` set to a closed record of the functionality, and `plan:` set from the
 fixed `file:line` as the format says. The hook renders it as above. On exit 2 or 3, or without uv, say in the reply that the record went unchecked and unrendered. The
 commit says what changed, and the record keeps why, for whoever touches this code next.
+
+Once the commit exists, add its short hash and subject line to the issue's `fix`, in a found record
+and a new one alike.
 
 ### When it used to work — bisect on the reproducer
 

@@ -56,8 +56,8 @@ Every commit is one logical change with a Conventional Commits message:
 
 The check stops the commit and lists each error in the type, the scope's case, the subject's length
 and final period, the blank line, the body's width, a revert's body, an `.agents_workspace/` path
-and a `Refs:` footer that names more of a fix record or plan than its time stamp. Fix them and run
-the command again. Mood, a lowercase first word, what the body explains and whether a figure or
+(the bare folder goes without the slash) and a fix record or plan named by more than its time stamp.
+Fix them and run the command again. Mood, a lowercase first word, what the body explains and whether a figure or
 quote is private stay yours to check. When `python3` is missing, run the `git commit` part alone and
 check every rule yourself.
 

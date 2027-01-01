@@ -6,8 +6,8 @@ Usage:
     python3 check-commit-message.py -m "<subject>"
     python3 check-commit-message.py --workspace <file>     # a commit inside .agents_workspace/
 
-A workspace path and a `Refs: fix/` or `Refs: plan/` footer with more than a time stamp are errors
-without --workspace. A private figure or quote is not checked: no pattern can tell it.
+A workspace path, the name of a dated workspace file, and a `Refs: fix/` or `Refs: plan/` footer
+with more than a time stamp are errors without --workspace. A private figure or quote is not checked: no pattern can tell it.
 
 Exit 0: the format holds. Exit 1: one error per line. Exit 2: wrong arguments or no such file.
 Mood, a lowercase first word and a body that says why are not checked: no pattern gets them right.
@@ -26,20 +26,25 @@ UNWRAPPABLE = re.compile(r" {4}|\t|.*://|\w+(-\w+)+: |\w+: \S+$")
 # A footer that names a fix record or plan, and the only form of its value that is not private.
 RECORD_REF = re.compile(r"refs:\s*((?:fix(?:es)?|plans?)/.*)", re.IGNORECASE)
 TIME_STAMP_REF = re.compile(r"(fix|plan)/[0-9]{8}-[0-9]{6}")
+# The name of a dated workspace file, wherever it stands.
+DATED_NAME = re.compile(r"[0-9]{8}-[0-9]{6}-\w")
 
 
 def private_errors(message):
     found = []
     for number, line in enumerate(message.strip("\r\n").splitlines(), start=1):
-        if ".agents_workspace/" in line:
+        if re.search(r"\.agents_workspace[/\\]", line):
             found.append(
-                f"line {number}: drop the `.agents_workspace/` path, the workspace is private"
+                f"line {number}: drop the `.agents_workspace/` path, the workspace is private. "
+                "To name only the folder, leave out the slash"
             )
         ref = RECORD_REF.match(line)
-        if ref and not TIME_STAMP_REF.fullmatch(ref[1].rstrip()):
+        if DATED_NAME.search(line) or (
+            ref and not TIME_STAMP_REF.fullmatch(ref[1].rstrip())
+        ):
             found.append(
-                f"line {number}: name only the time stamp, `Refs: fix/<YYYYMMDD-HHMMSS>` or "
-                "`Refs: plan/<YYYYMMDD-HHMMSS>`, or drop the footer"
+                f"line {number}: name a workspace file only by its time stamp, in the footer "
+                "`Refs: fix/<YYYYMMDD-HHMMSS>` or `Refs: plan/<YYYYMMDD-HHMMSS>`, or not at all"
             )
     return found
 

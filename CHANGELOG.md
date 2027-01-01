@@ -16,7 +16,8 @@ Commit messages, pull requests and changelog entries no longer give away what st
 the bug was, into the commit message of the source repository, and nothing said that a figure or
 quote from the workspace must stay out. The link is now a time stamp and nothing more, as in
 `Refs: fix/20261230-123315`, and the record names the commit, so the link works from both sides. The
-message check refuses a workspace path and a longer `Refs:` footer. It cannot recognize a private
+message check refuses a workspace path, the name of a dated workspace file, and a longer `Refs:`
+footer. It cannot recognize a private
 figure, so that part rests on the written rule. Messages already committed stay as they are. No live
 session has used the new wording yet.
 
@@ -39,9 +40,9 @@ session has used the new wording yet.
 
 - `ceh-git-workflow:commit`, `ceh-git-workflow:pull-request` and `ceh-git-workflow:update-changelog`
   keep workspace file names, figures, quotes and decisions out of what they write.
-- The message check of `ceh-git-workflow:commit` refuses an `.agents_workspace/` path, and a `Refs:`
-  footer that names more of a fix record or plan than its time stamp. `--workspace` allows both for a
-  commit inside the workspace.
+- The message check of `ceh-git-workflow:commit` refuses an `.agents_workspace/` path, and a fix
+  record or plan named by more than its time stamp. `--workspace` allows both for a commit inside the
+  workspace.
 - `ceh-coding-conduct:find-root-cause` and `ceh-testing:test-a-bug-fix` write the time stamp of the
   fix record into the footer, not its file name.
 

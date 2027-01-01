@@ -58,7 +58,8 @@ in the fix folder against `^(\d{8}-\d{6}-)?<slug>\.yaml$`, newest by time prefix
     and whether it was refuted or confirmed, with the output that decided it.
   - **Cause:** the `file:line` or condition, then one sentence on the chain from cause to symptom.
   - **Prediction:** a command, and the result predicted and then seen.
-  - **Fix:** one or two sentences: what changed and why that removes the cause.
+  - **Fix:** one or two sentences: what changed and why that removes the cause. Once
+    committed, also the commit's short hash and subject line.
   - **Tests:** one bullet per test: `protects` names the behavior, `fails_when` the defect
     returning, `why_new` why no existing test caught it.
   - **Unverified:** what stayed unrun and why, or `none`.
@@ -133,7 +134,7 @@ failure, and `3` means no model for that version. Field paths count from 0, so
     lands elsewhere, and `chain`, cause to symptom.
   - `prediction`: a list, `[]` when none, each with `command` (optional) and `result`, the result
     predicted and then seen, one sentence each.
-  - `fix` (optional): what changed and why. `tests`: a list, `[]` when none, each with `test`,
+  - `fix` (optional): what changed and why, and the commit once it exists. `tests`: a list, `[]` when none, each with `test`,
     `protects`, `fails_when` and `why_new`.
   - `unverified`: what stayed unrun, or `none`.
 
