@@ -86,8 +86,9 @@ in the fix folder against `^(\d{8}-\d{6}-)?<slug>\.yaml$`, newest by time prefix
   repo finds the fix. An older commit may carry the whole file stem, or `Refs: fixes/<slug>`.
 - **The record names the commit.** Once the commit exists, the issue's `fix` names it by short hash
   and subject line. The subject still finds it when a rebase changes the hash, and it tells which
-  record is meant when two share a time stamp. A record with no fix (every issue `unreproduced` or
-  `declined`) is saved alone, so the investigation is not lost.
+  record is meant when two share a time stamp.
+- **A record with no fix is saved alone**, when every issue is `unreproduced` or `declined`, so the
+  investigation is not lost.
 - **Only what ran.** Each Result and the Prediction quote output that a command produced. A
   conclusion from reading code is labelled inferred.
 

@@ -62,9 +62,11 @@ diagnosed`), add the hand-over to its `issues` with `status: diagnosed`. Otherwi
    generated `.md`. On exit 2 or 3, or without uv, say in the reply that the record went unchecked
    and unrendered. The chat ends with the session, and the record is how a later reader learns why
    the fix exists. The fix's commit message carries the footer `Refs: fix/<time stamp>`,
-   the `YYYYMMDD-HHMMSS` that opens the record's file name and never the words after it. No fix will
-   land here when the cause is outside this repo or the user declined the fix: then the issue is
-   `declined`, with its Cause naming where the fix belongs or why it was declined. A fix that waits on a user decision is open work, and nothing reports the bug as done.
+   the `YYYYMMDD-HHMMSS` that opens the record's file name and never the words after it. A record
+   with no time stamp in its name gets no footer. No fix will land here when the cause is outside
+   this repo or the user declined the fix: then the issue is `declined`, with its Cause naming where
+   the fix belongs or why it was declined. A fix that waits on a user decision is open work, and
+   nothing reports the bug as done.
 9. **Hand over the fix.** When the fix lands in this session, load `ceh-testing:test-a-bug-fix`
    before writing it: it turns the step 1 command into a regression test and drives the fix.
    Without `ceh-testing` installed, write the failing test before the fix yourself, then in the

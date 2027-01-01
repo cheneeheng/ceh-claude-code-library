@@ -24,7 +24,9 @@ WIDTH = 72
 # A line that cannot be wrapped: indented code, a link, or a trailer.
 UNWRAPPABLE = re.compile(r" {4}|\t|.*://|\w+(-\w+)+: |\w+: \S+$")
 # A footer that names a fix record or plan, and the only form of its value that is not private.
-RECORD_REF = re.compile(r"refs:\s*((?:fix(?:es)?|plans?)/.*)", re.IGNORECASE)
+RECORD_REF = re.compile(
+    r"\s*refs\b:?\s*(?:#\d+,?\s*)*((?:fix(?:es)?|plans?)/.*)", re.IGNORECASE
+)
 TIME_STAMP_REF = re.compile(r"(fix|plan)/[0-9]{8}-[0-9]{6}")
 # The name of a dated workspace file, wherever it stands.
 DATED_NAME = re.compile(r"[0-9]{8}-[0-9]{6}-\w")

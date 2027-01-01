@@ -742,7 +742,11 @@ differs from the canonical file.
 
 **Shared:** text published with the source repository names no `.agents_workspace/` file and gives no
 figure, quote or decision that stands only there, and the one link is a time stamp. The canonical
-rule alone lets a commit inside the workspace name its files.
+rule alone lets a commit inside the workspace name its files. The form of the link, the time stamp
+that opens the file name and no footer without one, is also written out in
+`ceh-coding-conduct:find-root-cause` (steps 8 and 9), `ceh-testing:test-a-bug-fix` (step 6),
+`ceh-build-plan:implement-from-plan` (step 3) and `fix-record-schema.md`, and
+`commit/scripts/check-commit-message.py` enforces it.
 
 ## Handoff format
 

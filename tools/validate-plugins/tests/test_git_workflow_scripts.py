@@ -351,6 +351,8 @@ GOOD = {
     "issue reference": "fix: a\n\nRefs #456",
     "fix record time stamp": "fix: a\n\nRefs: fix/20261230-123315",
     "plan time stamp": "feat: a\n\nRefs: plan/20261230-123315",
+    "time stamp and a trailing space": "fix: a\n\nRefs: fix/20261230-123315 \n\nx",
+    "time stamp after an issue": "fix: a\n\nRefs: #12, fix/20261230-123315",
     "workspace folder without the slash": "docs: say that .agents_workspace is ignored",
 }
 # Refused in a source repository, allowed with --workspace.
@@ -361,6 +363,20 @@ PRIVATE = {
     "plan name": ("feat: a\n\nRefs: plan/export-csv", "time stamp"),
     "name after the time stamp": (
         "fix: a\n\nRefs: fix/20261230-123315-export-csv",
+        "time stamp",
+    ),
+    "words after the time stamp": (
+        "fix: a\n\nRefs: fix/20261230-123315 export-csv",
+        "time stamp",
+    ),
+    "extension after the time stamp": (
+        "fix: a\n\nRefs: fix/20261230-123315.yaml",
+        "time stamp",
+    ),
+    "undated name, indented": ("fix: a\n\n Refs: fix/export-csv", "time stamp"),
+    "undated name without a colon": ("fix: a\n\nRefs fix/export-csv", "time stamp"),
+    "undated name after an issue": (
+        "fix: a\n\nRefs: #12, plan/export-csv",
         "time stamp",
     ),
     "older plural folder": ("fix: a\n\nRefs: fixes/20261230-123315", "time stamp"),

@@ -101,8 +101,15 @@ lowercase and consistent with scopes already used in the log (`git log --oneline
 When `.agents_workspace/` is a git repo of its own and the turn wrote files there, commit them in
 that repo before the turn ends: `git -C .agents_workspace add <your files>`, then a commit whose
 subject names what was written (`docs(plan): add the export plan`), whose body says why, and which
-ends with the attribution line. Check that message with `check-commit-message.py --workspace`, which
-lets it name workspace files. Stage only the files this turn wrote. The plugin's Stop hook
+ends with the attribution line. Write it to a temp file as in step 3, and check it with `--workspace`
+first, which lets it name workspace files:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/check-commit-message.py" --workspace msg.txt &&
+  git -C .agents_workspace commit -F "$PWD/msg.txt" && rm msg.txt
+```
+
+Stage only the files this turn wrote. The plugin's Stop hook
 commits whatever is left under a generic `chore(workspace): sync ...` subject, which says nothing
 about the change.
 
