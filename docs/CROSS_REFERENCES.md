@@ -745,12 +745,13 @@ differs from the canonical file.
 | `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md`                       | § Rules                             | covers a posted review, names no link, exempts a saved review, says how to post a finding against a workspace spec       |
 | `plugins/standalone/ceh-git-workflow/skills/update-readme/SKILL.md`                           | § Rules                             | covers the README, names no link                                                                                         |
 | `plugins/standalone/ceh-git-workflow/skills/write-period-retro/SKILL.md`                      | § Procedure step 6                  | covers a direct fix's commit message and a row in a backlog file outside the workspace                                   |
-| `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md`               | § Acting on findings                | covers a rule and a row in a backlog file outside the workspace, gives an unfixed hole no such row                       |
-| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`                         | § Acting on findings                | covers a rule and a row in a backlog file outside the workspace                                                          |
+| `plugins/standalone/ceh-security-audit/skills/audit-codebase-security/SKILL.md`               | § Acting on findings                | covers a rule, backlog row or plan outside the workspace, and keeps an unfixed hole out of all three                     |
+| `plugins/standalone/ceh-every-session/skills/audit-anything/SKILL.md`                         | § Acting on findings                | covers a rule, backlog row or plan outside the workspace                                                                 |
+| `plugins/standalone/ceh-build-plan/skills/write-build-plan/SKILL.md`                          | § Rules                             | same as `write-technical-design`, for a plan in a committed folder                                                       |
 | `plugins/standalone/ceh-build-plan/skills/implement-from-plan/SKILL.md`                       | § Procedure step 3                  | covers a phase's commit message and a changelog entry                                                                    |
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/SKILL.md`                    | § What always holds                 | covers the file when it is kept outside the workspace                                                                    |
 | `plugins/standalone/ceh-codebase-explanation/skills/document-architecture/SKILL.md`           | § Storage                           | same as `write-technical-design`                                                                                         |
-| `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/SKILL.md`      | § What always holds                 | same as `write-technical-design`                                                                                         |
+| `plugins/standalone/ceh-product-direction/skills/write-functional-architecture/SKILL.md`      | § What always holds                 | same as `write-technical-design`, lets the bare names `PRD.yaml` and `ARCHITECTURE.yaml` stand                           |
 | `plugins/standalone/ceh-product-direction/skills/write-product-requirements/SKILL.md`         | § What always holds                 | same as `write-technical-design`, covers `#` comments, and lets `plans` keep its paths                                   |
 | `plugins/standalone/ceh-coding-conduct/skills/log-decision/SKILL.md`                          | § Rules                             | covers a log kept outside the workspace that git does not ignore                                                         |
 | `plugins/standalone/ceh-coding-conduct/skills/agent-coding-contract/SKILL.md`                 | § Core rules                        | a table row for any published text no other skill owns, lets a path the code reads be named                              |
@@ -788,9 +789,11 @@ differs from the canonical file.
 **Shared:** published text names no `.agents_workspace/` file and gives no figure, quote or decision
 that stands only there. Where a link is allowed, it is a time stamp. A copy may leave out "by path or
 by stem" and "give the reason in words that stand alone" to stay short, since "name no file" covers
-both forms of the name. The canonical rule lets a commit inside the workspace name its files. A new skill that writes published
-text gets a copy and a row here, and so does one whose file a repo may keep at a committed path. One that only saves into the workspace, writes code, replies in chat,
-or calls a skill that holds the rule gets none. The form of the link, the time stamp
+both forms of the name. A copy for a file that records decisions, such as a plan, a PRD or a decision
+log, leaves out "decision" and says to carry it over in words that stand alone. The canonical rule
+lets a commit inside the workspace name its files. A new skill that writes published text gets a copy
+and a row here, and so does one whose design document, plan or log a repo may keep at a committed
+path. One that only saves into the workspace, writes code, replies in chat, or calls a skill that holds the rule gets none. The form of the link, the time stamp
 that opens the file name and no footer without one, is also written out in
 `ceh-coding-conduct:find-root-cause` (steps 8 and 9), `ceh-testing:test-a-bug-fix` (step 6),
 `ceh-build-plan:implement-from-plan` (step 3) and `fix-record-schema.md`, and
@@ -1094,8 +1097,9 @@ fixed directly, each going to a fix record, a plan or a rule before any edit; no
 with no user to choose; the route table (the "Retro routing and report location" table above minus
 its agent-mistake row and its fixed-directly row, with "any other change" joining the feature row);
 each chosen finding ending handed off or dropped with a reason, open only while it waits on a user
-decision, with a backlog row where the repo names a backlog file; each plan or fix record naming the
-audit file and the finding by `id`, else `location`, and no rule or committed backlog row doing so; and the reply listing where each went. An edit
+decision, with a backlog row where the repo names a backlog file; each plan, fix
+record or backlog row inside the workspace naming the audit file and the finding by `id`, else
+`location`, and nothing written outside it doing so; and the reply listing where each went. An edit
 to a row both tables share is mirrored in the retro entry in the same session.
 
 ## Eval case strictness levels

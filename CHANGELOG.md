@@ -63,11 +63,11 @@ reason, and gives a private source by time stamp, or as `private workspace`.
 - `ceh-git-workflow:release` does the same for the tag message and release notes, and
   `ceh-git-workflow:write-code-review` and `ceh-git-workflow:address-review-comments` for what they
   post on a pull request. A review saved in the workspace may still name workspace files.
-- 47 more skills that write text others can read hold the same rule, some with what may be carried
+- 48 more skills that write text others can read hold the same rule, some with what may be carried
   over. `docs/CROSS_REFERENCES.md`, "Private workspace text", says where each copy stands.
 - `ceh-every-session:audit-anything` and `ceh-security-audit:audit-codebase-security` no longer tell
-  the agent to name the private audit file in a committed rule or backlog row, and the security audit
-  puts no unfixed hole in a committed backlog.
+  the agent to name the private audit file in a committed rule, plan or backlog row, and the security
+  audit describes an unfixed hole in no committed file.
 - `ceh-python-library:publish-python-library` lists the source archive before publishing, because
   hatchling packs an `.agents_workspace/` that `.gitignore` does not name.
 - `ceh-documentation:write-concept-docs` no longer names a git-ignored design file on a docs page.

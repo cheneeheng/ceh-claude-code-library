@@ -210,6 +210,10 @@ draft: say so and write a new plan as usual.
 - Write only the plan's YAML and, with a matched feature, that feature's `status` and `plans` and
   the PRD's `updated`. Each Markdown is rendered from its YAML.
 - Leave every decision that is not needed now under Out or Open, not in Design.
+- A plan kept outside `.agents_workspace/`, because the repo's `CLAUDE.md` sets a committed plan folder,
+  is published with the repository. In it, name no file of that workspace, by path or by stem, and give
+  no figure or quote that stands only there, because the workspace is private and a pushed file cannot
+  be taken back. Carry a decision over in words that stand alone.
 
 ## Output
 

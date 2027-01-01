@@ -132,7 +132,7 @@ and a published version cannot be taken back.
 ```bash
 uv run mypy .                 # stop here if it fails
 uv run pytest                 # stop here if it fails
-uv build                      # produces dist/*.whl and dist/*.tar.gz (wheel + sdist)
+uv build                      # into an empty dist/: produces dist/*.whl and dist/*.tar.gz (wheel + sdist)
 tar -tzf dist/*.tar.gz        # stop here if it lists .agents_workspace
 uvx twine check dist/*        # validate metadata before upload
 uv publish --publish-url https://test.pypi.org/legacy/   # TestPyPI dry run first

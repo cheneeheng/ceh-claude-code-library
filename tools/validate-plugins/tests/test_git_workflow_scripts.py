@@ -464,7 +464,7 @@ class CommitMessage(unittest.TestCase):
 
     def test_a_long_run_of_spaces_is_fast(self):
         start = time.perf_counter()
-        self.check("fix: a\n\nRefs:" + " " * 16000 + "x")
+        self.check("fix: a\n\nRefs:" + " " * 40000 + "x")
         self.assertLess(time.perf_counter() - start, 5)
 
     def test_a_workspace_commit_may_name_its_files(self):
