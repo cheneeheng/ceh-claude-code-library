@@ -11,8 +11,8 @@ before this repo live in
 
 ## 2027-01-01
 
-Commit messages, pull requests and changelog entries no longer give away what stands in your private
-`.agents_workspace/`. Two skills told the agent to put the file name of a fix record, which says what
+Commit messages, pull requests, posted reviews and replies, changelog entries, tags and release
+notes no longer give away what stands in your private `.agents_workspace/`. Two skills told the agent to put the file name of a fix record, which says what
 the bug was, into the commit message of the source repository, and nothing said that a figure or
 quote from the workspace must stay out. The link is now a time stamp and nothing more, as in
 `Refs: fix/20261230-123315`, and the record names the commit, so the link works from both sides. The
@@ -40,6 +40,9 @@ are. No live session has used the new wording yet.
 
 - `ceh-git-workflow:commit`, `ceh-git-workflow:pull-request` and `ceh-git-workflow:update-changelog`
   keep workspace file names, figures, quotes and decisions out of what they write.
+- `ceh-git-workflow:release` does the same for the tag message and release notes, and
+  `ceh-git-workflow:write-code-review` and `ceh-git-workflow:address-review-comments` for what they
+  post on a pull request. A review saved in the workspace may still name workspace files.
 - The message check of `ceh-git-workflow:commit` refuses an `.agents_workspace/` path, and a fix
   record or plan named by more than its time stamp. `--workspace` allows both for a commit inside the
   workspace.

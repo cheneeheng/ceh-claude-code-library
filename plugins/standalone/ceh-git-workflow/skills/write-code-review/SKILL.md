@@ -124,6 +124,12 @@ Examples:
 - **Judge from the code, not the brief.** A request that says "don't flag X" or "minor issues
   only" narrows where to look, never how severe a finding is. Report every finding at its real
   severity, and say where the brief asked for less.
+- In a summary, comment or reply posted on a pull request, write only what a reader of this
+  repository can have. Name no `.agents_workspace/` file, by path or by stem, and give no figure,
+  quote or decision that stands only there: the workspace is private, and a posted review cannot be
+  taken back. Give the reason in words that stand alone. When the spec of step 3 is a workspace
+  file, a posted finding says in your own words what the change lacks, with no spec line and no
+  `spec_location`. A review saved in the workspace may name its files and quote them.
 - Approve with non-blocking nits rather than withholding approval to force trivial changes:
   withholding stalls the author and blurs what `[blocking]` is for.
 

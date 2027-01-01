@@ -735,14 +735,17 @@ differs from the canonical file.
 
 **Canonical:** `plugins/standalone/ceh-git-workflow/skills/commit/SKILL.md` — § Message, "Write only what a reader of this repository can have"
 
-| Copy                                                                   | Section                    | Diverges                                           |
-| ---------------------------------------------------------------------- | -------------------------- | -------------------------------------------------- |
-| `plugins/standalone/ceh-git-workflow/skills/pull-request/SKILL.md`     | § PR title and description | covers the title and body, the link is a body line |
-| `plugins/standalone/ceh-git-workflow/skills/update-changelog/SKILL.md` | § Rules                    | covers an entry, allows no link                    |
+| Copy                                                                          | Section                    | Diverges                                                                                                            |
+| ----------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-git-workflow/skills/pull-request/SKILL.md`            | § PR title and description | covers the title and body, the link is a body line                                                                  |
+| `plugins/standalone/ceh-git-workflow/skills/update-changelog/SKILL.md`        | § Rules                    | covers an entry, allows no link                                                                                     |
+| `plugins/standalone/ceh-git-workflow/skills/release/SKILL.md`                 | § Private text             | covers the tag message and release notes, allows no link, sends a fix to the changelog first                        |
+| `plugins/standalone/ceh-git-workflow/skills/address-review-comments/SKILL.md` | § Rules                    | covers a posted reply, allows no link, exempts a saved review                                                       |
+| `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md`       | § Rules                    | covers a posted review, allows no link, exempts a saved review, says how to post a finding against a workspace spec |
 
 **Shared:** text published with the source repository names no `.agents_workspace/` file and gives no
-figure, quote or decision that stands only there, and the one link is a time stamp. The canonical
-rule alone lets a commit inside the workspace name its files. The form of the link, the time stamp
+figure, quote or decision that stands only there. Where a link is allowed, it is a time stamp. The
+canonical rule lets a commit inside the workspace name its files. The form of the link, the time stamp
 that opens the file name and no footer without one, is also written out in
 `ceh-coding-conduct:find-root-cause` (steps 8 and 9), `ceh-testing:test-a-bug-fix` (step 6),
 `ceh-build-plan:implement-from-plan` (step 3) and `fix-record-schema.md`, and
