@@ -185,6 +185,12 @@ It looks in `.agents_workspace/product/`, or in the product folder you type befo
 `CLAUDE.md` names. The competitor reports are read from `.agents_workspace/competitor-analysis/`, and
 a vision or strategy is also found in `docs/` and the repository root.
 
+The 22 files in the skill's `references/` folder and its `scripts/artifact.py` are word-for-word
+copies of files other skills carry, because every skill folder must work when it is copied out alone.
+The script checks each document with the 11 models, and this repository's rules keep each model's
+schema beside it. Do not edit a copy by hand: the repository's `validate.py` fails when one differs
+from its original.
+
 ## Not this plugin
 
 - The **technical** build plan, how the app is built: `ceh-build-plan`. It reads the vision and
