@@ -22,12 +22,22 @@ without it nothing is checked.
 The `ceh-product-direction` README now says why that skill's folder holds files other skills also
 carry: each skill folder must work when it is copied out alone. The files themselves did not change.
 
+"Review and fix" and "check and fix" now run up to three rounds by themselves, so you no longer type
+the number. Each round reports, fixes and looks again, and the loop ends when a round passes. What is
+still open after the third is put to you. A number you type replaces the three, and "fix them" after
+a report joins the same loop. This covers reviews of a build plan, reviews of other unfinished work,
+and the check of a build against its plan, which had no such loop. A request for a review or a check
+alone is one round and then a question. A plain review could run a second round by itself before. No
+live session has used the new wording yet.
+
 ### Plugin versions
 
-| Plugin                  | Version |
-| ----------------------- | ------- |
-| `ceh-every-session`     | 2.12.2  |
-| `ceh-product-direction` | 2.3.1   |
+| Plugin                         | Version |
+| ------------------------------ | ------- |
+| `ceh-build-plan`               | 2.1.35  |
+| `ceh-check-build-against-plan` | 1.1.41  |
+| `ceh-every-session`            | 2.12.3  |
+| `ceh-product-direction`        | 2.3.1   |
 
 ### Added
 
@@ -40,6 +50,10 @@ carry: each skill folder must work when it is copied out alone. The files themse
   you can start.
 - The `ceh-product-direction` README explains the copied files in the `check-lifecycle` folder and
   that nobody should edit a copy by hand.
+- `ceh-build-plan:review-build-plan` and `ceh-every-session:review-anything` run up to three rounds
+  on a request to review and fix, and one round on a request to review.
+- `ceh-check-build-against-plan:check-build-against-plan` fixes and checks again, up to three rounds,
+  on a request to check and fix. Its two-reviewer gate keeps its own rounds in place of that loop.
 
 ## 2027-01-01
 

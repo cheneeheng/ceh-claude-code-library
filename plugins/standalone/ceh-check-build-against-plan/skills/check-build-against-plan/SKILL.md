@@ -67,6 +67,16 @@ feature that was never built. Done means every plan item has a status and the re
    check found them, and its `fixed` list notes each fix. The status and verdict after a fix show
    only in a new round, which a rerun of the whole check adds. A gate round is not a new round. So
    the result of the rerun Checks goes in the reply, not in the round's items.
+
+   A request for the check alone, or a check another skill starts, is one round: report, then ask. A
+   request that also asks for the fix, such as "check and fix", loops: fix every item you may fix,
+   then run steps 2, 3 and 6 again as a new round of the report. "Fix them" after a one-round report
+   joins the loop with that report as round 1, for the items the user chose. Stop when a round leaves
+   none of those items to fix, or after three rounds, or the number the user types. Then report what
+   is still open and ask the user, or only report with no user present. A fix the user asks for after
+   the last round gets its Checks rerun and no new round. A gated fix (step 5) runs its gate rounds
+   in place of this loop.
+
 5. **Gate the fix with two reviewers, when asked** ("gate it", "two reviewers", "don't trust one
    pass"). It costs two extra checks per round, so it runs only on request. After the fixes,
    dispatch two background subagents on the session's own model, in parallel, or one after the
@@ -144,8 +154,9 @@ Below the table: counts per status, Cannot verify items with what would settle t
 findings, and, in fix mode, what was fixed, what was left and the result of the rerun Checks. A
 gated fix keeps each gate round's per-reviewer result in the fixed round's `gate`, as step 5 says.
 End with a verdict: `Done` when no item is Gap, Deviation, Extra or Failing, `Not yet` when one is,
-`Cannot judge` when no item could be checked. After a fix the verdict stays as found: say so, and
-that a rerun of the whole check adds the round that can change it.
+`Cannot judge` when no item could be checked. After a fix with no later round, such as a gated one,
+the verdict stays as found: say so, and that a rerun of the whole check adds the round that can
+change it.
 
 Save the report, checking against a plan, to
 `.agents_workspace/product/review/build/<YYYYMMDD-HHMMSS>-<plan-slug>.yaml`, filling
@@ -177,4 +188,5 @@ edits and commit nothing. For a subject inside `.agents_workspace/`, make no bra
 commit to the workspace's own sync. With no user present, fix nothing and report the findings.
 
 This skill fixes only Gaps and Deviations whose correct form the plan states, as step 4 says, and
-records them in the round's `fixed`.
+records them in the round's `fixed`. A request to check and fix is the yes for all of them, and the
+closing question comes after the loop's last round, for what is still open.

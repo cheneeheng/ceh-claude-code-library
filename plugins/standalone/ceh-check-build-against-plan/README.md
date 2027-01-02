@@ -50,8 +50,11 @@ undo it.
 
 ### What the report shows after a fix
 
-The report keeps each finding and the verdict as the check found them, and lists what was fixed. To
-see the state after the fixes, ask for the check again, which adds a new round to the report.
+The report keeps each finding and the verdict as the check found them, and lists what was fixed. Say
+"check and fix" to have it fix the gaps and check again, for up to three rounds or the number you
+name, before it asks you. Each check adds a round to the report, and the newest one shows the state
+after the fixes. A fix gated by two reviewers adds no round: ask for the check again to see its
+result in the report.
 
 ### Gate the fix with two reviewers
 

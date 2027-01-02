@@ -145,16 +145,23 @@ quotes the plan, and the verdict is delivered.
 
 ## Rounds
 
-A review loop runs at most two rounds without asking: a full cold review, then one fix check.
+A request for a review alone, or a review another skill starts, is one round: report, then ask
+which findings to fix. A request that also asks for the fix, such as "review and fix", is the yes
+for the blocking findings and runs at most three rounds without asking: a full cold review, then
+fix checks. "Fix them" after a one-round report joins that loop with the report as round 1, for the
+findings the user chose. A number of rounds the user types replaces the three. Count this loop's
+rounds, not the earlier ones in the review file.
 
 - Round 1 is the full cold review of step 2. A round 1 with no blocking finding ends the loop: the
   advisory findings are fixed only on the owner's yes, with no further round.
 - After a round with blocking findings, the author fixes the blocking findings only. Advisory
   fixes wait for a passing verdict, because a fix made before the next round can add the defect
   that round finds.
-- A later round is a fix check only when the previous round raised blocking findings and this
-  session made the fixes, so it can quote the changed lines. A session that did not make them runs
-  a full cold round instead.
+- A later round runs only after a round with blocking findings the user wants fixed. One the user
+  left out stays open, goes to no fix check and starts no round: set the plan to `status: draft`,
+  and name the finding in the reply even when the fix check passes. A later round is a fix check
+  only when the previous round raised blocking findings and this session made the fixes, so it can
+  quote the changed lines. A session that did not make them runs a full cold round instead.
 - The fix check is one fresh subagent on the session's own model. Its brief holds the plan path
   and each blocking finding of the previous round, quoted from that round's Output, with the plan
   lines as they now read after its fix under it. It never gets the review file. It checks only
@@ -163,17 +170,17 @@ A review loop runs at most two rounds without asking: a full cold review, then o
   `skipped`.
 - After a passing verdict, Ready to build, the advisory findings are fixed only on the owner's
   yes, with no further round, and the reply says they were not re-reviewed.
-- When the fix check still has a blocking finding, start no round 3. Report the open blocking
-  findings and ask the owner once: run one more full round, fix them and build without a round, or
-  rethink. With no owner present, start no round, set the plan to `status: draft`, and report the
-  open findings. A later run on a review file whose last round is a fix check that still blocks
-  asks the same question first, unless the owner's own request is to review again, which is the
-  yes and runs a full cold round.
+- When the loop's last round still has a blocking finding, start no further one. Report the open
+  blocking findings and ask the owner once: run one more full round, fix them and build without a
+  round, or rethink. With no owner present, start no round, set the plan to `status: draft`, and
+  report the open findings. A later run on a review file whose last round is a fix check that still
+  blocks asks the same question first, unless the owner's own request is to review again, which is
+  the yes and runs a full cold round.
 - A Rethink verdict ends the loop.
 
-Why ask before round 3: a further round spends money, which the owner decides. Rounds 1 and 2 are
-the review and its fix check that the request already covers, and how many rounds a plan needs is
-not known up front, so asking once at that point is still asking once.
+Why ask after the last round: a further round spends money, which the owner decides. The request to
+review and fix already covers the rounds before it, and how many rounds a plan needs is not known
+up front, so asking once at that point is still asking once.
 
 ## Output
 
@@ -227,5 +234,5 @@ verdict, the blocking findings, the findings still open from earlier rounds, and
 ## Hands off to
 
 - On **Ready to build**, `ceh-build-plan:implement-from-plan` builds the plan phase by phase.
-- On **Revise first** after a fix check, the owner decides whether a further round runs, per
-  Rounds.
+- On **Revise first** after the loop's last round, the owner decides whether a further round runs,
+  per Rounds.

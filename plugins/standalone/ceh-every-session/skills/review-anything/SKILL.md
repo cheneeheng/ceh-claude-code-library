@@ -141,7 +141,8 @@ edits and commit nothing. For a subject inside `.agents_workspace/`, make no bra
 commit to the workspace's own sync. With no user present, fix nothing and report the findings.
 
 Fix the chosen blocking findings first and advisory ones only after a passing verdict, per Rounds,
-then set each fixed finding's `status` and add the fix to its `resolution`.
+then set each fixed finding's `status` and add the fix to its `resolution`. On a request to review
+and fix, the closing question comes after the loop's last round, for what is still open.
 
 ## Rules
 
@@ -149,21 +150,28 @@ then set each fixed finding's `status` and add the fix to its `resolution`.
   an earlier review, so its findings are its own, except in a fix check, per Rounds.
 - Every saved finding cites a place: `path:line`, or for something missing, the file or folder
   it belongs in.
-- With no human present the skill still runs whole: in place of the round-3 question it reports
-  the open blocking findings, per Rounds.
+- With no human present the skill still runs whole: in place of the question after the last round it
+  reports the open blocking findings, per Rounds.
 
 ## Rounds
 
-A review loop runs at most two rounds without asking: a full cold review, then one fix check.
+A request for a review alone, or a review another skill starts, is one round: report, then ask
+which findings to fix. A request that also asks for the fix, such as "review and fix", is the yes
+for the blocking findings and runs at most three rounds without asking: a full cold review, then
+fix checks. "Fix them" after a one-round report joins that loop with the report as round 1, for the
+findings the user chose. A number of rounds the user types replaces the three. Count this loop's
+rounds, not the earlier ones in the review file.
 
 - Round 1 is the full cold review of step 3. A round 1 with no blocking finding ends the loop: the
   advisory findings are fixed only on the owner's yes, with no further round.
 - After a round with blocking findings, the author fixes the blocking findings only. Advisory
   fixes wait for a passing verdict, because a fix made before the next round can add the defect
   that round finds.
-- A later round is a fix check only when the previous round raised blocking findings and this
-  session made the fixes, so it can quote the changed lines. A session that did not make them runs
-  a full cold round instead.
+- A later round runs only after a round with blocking findings the user wants fixed. One the user
+  left out stays open, goes to no fix check and starts no round: leave the subject not done,
+  and name the finding in the reply even when the fix check passes. A later round is a fix check
+  only when the previous round raised blocking findings and this session made the fixes, so it can
+  quote the changed lines. A session that did not make them runs a full cold round instead.
 - The fix check is one `ceh-every-session:independent-reader`. Its brief holds the kind `review`,
   the subject paths, the criteria, and each blocking finding of the previous round, quoted from
   that round's Output, with the subject's lines as they now read after its fix under it. It never gets the
@@ -172,17 +180,17 @@ A review loop runs at most two rounds without asking: a full cold review, then o
   "Fix check:".
 - After a passing verdict, Done, the advisory findings are fixed only on the owner's yes, with no
   further round, and the reply says they were not re-reviewed.
-- When the fix check still has a blocking finding, start no round 3. Report the open blocking
-  findings and ask the owner once: run one more full round, fix them and ship without a round, or
-  rethink. With no owner present, start no round, leave the subject not done, and report the open
-  findings. A later run on a review file whose last round is a fix check that still blocks asks
-  the same question first, unless the owner's own request is to review again, which is the yes
-  and runs a full cold round.
+- When the loop's last round still has a blocking finding, start no further one. Report the open
+  blocking findings and ask the owner once: run one more full round, fix them and ship without a
+  round, or rethink. With no owner present, start no round, leave the subject not done, and
+  report the open findings. A later run on a review file whose last round is a fix check that still
+  blocks asks the same question first, unless the owner's own request is to review again, which is
+  the yes and runs a full cold round.
 - A Cannot judge verdict ends the loop.
 
-Why ask before round 3: a further round spends money, which the owner decides. Rounds 1 and 2 are
-the review and its fix check that the request already covers, and how many rounds a subject needs
-is not known up front, so asking once at that point is still asking once.
+Why ask after the last round: a further round spends money, which the owner decides. The request to
+review and fix already covers the rounds before it, and how many rounds a subject needs is not known
+up front, so asking once at that point is still asking once.
 
 ## Output
 

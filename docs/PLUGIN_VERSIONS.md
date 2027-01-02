@@ -16,14 +16,14 @@ a removed plugin loses its row.
 | ------------------------------ | ------- | ------------ |
 | `ceh-ag-ui`                    | 1.2.0   | `2026-12-24` |
 | `ceh-blog-and-seo`             | 2.0.36  | `2027-01-01` |
-| `ceh-build-plan`               | 2.1.34  | `2027-01-01` |
+| `ceh-build-plan`               | 2.1.35  | `2027-01-02` |
 | `ceh-product-direction`        | 2.3.1   | `2027-01-02` |
-| `ceh-check-build-against-plan` | 1.1.40  | `2027-01-01` |
+| `ceh-check-build-against-plan` | 1.1.41  | `2027-01-02` |
 | `ceh-codebase-explanation`     | 1.3.42  | `2027-01-01` |
 | `ceh-coding-conduct`           | 2.6.1   | `2027-01-01` |
 | `ceh-competitor-analysis`      | 1.2.35  | `2026-12-25` |
 | `ceh-documentation`            | 1.0.27  | `2027-01-01` |
-| `ceh-every-session`            | 2.12.2  | `2027-01-02` |
+| `ceh-every-session`            | 2.12.3  | `2027-01-02` |
 | `ceh-git-workflow`             | 3.0.38  | `2027-01-01` |
 | `ceh-python-library`           | 1.0.9   | `2027-01-01` |
 | `ceh-python-service`           | 1.1.27  | `2026-12-25` |
