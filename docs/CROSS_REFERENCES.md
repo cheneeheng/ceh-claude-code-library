@@ -1327,10 +1327,12 @@ that edits it, the cold round, re-checking open findings, merging a round, and t
 | ---------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` | § Rounds | Verdict names (Done and Cannot judge for Ready to build and Rethink), the fix checker (`independent-reader`, marked by a `summary` opening "Fix check:", whose brief also holds the kind `review` and the criteria, and which returns its own fenced `yaml` block in the `general-review/v2` keys where the canonical's subagent returns the `plan-review/v4` keys), round 1 as step 3 for step 2, "leave the subject not done" for "set the plan to `status: draft`", and "subject" and "ship" for "plan" and "build" |
 
-**Shared:** the round rule, word for word otherwise: a full cold round 1, blocking fixes only
-before round 2, a fix check as round 2 that gets the previous round's blocking findings and the
-changed lines but never the review file, advisory fixes after a passing verdict with no further
-round, and one question to the owner before any round 3, with the no-owner path and the reason.
+**Shared:** the round rule, word for word otherwise: one round on a plain request, at most three on
+a request that also asks for the fix or the number the user types, a full cold round 1, blocking
+fixes only before a later round, which is a fix check that gets the previous round's blocking
+findings and the changed lines but never the review file, a finding the user left out starting no
+round, advisory fixes after a passing verdict with no further round, and one question to the owner
+after the loop's last round, with the no-owner path and the reason.
 
 ## Generic review and audit routing
 
@@ -1350,14 +1352,14 @@ no-loop rule, and only then the owner table of that kind. Security of a codebase
 
 **Canonical:** `plugins/standalone/ceh-every-session/skills/review-anything/SKILL.md` — § Fixing findings, first paragraph
 
-| Copy                                                                                       | Section           | Diverges                                                                                               |
-| ------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------ |
-| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`                        | § Fixing findings | adds a paragraph: one Blocker per yes, then re-runs the personas that stalled on it, as step 7 says    |
-| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md`             | § Fixing findings | same as `review-interface`                                                                             |
-| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`                   | § Fixing findings | adds a paragraph: every Blocker before any Polish, as step 3 says                                      |
-| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`                         | § Fixing findings | adds a paragraph: blocking findings first, each fix recorded in `fixed` and the finding's `status`     |
-| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Fixing findings | adds a paragraph: only Gaps and Deviations whose form the plan states, recorded in the round's `fixed` |
-| `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md`                    | § Fixing findings | adds a paragraph: commits on the PR's own branch, and Gate mode keeps its own loop                     |
+| Copy                                                                                       | Section           | Diverges                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins/standalone/ceh-usability/skills/review-interface/SKILL.md`                        | § Fixing findings | adds a paragraph: one Blocker per yes, then re-runs the personas that stalled on it, as step 7 says                                                                                                           |
+| `plugins/standalone/ceh-usability/skills/simulate-newcomer-first-run/SKILL.md`             | § Fixing findings | same as `review-interface`                                                                                                                                                                                    |
+| `plugins/standalone/ceh-usability/skills/review-error-messages/SKILL.md`                   | § Fixing findings | adds a paragraph: every Blocker before any Polish, as step 3 says                                                                                                                                             |
+| `plugins/standalone/ceh-testing/skills/review-test-suite/SKILL.md`                         | § Fixing findings | adds a paragraph: blocking findings first, each fix recorded in `fixed` and the finding's `status`                                                                                                            |
+| `plugins/standalone/ceh-check-build-against-plan/skills/check-build-against-plan/SKILL.md` | § Fixing findings | adds a paragraph: only Gaps and Deviations whose form the plan states, recorded in the round's `fixed`, and "check and fix" as the yes for all of them, with the closing question after the loop's last round |
+| `plugins/standalone/ceh-git-workflow/skills/write-code-review/SKILL.md`                    | § Fixing findings | adds a paragraph: commits on the PR's own branch, and Gate mode keeps its own loop                                                                                                                            |
 
 **Shared:** the closing question once after the report, fixing only the chosen findings directly
 with no fix record or plan, a request that itself asks for the change counting as the yes, a
