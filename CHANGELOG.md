@@ -19,12 +19,15 @@ each other or lack proof. It changes nothing, suggests no next step and starts n
 starts it by itself. Type `skip` and the names of documents to leave out of one run. It needs uv, and
 without it nothing is checked.
 
+The `ceh-product-direction` README now says why that skill's folder holds files other skills also
+carry: each skill folder must work when it is copied out alone. The files themselves did not change.
+
 ### Plugin versions
 
 | Plugin                  | Version |
 | ----------------------- | ------- |
 | `ceh-every-session`     | 2.12.2  |
-| `ceh-product-direction` | 2.3.0   |
+| `ceh-product-direction` | 2.3.1   |
 
 ### Added
 
@@ -35,6 +38,8 @@ without it nothing is checked.
 
 - `ceh-every-session:whats-next` lists `ceh-product-direction:check-lifecycle` among the skills only
   you can start.
+- The `ceh-product-direction` README explains the copied files in the `check-lifecycle` folder and
+  that nobody should edit a copy by hand.
 
 ## 2027-01-01
 
