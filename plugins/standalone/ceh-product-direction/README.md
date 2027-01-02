@@ -1,6 +1,6 @@
 # ceh-product-direction
 
-Decide what to build and whether it is worth it. The plugin has four entry points:
+Decide what to build and whether it is worth it. The plugin has five entry points:
 
 - `write-vision-and-strategy` writes down a repo's direction so later decisions can be settled
   from it: `VISION.yaml`, why the repo exists and which principles decide, and `STRATEGY.yaml`, how
@@ -14,33 +14,37 @@ Decide what to build and whether it is worth it. The plugin has four entry point
 - `develop-business-plan` turns a product idea, or an existing app plan, into a validated business
   plan with a clear product-market fit (PMF). It drafts from what already exists, then questions
   the plan's weakest assumption until an 8-point readiness gate passes.
+- `check-lifecycle` reports whether the product's documents are in order: which are missing, which
+  fail their format check, and where two of them disagree. It changes nothing.
 
 ## Install
 
 See [Getting started](../../../docs/GETTING_STARTED.md). Checking and rendering the YAML files
 needs [uv](https://docs.astral.sh/uv/). Without it each file is saved unchecked, its Markdown is
 not rendered, and the agent is told once per session that the file went unchecked. The unit
-economics are then written without calculated figures. The business plan's HTML page needs Node.js 18+ and network access. Without them the Markdown is still written
+economics are then written without calculated figures, and `check-lifecycle` checks nothing and says
+so. The business plan's HTML page needs Node.js 18+ and network access. Without them the Markdown is still written
 and the HTML is skipped.
 
 ## Skills
 
-| Skill                           | Say or type                                                                                                                | What it does                                                                                                 |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `write-vision-and-strategy`     | "write the vision doc", "create a strategy doc", `/ceh-product-direction:write-vision-and-strategy`                        | Drafts `VISION.yaml` and `STRATEGY.yaml` from what the repo shows, then confirms them with its owner         |
-| `write-product-requirements`    | "write the PRD", "break the product into features", `/ceh-product-direction:write-product-requirements`                    | Drafts `PRD.yaml`, the product's features with requirements and acceptance criteria, then confirms it        |
-| `write-functional-architecture` | "write the functional architecture", "how do the features connect", `/ceh-product-direction:write-functional-architecture` | Drafts `FUNCTIONAL_ARCHITECTURE.yaml` from the PRD, walks it for gaps, then asks only where a choice is open |
-| `develop-business-plan`         | "write a business plan", "validate my product idea", "run a premortem", `/ceh-product-direction:develop-business-plan`     | The entry point for a business plan: finds the plan, works out the moment, and calls the right specialist    |
-| `find-product-market-fit`       | Called by `develop-business-plan`                                                                                          | Drafts the plan, then asks and revises until the PMF readiness gate passes                                   |
-| `review-business-plan`          | Called by `develop-business-plan`                                                                                          | Report-only board review: scores seven lenses and names the one finding that most changes the plan           |
-| `sharpen-strategy`              | Called by `develop-business-plan`                                                                                          | Where to play, how to win, what to refuse, checked against nine tests                                        |
-| `stress-test-unit-economics`    | Called by `develop-business-plan`                                                                                          | A script calculates the per-unit model, 18 months of cash and the one input that kills the business          |
-| `plan-go-to-market`             | Called by `develop-business-plan`                                                                                          | The first ten customers, one channel, its arithmetic, and a pass-or-fail channel test                        |
-| `run-premortem`                 | Called by `develop-business-plan`                                                                                          | Writes how the business failed, with a warning signal, kill criterion and loss cap per top risk              |
-| `set-operating-plan`            | Called by `develop-business-plan`                                                                                          | A 90-day plan: at most three objectives, owned key results, weekly inputs, a stop-doing list                 |
-| `write-investor-materials`      | Called by `develop-business-plan`                                                                                          | A deck outline and outreach notes from a validated plan, every claim citing its plan section                 |
+| Skill                           | Say or type                                                                                                                | What it does                                                                                                                                           |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `write-vision-and-strategy`     | "write the vision doc", "create a strategy doc", `/ceh-product-direction:write-vision-and-strategy`                        | Drafts `VISION.yaml` and `STRATEGY.yaml` from what the repo shows, then confirms them with its owner                                                   |
+| `write-product-requirements`    | "write the PRD", "break the product into features", `/ceh-product-direction:write-product-requirements`                    | Drafts `PRD.yaml`, the product's features with requirements and acceptance criteria, then confirms it                                                  |
+| `write-functional-architecture` | "write the functional architecture", "how do the features connect", `/ceh-product-direction:write-functional-architecture` | Drafts `FUNCTIONAL_ARCHITECTURE.yaml` from the PRD, walks it for gaps, then asks only where a choice is open                                           |
+| `develop-business-plan`         | "write a business plan", "validate my product idea", "run a premortem", `/ceh-product-direction:develop-business-plan`     | The entry point for a business plan: finds the plan, works out the moment, and calls the right specialist                                              |
+| `check-lifecycle`               | Only by typing `/ceh-product-direction:check-lifecycle [product folder] [skip <document>, ...]`                            | Reports which product documents are missing, fail their format check or disagree, and changes nothing. See [The lifecycle check](#the-lifecycle-check) |
+| `find-product-market-fit`       | Called by `develop-business-plan`                                                                                          | Drafts the plan, then asks and revises until the PMF readiness gate passes                                                                             |
+| `review-business-plan`          | Called by `develop-business-plan`                                                                                          | Report-only board review: scores seven lenses and names the one finding that most changes the plan                                                     |
+| `sharpen-strategy`              | Called by `develop-business-plan`                                                                                          | Where to play, how to win, what to refuse, checked against nine tests                                                                                  |
+| `stress-test-unit-economics`    | Called by `develop-business-plan`                                                                                          | A script calculates the per-unit model, 18 months of cash and the one input that kills the business                                                    |
+| `plan-go-to-market`             | Called by `develop-business-plan`                                                                                          | The first ten customers, one channel, its arithmetic, and a pass-or-fail channel test                                                                  |
+| `run-premortem`                 | Called by `develop-business-plan`                                                                                          | Writes how the business failed, with a warning signal, kill criterion and loss cap per top risk                                                        |
+| `set-operating-plan`            | Called by `develop-business-plan`                                                                                          | A 90-day plan: at most three objectives, owned key results, weekly inputs, a stop-doing list                                                           |
+| `write-investor-materials`      | Called by `develop-business-plan`                                                                                          | A deck outline and outreach notes from a validated plan, every claim citing its plan section                                                           |
 
-You invoke the first four. The other eight have no slash command: `develop-business-plan` calls
+You invoke the first five, and Claude never starts `check-lifecycle` by itself. The other eight have no slash command: `develop-business-plan` calls
 the right one and then names the one to run next. When a specialist drops the gate below 8/8, it
 sets the plan back to `status: draft` in the same edit.
 
@@ -154,6 +158,32 @@ plan unchanged.
 The business plan may read the vision, the strategy and the build plans. No vision, strategy,
 requirements, build plan or decision rule reads the business plan, so its guesses, tests and dates
 stay in it. Product changes found while validating go into a new `ceh-build-plan` plan.
+`check-lifecycle` opens it only to check its format and to compare its date and gate score with the
+investor files, and the report repeats none of its content.
+
+### The lifecycle check
+
+Type `/ceh-product-direction:check-lifecycle` from the repository root, at any time. The reply is one
+report in three parts:
+
+1. Is each document there? One line per document, and for a missing one the command that leads to it.
+2. Does each pass its format check? The errors of each file, every build plan included.
+3. Do they agree? Each place where two documents contradict each other, such as a feature marked
+   built whose build plan is not, and each built plan or test result with no proof behind it.
+
+What the check could not compare is listed at the end with the reason. Nothing is saved, edited or
+started. It always expects the full lifecycle, however small the project is, while
+`ceh-every-session:whats-next` suggests the next step from where the work is now.
+
+To leave documents out of one run, type `skip` and their names, as in
+`/ceh-product-direction:check-lifecycle skip investor deck, outreach notes`. The names are
+`competitor reports`, `business plan`, `investor deck`, `outreach notes`, `vision`, `strategy`,
+`prd`, `functional architecture`, `build plans`, `architecture` and `evidence`. The report names
+what was skipped and any name it does not know, and the next run expects all eleven again.
+
+It looks in `.agents_workspace/product/`, or in the product folder you type before `skip` or your
+`CLAUDE.md` names. The competitor reports are read from `.agents_workspace/competitor-analysis/`, and
+a vision or strategy is also found in `docs/` and the repository root.
 
 ## Not this plugin
 

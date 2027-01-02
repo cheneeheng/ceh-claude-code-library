@@ -24,7 +24,7 @@ updates it, its `schema:` line included.
 ## investor-outreach/v2: YAML with generated Markdown
 
 An `investor-outreach/v2` file is `INVESTOR_OUTREACH.yaml`, a copy of
-`../assets/investor-outreach.template.yaml`, and `INVESTOR_OUTREACH.md` is generated from it in
+`investor-outreach.template.yaml`, and `INVESTOR_OUTREACH.md` is generated from it in
 the layout above, beside it. The YAML is the source: agents read and edit it, and nobody edits the
 Markdown, which opens with `generated_from: INVESTOR_OUTREACH.yaml` and a do-not-edit
 `generated_note`. The email body sits unchanged between the prettier-ignore markers, so copy it

@@ -479,6 +479,9 @@ the initial backend directory tree. Add it here as a copy if `ceh-scaffolding` i
 | `plugins/standalone/ceh-session-orchestration/scripts/artifact.py`                                                                | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-session-orchestration/scripts/artifact-render-hook.py`                                                    | whole file                                                  | none                                                                             |
 | `plugins/standalone/ceh-session-orchestration/scripts/generated-md-guard.py`                                                      | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/plan-schema.md`                                       | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/plan-model.py`                                        | whole file                                                  | none                                                                             |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/scripts/artifact.py`                                             | whole file                                                  | none                                                                             |
 | `ceh-build-plan:review-build-plan`, `ceh-build-plan:implement-from-plan`, `ceh-check-build-against-plan:check-build-against-plan` | the "A `plan/v2` plan is checked first" paragraph in step 1 | `implement-from-plan` adds where a Status note and a Record entry go in the YAML |
 
 **Shared:** the whole plan format, byte for byte: the `.agents_workspace/product/plan/<YYYYMMDD-HHMMSS>-<slug>.yaml` location and the slug lookup, the
@@ -493,6 +496,8 @@ three skills that find a plan with `artifact.py list`, where only the statuses d
 `ceh-product-direction`'s `find-product-market-fit`, `write-product-requirements` and
 `write-vision-and-strategy`, and `ceh-build-plan:write-technical-design`, only read plans. They
 leave out a plan whose check fails and name it, where the skills that act on one plan stop.
+`ceh-product-direction:check-lifecycle` only reads plans too, and reports each error. It carries the
+schema and model of every format it checks, each registered in that format's entry.
 
 ## Architecture template and schema
 
@@ -521,6 +526,8 @@ leave out a plan whose check fails and name it, where the skills that act on one
 | `plugins/standalone/ceh-build-plan/skills/review-build-plan/references/architecture-model.py`                 | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/architecture-schema.md` | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/architecture-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/architecture-schema.md`           | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/architecture-model.py`            | whole file | none     |
 
 **Shared:** the `.agents_workspace/product/ARCHITECTURE.yaml` location and layout: its `schema:` line, the Overview, the diagram
 sections, the Technical Design section, and the Key Decisions entry shape. `document-architecture`
@@ -531,8 +538,8 @@ the code matches it, so each plugin carries a copy to work installed alone.
 `write-build-plan` only reads the file, so a plan follows its decisions, and carries a copy to
 check it first. `find-product-market-fit` only reads the file, and carries a copy to check
 `ARCHITECTURE.yaml` before its intake reads it. `review-build-plan` and
-`write-vision-and-strategy` do the same before they read it. `validate.py` fails when a copy
-differs from the canonical file.
+`write-vision-and-strategy` do the same before they read it. `check-lifecycle` only checks it.
+`validate.py` fails when a copy differs from the canonical file.
 
 ## Evidence format
 
@@ -550,12 +557,14 @@ differs from the canonical file.
 | `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/evidence-model.py`   | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/evidence-schema.md`    | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/evidence-model.py`     | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/evidence-schema.md`            | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/evidence-model.py`             | whole file | none     |
 
 **Shared:** the `evidence/v2` format. `write-evidence-report` owns
 `.agents_workspace/product/EVIDENCE.yaml`, and `draft-post` and `write-project-listing-text` read its newest run's
 claims and area statuses. `write-product-requirements`, `write-vision-and-strategy` and
-`find-product-market-fit` read its newest run for the next version. Each carries a copy to check the
-file before reading it.
+`find-product-market-fit` read its newest run for the next version, and `check-lifecycle` its newest
+run's area statuses. Each carries a copy to check the file before reading it.
 `validate.py` fails when a copy differs from the canonical file.
 
 ## QA report format
@@ -660,11 +669,16 @@ when a copy differs from the canonical file.
 | `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/vision-model.py`                         | whole file | none     |
 | `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/vision-schema.md`        | whole file | none     |
 | `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/vision-model.py`         | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/vision-schema.md`              | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/vision-model.py`               | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/strategy-schema.md`            | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/strategy-model.py`             | whole file | none     |
 
 **Shared:** the `vision/v2` and `strategy/v2` formats.
 `write-vision-and-strategy` owns both files, and `write-product-requirements`, `write-build-plan`,
 `review-build-plan` and `write-technical-design` read them, so each carries a copy to check `VISION.yaml` and `STRATEGY.yaml` before reading them.
 `draft-post` and `write-project-listing-text` read only `VISION.yaml`, so they carry only its two files.
+`check-lifecycle` only checks both files.
 `validate.py` fails when a copy differs from the canonical file.
 
 ## PRD format
@@ -687,13 +701,16 @@ when a copy differs from the canonical file.
 | `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/prd-model.py`                          | whole file | none     |
 | `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/prd-schema.md`         | whole file | none     |
 | `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/prd-model.py`          | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/prd-schema.md`               | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/prd-model.py`                | whole file | none     |
 
 **Shared:** the `prd/v2` format. `write-product-requirements` owns the file.
 `write-build-plan` reads the feature it plans and links the plan back, and `implement-from-plan`
 sets a feature `built`, so each carries a copy to check `PRD.yaml` before reading it and to render
 it after its edit. `whats-next` only reads it, to name the next feature to plan, and
 `write-technical-design` only reads it, for the features the design must serve. `draft-post` and
-`write-project-listing-text` only read it, for who each feature is for and which are built. Each
+`write-project-listing-text` only read it, for who each feature is for and which are built, and
+`check-lifecycle` compares its features with their plans and the functional architecture. Each
 carries a copy to check it first. `validate.py` fails when a copy differs from the canonical file.
 
 ## Functional architecture format
@@ -706,11 +723,13 @@ carries a copy to check it first. `validate.py` fails when a copy differs from t
 | `plugins/standalone/ceh-build-plan/skills/write-build-plan/references/functional-architecture-model.py`        | whole file | none     |
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/functional-architecture-schema.md` | whole file | none     |
 | `plugins/standalone/ceh-build-plan/skills/write-technical-design/references/functional-architecture-model.py`  | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/functional-architecture-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/functional-architecture-model.py`  | whole file | none     |
 
 **Shared:** the `functional-architecture/v1` format. `write-functional-architecture` owns the file.
 `write-technical-design` reads it for the states and hand-overs the design must carry, and
-`write-build-plan` for how the planned feature connects, so each carries a copy to check
-`FUNCTIONAL_ARCHITECTURE.yaml` before reading it. `validate.py` fails when a copy differs from the
+`write-build-plan` for how the planned feature connects, and `check-lifecycle` compares its features
+with the PRD's, so each carries a copy to check `FUNCTIONAL_ARCHITECTURE.yaml` before reading it. `validate.py` fails when a copy differs from the
 canonical file.
 
 ## Fix record format
@@ -826,12 +845,15 @@ own copy of the model first. `validate.py` fails when a copy differs from the ca
 | `plugins/standalone/ceh-product-direction/skills/write-vision-and-strategy/references/competitor-report-model.py`   | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/competitor-report-schema.md`    | whole file | none     |
 | `plugins/standalone/ceh-product-direction/skills/find-product-market-fit/references/competitor-report-model.py`     | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/competitor-report-schema.md`            | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/competitor-report-model.py`             | whole file | none     |
 
 **Shared:** the `competitor-report/v1` layout and the `competitor-report/v2` YAML with its model.
 `analyze-competitor` writes the report. `compare-competitors` checks each one with its own copy of
 the model and reads it by key, and so do `write-product-requirements`, `write-vision-and-strategy`
 and `find-product-market-fit`, which take only `verdict` and `take`, and the last also
-`competitor`. `validate.py` fails when a copy differs from the canonical file.
+`competitor`. `check-lifecycle` only checks each report. `validate.py` fails when a copy differs from
+the canonical file.
 
 ## Shape reads what the last round learned
 
@@ -1205,11 +1227,29 @@ carries its own copy: `draft-post` writes drafts, `edit-post` reads and revises 
 | `plugins/standalone/ceh-blog-and-seo/skills/draft-post/references/business-plan-model.py`                       | whole file | none     |
 | `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/business-plan-schema.md`      | whole file | none     |
 | `plugins/standalone/ceh-blog-and-seo/skills/write-project-listing-text/references/business-plan-model.py`       | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/business-plan-schema.md`            | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/business-plan-model.py`             | whole file | none     |
 
 **Shared:** the business plan format. `find-product-market-fit` drafts the plan,
 and every specialist reads it, so each of the nine skills carries a copy. `ceh-blog-and-seo:draft-post`
 and `ceh-blog-and-seo:write-project-listing-text` read it for audience and positioning, and carry a copy to
-check `BUSINESS_PLAN.yaml` before reading it.
+check `BUSINESS_PLAN.yaml` before reading it. `check-lifecycle` carries one to check the file and to
+compare its date and gate with the investor files.
+
+## Investor material formats
+
+**Canonical:** whole files, `plugins/standalone/ceh-product-direction/skills/write-investor-materials/references/investor-deck-schema.md`, `plugins/standalone/ceh-product-direction/skills/write-investor-materials/references/investor-deck-model.py`, `plugins/standalone/ceh-product-direction/skills/write-investor-materials/references/investor-outreach-schema.md`, `plugins/standalone/ceh-product-direction/skills/write-investor-materials/references/investor-outreach-model.py`
+
+| Copy                                                                                                     | Section    | Diverges |
+| -------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/investor-deck-schema.md`     | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/investor-deck-model.py`      | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/investor-outreach-schema.md` | whole file | none     |
+| `plugins/standalone/ceh-product-direction/skills/check-lifecycle/references/investor-outreach-model.py`  | whole file | none     |
+
+**Shared:** the `investor-deck/v2` and `investor-outreach/v2` formats. `write-investor-materials`
+writes both files, and `check-lifecycle` checks them and compares them with the business plan.
+`validate.py` fails when a copy differs from the canonical file.
 
 ## Competitor report page
 

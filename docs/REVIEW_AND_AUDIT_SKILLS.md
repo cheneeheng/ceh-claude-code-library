@@ -58,3 +58,6 @@ review and verdict.
   unfinished work, so it is neither a review nor an audit.
 - `ceh-every-session:independent-reader` and `ceh-usability:newcomer-simulator` are agents the
   skills above dispatch. They return findings to their caller and save nothing themselves.
+- `ceh-product-direction:check-lifecycle` reports which product documents are missing, fail their
+  format check or disagree. It gives no verdict and no severity, saves nothing, and the documents it
+  reads are partly finished and partly not.
