@@ -159,9 +159,10 @@ rounds, not the earlier ones in the review file.
   that round finds.
 - A later round runs only after a round with blocking findings the user wants fixed. One the user
   left out stays open, goes to no fix check and starts no round: set the plan to `status: draft`,
-  and name the finding in the reply even when the fix check passes. A later round is a fix check
-  only when the previous round raised blocking findings and this session made the fixes, so it can
-  quote the changed lines. A session that did not make them runs a full cold round instead.
+  and name the finding in the reply even when the fix check passes. A new blocking finding in the
+  changed lines belongs to the loop. A later round is a fix check only when the previous round raised
+  blocking findings and this session made the fixes, so it can quote the changed lines. A session
+  that did not make them runs a full cold round instead.
 - The fix check is one fresh subagent on the session's own model. Its brief holds the plan path
   and each blocking finding of the previous round, quoted from that round's Output, with the plan
   lines as they now read after its fix under it. It never gets the review file. It checks only
@@ -233,6 +234,7 @@ verdict, the blocking findings, the findings still open from earlier rounds, and
 
 ## Hands off to
 
-- On **Ready to build**, `ceh-build-plan:implement-from-plan` builds the plan phase by phase.
-- On **Revise first** after the loop's last round, the owner decides whether a further round runs,
-  per Rounds.
+- On **Ready to build** with no blocking finding still open, `ceh-build-plan:implement-from-plan`
+  builds the plan phase by phase.
+- On **Revise first**, the owner decides, per Rounds: after a one-round review which findings to fix,
+  and after the loop's last round whether a further round runs.

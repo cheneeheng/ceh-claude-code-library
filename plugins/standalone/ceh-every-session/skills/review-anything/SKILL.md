@@ -169,9 +169,10 @@ rounds, not the earlier ones in the review file.
   that round finds.
 - A later round runs only after a round with blocking findings the user wants fixed. One the user
   left out stays open, goes to no fix check and starts no round: leave the subject not done,
-  and name the finding in the reply even when the fix check passes. A later round is a fix check
-  only when the previous round raised blocking findings and this session made the fixes, so it can
-  quote the changed lines. A session that did not make them runs a full cold round instead.
+  and name the finding in the reply even when the fix check passes. A new blocking finding in the
+  changed lines belongs to the loop. A later round is a fix check only when the previous round raised
+  blocking findings and this session made the fixes, so it can quote the changed lines. A session
+  that did not make them runs a full cold round instead.
 - The fix check is one `ceh-every-session:independent-reader`. Its brief holds the kind `review`,
   the subject paths, the criteria, and each blocking finding of the previous round, quoted from
   that round's Output, with the subject's lines as they now read after its fix under it. It never gets the
