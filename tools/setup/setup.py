@@ -218,6 +218,7 @@ PLUGINS = {
             "python3": ["hooks"],
             "uv": [
                 "hooks",
+                "check-lifecycle",
                 "develop-business-plan",
                 "find-product-market-fit",
                 "plan-go-to-market",

@@ -27,7 +27,7 @@ it, its `schema:` line included.
 ## investor-deck/v2: YAML with generated Markdown
 
 An `investor-deck/v2` deck is `INVESTOR_DECK.yaml`, a copy of
-`../assets/investor-deck.template.yaml`, and `INVESTOR_DECK.md` is generated from it in the layout
+`investor-deck.template.yaml`, and `INVESTOR_DECK.md` is generated from it in the layout
 above, beside it. The YAML is the source: agents read and edit it, and nobody edits the Markdown,
 which opens with `generated_from: INVESTOR_DECK.yaml` and a do-not-edit `generated_note`. The
 format in code is `investor-deck-model.py` beside this file, and `scripts/artifact.py` in the

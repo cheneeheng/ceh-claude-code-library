@@ -9,6 +9,33 @@ before this repo live in
 
 ---
 
+## 2027-01-02
+
+One command now tells you whether a project's product documents are in order. Each skill checks only
+the file it opens, so nobody noticed a document that was never written, or two that disagree. Type
+`/ceh-product-direction:check-lifecycle`, and a script compares the project with the full lifecycle:
+which of the eleven documents are missing, which fail their format check, and where they contradict
+each other or lack proof. It changes nothing, suggests no next step and starts no skill. Claude never
+starts it by itself. Type `skip` and the names of documents to leave out of one run. It needs uv, and
+without it nothing is checked.
+
+### Plugin versions
+
+| Plugin                  | Version |
+| ----------------------- | ------- |
+| `ceh-every-session`     | 2.12.2  |
+| `ceh-product-direction` | 2.3.0   |
+
+### Added
+
+- `ceh-product-direction:check-lifecycle`, a skill only you can start, reports which product
+  documents are missing, fail their format check or disagree.
+
+### Changed
+
+- `ceh-every-session:whats-next` lists `ceh-product-direction:check-lifecycle` among the skills only
+  you can start.
+
 ## 2027-01-01
 
 Text the skills publish no longer gives away what stands in your private `.agents_workspace/`. That

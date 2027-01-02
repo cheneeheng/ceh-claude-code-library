@@ -63,6 +63,10 @@ Every path below is under `.agents_workspace/product/` in the target repo.
 | Prove | the plan, the code                                                                                                                                                            | `EVIDENCE.yaml` and its generated `EVIDENCE.md`: tests, QA, security, usability, performance                                                |
 | Tell  | `VISION.yaml`, `PRD.yaml`, `business/BUSINESS_PLAN.yaml` and `EVIDENCE.yaml` when present, each checked first (the `.md` when no YAML exists)                                 | posts, listings, SEO pages                                                                                                                  |
 
+`ceh-product-direction:check-lifecycle` expects every `.yaml` in the Writes column, and three
+documents that are not in it: the investor deck, the outreach notes and the competitor reports. A
+test reads the table and fails when the skill's list and the Writes column differ.
+
 Shape to Build: `ceh-product-direction` writes `VISION.yaml` and `STRATEGY.yaml`, and
 `ceh-build-plan` reads them, putting what a plan would contradict under Open, and writes the
 plan that it builds from and `ceh-check-build-against-plan` reads. `ceh-product-direction` also
