@@ -133,29 +133,27 @@ def newest_first(path: Path) -> tuple:
     return bool(artifact.PLAN_TIME.match(path.name)), path.name
 
 
+def holds(path: Path, line: str) -> bool:
+    """Whether a file is a YAML, or a Markdown with no YAML beside it and this frontmatter line."""
+    if path.suffix != ".md" or path.with_suffix(".yaml").exists():
+        return path.suffix == ".yaml"
+    # Any Markdown may sit in these folders, in any encoding, and must not stop the check.
+    text = path.read_text(encoding="utf-8", errors="replace")
+    front = artifact.FRONTMATTER.match(text)
+    return bool(front and re.search(line, front[1], re.M))
+
+
 def plan_files(product: Path) -> list[Path]:
     """Every plan, newest first: each YAML, and each Markdown plan with no YAML beside it."""
     files = [p for f in ("plan", "plans") for p in (product / f).glob("*.*")]
-    found = [
-        p
-        for p in files
-        if p.suffix == ".yaml" or (p.suffix == ".md" and artifact.plan_row(p))
-    ]
+    found = [p for p in files if holds(p, r"^status: *\S")]
     return sorted(found, key=newest_first, reverse=True)
 
 
 def report_files() -> list[Path]:
     """Every competitor report, the older Markdown ones that have no YAML included."""
-
-    def is_report(p: Path) -> bool:
-        if p.suffix == ".yaml":
-            return True
-        if p.suffix != ".md" or p.with_suffix(".yaml").exists():
-            return False
-        front = artifact.FRONTMATTER.match(p.read_text(encoding="utf-8"))
-        return bool(front and re.search(r"^schema: competitor-report/v1\b", front[1], re.M))  # fmt: skip
-
-    return sorted(p for p in COMPETITORS.glob("*.*") if is_report(p))
+    line = r"^schema: competitor-report/v1\b"
+    return sorted(p for p in COMPETITORS.glob("*.*") if holds(p, line))
 
 
 def group(files: list[Doc], folder: Path) -> Doc:
@@ -163,7 +161,8 @@ def group(files: list[Doc], folder: Path) -> Doc:
     if not files:
         return Doc(folder, "missing")
     if all(f.state == "markdown only" for f in files):
-        return Doc(folder, "markdown only")
+        # An older project keeps its plans in `plans/`.
+        return Doc(files[0].path.parent, "markdown only")
     return Doc(folder, "ok", data={})
 
 
@@ -192,10 +191,14 @@ def count(n: int, noun: str) -> str:
 
 
 def names(paths: list[Path]) -> str:
-    """`: <file>, ...`, the end of a line that counts files, cut to the newest ones. The paths are
-    newest first."""
-    shown = ", ".join(f"`{p.name}`" for p in paths[:MAX_FILES])
-    return f": {shown}" if len(paths) <= MAX_FILES else f", the five newest: {shown}"
+    """`: <file>, ...`, the end of a line that counts files, cut to the first ones. Plans come newest
+    first, and a file with no time in its name has no known age."""
+    cut = paths[:MAX_FILES]
+    shown = ", ".join(f"`{p.name}`" for p in cut)
+    if len(paths) <= MAX_FILES:
+        return f": {shown}"
+    dated = all(artifact.PLAN_TIME.match(p.name) for p in cut)
+    return f", {'the five newest' if dated else 'five of them'}: {shown}"
 
 
 def unread(docs: dict[str, Doc], *needed: str) -> str:
@@ -523,7 +526,7 @@ def main(argv: list[str]) -> int:
     results = [read(*job) for job in jobs]
     yaml_plans = [p for p in plan_paths if p.suffix == ".yaml"]
     if len(yaml_plans) > MAX_FILES:
-        # A repo may keep hundreds of plans, at 0.2 s each.
+        # A repo may keep hundreds of plans, and each takes a noticeable part of a second.
         with ProcessPoolExecutor(4) as pool:
             results += pool.map(read, yaml_plans, ["plan"] * len(yaml_plans))
     else:

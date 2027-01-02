@@ -385,7 +385,20 @@ def _(files):
     features(files, feature("F01", plans=paths))
 
 
+@case("six plans without a time")
+def _(files):
+    for n in range(1, 7):
+        files[f"{PRODUCT}plan/p{n}.yaml"] = plan(events=["Evidence"])
+
+
 # Check 1 and 2.
+@case("Markdown in another encoding")
+def _(files):
+    del files[PLAN]
+    files[PRODUCT + "plans/old.md"] = "---\nstatus: built\n---\né".encode("latin-1")
+    files[REPORTS + "comparison.md"] = "é".encode("latin-1")
+
+
 @case("a file with errors")
 def _(files):
     rows = files[PRODUCT + "STRATEGY.yaml"]["parts"]["rows"]
@@ -481,10 +494,10 @@ def run(root, name):
         target = root / path
         target.parent.mkdir(parents=True, exist_ok=True)
         # A JSON value is a YAML value. Only a date must lose its quotes to load as one.
-        if not isinstance(content, str):
+        if isinstance(content, dict):
             text = "\n".join(f"{k}: {json.dumps(v)}" for k, v in content.items())
             content = re.sub(r'"(\d{4}-\d\d-\d\d)"', r"\1", text)
-        target.write_text(content, encoding="utf-8")
+        target.write_bytes(content if isinstance(content, bytes) else content.encode())
     before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
     r = subprocess.run(
         [UV, "run", "--quiet", "--script", str(SCRIPT), *args],
@@ -632,6 +645,20 @@ class LifecycleCheckTests(unittest.TestCase):
         line = self.disagreement("six plans without a check")
         self.assertIn("6 built plans have no build check", line)
         self.assertEqual(re.findall(r"-p(\d)\.yaml", line), list("65432"))
+        self.assertIn("the five newest", line)
+
+    def test_files_without_a_time_are_not_called_the_newest(self):
+        line = self.disagreement("six plans without a time")
+        self.assertIn("6 built plans have no build check, five of them: ", line)
+        self.assertEqual(len(re.findall(r"p\d\.yaml", line)), 5)
+
+    def test_markdown_in_another_encoding_does_not_stop_the_check(self):
+        name = "Markdown in another encoding"
+        self.assertIn(
+            "Markdown only, `.agents_workspace/product/plans`",
+            self.row(name, "Build plans"),
+        )
+        self.assertIn("there, 1 report", self.row(name, "Competitor reports"))
 
     def test_a_file_with_errors_is_reported_with_its_first_three(self):
         name = "a file with errors"

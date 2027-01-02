@@ -181,7 +181,9 @@ To leave documents out of one run, type `skip` and their names, as in
 `prd`, `functional architecture`, `build plans`, `architecture` and `evidence`. The report names
 what was skipped and any name it does not know, and the next run expects all eleven again.
 
-It looks in `.agents_workspace/product/`, or in the folder you type before `skip`.
+It looks in `.agents_workspace/product/`, or in the product folder you type before `skip` or your
+`CLAUDE.md` names. The competitor reports are read from `.agents_workspace/competitor-analysis/`, and
+a vision or strategy is also found in `docs/` and the repository root.
 
 ## Not this plugin
 
